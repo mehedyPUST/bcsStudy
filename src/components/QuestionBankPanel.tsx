@@ -82,7 +82,7 @@ export function QuestionBankPanel({
   const [activeTab, setActiveTab] = useState<BankTab>('all');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
   const [specificBatch, setSpecificBatch] = useState<string>('all');
-  const [showAllAnswers, setShowAllAnswers] = useState(true);
+  const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [page, setPage] = useState(0);
