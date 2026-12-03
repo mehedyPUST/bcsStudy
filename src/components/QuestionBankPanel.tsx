@@ -85,9 +85,9 @@ function extractBatchNumber(batch?: string): number {
 
 function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
   const batch = q.bcsBatch ?? '';
-  if (tab === 'psc-teacher') return /teacher|ateo/i.test(batch);
+  if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer/i.test(batch);
   if (tab === 'psc-officer') {
-    return /officer|passport|sub-registrar|auditor|inspector|narcotics/i.test(batch);
+    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics/i.test(batch);
   }
   if (tab === 'psc-medical') return /nurse/i.test(batch);
   if (tab === 'psc-technical') return /sae|engineer/i.test(batch);
@@ -713,7 +713,7 @@ export function QuestionBankPanel({
         ? [
             { id: 'all', label: `All PSC (${scopedQuestions.length.toLocaleString()})` },
             { id: 'psc-combined', label: 'Combined Non-Cadre' },
-            { id: 'psc-teacher', label: 'Teacher & ATEO' },
+            { id: 'psc-teacher', label: 'Teacher & Lecturer' },
             { id: 'psc-officer', label: 'Officer & Admin' },
             { id: 'psc-medical', label: 'Nurse & Medical' },
             { id: 'psc-technical', label: 'SAE & Tech' },
