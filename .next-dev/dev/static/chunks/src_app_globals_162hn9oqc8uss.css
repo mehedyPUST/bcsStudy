@@ -717,6 +717,10 @@
     inset-block: 0;
   }
 
+  .-top-0 {
+    top: 0;
+  }
+
   .-top-0\.5 {
     top: calc(var(--spacing) * -.5);
   }
@@ -735,6 +739,10 @@
 
   .top-2 {
     top: calc(var(--spacing) * 2);
+  }
+
+  .-right-0 {
+    right: 0;
   }
 
   .-right-0\.5 {
@@ -3234,6 +3242,10 @@
     padding-block: 7px;
   }
 
+  .pt-0 {
+    padding-top: 0;
+  }
+
   .pt-0\.5 {
     padding-top: calc(var(--spacing) * .5);
   }
@@ -3936,6 +3948,10 @@
     .shadow-purple-500\/20 {
       --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-purple-500) 20%, transparent) var(--tw-shadow-alpha), transparent);
     }
+  }
+
+  .ring-emerald-500 {
+    --tw-ring-color: var(--color-emerald-500);
   }
 
   .ring-emerald-500\/20 {

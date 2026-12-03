@@ -82,3 +82,42 @@ export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
 
   return combined.slice(0, 20);
 }
+
+export async function fetchWebSearchForQuestion(questionText: string): Promise<NewsHeadlineItem[]> {
+  const cleaned = questionText
+    .replace(/[?।.,!:"'()[\]{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+
+  if (!cleaned) return [];
+
+  try {
+    const searchUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(cleaned)}&hl=en-US&gl=BD&ceid=BD:en`;
+    const res = await fetch(searchUrl, {
+      headers: {
+        'User-Agent': 'BCSPrepDesk/1.0 (+fact-check)',
+        Accept: 'application/rss+xml, application/xml, text/xml',
+      },
+      signal: AbortSignal.timeout(3000),
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
+    return itemBlocks
+      .slice(0, 5)
+      .map((block) => {
+        const link = extractTag(block, 'link');
+        return {
+          title: extractTag(block, 'title').slice(0, 220),
+          source: 'Google News Search',
+          link: /^https?:\/\//i.test(link) ? link : '',
+          pubDate: extractTag(block, 'pubDate').slice(0, 60),
+        };
+      })
+      .filter((item) => Boolean(item.title));
+  } catch {
+    return [];
+  }
+}

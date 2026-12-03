@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
+import { fetchWebSearchForQuestion } from '@/src/lib/server/newsFeeds';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type { AnswerVerificationResult } from '@/src/types/bcs';
 
@@ -69,6 +70,17 @@ export async function POST(req: NextRequest) {
   const todayKey = getDhakaDateKey();
 
   try {
+    const webSnippets = await fetchWebSearchForQuestion(question);
+    const webContext =
+      webSnippets.length > 0
+        ? [
+            'Recent live news search hits for this topic:',
+            ...webSnippets.map(
+              (s, idx) => `${idx + 1}. ${s.title}${s.pubDate ? ` (${s.pubDate})` : ''}${s.link ? ` — ${s.link}` : ''}`
+            ),
+          ].join('\n')
+        : '';
+
     const { content, modelUsed, toolSources } = await callGroqChat({
       preferWebSearch: true,
       temperature: 0.15,
@@ -79,7 +91,7 @@ export async function POST(req: NextRequest) {
           content:
             'You are a Bangladesh Civil Service (BCS) Preliminary fact-checker. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). Many older BCS questions (10th-46th BCS) have answers that change over time (e.g., current officeholders, UN members, GDP/population/budget stats, constitutional amendments, capital/currency/geography updates, updated institutions), while historical/grammar/science facts stay constant. ` +
-            'Use live web search when needed to verify current facts as of today. ' +
+            'Use any provided live news context and current factual knowledge as of today to verify whether the answer is still accurate. ' +
             'Respond strictly with a single valid JSON object matching this schema:\n' +
             '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"concise 1-2 sentence verdict","latestFacts":"clear 2-4 sentence explanation of current facts vs original BCS paper answer","sources":[{"title":"source name","url":"https://..."}]}',
         },
@@ -93,6 +105,7 @@ export async function POST(req: NextRequest) {
             `Currently Marked Answer: (${OPTION_LABELS[currentCorrectIndex]}) [index ${currentCorrectIndex}] ${options[currentCorrectIndex]}`,
             explanation ? `Stored Explanation: ${explanation}` : '',
             updatedNote ? `Existing Updated Note: ${updatedNote}` : '',
+            webContext,
             'Check whether the currently marked answer is still the latest accurate answer today, or if another option (or updated fact) applies now.',
           ]
             .filter(Boolean)

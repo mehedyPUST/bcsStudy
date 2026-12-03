@@ -17,6 +17,13 @@ interface GroqExecutedToolResult {
   };
 }
 
+interface GroqModelsResponse {
+  data?: Array<{
+    id?: string;
+    active?: boolean;
+  }>;
+}
+
 interface GroqChatResponse {
   model?: string;
   choices?: Array<{
@@ -31,6 +38,35 @@ interface GroqChatResponse {
 }
 
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODELS_URL = 'https://api.groq.com/openai/v1/models';
+
+const PREFERRED_MODEL_ORDER = [
+  'groq/compound',
+  'groq/compound-mini',
+  'openai/gpt-oss-120b',
+  'llama-3.3-70b-versatile',
+  'meta-llama/llama-4-maverick-17b-128e-instruct',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'qwen/qwen3-32b',
+  'openai/gpt-oss-20b',
+  'llama-3.1-8b-instant',
+  'llama3-70b-8192',
+  'llama3-8b-8192',
+];
+
+const FALLBACK_MODELS = [
+  'openai/gpt-oss-120b',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'llama-3.1-8b-instant',
+  'qwen/qwen3-32b',
+  'openai/gpt-oss-20b',
+  'llama-3.3-70b-versatile',
+];
+
+const NON_CHAT_MODEL_PATTERN =
+  /(whisper|tts|orpheus|playai|guard|safeguard|embed|rerank|moderation|vision-preview)/i;
+
+let cachedModels: { keyPrefix: string; models: string[]; expiresAt: number } | null = null;
 
 export function isSafeHttpUrl(rawUrl: string): boolean {
   try {
@@ -42,9 +78,9 @@ export function isSafeHttpUrl(rawUrl: string): boolean {
 }
 
 export function extractJsonObject<T>(rawText: string): T {
-  const trimmed = rawText.trim();
-  const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fencedMatch ? fencedMatch[1].trim() : trimmed;
+  const withoutThinking = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const fencedMatch = withoutThinking.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fencedMatch ? fencedMatch[1].trim() : withoutThinking;
 
   try {
     return JSON.parse(candidate) as T;
@@ -57,6 +93,57 @@ export function extractJsonObject<T>(rawText: string): T {
     }
     throw new Error('Groq did not return valid JSON.');
   }
+}
+
+async function getCandidateModels(apiKey: string, preferWebSearch?: boolean): Promise<string[]> {
+  const envModel = process.env.GROQ_MODEL?.trim();
+  const keyPrefix = apiKey.slice(0, 12);
+  const now = Date.now();
+
+  let discovered: string[] = [];
+  if (cachedModels && cachedModels.keyPrefix === keyPrefix && cachedModels.expiresAt > now) {
+    discovered = cachedModels.models;
+  } else {
+    try {
+      const res = await fetch(GROQ_MODELS_URL, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+        signal: AbortSignal.timeout(6000),
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const json = (await res.json()) as GroqModelsResponse;
+        const rawIds = (json.data ?? [])
+          .filter((m) => m?.id && m.active !== false && !NON_CHAT_MODEL_PATTERN.test(m.id))
+          .map((m) => m.id!.trim());
+
+        const preferredSet = new Set(PREFERRED_MODEL_ORDER);
+        const orderedPreferred = PREFERRED_MODEL_ORDER.filter((id) => rawIds.includes(id));
+        const remaining = rawIds.filter((id) => !preferredSet.has(id));
+        discovered = [...orderedPreferred, ...remaining];
+
+        if (discovered.length > 0) {
+          cachedModels = {
+            keyPrefix,
+            models: discovered,
+            expiresAt: now + 10 * 60 * 1000,
+          };
+        }
+      }
+    } catch {
+      // Fall back to static list if model listing fails
+    }
+  }
+
+  const baseList = discovered.length > 0 ? discovered : FALLBACK_MODELS;
+  const filtered = preferWebSearch
+    ? baseList
+    : baseList.filter((m) => !m.startsWith('groq/compound'));
+
+  const finalList = filtered.length > 0 ? filtered : baseList;
+  return envModel ? [envModel, ...finalList.filter((m) => m !== envModel)] : finalList;
 }
 
 export async function callGroqChat(params: {
@@ -74,13 +161,10 @@ export async function callGroqChat(params: {
     throw new Error('GROQ_MISSING_KEY');
   }
 
-  const candidateModels = params.preferWebSearch
-    ? ['groq/compound', 'groq/compound-mini', 'llama-3.3-70b-versatile']
-    : ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-
+  const candidateModels = await getCandidateModels(apiKey, params.preferWebSearch);
   let lastError = 'Groq API request failed.';
 
-  for (const model of candidateModels) {
+  for (const model of candidateModels.slice(0, 6)) {
     try {
       const res = await fetch(GROQ_CHAT_URL, {
         method: 'POST',
@@ -100,8 +184,12 @@ export async function callGroqChat(params: {
       const data = (await res.json()) as GroqChatResponse;
       if (!res.ok) {
         lastError = data?.error?.message || `Groq HTTP ${res.status}`;
-        if (res.status === 401 || res.status === 403) {
+        if (res.status === 401) {
           throw new Error(`Groq authentication error: ${lastError}`);
+        }
+        // Invalidate model cache if model access changed
+        if (res.status === 404 || lastError.toLowerCase().includes('does not exist')) {
+          cachedModels = null;
         }
         continue;
       }
