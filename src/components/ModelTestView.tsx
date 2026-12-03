@@ -92,16 +92,17 @@ export function ModelTestView({
   const uniqueBatches = useMemo(() => {
     const counts: Record<string, number> = {};
     allQuestions.forEach((q) => {
+      if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return;
       if (q.bcsBatch) counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
     });
     return Object.keys(counts)
       .sort((a, b) => {
         const na = Number(a.match(/\d+/)?.[0] ?? 0);
         const nb = Number(b.match(/\d+/)?.[0] ?? 0);
-        return nb - na;
+        return nb - na || a.localeCompare(b);
       })
       .map((batch) => ({ batch, count: counts[batch] }));
-  }, [allQuestions]);
+  }, [allQuestions, batchFilter]);
 
   const availablePool = useMemo(() => {
     if (usingCustomLaunch && launchQuestions) {
@@ -721,11 +722,11 @@ export function ModelTestView({
     <div className="space-y-8">
       <div>
         <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-          Timed BCS Model Test Simulator
+          Timed BCS &amp; PSC Model Test Simulator
         </h2>
         <p className="text-sm text-slate-600 dark:text-white/75 mt-1">
-          Configure a timed exam with authentic PSC negative marking (+1.00 / -0.50), OMR flagging,
-          and subject-wise scoring.
+          Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative
+          marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring.
         </p>
       </div>
 
@@ -758,8 +759,8 @@ export function ModelTestView({
               [
                 {
                   id: 'full_mock',
-                  title: 'Mixed BCS Mock',
-                  desc: 'Randomized across all 10 BCS subjects',
+                  title: 'Mixed PSC Mock',
+                  desc: 'Randomized across all 10 BCS & PSC subjects',
                 },
                 {
                   id: 'subject_test',
@@ -821,7 +822,7 @@ export function ModelTestView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {!usingCustomLaunch && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">BCS Archive Cycle</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Exam Cycle / Stream</span>
               <select
                 value={batchFilter}
                 onChange={(e) => {
@@ -830,7 +831,8 @@ export function ModelTestView({
                 }}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
-                <option value="all">All Cycles (10th–50th BCS)</option>
+                <option value="all">All Streams (BCS &amp; PSC Non-BCS)</option>
+                <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>
                 <option value="10th-34th">10th–34th BCS</option>
@@ -856,7 +858,11 @@ export function ModelTestView({
                 }}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
-                <option value="all">All Papers Combined</option>
+                <option value="all">
+                  {batchFilter === 'psc-non-cadre'
+                    ? 'All PSC Non-BCS Papers Combined'
+                    : 'All Papers Combined'}
+                </option>
                 {uniqueBatches.map(({ batch, count }) => (
                   <option key={batch} value={batch}>
                     {batch} ({count} Qs)

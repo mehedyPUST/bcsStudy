@@ -222,15 +222,33 @@ function WorkspaceContent() {
   const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Load the full 10th–50th BCS static archive lazily so Firestore Spark reads stay minimal
+  // Load the 10th–50th BCS and PSC Non-BCS static archives lazily so Firestore Spark reads stay minimal
   useEffect(() => {
     let cancelled = false;
-    fetch('/data/bcs_archive.json')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: McqQuestion[]) => {
-        if (!cancelled && Array.isArray(data)) {
-          setArchiveQuestions(data);
+    Promise.all([
+      fetch('/data/bcs_archive.json')
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+      fetch('/data/psc_non_bcs_archive.json')
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ])
+      .then(([bcsData, pscData]) => {
+        if (cancelled) return;
+        const mergedMap = new Map<string, McqQuestion>();
+        if (Array.isArray(bcsData)) {
+          (bcsData as McqQuestion[]).forEach((item) => {
+            if (item?.id) mergedMap.set(item.id, item);
+          });
         }
+        if (Array.isArray(pscData)) {
+          (pscData as McqQuestion[]).forEach((item) => {
+            if (item?.id && !mergedMap.has(item.id)) {
+              mergedMap.set(item.id, item);
+            }
+          });
+        }
+        setArchiveQuestions(Array.from(mergedMap.values()));
       })
       .catch(() => {
         // Keep curated highlights available even if offline
@@ -997,11 +1015,11 @@ function WorkspaceContent() {
               <div className="space-y-5">
                 <div className="no-print">
                   <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                    Real BCS Question Bank &amp; Archive
+                    BCS &amp; PSC Non-BCS Question Bank
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
-                    Search 10th–50th BCS questions, review updated statutory answers, edit records,
-                    or import and export JSON backups from your Firestore database.
+                    Search 10th–50th BCS and PSC Non-Cadre recruitment questions, review updated
+                    statutory answers, edit records, or import and export JSON backups.
                   </p>
                 </div>
                 <QuestionBankPanel

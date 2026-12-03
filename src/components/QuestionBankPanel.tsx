@@ -58,7 +58,15 @@ interface QuestionBankPanelProps {
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
-type BankTab = 'all' | '45th-50th' | '35th-44th' | '10th-34th' | 'updated' | 'bookmarked' | 'custom';
+type BankTab =
+  | 'all'
+  | '45th-50th'
+  | '35th-44th'
+  | '10th-34th'
+  | 'psc-non-cadre'
+  | 'updated'
+  | 'bookmarked'
+  | 'custom';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -127,16 +135,40 @@ export function QuestionBankPanel({
 
   const pageSize = compact ? 6 : 15;
 
-  const { uniqueBatches, batchCounts } = useMemo(() => {
+  const { uniqueBatches, batchCounts, totalPaperCount, pscNonCadreCount } = useMemo(() => {
+    const allPaperSet = new Set<string>();
     const counts: Record<string, number> = {};
+    let pscCount = 0;
+
     allQuestions.forEach((q) => {
-      if (q.bcsBatch) {
+      if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
+      if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
+
+      const matchesTab =
+        activeTab === '45th-50th' ||
+        activeTab === '35th-44th' ||
+        activeTab === '10th-34th' ||
+        activeTab === 'psc-non-cadre'
+          ? q.batchGroup === activeTab
+          : activeTab === 'custom'
+            ? Boolean(q.isCustom)
+            : true;
+
+      if (matchesTab && q.bcsBatch) {
         counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
       }
     });
-    const list = Object.keys(counts).sort((a, b) => extractBatchNumber(b) - extractBatchNumber(a));
-    return { uniqueBatches: list, batchCounts: counts };
-  }, [allQuestions]);
+
+    const list = Object.keys(counts).sort(
+      (a, b) => extractBatchNumber(b) - extractBatchNumber(a) || a.localeCompare(b)
+    );
+    return {
+      uniqueBatches: list,
+      batchCounts: counts,
+      totalPaperCount: allPaperSet.size,
+      pscNonCadreCount: pscCount,
+    };
+  }, [allQuestions, activeTab]);
 
   const updatedCount = useMemo(
     () => allQuestions.filter((q) => Boolean(q.updatedNote)).length,
@@ -149,7 +181,12 @@ export function QuestionBankPanel({
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
 
-      if (activeTab === '45th-50th' || activeTab === '35th-44th' || activeTab === '10th-34th') {
+      if (
+        activeTab === '45th-50th' ||
+        activeTab === '35th-44th' ||
+        activeTab === '10th-34th' ||
+        activeTab === 'psc-non-cadre'
+      ) {
         if (q.batchGroup !== activeTab) return false;
       } else if (activeTab === 'updated') {
         if (!q.updatedNote) return false;
@@ -582,6 +619,8 @@ export function QuestionBankPanel({
     }
     if (specificBatch !== 'all') {
       parts.push(specificBatch);
+    } else if (activeTab === 'psc-non-cadre') {
+      parts.push('PSC Non-BCS');
     } else if (activeTab !== 'all') {
       parts.push(activeTab);
     }
@@ -600,10 +639,12 @@ export function QuestionBankPanel({
       <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
         <div>
           <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
-            BCS Real Question Bank (10th–50th BCS)
+            BCS &amp; PSC Non-BCS Question Bank
           </h3>
           <p className="text-xs text-slate-500 dark:text-white/60 mt-1 font-mono-tabular">
-            {allQuestions.length.toLocaleString()} verified questions ({uniqueBatches.length} BCS papers)
+            {allQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers
+            <span className="mx-1.5" aria-hidden="true">·</span>
+            {pscNonCadreCount.toLocaleString()} PSC Non-BCS)
             <span className="mx-2" aria-hidden="true">·</span>
             {dbSyncedCount} saved in Firestore DB
             <span className="mx-2" aria-hidden="true">·</span>
@@ -791,6 +832,7 @@ export function QuestionBankPanel({
                 <option value="45th-50th">45th–50th BCS</option>
                 <option value="35th-44th">35th–44th BCS</option>
                 <option value="10th-34th">10th–34th BCS</option>
+                <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
                 <option value="custom">Personal Bank</option>
               </select>
             </label>
@@ -1003,7 +1045,7 @@ export function QuestionBankPanel({
                 setSearchQuery(e.target.value);
                 setPage(0);
               }}
-              placeholder="Search real BCS questions in Bangla or English (e.g. চর্যাপদ, সংবিধান, 45th, UN, Padma)..."
+              placeholder="Search BCS & PSC Non-BCS questions in Bangla or English (e.g. চর্যাপদ, সংবিধান, ATEO, Nurse, 45th)..."
               aria-label="Search question bank"
               className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
@@ -1036,7 +1078,9 @@ export function QuestionBankPanel({
             className="px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           >
             <option value="all">
-              All BCS Papers ({allQuestions.length.toLocaleString()})
+              {activeTab === 'psc-non-cadre'
+                ? `All PSC Non-BCS Papers (${pscNonCadreCount.toLocaleString()})`
+                : `All Exam Papers (${allQuestions.length.toLocaleString()})`}
             </option>
             {uniqueBatches.map((batch) => (
               <option key={batch} value={batch}>
@@ -1050,10 +1094,11 @@ export function QuestionBankPanel({
           <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
             {(
               [
-                { id: 'all', label: 'All (10th–50th)' },
-                { id: '45th-50th', label: '45th–50th Latest' },
-                { id: '35th-44th', label: '35th–44th' },
-                { id: '10th-34th', label: '10th–34th Classic' },
+                { id: 'all', label: 'All Bank' },
+                { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount})` },
+                { id: '45th-50th', label: '45th–50th BCS' },
+                { id: '35th-44th', label: '35th–44th BCS' },
+                { id: '10th-34th', label: '10th–34th BCS' },
                 { id: 'updated', label: 'Updated Answers' },
                 { id: 'bookmarked', label: 'Saved' },
                 { id: 'custom', label: 'Custom' },
@@ -1064,6 +1109,7 @@ export function QuestionBankPanel({
                 type="button"
                 onClick={() => {
                   setActiveTab(tab.id);
+                  setSpecificBatch('all');
                   setPage(0);
                 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -1090,7 +1136,7 @@ export function QuestionBankPanel({
             No questions match your current filters
           </p>
           <p className="text-xs text-slate-500 dark:text-white/60">
-            Try clearing the search query or switching back to All (10th–50th).
+            Try clearing the search query or switching back to All Bank.
           </p>
           <button
             type="button"

@@ -489,8 +489,9 @@ export function OverviewView({
             {allQuestions.length.toLocaleString()}
           </div>
           <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+            {allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length.toLocaleString()} PSC Non-BCS ·{' '}
             {modelTests.length} mock tests
-            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ' · Ready'}
+            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
           </div>
         </SurfaceCard>
       </section>

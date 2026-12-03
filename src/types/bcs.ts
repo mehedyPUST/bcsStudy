@@ -40,7 +40,7 @@ export interface SyllabusProgressRecord {
   updatedAt?: Timestamp | null;
 }
 
-export type BcsBatchGroup = '10th-34th' | '35th-44th' | '45th-50th' | 'custom';
+export type BcsBatchGroup = '10th-34th' | '35th-44th' | '45th-50th' | 'psc-non-cadre' | 'custom';
 
 export interface McqQuestion {
   id: string;

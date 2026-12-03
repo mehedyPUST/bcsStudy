@@ -1,0 +1,5570 @@
+[
+  {
+    "id": "psc_nc_0001",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কবি শামসুর রাহমানের পৈতৃক নিবাস কোন গ্রামে?",
+    "options": [
+      "পাড়াতলী",
+      "সাহাপুর",
+      "গৌরীপুর",
+      "বাঁশগাড়ি"
+    ],
+    "correctIndex": 0,
+    "explanation": "নাগরিক কবি শামসুর রাহমানের পৈতৃক নিবাস নরসিংদী জেলার রায়পুরা উপজেলার পাড়াতলী গ্রামে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0002",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘উত্তম পুরুষ’ উপন্যাসটির রচয়িতা কে?",
+    "options": [
+      "আবু ইসহাক",
+      "রশীদ করীম",
+      "শওকত ওসমান",
+      "সৈয়দ ওয়ালীউল্লাহ"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘উত্তম পুরুষ’ (১৯৬১) রশীদ করীমের প্রথম ও বাংলা একাডেমি পুরস্কারপ্রাপ্ত উপন্যাস।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0003",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ব্যাকরণ’ শব্দের ব্যুৎপত্তিগত অর্থ কী?",
+    "options": [
+      "শুদ্ধ উচ্চারণ",
+      "বিশেষভাবে বিশ্লেষণ",
+      "ভাষার অলংকার",
+      "বর্ণের বিন্যাস"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্যাকরণ (বি + আ + কৃ + অন) শব্দের ব্যুৎপত্তিগত অর্থ হলো বিশেষভাবে বিশ্লেষণ।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0004",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "শব্দের মূলকে কী বলে?",
+    "options": [
+      "প্রত্যয়",
+      "উপসর্গ",
+      "প্রকৃতি",
+      "বিভক্তি"
+    ],
+    "correctIndex": 2,
+    "explanation": "যে শব্দ বা ক্রিয়াকে আর ক্ষুদ্রতর অংশে বিশ্লেষণ করা যায় না তাকে শব্দের মূল বা প্রকৃতি বলে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0005",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা বর্ণমালায় মাত্রাবিহীন বর্ণ কয়টি?",
+    "options": [
+      "৮টি",
+      "৯টি",
+      "১০টি",
+      "১১টি"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলা বর্ণমালায় মাত্রাবিহীন বর্ণ মোট ১০টি (স্বরবর্ণ ৪টি: এ, ঐ, ও, ঔ এবং ব্যঞ্জনবর্ণ ৬টি: ঙ, ঞ, ৎ, ং, ঃ, ঁ)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0006",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘পাখি সব করে রব রাতি পোহাইল’—পঙ্‌ক্তিটির রচয়িতা কে?",
+    "options": [
+      "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+      "মদনমোহন তর্কালঙ্কার",
+      "অক্ষয়কুমার দত্ত",
+      "রামরাম বসু"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘শিশুশিক্ষা’ গ্রন্থের প্রথম ভাগে প্রকাশিত ‘প্রভাতবর্ণন’ কবিতার এই বিখ্যাত পঙ্‌ক্তিটি মদনমোহন তর্কালঙ্কারের রচনা।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0007",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কাজী নজরুল ইসলাম কত সালে দুরারোগ্য ব্যাধিতে আক্রান্ত হয়ে বাকশক্তি হারান?",
+    "options": [
+      "১৯৪০ সালে",
+      "১৯৪২ সালে",
+      "১৯৪৫ সালে",
+      "১৯৪৭ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৪২ সালের ১০ অক্টোবর কাজী নজরুল ইসলাম দুরারোগ্য পিকস ডিজিজে আক্রান্ত হয়ে বাকশক্তি হারিয়ে ফেলেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0008",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "চর্যাপদ প্রধানত কোন ছন্দে রচিত?",
+    "options": [
+      "অক্ষরবৃত্ত",
+      "স্বরবৃত্ত",
+      "মাত্রাবৃত্ত",
+      "গদ্যছন্দ"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলা সাহিত্যের আদি নিদর্শন চর্যাপদের পদগুলো প্রধানত মাত্রাবৃত্ত বা পাদাকুলক ছন্দে রচিত।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0009",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সংশয়’-এর বিপরীত শব্দ কোনটি?",
+    "options": [
+      "দ্বিধা",
+      "প্রত্যয়",
+      "অনিশ্চয়",
+      "ভীতি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘সংশয়’ অর্থ সন্দেহ বা দ্বিধা; এর সঠিক বিপরীত শব্দ ‘প্রত্যয়’ (দৃঢ় বিশ্বাস)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0010",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কাজী নজরুল ইসলামের ‘অগ্নিবীণা’ কাব্যগ্রন্থের প্রথম কবিতা কোনটি?",
+    "options": [
+      "বিদ্রোহী",
+      "প্রলয়োল্লাস",
+      "ধূমকেতু",
+      "কামাল পাশা"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯২২ সালে প্রকাশিত ‘অগ্নিবীণা’ কাব্যগ্রন্থের প্রথম কবিতা ‘প্রলয়োল্লাস’ এবং দ্বিতীয় কবিতা ‘বিদ্রোহী’।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0011",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বুলবুলিতে ধান খেয়েছে’—বাক্যটিতে ‘বুলবুলিতে’ কোন কারকে কোন বিভক্তি?",
+    "options": [
+      "করণে সপ্তমী",
+      "অপাদানে সপ্তমী",
+      "কর্তৃকারকে সপ্তমী",
+      "কর্মকারকে সপ্তমী"
+    ],
+    "correctIndex": 2,
+    "explanation": "কাজটি সম্পাদন করছে বুলবুলি (‘কে খেয়েছে?’ -> বুলবুলিতে), তাই এটি কর্তৃকারকে সপ্তমী (‘তে’) বিভক্তি।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0012",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সাতসতেরো’ বাগধারাটির অর্থ কী?",
+    "options": [
+      "গোপন তথ্য",
+      "নানা রকমের কথা বা বিষয়",
+      "অবাস্তব কল্পনা",
+      "অল্প বয়সী"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘সাতসতেরো’ বাগধারাটির অর্থ নানা রকমের কথা, অপ্রাসঙ্গিক বিষয় বা খুঁটিনাটি নানা ব্যাপার।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0013",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2011)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা বর্ণমালায় অর্ধমাত্রার বর্ণ কয়টি?",
+    "options": [
+      "৬টি",
+      "৭টি",
+      "৮টি",
+      "১০টি"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলা বর্ণমালায় অর্ধমাত্রার বর্ণ ৮টি—স্বরবর্ণ ১টি (ঋ) এবং ব্যঞ্জনবর্ণ ৭টি (খ, গ, ণ, থ, ধ, প, শ)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2011)"
+  },
+  {
+    "id": "psc_nc_0014",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মধ্যযুগের কাব্য ‘নসীরানামা’-র রচয়িতা কে?",
+    "options": [
+      "সৈয়দ সুলতান",
+      "কবি মরদন",
+      "আলাওল",
+      "দৌলত উজির বাহরাম খান"
+    ],
+    "correctIndex": 1,
+    "explanation": "আরাকান রাজসভার কবি মরদন (মতান্তরে নসরুল্লাহ খোন্দকারের পূর্বসূরি) ‘নসীরানামা’ কাব্য রচনা করেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0015",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় রচিত চৈতন্যদেবের প্রথম জীবনীগ্রন্থ ‘চৈতন্যভাগবত’ কার লেখা?",
+    "options": [
+      "কৃষ্ণদাস কবিরাজ",
+      "বৃন্দাবন দাস",
+      "লোচন দাস",
+      "জয়ানন্দ"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলা ভাষায় চৈতন্যদেবের প্রথম জীবনীগ্রন্থ ‘চৈতন্যভাগবত’ রচনা করেন বৃন্দাবন দাস।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0016",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মাসিক ‘সওগাত’ পত্রিকার সম্পাদক কে ছিলেন?",
+    "options": [
+      "কাজী নজরুল ইসলাম",
+      "মোহাম্মদ নাসিরউদ্দীন",
+      "আবুল কালাম শামসুদ্দীন",
+      "সৈয়দ ইমদাদ আলী"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯১৮ সালে কলকাতা থেকে প্রকাশিত মাসিক ‘সওগাত’ পত্রিকার প্রতিষ্ঠাতা ও সম্পাদক ছিলেন মোহাম্মদ নাসিরউদ্দীন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0017",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সংস্কৃত ‘মেঘদূত’ কাব্যের রচয়িতা কে?",
+    "options": [
+      "ভবভূতি",
+      "কালিদাস",
+      "শূদ্রক",
+      "জয়দেব"
+    ],
+    "correctIndex": 1,
+    "explanation": "মহাকবি কালিদাস সংস্কৃত ভাষায় বিখ্যাত গীতিকাব্য ‘মেঘদূত’ রচনা করেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0018",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা গদ্যে ‘পরাগ, বইটি দিয়ে যাও’—এখানে ‘পরাগ’ কোন পদ?",
+    "options": [
+      "সম্বন্ধ পদ",
+      "সম্বোধন পদ",
+      "কর্ম পদ",
+      "বিশেষণ পদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাক্যে কাউকে ডেকে বা লক্ষ্য করে কিছু বলা হলে তাকে সম্বোধন পদ বলে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0019",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সংস্কৃতির সংকট’ প্রবন্ধগ্রন্থটির রচয়িতা কে?",
+    "options": [
+      "মোতাহের হোসেন চৌধুরী",
+      "বদরুদ্দীন উমর",
+      "আহমদ শরীফ",
+      "আবুল ফজল"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘সংস্কৃতির সংকট’ প্রবন্ধের লেখক বদরুদ্দীন উমর; অন্যদিকে ‘সংস্কৃতির কথা’ প্রবন্ধের লেখক মোতাহের হোসেন চৌধুরী।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0020",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘নিশাকর’ শব্দের সমার্থক শব্দ কোনটি?",
+    "options": [
+      "দিবাকর",
+      "হিমাংশু",
+      "তপন",
+      "ভাস্কর"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘নিশাকর’ অর্থ চাঁদ; এর সমার্থক শব্দ হিমাংশু, শশধর, সুধাকর। বাকিগুলো সূর্যের প্রতিশব্দ।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0021",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘অম্বর’ শব্দের প্রতিশব্দ কোনটি?",
+    "options": [
+      "পৃথিবী",
+      "আকাশ",
+      "সমুদ্র",
+      "পর্বত"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘অম্বর’ শব্দের প্রতিশব্দ আকাশ, গগন, ব্যোম, অন্তরীক্ষ।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0022",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কাজী নজরুল ইসলামের ‘একটি ফুলকে বাঁচাবো বলে যুদ্ধ করি’ নয়—কোন গানটির রচয়িতা গোবিন্দ হালদার?",
+    "options": [
+      "ও আমার দেশের মাটি",
+      "মোরা একটি ফুলকে বাঁচাবো বলে যুদ্ধ করি",
+      "ধনধান্য পুষ্প ভরা",
+      "পূর্ব দিগন্তে সূর্য উঠেছে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭১ সালের মুক্তিযুদ্ধকালীন কালজয়ী গান ‘মোরা একটি ফুলকে বাঁচাবো বলে যুদ্ধ করি’-এর গীতিকার গোবিন্দ হালদার ও সুরকার আপেল মাহমুদ।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0023",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘কোর্মা’ শব্দটি কোন ভাষা থেকে বাংলায় এসেছে?",
+    "options": [
+      "আরবি",
+      "ফারসি",
+      "তুর্কি",
+      "পর্তুগিজ"
+    ],
+    "correctIndex": 2,
+    "explanation": "চাকু, তোপ, দারোগা, বেগম, কোর্মা, কাঁচি প্রভৃতি তুর্কি ভাষা থেকে আগত শব্দ।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0024",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘দ্ধ’ যুক্তবর্ণটি কোন দুটি বর্ণের মিলিত রূপ?",
+    "options": [
+      "দ + দ",
+      "দ + ধ",
+      "ধ + ধ",
+      "দ + ভ"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘দ্ধ’ (যেমন: শুদ্ধ, বুদ্ধি, যুদ্ধ) যুক্তবর্ণটি দ্ + ধ দিয়ে গঠিত।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0025",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রবীন্দ্রনাথ ঠাকুরের সর্বশেষ কাব্যগ্রন্থ কোনটি?",
+    "options": [
+      "নবজাতক",
+      "শেষ লেখা",
+      "সানাই",
+      "রোগশয্যায়"
+    ],
+    "correctIndex": 1,
+    "explanation": "কবির মৃত্যুর পর ১৯৪১ সালে প্রকাশিত ‘শেষ লেখা’ রবীন্দ্রনাথ ঠাকুরের শেষ কাব্যগ্রন্থ।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0026",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা লিপির উদ্ভব হয়েছে কোন প্রাচীন লিপি থেকে?",
+    "options": [
+      "খরোষ্ঠী লিপি",
+      "ব্রাহ্মী লিপি",
+      "কীলক লিপি",
+      "হায়ারোগ্লিফিক"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভারতীয় প্রাচীন ব্রাহ্মী লিপির পূর্বাঞ্চলীয় রূপ কুটিল লিপি থেকে বাংলা লিপির উদ্ভব হয়েছে।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0027",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রুদ্রমঙ্গল’ প্রবন্ধগ্রন্থের রচয়িতা কে?",
+    "options": [
+      "প্রমথ চৌধুরী",
+      "কাজী নজরুল ইসলাম",
+      "এস ওয়াজেদ আলী",
+      "বুদ্ধদেব বসু"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘রুদ্রমঙ্গল’ (১৯২৬) কাজী নজরুল ইসলাম রচিত একটি বিখ্যাত প্রবন্ধগ্রন্থ।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0028",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মধুমক্ষিকা’ কোন সমাসের উদাহরণ?",
+    "options": [
+      "অব্যয়ীভাব",
+      "দ্বন্দ্ব",
+      "মধ্যপদলোপী কর্মধারয়",
+      "নিত্য সমাস"
+    ],
+    "correctIndex": 2,
+    "explanation": "মধু সংগ্রহ করে যে মক্ষিকা = মধুমক্ষিকা; মাঝের ‘সংগ্রহ করে’ পদটি লোপ পাওয়ায় এটি মধ্যপদলোপী কর্মধারয় সমাস।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0029",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘জামদানি’ শব্দটি কোন ভাষা থেকে আগত?",
+    "options": [
+      "আরবি",
+      "ফারসি",
+      "পর্তুগিজ",
+      "হিন্দি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘জামদানি’ ফারসি শব্দ (জামা = কাপড় ও দানা = বুটি)।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0030",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সর্পের খোলস’—এককথায় কী বলে?",
+    "options": [
+      "নির্মোক",
+      "জীমূতমন্দ্র",
+      "উপল",
+      "দিদৃক্ষা"
+    ],
+    "correctIndex": 0,
+    "explanation": "সাপের খোলস = নির্মোক; মেঘের ধ্বনি = জীমূতমন্দ্র; দেখবার ইচ্ছা = দিদৃক্ষা।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0031",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঈশ্বরচন্দ্র বিদ্যাসাগরের প্রকৃত পারিবারিক পদবি কী ছিল?",
+    "options": [
+      "চট্টোপাধ্যায়",
+      "মুখোপাধ্যায়",
+      "বন্দ্যোপাধ্যায়",
+      "ভট্টাচার্য"
+    ],
+    "correctIndex": 2,
+    "explanation": "ঈশ্বরচন্দ্র বিদ্যাসাগরের পিতৃদত্ত নাম ঈশ্বরচন্দ্র শর্মা এবং পারিবারিক পদবি ছিল বন্দ্যোপাধ্যায়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0032",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা সাহিত্যের প্রথম মুসলিম কবি শাহ মুহম্মদ সগীরের বিখ্যাত কাব্য কোনটি?",
+    "options": [
+      "লায়লী-মজনু",
+      "ইউসুফ-জোলেখা",
+      "সতীময়না ও লোরচন্দ্রানী",
+      "জঙ্গনামা"
+    ],
+    "correctIndex": 1,
+    "explanation": "চতুর্দশ-পঞ্চদশ শতকে গিয়াসউদ্দিন আজম শাহের আমলে শাহ মুহম্মদ সগীর ‘ইউসুফ-জোলেখা’ রচনা করেন।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0033",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সত্যপীর’ ছদ্মনামে লিখতেন কোন সাহিত্যিক?",
+    "options": [
+      "প্রমথ চৌধুরী",
+      "সৈয়দ মুজতবা আলী",
+      "প্যারীচাঁদ মিত্র",
+      "বলাইচাঁদ মুখোপাধ্যায়"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘সত্যপীর’, ‘ওমর খৈয়াম’, ‘মুসাফির’ প্রভৃতি ছদ্মনামে রম্যরচনা লিখতেন সৈয়দ মুজতবা আলী।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0034",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ব্রজাঙ্গনা’ কাব্যটির রচয়িতা কে?",
+    "options": [
+      "মাইকেল মধুসূদন দত্ত",
+      "হেমচন্দ্র বন্দ্যোপাধ্যায়",
+      "নবীনচন্দ্র সেন",
+      "বিহারীলাল চক্রবর্তী"
+    ],
+    "correctIndex": 0,
+    "explanation": "রাধা-কৃষ্ণ বিষয়ক ওড (গীতিকাব্য) ‘ব্রজাঙ্গনা’ ১৮৬১ সালে মাইকেল মধুসূদন দত্ত রচনা করেন।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0035",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রক্তকরবী’ রবীন্দ্রনাথ ঠাকুরের কোন শ্রেণির রচনা?",
+    "options": [
+      "উপন্যাস",
+      "সাংকেতিক নাটক",
+      "কাব্যগ্রন্থ",
+      "ভ্রমণকাহিনি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘রক্তকরবী’ (১৯২৬) রবীন্দ্রনাথ ঠাকুরের অন্যতম শ্রেষ্ঠ সাংকেতিক/রূপক নাটক।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0036",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘তামার বিষ’ বাগধারাটির অর্থ কী?",
+    "options": [
+      "গোপন শত্রুতা",
+      "অর্থের কু-প্রভাব",
+      "অতিশয় ক্রোধ",
+      "কঠিন পরিশ্রম"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘তামার বিষ’ বলতে ধন-সম্পদ বা অর্থের অহংকার ও কু-প্রভাব বোঝায়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0037",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা সাহিত্যের প্রথম ইতিহাস গ্রন্থ ‘বঙ্গভাষা ও সাহিত্য’ কার রচনা?",
+    "options": [
+      "সুকুমার সেন",
+      "দীনেশচন্দ্র সেন",
+      "মুহম্মদ শহীদুল্লাহ",
+      "অসিতকুমার বন্দ্যোপাধ্যায়"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮৯৬ সালে ড. দীনেশচন্দ্র সেন বাংলা সাহিত্যের প্রথম ইতিহাসগ্রন্থ ‘বঙ্গভাষা ও সাহিত্য’ রচনা করেন।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0038",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ভোজন’ কোন ধরনের বিশেষ্য পদ?",
+    "options": [
+      "সংজ্ঞাবাচক",
+      "সমষ্টিবাচক",
+      "ভাববাচক বা ক্রিয়াবাচক",
+      "গুণবাচক"
+    ],
+    "correctIndex": 2,
+    "explanation": "‘ভোজন’ (খাওয়ার ভাব বা কাজ) একটি ক্রিয়াবাচক বা ভাববাচক বিশেষ্য পদ।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0039",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘উলূক’ শব্দের অর্থ কী?",
+    "options": [
+      "কোকিল",
+      "প্যাঁচা",
+      "ময়ূর",
+      "শকুন"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘উলূক’ শব্দের আভিধানিক অর্থ প্যাঁচা বা পেচক।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0040",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘উদ্যম’ শব্দের সঠিক সন্ধি-বিচ্ছেদ কোনটি?",
+    "options": [
+      "উদ + যম",
+      "উৎ + যম",
+      "উদ + ইম",
+      "উত + দ্যম"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্যঞ্জনসন্ধির নিয়ম অনুসারে উৎ + যম = উদ্যম।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0041",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘দুধের মাছি’ বাগধারাটির অর্থ কী?",
+    "options": [
+      "অবাঞ্ছিত ব্যক্তি",
+      "সুসময়ের বন্ধু",
+      "খুবই দুর্বল",
+      "অলস ব্যক্তি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘দুধের মাছি’ বাগধারাটির অর্থ সুসময়ের বন্ধু বা স্বার্থপর বন্ধু।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0042",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বলার ইচ্ছা’-কে এককথায় কী বলে?",
+    "options": [
+      "বিবক্ষা",
+      "জিগীষা",
+      "বুভুক্ষা",
+      "মুহূর্ত"
+    ],
+    "correctIndex": 0,
+    "explanation": "বলার ইচ্ছা = বিবক্ষা; জয় করার ইচ্ছা = জিগীষা; ক্ষুধার ইচ্ছা = বুভুক্ষা।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0043",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "চর্যাপদের কোন কবি ‘কৃষ্ণাচার্য’ নামেও পরিচিত ছিলেন?",
+    "options": [
+      "লুইপা",
+      "কাহ্নপা",
+      "শবরপা",
+      "ভুসুকুপা"
+    ],
+    "correctIndex": 1,
+    "explanation": "চর্যাপদের সর্বাধিক পদ রচয়িতা কাহ্নপার অপর নাম কৃষ্ণাচার্য বা কৃষ্ণপাদ।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0044",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন শব্দটিতে খাঁটি বাংলা উপসর্গ ব্যবহৃত হয়েছে?",
+    "options": [
+      "হরদম",
+      "ভরদুপুর",
+      "প্রতিবাদ",
+      "অনুগ্রহ"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘ভর’ একটি খাঁটি বাংলা উপসর্গ (ভরদুপুর, ভরপেট); ‘হর’ ফারসি এবং ‘প্রতি’ ও ‘অনু’ তৎসম উপসর্গ।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0045",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি ‘অর্ধতৎসম’ শব্দের উদাহরণ?",
+    "options": [
+      "হাট-বাজার",
+      "কেষ্ট",
+      "সাম্পান",
+      "নক্ষত্র"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংস্কৃত ‘কৃষ্ণ’ শব্দ কিঞ্চিৎ পরিবর্তিত হয়ে ‘কেষ্ট’ হয়েছে; তাই এটি অর্ধতৎসম শব্দ।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0046",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "কাজী ইমদাদুল হকের ‘আব্দুল্লাহ’ উপন্যাসের প্রধান উপজীব্য কী?",
+    "options": [
+      "চাষি জীবনের করুণ চিত্র",
+      "তৎকালীন মুসলিম মধ্যবিত্ত সমাজের চিত্র",
+      "জমিদার শ্রেণির শোষণ",
+      "নগর জীবনের বিচ্ছিন্নতা"
+    ],
+    "correctIndex": 1,
+    "explanation": "কাজী ইমদাদুল হকের ‘আব্দুল্লাহ’ উপন্যাসে বিশ শতকের প্রথম দিকের বাঙালি মুসলিম মধ্যবিত্ত সমাজের সংকট ও সংস্কার চিত্রিত হয়েছে।",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0047",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "রবীন্দ্রনাথ ঠাকুরের ‘শেষের কবিতা’ কোন ধরনের সাহিত্যকর্ম?",
+    "options": [
+      "কাব্যগ্রন্থ",
+      "কাব্যধর্মী উপন্যাস",
+      "ছোটগল্প সংকলন",
+      "গীতিনাট্য"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘শেষের কবিতা’ (১৯২৯) রবীন্দ্রনাথ ঠাকুর রচিত একটি রোমান্টিক ও কাব্যধর্মী উপন্যাস; এর প্রধান চরিত্র অমিত ও লাবণ্য।",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0048",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "সৈয়দ ওয়ালীউল্লাহ রচিত বিখ্যাত নাটক কোনটি?",
+    "options": [
+      "কবর",
+      "বহিপীর",
+      "পায়ের আওয়াজ পাওয়া যায়",
+      "নূরলদীনের সারাজীবন"
+    ],
+    "correctIndex": 1,
+    "explanation": "সৈয়দ ওয়ালীউল্লাহ ‘বহিপীর’ ও ‘তরঙ্গভঙ্গ’ নাটক রচনা করেন। ‘কবর’ নাটকের রচয়িতা মুনীর চৌধুরী।",
+    "source": "PSC Upazila Social Service Officer Exam"
+  },
+  {
+    "id": "psc_nc_0049",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রঞ্জন’ শব্দের ‘ঞ্জ’ যুক্তবর্ণটির বিশ্লেষিত রূপ কোনটি?",
+    "options": [
+      "জ + ঞ",
+      "ঞ + জ",
+      "ন + জ",
+      "ঞ + ঝ"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘ঞ্জ’ (রঞ্জন, ব্যঞ্জনা, গঞ্জ) যুক্তবর্ণটি ঞ্ + জ বর্ণদ্বয়ের মিলনে গঠিত; আর ‘জ্ঞ’ গঠিত হয় জ্ + ঞ দিয়ে।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0050",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘গুণী’ শব্দের সঠিক স্ত্রীবাচক রূপ কোনটি?",
+    "options": [
+      "গুণবতী",
+      "গুণিনী",
+      "গুণীনি",
+      "গুণের"
+    ],
+    "correctIndex": 1,
+    "explanation": "পুংলিঙ্গ ‘গুণী’ শব্দের প্রমিত স্ত্রীবাচক রূপ ‘গুণিনী’ (যেমন: অধিকারী -> অধিকারিণী, ধনী -> ধনিনী)।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0051",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বীর’ শব্দের স্ত্রীবাচক শব্দ কোনটি?",
+    "options": [
+      "বীরনারী",
+      "বীরাঙ্গনা",
+      "বীরপত্নী",
+      "বীরমাতা"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘বীর’ শব্দের প্রমিত স্ত্রীলিঙ্গ বাচক রূপ হলো ‘বীরাঙ্গনা’।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0052",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সাধু ও চলিত ভাষারীতির মূল পার্থক্য পরিলক্ষিত হয় কোন পদ দুটিতে?",
+    "options": [
+      "বিশেষ্য ও বিশেষণ",
+      "সর্বনাম ও ক্রিয়াপদ",
+      "অব্যয় ও বিশেষণ",
+      "কারক ও বিভক্তি"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলা ভাষার সাধু ও চলিত রীতির প্রধান পার্থক্য মূলত সর্বনাম ও ক্রিয়াপদের রূপে দেখা যায়।",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0053",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মৈমনসিংহ গীতিকা’-র সংগ্রাহক কে ছিলেন?",
+    "options": [
+      "দীনেশচন্দ্র সেন",
+      "চন্দ্রকুমার দে",
+      "জসীমউদ্‌দীন",
+      "মনসুরউদ্দীন"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘মৈমনসিংহ গীতিকা’-র লোকগাথাগুলো সংগ্রহ করেছিলেন চন্দ্রকুমার দে এবং তা সম্পাদনা করেন ড. দীনেশচন্দ্র সেন।",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0054",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় প্রথম যতি বা বিরামচিহ্নের সার্থক প্রয়োগ করেন কে?",
+    "options": [
+      "রাজা রামমোহন রায়",
+      "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+      "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "অক্ষয়কুমার দত্ত"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮৪৭ সালে প্রকাশিত ‘বেতাল পঞ্চবিংশতি’ গ্রন্থে ঈশ্বরচন্দ্র বিদ্যাসাগর প্রথম বাংলা গদ্যে যতিচিহ্নের সুষ্ঠু ব্যবহার করেন।",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0055",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Change into indirect speech: He said to Mr. Kamal, \"Good Morning.\"",
+    "options": [
+      "He told Mr. Kamal good morning.",
+      "He wished Mr. Kamal good morning.",
+      "He greeted Mr. Kamal good morning.",
+      "He said Mr. Kamal good morning."
+    ],
+    "correctIndex": 1,
+    "explanation": "Good morning, good afternoon, or good evening uses the reporting verb \"wished\" in indirect narration.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0056",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the correct verb form: One of my friends ___ a lawyer.",
+    "options": [
+      "are",
+      "were",
+      "is",
+      "have been"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"One of + plural noun\" takes a singular verb (\"is\") because the head subject is \"One\".",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0057",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the verb form of \"Dear\"?",
+    "options": [
+      "Dearly",
+      "Endear",
+      "Dearth",
+      "Endearing"
+    ],
+    "correctIndex": 1,
+    "explanation": "Adding the prefix \"en-\" forms the transitive verb \"Endear\" (to cause to be loved).",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0058",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which of the following is in the singular number?",
+    "options": [
+      "Data",
+      "Phenomena",
+      "Phenomenon",
+      "Media"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Phenomenon\" is singular (plural: phenomena), whereas data, criteria, and media are plural nouns.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0059",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The word \"Tertiary\" means—",
+    "options": [
+      "First in rank",
+      "Third in order or level",
+      "Double in size",
+      "Primary stage"
+    ],
+    "correctIndex": 1,
+    "explanation": "Derived from Latin \"tertius\", \"tertiary\" means third in order, rank, or formation.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0060",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the feminine gender of \"Buck\"?",
+    "options": [
+      "Mare",
+      "Doe",
+      "Vixen",
+      "Ewe"
+    ],
+    "correctIndex": 1,
+    "explanation": "The female counterpart of a buck (male deer/rabbit) is a \"Doe\".",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0061",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Fill in the blank: At last the beast in him got ___ upper hand.",
+    "options": [
+      "a",
+      "an",
+      "the",
+      "no article"
+    ],
+    "correctIndex": 2,
+    "explanation": "The idiomatic phrase is \"get the upper hand\", meaning to gain control or advantage.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0062",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "He is devoid ___ common sense.",
+    "options": [
+      "from",
+      "of",
+      "with",
+      "in"
+    ],
+    "correctIndex": 1,
+    "explanation": "The adjective \"devoid\" is always followed by the preposition \"of\" (devoid of = entirely lacking).",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0063",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "In \"Swimming is a good exercise\", the word \"Swimming\" is a—",
+    "options": [
+      "Participle",
+      "Gerund",
+      "Infinitive",
+      "Finite verb"
+    ],
+    "correctIndex": 1,
+    "explanation": "Here \"Swimming\" functions as a verbal noun (subject of \"is\"), so it is a Gerund.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0064",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the passive voice of: \"Who has broken this glass?\"",
+    "options": [
+      "By whom was this glass broken?",
+      "By whom has this glass been broken?",
+      "Whom has this glass broken by?",
+      "By who has this glass been broken?"
+    ],
+    "correctIndex": 1,
+    "explanation": "Interrogative \"Who + present perfect\" transforms to \"By whom + has/have + object + been + V3?\".",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0065",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2011)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the countable noun form of \"Laughter\"?",
+    "options": [
+      "Laughing",
+      "A laugh",
+      "Laughs",
+      "Laughed"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Laughter\" is uncountable, while \"a laugh\" serves as its countable singular unit.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2011)"
+  },
+  {
+    "id": "psc_nc_0066",
+    "subjectId": "english",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Identify the synonym of \"Denial\":",
+    "options": [
+      "Approval",
+      "Refusal",
+      "Refuge",
+      "Consent"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Denial\" means refusing to accept or admit something; its closest synonym is \"Refusal\".",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0067",
+    "subjectId": "english",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "In \"The boys saw him walking out\", the word \"walking\" is a—",
+    "options": [
+      "Gerund",
+      "Participle",
+      "Verbal noun",
+      "Preposition"
+    ],
+    "correctIndex": 1,
+    "explanation": "After verbs of perception (\"saw him\"), the -ing form acts as a present participle modifying \"him\".",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0068",
+    "subjectId": "english",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The word \"Mandatory\" means—",
+    "options": [
+      "Optional",
+      "Voluntary",
+      "Obligatory",
+      "Temporary"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Mandatory\" means required by law or rules; its synonym is \"Obligatory\".",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0069",
+    "subjectId": "english",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the antonym of \"Ignorance\"?",
+    "options": [
+      "Wisdom",
+      "Knowledge",
+      "Illiteracy",
+      "Darkness"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ignorance (lack of information or awareness) is the direct opposite of Knowledge.",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0070",
+    "subjectId": "english",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "\"I caught sight of her\" means—",
+    "options": [
+      "I avoided her",
+      "I saw her",
+      "I searched for her",
+      "I warned her"
+    ],
+    "correctIndex": 1,
+    "explanation": "The idiom \"catch sight of\" means to glimpse or see someone briefly or suddenly.",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0071",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "Fifty miles ___ a long way to walk.",
+    "options": [
+      "are",
+      "were",
+      "is",
+      "have been"
+    ],
+    "correctIndex": 2,
+    "explanation": "Expressions of distance, time, or money considered as a single unit take a singular verb (\"is\").",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0072",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "She goes to ___ university every morning.",
+    "options": [
+      "an",
+      "a",
+      "the",
+      "any"
+    ],
+    "correctIndex": 1,
+    "explanation": "Even though \"university\" begins with the vowel \"u\", it starts with a consonant sound (/juː/), so it takes \"a\".",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0073",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "Tears rolled ___ her cheeks.",
+    "options": [
+      "on",
+      "down",
+      "across",
+      "into"
+    ],
+    "correctIndex": 1,
+    "explanation": "The natural idiomatic preposition indicating movement along a vertical surface is \"down\" (\"rolled down her cheeks\").",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0074",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the plural form of \"Thesis\"?",
+    "options": [
+      "Thesises",
+      "Theses",
+      "Thesis",
+      "Thesa"
+    ],
+    "correctIndex": 1,
+    "explanation": "Greek-origin nouns ending in \"-is\" form their plural by changing \"-is\" to \"-es\" (Thesis -> Theses).",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0075",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "Change the voice: \"Smoke filled the room.\"",
+    "options": [
+      "The room was filled by smoke.",
+      "The room was filled with smoke.",
+      "The room had been filled by smoke.",
+      "The room is filled with smoke."
+    ],
+    "correctIndex": 1,
+    "explanation": "The verb \"fill\" takes the preposition \"with\" rather than \"by\" in passive constructions.",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0076",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "Identify the sentence type: \"Do call a taxi.\"",
+    "options": [
+      "Assertive",
+      "Interrogative",
+      "Imperative",
+      "Optative"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Do\" is used here for emphasis in an Imperative sentence making a request or command.",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0077",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "In \"She spoke in a motherly tone\", the word \"motherly\" is—",
+    "options": [
+      "An adverb",
+      "A noun",
+      "An adjective",
+      "A verb"
+    ],
+    "correctIndex": 2,
+    "explanation": "Noun + \"-ly\" (like motherly, friendly, brotherly) forms an adjective modifying a noun (\"tone\").",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0078",
+    "subjectId": "english",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "He is blind ___ his own faults.",
+    "options": [
+      "in",
+      "of",
+      "to",
+      "for"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Blind to\" means deliberately ignoring or failing to notice faults; \"blind of\" refers to physical blindness in one eye.",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0079",
+    "subjectId": "english",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "We always prefer a ___ place to study.",
+    "options": [
+      "quite",
+      "quit",
+      "quiet",
+      "quate"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Quiet\" is the adjective meaning peaceful or free from noise (\"quite\" is an adverb meaning fairly/completely).",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0080",
+    "subjectId": "english",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The antonym of \"Virtuous\" is—",
+    "options": [
+      "Honest",
+      "Pious",
+      "Sinful",
+      "Gentle"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Virtuous\" means morally upright and good; its opposite is \"Sinful\".",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0081",
+    "subjectId": "english",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "Transform into complex sentence: \"A rolling stone gathers no moss.\"",
+    "options": [
+      "A stone rolls and gathers no moss.",
+      "A stone that rolls gathers no moss.",
+      "If a stone rolls, it gathers moss.",
+      "Rolling stone cannot gather moss."
+    ],
+    "correctIndex": 1,
+    "explanation": "The participle modifier \"rolling\" expands into the relative clause \"that rolls\" to form a complex sentence.",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0082",
+    "subjectId": "english",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "What does \"He knocked me down with a feather\" mean?",
+    "options": [
+      "He hit me gently",
+      "He astonished me completely",
+      "He insulted me",
+      "He helped me win"
+    ],
+    "correctIndex": 1,
+    "explanation": "The idiom \"knock someone down with a feather\" means to amaze, shock, or astound someone.",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0083",
+    "subjectId": "english",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "A philosopher ponders ___ the meaning of life.",
+    "options": [
+      "at",
+      "on",
+      "with",
+      "to"
+    ],
+    "correctIndex": 1,
+    "explanation": "The verb \"ponder\" collocates with \"on\" or \"over\" when meaning to think deeply about something.",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0084",
+    "subjectId": "english",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Three-fourths of the work ___ been finished.",
+    "options": [
+      "have",
+      "has",
+      "are",
+      "were"
+    ],
+    "correctIndex": 1,
+    "explanation": "When a fraction refers to an uncountable noun (\"work\"), the verb agrees with the noun and takes singular \"has\".",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0085",
+    "subjectId": "english",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "It would be pleasant if we ___ where to go.",
+    "options": [
+      "know",
+      "knew",
+      "known",
+      "will know"
+    ],
+    "correctIndex": 1,
+    "explanation": "Second conditional (\"would be + adj\") requires simple past tense (\"knew\") in the if-clause.",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0086",
+    "subjectId": "english",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The sentence \"May Bangladesh live long\" is—",
+    "options": [
+      "Assertive",
+      "Imperative",
+      "Optative",
+      "Exclamatory"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sentences expressing wishes, prayers, or blessings beginning with \"May\" are Optative sentences.",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0087",
+    "subjectId": "english",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the meaning of \"Bone of contention\"?",
+    "options": [
+      "A source of strength",
+      "A matter of dispute",
+      "A dead issue",
+      "A secret pact"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Bone of contention\" refers to a subject or issue over which people argue or quarrel.",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0088",
+    "subjectId": "english",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "The committee is looking ___ the matter seriously.",
+    "options": [
+      "at",
+      "into",
+      "for",
+      "up"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Look into\" is a phrasal verb meaning to investigate or examine closely.",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0089",
+    "subjectId": "english",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "It ___ since early morning.",
+    "options": [
+      "is raining",
+      "was raining",
+      "has been raining",
+      "rains"
+    ],
+    "correctIndex": 2,
+    "explanation": "An action that started in the past and continues up to the present with \"since/for\" takes the present perfect continuous tense.",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0090",
+    "subjectId": "english",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "He insisted ___ my going there immediately.",
+    "options": [
+      "to",
+      "in",
+      "on",
+      "for"
+    ],
+    "correctIndex": 2,
+    "explanation": "\"Insist\" takes the preposition \"on\" followed by a gerund or possessive + gerund.",
+    "source": "PSC / NSI Recruitment Exam"
+  },
+  {
+    "id": "psc_nc_0091",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the singular form of \"Data\"?",
+    "options": [
+      "Datas",
+      "Datum",
+      "Date",
+      "Deta"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Datum\" is the singular form of the Latin-derived plural noun \"Data\".",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0092",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "The idiom \"at a loss\" means—",
+    "options": [
+      "In profit",
+      "Perplexed / Puzzled",
+      "Very angry",
+      "Out of stock"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"At a loss\" means completely puzzled, uncertain, or unable to decide what to do.",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0093",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "Who is the author of the novel \"A Passage to India\"?",
+    "options": [
+      "George Orwell",
+      "E. M. Forster",
+      "Rudyard Kipling",
+      "Somerset Maugham"
+    ],
+    "correctIndex": 1,
+    "explanation": "Edward Morgan Forster published \"A Passage to India\" in 1924.",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0094",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the meaning of the word \"Sibling\"?",
+    "options": [
+      "A cousin",
+      "A brother or sister",
+      "A neighbor",
+      "A parent"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Sibling\" denotes each of two or more children having one or both parents in common (brother or sister).",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0095",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পাটের জীবনরহস্য (জিনোম সিকোয়েন্স) উন্মোচনকারী বাংলাদেশি বিজ্ঞানী দলের নেতৃত্ব দেন কে?",
+    "options": [
+      "ড. ফিরদৌসী কাদরী",
+      "ড. মাকসুদুল আলম",
+      "ড. আবেদ চৌধুরী",
+      "ড. জামাল নজরুল ইসলাম"
+    ],
+    "correctIndex": 1,
+    "explanation": "বিশিষ্ট জিনবিজ্ঞানী ড. মাকসুদুল আলমের নেতৃত্বে বাংলাদেশি বিজ্ঞানী দল ২০১০ সালে তোষা পাটের জিনোম সিকোয়েন্স উন্মোচন করেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0096",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ ক্রীড়া শিক্ষা প্রতিষ্ঠান (BKSP) কোথায় অবস্থিত?",
+    "options": [
+      "মিরপুর, ঢাকা",
+      "জিরানী বাজার, সাভার",
+      "রাজেন্দ্রপুর, গাজীপুর",
+      "ফরিদপুর সদর"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশ ক্রীড়া শিক্ষা প্রতিষ্ঠান (BKSP) ১৯৮৬ সালে ঢাকার সাভারের জিরানী বাজারে প্রতিষ্ঠিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0097",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের বৈদেশিক মুদ্রা আয়ের প্রধান খাত কোনটি?",
+    "options": [
+      "পাট ও পাটজাত দ্রব্য",
+      "তৈরি পোশাক (RMG)",
+      "চামড়া শিল্প",
+      "চা রপ্তানি"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশের মোট রপ্তানি আয়ের ৮০ শতাংশের বেশি আসে তৈরি পোশাক খাত থেকে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0098",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "উন্নত জাতের ‘ব্ল্যাক বেঙ্গল’ কীসের সাথে সম্পর্কিত?",
+    "options": [
+      "গরু",
+      "ছাগল",
+      "ভেড়া",
+      "ধান"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘ব্ল্যাক বেঙ্গল’ হলো বাংলাদেশের বিশ্বখ্যাত উন্নত জাতের ছাগল, যা চামড়া ও মাংসের জন্য প্রসিদ্ধ।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0099",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১৯৭১ সালের মুজিবনগর অস্থায়ী সরকারের অর্থমন্ত্রী কে ছিলেন?",
+    "options": [
+      "তাজউদ্দীন আহমদ",
+      "ক্যাপ্টেন এম মনসুর আলী",
+      "এ. এইচ. এম. কামরুজ্জামান",
+      "সৈয়দ নজরুল ইসলাম"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭১ সালের ১০ এপ্রিল গঠিত অস্থায়ী সরকারের অর্থ, শিল্প ও বাণিজ্য মন্ত্রী ছিলেন ক্যাপ্টেন এম মনসুর আলী এবং স্বরাষ্ট্রমন্ত্রী ছিলেন এ. এইচ. এম. কামরুজ্জামান।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0100",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সুন্দরবন কত সালে রামসার কনভেনশনের অধীনে জলাভূমি (Ramsar Site) হিসেবে স্বীকৃতি পায়?",
+    "options": [
+      "১৯৮৮ সালে",
+      "১৯৯২ সালে",
+      "১৯৯৭ সালে",
+      "২০০১ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "সুন্দরবন ১৯৯২ সালের ২১ মে রামসার সাইট হিসেবে এবং ১৯৯৭ সালে ইউনেস্কো বিশ্ব ঐতিহ্য হিসেবে স্বীকৃতি পায়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0101",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সেন্ট মার্টিন দ্বীপের অপর স্থানীয় নাম কী?",
+    "options": [
+      "ছেঁড়াদিয়া",
+      "নারিকেল জিঞ্জিরা",
+      "নিঝুম দ্বীপ",
+      "সোনাদিয়া"
+    ],
+    "correctIndex": 1,
+    "explanation": "কক্সবাজারের টেকনাফ উপকূলের প্রবাল দ্বীপ সেন্ট মার্টিনের স্থানীয় নাম ‘নারিকেল জিঞ্জিরা’।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0102",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2011)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঐতিহাসিক পলাশীর যুদ্ধ কত তারিখে সংঘটিত হয়েছিল?",
+    "options": [
+      "২৩ জুন ১৭৫৬",
+      "২৩ জুন ১৭৫৭",
+      "১৭ এপ্রিল ১৭৫৭",
+      "২৩ মে ১৭৫৭"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৭৫৭ সালের ২৩ জুন মুর্শিদাবাদের পলাশীর প্রান্তরে নবাব সিরাজ-উদ-দৌলার সাথে ব্রিটিশ ইস্ট ইন্ডিয়া কোম্পানির যুদ্ধ সংঘটিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2011)"
+  },
+  {
+    "id": "psc_nc_0103",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের জাতীয় বৃক্ষ কোনটি?",
+    "options": [
+      "বট গাছ",
+      "আম গাছ",
+      "কাঁঠাল গাছ",
+      "সেগুন গাছ"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১০ সালে মন্ত্রিসভার সিদ্ধান্তে ‘আম গাছ’-কে বাংলাদেশের জাতীয় বৃক্ষ হিসেবে ঘোষণা করা হয়।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0104",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পৃথিবীর সবচেয়ে বড় বেসরকারি উন্নয়ন সংস্থা (NGO) ব্র্যাক (BRAC)-এর সদর দপ্তর কোথায়?",
+    "options": [
+      "জেনেভা",
+      "ঢাকা",
+      "নয়াদিল্লি",
+      "লন্ডন"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭২ সালে স্যার ফজলে হাসান আবেদ প্রতিষ্ঠিত ব্র্যাক (BRAC) বিশ্বের বৃহত্তম এনজিও এবং এর সদর দপ্তর ঢাকায় অবস্থিত।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0105",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের সংবিধানের কত অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা এবং বাক্‌স্বাধীনতার নিশ্চয়তা দেওয়া হয়েছে?",
+    "options": [
+      "৩৭ অনুচ্ছেদ",
+      "৩৮ অনুচ্ছেদ",
+      "৩৯ অনুচ্ছেদ",
+      "৪১ অনুচ্ছেদ"
+    ],
+    "correctIndex": 2,
+    "explanation": "সংবিধানের ৩৯ নং অনুচ্ছেদে চিন্তা ও বিবেকের স্বাধীনতা এবং বাক্‌ ও ভাবপ্রকাশের স্বাধীনতার নিশ্চয়তা রয়েছে।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0106",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘BSTI’-এর পূর্ণরূপ কী?",
+    "options": [
+      "Bangladesh Science and Technology Institute",
+      "Bangladesh Standards and Testing Institution",
+      "Bureau of Standards and Testing Index",
+      "Bangladesh State Trade Institution"
+    ],
+    "correctIndex": 1,
+    "explanation": "BSTI = Bangladesh Standards and Testing Institution; এটি শিল্প মন্ত্রণালয়ের অধীন পণ্যের মান নিয়ন্ত্রণকারী সংস্থা।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0107",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ভোমরা স্থলবন্দর কোন জেলায় অবস্থিত?",
+    "options": [
+      "যশোর",
+      "সাতক্ষীরা",
+      "চুয়াডাঙ্গা",
+      "ঝিনাইদহ"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভোমরা স্থলবন্দর সাতক্ষীরা জেলায় (ভারতের ঘোজাডাঙ্গা সীমান্ত সংলগ্ন) অবস্থিত।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0108",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মুক্তিযুদ্ধের ভাস্কর্য ‘সাবাশ বাংলাদেশ’ কোথায় অবস্থিত?",
+    "options": [
+      "ঢাকা বিশ্ববিদ্যালয়",
+      "রাজশাহী বিশ্ববিদ্যালয়",
+      "চট্টগ্রাম বিশ্ববিদ্যালয়",
+      "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "নিতুন কুণ্ডু নির্মিত ‘সাবাশ বাংলাদেশ’ ভাস্কর্যটি রাজশাহী বিশ্ববিদ্যালয় ক্যাম্পাসে অবস্থিত।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0109",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ সরকারি কর্ম কমিশন (PSC) সংবিধানের কত অনুচ্ছেদ অনুযায়ী গঠিত?",
+    "options": [
+      "১১৮ অনুচ্ছেদ",
+      "১২৭ অনুচ্ছেদ",
+      "১৩৭ অনুচ্ছেদ",
+      "১৪১ অনুচ্ছেদ"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলাদেশের সংবিধানের ১৩৭ নং অনুচ্ছেদ অনুযায়ী সরকারি কর্ম কমিশন (PSC) প্রতিষ্ঠিত হয়।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0110",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মুজিবনগর স্মৃতিসৌধের স্থপতি কে?",
+    "options": [
+      "সৈয়দ মাইনুল হোসেন",
+      "তানভীর কবির",
+      "শামীম শিকদার",
+      "হামিদুর রহমান"
+    ],
+    "correctIndex": 1,
+    "explanation": "মেহেরপুরের মুজিবনগরে অবস্থিত মুজিবনগর স্মৃতিসৌধের স্থপতি তানভীর কবির (২৩টি স্মৃতিস্তম্ভ মুক্তিযুদ্ধের ২৩ বছরের প্রতীক)।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0111",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জাতীয় নাট্যশালা ঢাকার কোথায় অবস্থিত?",
+    "options": [
+      "শাহবাগ",
+      "সেগুনবাগিচা",
+      "গুলিস্তান",
+      "রমনা"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশ শিল্পকলা একাডেমির জাতীয় নাট্যশালা ঢাকার সেগুনবাগিচায় অবস্থিত।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0112",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের সংবিধান দিবস পালিত হয় কবে?",
+    "options": [
+      "১৬ ডিসেম্বর",
+      "২৬ মার্চ",
+      "৪ নভেম্বর",
+      "১০ এপ্রিল"
+    ],
+    "correctIndex": 2,
+    "explanation": "১৯৭২ সালের ৪ নভেম্বর গণপরিষদে বাংলাদেশের সংবিধান গৃহীত হয় বলে প্রতি বছর ৪ নভেম্বর সংবিধান দিবস পালিত হয়।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0113",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "বঙ্গবন্ধুর ঐতিহাসিক ৭ই মার্চের ভাষণ সংবিধানের কততম তফসিলে অন্তর্ভুক্ত করা হয়েছে?",
+    "options": [
+      "চতুর্থ তফসিল",
+      "পঞ্চম তফসিল",
+      "ষষ্ঠ তফসিল",
+      "সপ্তম তফসিল"
+    ],
+    "correctIndex": 1,
+    "explanation": "পঞ্চদশ সংশোধনীর মাধ্যমে ৭ই মার্চের ভাষণকে পঞ্চম তফসিলে অন্তর্ভুক্ত করা হয়।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0114",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্বাধীন বাংলাদেশে এ পর্যন্ত কতবার আদমশুমারি/জনশুমারি অনুষ্ঠিত হয়েছে?",
+    "options": [
+      "৪ বার",
+      "৫ বার",
+      "৬ বার",
+      "৭ বার"
+    ],
+    "correctIndex": 2,
+    "explanation": "স্বাধীন বাংলাদেশে মোট ৬ বার জনশুমারি হয়েছে (১৯৭৪, ১৯৮১, ১৯৯১, ২০০১, ২০১১ এবং ২০২২)।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0115",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের প্রথম Marine Protected Area (MPA) ঘোষণা করা হয়েছে কোন অঞ্চলকে?",
+    "options": [
+      "নিঝুম দ্বীপ",
+      "সেন্ট মার্টিন দ্বীপ",
+      "কুতুবদিয়া",
+      "হিরণ পয়েন্ট"
+    ],
+    "correctIndex": 1,
+    "explanation": "পরিবেশ ও সামুদ্রিক জীববৈচিত্র্য সংরক্ষণের লক্ষ্যে সেন্ট মার্টিন দ্বীপ ও এর সংলগ্ন জলসীমাকে দেশের প্রথম পূর্ণাঙ্গ Marine Protected Area হিসেবে ঘোষণা করা হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0116",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্র কোন নদীর তীরে অবস্থিত?",
+    "options": [
+      "যমুনা",
+      "পদ্মা",
+      "মেঘনা",
+      "আত্রাই"
+    ],
+    "correctIndex": 1,
+    "explanation": "পাবনা জেলার ঈশ্বরদী উপজেলার রূপপুরে পদ্মা নদীর তীরে বাংলাদেশের প্রথম পারমাণবিক বিদ্যুৎকেন্দ্র নির্মিত হয়েছে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0117",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ নির্বাচন কমিশন সংবিধানের কত অনুচ্ছেদ অনুযায়ী গঠিত?",
+    "options": [
+      "১১০ অনুচ্ছেদ",
+      "১১৮ অনুচ্ছেদ",
+      "১২৬ অনুচ্ছেদ",
+      "১৩৭ অনুচ্ছেদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংবিধানের ১১৮ অনুচ্ছেদ অনুযায়ী প্রধান নির্বাচন কমিশনার ও অনধিক চারজন নির্বাচন কমিশনার নিয়ে বাংলাদেশ নির্বাচন কমিশন গঠিত হয়।",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0118",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্বাধীন বাংলাদেশের প্রথম প্রধান নির্বাচন কমিশনার (CEC) কে ছিলেন?",
+    "options": [
+      "বিচারপতি আবদুর রউফ",
+      "বিচারপতি এ কে এম নূরুল ইসলাম",
+      "বিচারপতি মো. ইদ্রিস",
+      "এম এ সাঈদ"
+    ],
+    "correctIndex": 2,
+    "explanation": "১৯৭২ সালের ৭ জুলাই নিয়োগপ্রাপ্ত বিচারপতি মো. ইদ্রিস ছিলেন বাংলাদেশের প্রথম প্রধান নির্বাচন কমিশনার।",
+    "source": "PSC Election Commission Secretariat Exam"
+  },
+  {
+    "id": "psc_nc_0119",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বীরশ্রেষ্ঠ মোস্তফা কামালের জন্মস্থান কোন জেলায়?",
+    "options": [
+      "ব্রাহ্মণবাড়িয়া",
+      "ভোলা",
+      "কুমিল্লা",
+      "বরিশাল"
+    ],
+    "correctIndex": 1,
+    "explanation": "সিপাহী মোস্তফা কামাল ভোলা জেলার দৌলতখান উপজেলার হাজীপুর গ্রামে জন্মগ্রহণ করেন এবং ব্রাহ্মণবাড়িয়ার আখাউড়ার দরুইনে শহীদ হন।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0120",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মুসলিম সাহিত্য সমাজের মুখপত্র ‘শিখা’ পত্রিকা কোন সালে প্রথম প্রকাশিত হয়?",
+    "options": [
+      "১৯২৫ সালে",
+      "১৯২৭ সালে",
+      "১৯৩০ সালে",
+      "১৯৩২ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯২৬ সালে ঢাকায় গঠিত মুসলিম সাহিত্য সমাজের বার্ষিক মুখপত্র ‘শিখা’ প্রথম প্রকাশিত হয় ১৯২৭ সালে।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0121",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "মাদকদ্রব্য নিয়ন্ত্রণ অধিদপ্তর কোন মন্ত্রণালয়ের অধীনস্থ প্রতিষ্ঠান?",
+    "options": [
+      "স্বাস্থ্য ও পরিবার কল্যাণ মন্ত্রণালয়",
+      "স্বরাষ্ট্র মন্ত্রণালয়",
+      "সমাজকল্যাণ মন্ত্রণালয়",
+      "আইন মন্ত্রণালয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৯০ সালে প্রতিষ্ঠিত মাদকদ্রব্য নিয়ন্ত্রণ অধিদপ্তর গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের স্বরাষ্ট্র মন্ত্রণালয়ের সুরক্ষা সেবা বিভাগের অধীন।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0122",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশে প্রচলিত ১ টাকা ও ২ টাকার নোট ইস্যু করে—",
+    "options": [
+      "বাংলাদেশ ব্যাংক",
+      "অর্থ মন্ত্রণালয় (সরকারি নোট)",
+      "সোনালী ব্যাংক",
+      "ট্রেজারি বোর্ড"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশে ১ টাকা ও ২ টাকার নোট সরকারি নোট (অর্থ সচিবের স্বাক্ষরযুক্ত), যা অর্থ মন্ত্রণালয় ইস্যু করে; ৫ টাকা থেকে ১০০০ টাকা পর্যন্ত ব্যাংক নোট।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0123",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বঙ্গবন্ধু স্যাটেলাইট-১ (বর্তমান বাংলাদেশ স্যাটেলাইট-১) যুক্তরাষ্ট্রের কোন উৎক্ষেপণ কেন্দ্র থেকে মহাকাশে পাঠানো হয়?",
+    "options": [
+      "ভ্যান্ডেনবার্গ এয়ার ফোর্স বেস",
+      "কেপ ক্যানাভেরাল (কেনেডি স্পেস সেন্টার)",
+      "হোয়াইট স্যান্ডস",
+      "প্যাসিফিক স্পেসপোর্ট"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১৮ সালের ১১ মে (বাংলাদেশ সময় ১২ মে) যুক্তরাষ্ট্রের ফ্লোরিডার কেপ ক্যানাভেরাল (কেনেডি স্পেস সেন্টার) থেকে স্যাটেলাইটটি উৎক্ষেপণ করা হয়।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0124",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্বের সবচেয়ে উঁচু ভাস্কর্য ‘Statue of Unity’ কোন দেশে অবস্থিত?",
+    "options": [
+      "চীন",
+      "যুক্তরাষ্ট্র",
+      "ভারত",
+      "জাপান"
+    ],
+    "correctIndex": 2,
+    "explanation": "সর্দার বল্লভভাই প্যাটেলের ১৮২ মিটার উঁচু ‘Statue of Unity’ ভারতের গুজরাটে নর্মদা নদীর তীরে অবস্থিত।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0125",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ভারতের উত্তর-পূর্বাঞ্চলীয় ‘Seven Sisters’ বলতে কয়টি অঙ্গরাজ্যকে বোঝায়?",
+    "options": [
+      "৫টি",
+      "৬টি",
+      "৭টি",
+      "৮টি"
+    ],
+    "correctIndex": 2,
+    "explanation": "আসাম, অরুণাচল, মণিপুর, মেঘালয়, মিজোরাম, নাগাল্যান্ড ও ত্রিপুরা—এই ৭টি রাজ্যকে সেভেন সিস্টার্স বলে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0126",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১৯১৭ সালের ঐতিহাসিক ‘অক্টোবর বিপ্লব’ কোথায় সংঘটিত হয়েছিল?",
+    "options": [
+      "ফ্রান্সে",
+      "রাশিয়ায়",
+      "চীনে",
+      "জার্মানিতে"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভ্লাদিমির লেনিনের নেতৃত্বে ১৯১৭ সালে রাশিয়ায় অক্টোবর (বলশেভিক) বিপ্লব সংঘটিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0127",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "হাইতির মুদ্রার নাম কী?",
+    "options": [
+      "পেসো",
+      "গুর্দে (Gourde)",
+      "লিরা",
+      "ফ্রাঁ"
+    ],
+    "correctIndex": 1,
+    "explanation": "ক্যারিবীয় দ্বীপরাষ্ট্র হাইতির দাপ্তরিক মুদ্রা ‘গুর্দে’ (Haitian Gourde)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0128",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ম্যাকমহন লাইন’ কোন দুটি দেশের সীমানা নির্ধারণ করে?",
+    "options": [
+      "ভারত ও পাকিস্তান",
+      "ভারত ও চীন",
+      "চীন ও রাশিয়া",
+      "পাকিস্তান ও আফগানিস্তান"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯১৪ সালে স্যার হেনরি ম্যাকমহন ভারত ও চীনের (তিব্বত অঞ্চল) মধ্যবর্তী সীমান্তরেখা ‘ম্যাকমহন লাইন’ অঙ্কন করেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0129",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নেপোলিয়ন বোনাপার্টকে নির্বাসিত করা সেন্ট হেলেনা দ্বীপ কোন মহাসাগরে অবস্থিত?",
+    "options": [
+      "প্রশান্ত মহাসাগর",
+      "আটলান্টিক মহাসাগর",
+      "ভারত মহাসাগর",
+      "আর্কটিক মহাসাগর"
+    ],
+    "correctIndex": 1,
+    "explanation": "দক্ষিণ আটলান্টিক মহাসাগরে অবস্থিত ব্রিটিশ দ্বীপ সেন্ট হেলেনায় নেপোলিয়ন ১৮১৫–১৮২১ পর্যন্ত নির্বাসিত ছিলেন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0130",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "আয়তনে বিশ্বের ক্ষুদ্রতম স্বাধীন দেশ কোনটি?",
+    "options": [
+      "মোনাকো",
+      "ভ্যাটিকান সিটি",
+      "নাউরু",
+      "সান মারিনো"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভ্যাটিকান সিটি বিশ্বের ক্ষুদ্রতম স্বাধীন রাষ্ট্র (আয়তন প্রায় ০.৪৯ বর্গকিলোমিটার)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0131",
+    "subjectId": "international",
+    "bcsBatch": "PSC Govt Sec Teacher (2011)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সার্ক (SAARC)-এর স্থায়ী সচিবালয় কোন দেশে অবস্থিত?",
+    "options": [
+      "বাংলাদেশ",
+      "ভারত",
+      "নেপাল",
+      "শ্রীলঙ্কা"
+    ],
+    "correctIndex": 2,
+    "explanation": "১৯৮৭ সালের ১৬ জানুয়ারি নেপালের রাজধানী কাঠমান্ডুতে সার্ক সচিবালয় প্রতিষ্ঠিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2011)"
+  },
+  {
+    "id": "psc_nc_0132",
+    "subjectId": "international",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘দ্য কনসার্ট ফর বাংলাদেশ’ ১৯৭১ সালে যুক্তরাষ্ট্রের কোন শহরে অনুষ্ঠিত হয়েছিল?",
+    "options": [
+      "ওয়াশিংটন ডি.সি.",
+      "নিউইয়র্ক",
+      "শিকাগো",
+      "লস অ্যাঞ্জেলেস"
+    ],
+    "correctIndex": 1,
+    "explanation": "১ আগস্ট ১৯৭১ সালে নিউইয়র্কের ম্যাডিসন স্কয়ার গার্ডেনে পণ্ডিত রবিশঙ্কর ও জর্জ হ্যারিসন ‘দ্য কনসার্ট ফর বাংলাদেশ’ আয়োজন করেন।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0133",
+    "subjectId": "international",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "শিল্প বিপ্লব সর্বপ্রথম কোন দেশে শুরু হয়েছিল?",
+    "options": [
+      "ফ্রান্স",
+      "ইংল্যান্ড (যুক্তরাজ্য)",
+      "জার্মানি",
+      "যুক্তরাষ্ট্র"
+    ],
+    "correctIndex": 1,
+    "explanation": "অষ্টাদশ শতকের দ্বিতীয়ার্ধে (১৭৬০-এর দশকে) সর্বপ্রথম ইংল্যান্ডে শিল্প বিপ্লব শুরু হয়।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0134",
+    "subjectId": "international",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "চীনা পরিব্রাজক ফা-হিয়েন কোন সম্রাটের আমলে ভারতবর্ষে আগমন করেন?",
+    "options": [
+      "সম্রাট অশোক",
+      "দ্বিতীয় চন্দ্রগুপ্ত",
+      "সমুদ্রগুপ্ত",
+      "হর্ষবর্ধন"
+    ],
+    "correctIndex": 1,
+    "explanation": "গুপ্ত সম্রাট দ্বিতীয় চন্দ্রগুপ্তের (বিক্রমাদিত্য) শাসনামলে চৈনিক পরিব্রাজক ফা-হিয়েন ভারতবর্ষ ভ্রমণ করেন।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0135",
+    "subjectId": "international",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিরাপত্তা ও প্রতিরক্ষা জোট ‘AUKUS’ কোন তিনটি দেশের মধ্যে গঠিত হয়েছে?",
+    "options": [
+      "অস্ট্রিয়া, যুক্তরাজ্য ও যুক্তরাষ্ট্র",
+      "অস্ট্রেলিয়া, যুক্তরাজ্য ও যুক্তরাষ্ট্র",
+      "আর্জেন্টিনা, ইউক্রেন ও যুক্তরাষ্ট্র",
+      "অস্ট্রেলিয়া, ইউরোপীয় ইউনিয়ন ও যুক্তরাজ্য"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০২১ সালের সেপ্টেম্বরে অস্ট্রেলিয়া (A), যুক্তরাজ্য (UK) ও যুক্তরাষ্ট্র (US) মিলে ইন্দো-প্যাসিফিক প্রতিরক্ষা জোট AUKUS গঠন করে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0136",
+    "subjectId": "international",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ইতিহাসে একমাত্র প্রতিষ্ঠান হিসেবে তিনবার শান্তিতে নোবেল পুরস্কার লাভ করেছে কোন সংস্থা?",
+    "options": [
+      "জাতিসংঘ (UN)",
+      "আন্তর্জাতিক রেডক্রস কমিটি (ICRC)",
+      "ইউনিসেফ (UNICEF)",
+      "অ্যামনেস্টি ইন্টারন্যাশনাল"
+    ],
+    "correctIndex": 1,
+    "explanation": "আন্তর্জাতিক রেডক্রস কমিটি (ICRC) ১৯১৭, ১৯৪৪ এবং ১৯৬৩ সালে মোট তিনবার শান্তিতে নোবেল পুরস্কার লাভ করে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0137",
+    "subjectId": "international",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘চতুর্থ শিল্প বিপ্লব’ (Fourth Industrial Revolution) ধারণার প্রবক্তা কে?",
+    "options": [
+      "বিল গেটস",
+      "ক্লাউস শোয়াব",
+      "জেফ বেজোস",
+      "আডাম স্মিথ"
+    ],
+    "correctIndex": 1,
+    "explanation": "ওয়ার্ল্ড ইকোনমিক ফোরামের (WEF) প্রতিষ্ঠাতা ক্লাউস শোয়াব ২০১৬ সালে ‘চতুর্থ শিল্প বিপ্লব’ ধারণাটি জনপ্রিয় করেন।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0138",
+    "subjectId": "international",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘আরব বসন্ত’ (Arab Spring)-এর সূচনা হয়েছিল কোন দেশ থেকে?",
+    "options": [
+      "মিশর",
+      "তিউনিসিয়া",
+      "লিবিয়া",
+      "সিরিয়া"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১০ সালের ডিসেম্বরে তিউনিসিয়া থেকে গণআন্দোলন ‘আরব বসন্ত’-এর সূচনা হয়।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0139",
+    "subjectId": "international",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘India Wins Freedom’ গ্রন্থটির লেখক কে?",
+    "options": [
+      "জওহরলাল নেহরু",
+      "মাওলানা আবুল কালাম আজাদ",
+      "মহাত্মা গান্ধী",
+      "সুভাষচন্দ্র বসু"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভারতের স্বাধীনতার ইতিহাসভিত্তিক বিখ্যাত আত্মজীবনীমূলক গ্রন্থ ‘India Wins Freedom’-এর রচয়িতা মাওলানা আবুল কালাম আজাদ।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0140",
+    "subjectId": "international",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোন দেশটির কোনো নিজস্ব সমুদ্রবন্দর নেই (স্থলবেষ্টিত দেশ)?",
+    "options": [
+      "মিয়ানমার",
+      "আফগানিস্তান",
+      "থাইল্যান্ড",
+      "ইয়েমেন"
+    ],
+    "correctIndex": 1,
+    "explanation": "আফগানিস্তান একটি স্থলবেষ্টিত (Landlocked) রাষ্ট্র; এর কোনো সমুদ্রসীমা বা সমুদ্রবন্দর নেই।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0141",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "ইউরোপের দীর্ঘতম নদী ভলগা কোন সাগরে পতিত হয়েছে?",
+    "options": [
+      "কৃষ্ণ সাগর",
+      "কাস্পিয়ান সাগর",
+      "বাল্টিক সাগর",
+      "ভূমধ্যসাগর"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভলগা নদী রাশিয়ার ভেতর দিয়ে প্রবাহিত হয়ে বিশ্বের বৃহত্তম হ্রদ/অভ্যন্তরীণ সাগর ‘কাস্পিয়ান সাগরে’ পতিত হয়েছে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0142",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "এশিয়া ও উত্তর আমেরিকা মহাদেশকে পৃথক করেছে কোন প্রণালী?",
+    "options": [
+      "জিব্রাল্টার প্রণালী",
+      "বেরিং প্রণালী",
+      "মালাক্কা প্রণালী",
+      "বসফরাস প্রণালী"
+    ],
+    "correctIndex": 1,
+    "explanation": "বেরিং প্রণালী রাশিয়া (এশিয়া) ও আলাস্কা (উত্তর আমেরিকা)-কে পৃথক করেছে এবং বেরিং সাগর ও চুকচি সাগরকে সংযুক্ত করেছে।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0143",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ ও মিয়ানমারকে বিভক্তকারী নদী কোনটি?",
+    "options": [
+      "কর্ণফুলী",
+      "নাফ নদী",
+      "সাঙ্গু",
+      "মাতামুহুরী"
+    ],
+    "correctIndex": 1,
+    "explanation": "কক্সবাজারের টেকনাফ সীমান্তে প্রবাহিত নাফ নদী বাংলাদেশ ও মিয়ানমারের আন্তর্জাতিক সীমানা নির্দেশ করে।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0144",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ আবহাওয়া অধিদপ্তর কোন মন্ত্রণালয়ের অধীনে পরিচালিত হয়?",
+    "options": [
+      "দুর্যোগ ব্যবস্থাপনা ও ত্রাণ মন্ত্রণালয়",
+      "প্রতিরক্ষা মন্ত্রণালয়",
+      "পরিবেশ মন্ত্রণালয়",
+      "পানিসম্পদ মন্ত্রণালয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশ আবহাওয়া অধিদপ্তর (BMD) এবং মহাকাশ গবেষণা প্রতিষ্ঠান SPARRSO উভয়ই প্রতিরক্ষা মন্ত্রণালয়ের অধীন।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0145",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সমুদ্রবন্দরের জন্য বাংলাদেশে প্রচলিত সর্বোচ্চ আবহাওয়া সতর্কসংকেত নম্বর কত?",
+    "options": [
+      "৪ নম্বর",
+      "৯ নম্বর",
+      "১০ নম্বর",
+      "১১ নম্বর"
+    ],
+    "correctIndex": 3,
+    "explanation": "বাংলাদেশে সমুদ্রবন্দরের জন্য ১ থেকে ১১ পর্যন্ত মোট ১১টি এবং নদীবন্দরের জন্য ১ থেকে ৪ পর্যন্ত মোট ৪টি আবহাওয়া সতর্কসংকেত রয়েছে।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0146",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুর্যোগ ঝুঁকি হ্রাস-সংক্রান্ত ‘সেন্দাই ফ্রেমওয়ার্ক’ (Sendai Framework) কোন সময়কালের জন্য প্রণীত?",
+    "options": [
+      "২০১০–২০২০",
+      "২০১৫–২০৩০",
+      "২০২০–২০৩৫",
+      "২০২১–২০৪১"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১৫ সালে জাপানের সেন্দাই শহরে গৃহীত ‘Sendai Framework for Disaster Risk Reduction’ ২০১৫–২০৩০ সময়কালের জন্য প্রযোজ্য।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0147",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের বরেন্দ্রভূমি ও মধুপুর গড় কোন ভূতাত্ত্বিক যুগের সোপান?",
+    "options": [
+      "টারশিয়ারি যুগ",
+      "প্লাইস্টোসিন যুগ",
+      "হলোসিন যুগ",
+      "জুরাসিক যুগ"
+    ],
+    "correctIndex": 1,
+    "explanation": "বরেন্দ্রভূমি, মধুপুর ও ভাওয়ালের গড় এবং লালমাই পাহাড় প্লাইস্টোসিন যুগের সোপানভূমি।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0148",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "জার্মানির বিখ্যাত ‘ব্ল্যাক ফরেস্ট’ (Black Forest) প্রকৃতপক্ষে কী ধরনের ভূমিরূপ?",
+    "options": [
+      "মরুভূমি",
+      "স্তূপ পর্বত",
+      "আগ্নেয়গিরি",
+      "উপদ্বীপ"
+    ],
+    "correctIndex": 1,
+    "explanation": "দক্ষিণ-পশ্চিম জার্মানির ‘ব্ল্যাক ফরেস্ট’ একটি বনভূমি-আচ্ছাদিত স্তূপ পর্বত (Block Mountain)।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0149",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্ব সুনামি সচেতনতা দিবস (World Tsunami Awareness Day) পালিত হয় কবে?",
+    "options": [
+      "১৩ অক্টোবর",
+      "৫ নভেম্বর",
+      "২২ মার্চ",
+      "৫ জুন"
+    ],
+    "correctIndex": 1,
+    "explanation": "জাতিসংঘ ২০১৫ সাল থেকে প্রতি বছর ৫ নভেম্বর বিশ্ব সুনামি সচেতনতা দিবস পালন করে আসছে।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0150",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "মন্ট্রিল প্রোটোকল (Montreal Protocol) কোন পরিবেশগত সমস্যা মোকাবিলায় স্বাক্ষরিত হয়েছিল?",
+    "options": [
+      "জলবায়ু উষ্ণায়ন",
+      "ওজোন স্তর ক্ষয়",
+      "মরুকরণ রোধ",
+      "সমুদ্র দূষণ"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৮৭ সালে স্বাক্ষরিত মন্ট্রিল প্রোটোকলের মূল লক্ষ্য ওজোন স্তর ক্ষয়কারী পদার্থ (যেমন CFC) নিষিদ্ধ করা।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0151",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "অ্যাসিড বৃষ্টির (Acid Rain) জন্য প্রধানত দায়ী কোন গ্যাসগুলো?",
+    "options": [
+      "CO ও CH4",
+      "SO2 ও NOx",
+      "O3 ও CFC",
+      "H2 ও He"
+    ],
+    "correctIndex": 1,
+    "explanation": "বায়ুমণ্ডলে সালফার ডাই-অক্সাইড (SO2) ও নাইট্রোজেন অক্সাইড (NOx) জলীয় বাষ্পের সাথে বিক্রিয়া করে অ্যাসিড বৃষ্টি সৃষ্টি করে।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0152",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "পৃথিবীর গভীরতম সমুদ্র খাত ‘মারিয়ানা ট্রেঞ্চ’ কোন মহাসাগরে অবস্থিত?",
+    "options": [
+      "আটলান্টিক মহাসাগর",
+      "প্রশান্ত মহাসাগর",
+      "ভারত মহাসাগর",
+      "দক্ষিণ মহাসাগর"
+    ],
+    "correctIndex": 1,
+    "explanation": "পশ্চিম প্রশান্ত মহাসাগরে অবস্থিত মারিয়ানা ট্রেঞ্চের গভীরতম বিন্দু ‘চ্যালেঞ্জার ডিপ’ (~১০,৯৮৪ মিটার)।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0153",
+    "subjectId": "science",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বায়োগ্যাসের প্রধান উপাদান কোনটি?",
+    "options": [
+      "ইথেন",
+      "মিথেন",
+      "বিউটেন",
+      "নাইট্রোজেন"
+    ],
+    "correctIndex": 1,
+    "explanation": "বায়োগ্যাসের প্রায় ৫০–৭৫% হলো মিথেন (CH4) গ্যাস, যা প্রধান দাহ্য উপাদান।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0154",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন ভিটামিনের অভাবে শরীরে রক্ত জমাট বাঁধতে দেরি হয় বা অতিরিক্ত রক্তক্ষরণ ঘটে?",
+    "options": [
+      "ভিটামিন এ",
+      "ভিটামিন সি",
+      "ভিটামিন ডি",
+      "ভিটামিন কে"
+    ],
+    "correctIndex": 3,
+    "explanation": "যকৃতে প্রোথ্রম্বিন ও অন্যান্য ক্লটিং ফ্যাক্টর তৈরিতে ভিটামিন কে অপরিহার্য; এর অভাবে রক্ত জমাট বাঁধে না।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0155",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘Paediatric’ চিকিৎসাশাস্ত্রের কোন শাখার সাথে সম্পর্কিত?",
+    "options": [
+      "হৃদরোগ",
+      "শিশু চিকিৎসা",
+      "স্নায়ুরোগ",
+      "চক্ষুরোগ"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pediatrics / Paediatrics হলো শিশুদের স্বাস্থ্য ও রোগব্যাধি সংক্রান্ত চিকিৎসাশাস্ত্র।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0156",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানবদেহের লোহিত রক্তকণিকার (RBC) গড় আয়ুষ্কাল কত দিন?",
+    "options": [
+      "৩০ দিন",
+      "৬০ দিন",
+      "১২০ দিন",
+      "১৮০ দিন"
+    ],
+    "correctIndex": 2,
+    "explanation": "প্রাপ্তবয়স্ক মানবদেহে লোহিত রক্তকণিকার গড় আয়ুষ্কাল প্রায় ১২০ দিন (৪ মাস)।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0157",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানুষের করোটি স্নায়ু (Cranial Nerves) কয় জোড়া?",
+    "options": [
+      "১০ জোড়া",
+      "১২ জোড়া",
+      "২৪ জোড়া",
+      "৩১ জোড়া"
+    ],
+    "correctIndex": 1,
+    "explanation": "মানবদেহে ১২ জোড়া করোটি স্নায়ু এবং ৩১ জোড়া সুষুম্না স্নায়ু (Spinal nerves) রয়েছে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0158",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "যক্ষ্মা (Tuberculosis) রোগের জীবাণু আবিষ্কার করেন কে?",
+    "options": [
+      "লুই পাস্তুর",
+      "রবার্ট কখ",
+      "আলেকজান্ডার ফ্লেমিং",
+      "এডওয়ার্ড জেনার"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮৮২ সালে জার্মান বিজ্ঞানী রবার্ট কখ যক্ষ্মার জীবাণু (Mycobacterium tuberculosis) আবিষ্কার করেন।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0159",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "জন্ডিস রোগে মানবদেহের কোন অঙ্গটি প্রধানত আক্রান্ত হয়?",
+    "options": [
+      "বৃক্ক",
+      "যকৃৎ (লিভার)",
+      "ফুসফুস",
+      "প্লীহা"
+    ],
+    "correctIndex": 1,
+    "explanation": "রক্তে বিলিরুবিনের মাত্রা বেড়ে গেলে জন্ডিস হয় এবং এতে প্রধানত যকৃৎ আক্রান্ত হয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0160",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানবদেহের রক্তের স্বাভাবিক pH মাত্রা কত?",
+    "options": [
+      "6.80 – 7.00",
+      "7.35 – 7.45",
+      "7.60 – 7.80",
+      "8.00 – 8.20"
+    ],
+    "correctIndex": 1,
+    "explanation": "মানুষের রক্ত সামান্য ক্ষারীয়; এর স্বাভাবিক pH মাত্রা ৭.৩৫ থেকে ৭.৪৫।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0161",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন রক্তের গ্রুপকে সর্বজনীন দাতা (Universal Donor) হিসেবে বিবেচনা করা হয়?",
+    "options": [
+      "O পজিটিভ",
+      "O নেগেটিভ",
+      "AB পজিটিভ",
+      "AB নেগেটিভ"
+    ],
+    "correctIndex": 1,
+    "explanation": "O-negative রক্তের লোহিত কণিকায় A, B বা Rh অ্যান্টিজেন থাকে না বলে জরুরি অবস্থায় এটি সর্বজনীন দাতা (আর AB+ সর্বজনীন গ্রহীতা)।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0162",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "হৃৎপিণ্ডের প্রাকৃতিক পেসমেকার (Natural Pacemaker) কোনটি?",
+    "options": [
+      "AV Node",
+      "SA Node (সাইনো-অ্যাট্রিয়াল নোড)",
+      "Purkinje Fibers",
+      "Bundle of His"
+    ],
+    "correctIndex": 1,
+    "explanation": "ডান অলিন্দের প্রাচীরে অবস্থিত SA Node হৃৎস্পন্দনের বৈদ্যুতিক সংকেত সূচনা করে, তাই একে প্রাকৃতিক পেসমেকার বলে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0163",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানবদেহের স্বাভাবিক তাপমাত্রা ফারেনহাইট স্কেলে কত?",
+    "options": [
+      "৯৬.৪° ফা.",
+      "৯৮.৬° ফা.",
+      "১০০.৪° ফা.",
+      "১০১.২° ফা."
+    ],
+    "correctIndex": 1,
+    "explanation": "সুস্থ মানুষের স্বাভাবিক দেহ-তাপমাত্রা প্রায় ৯৮.৬° ফারেনহাইট (৩৭° সেলসিয়াস)।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0164",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিসিজি (BCG) টিকা শিশুকে কখন দেওয়া হয়?",
+    "options": [
+      "৯ মাস বয়সে",
+      "জন্মের পরপরই",
+      "২ বছর বয়সে",
+      "৫ বছর বয়সে"
+    ],
+    "correctIndex": 1,
+    "explanation": "যক্ষ্মা প্রতিরোধী BCG টিকা শিশুর জন্মের পরপরই যত দ্রুত সম্ভব দেওয়া হয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0165",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "হাইপারক্যালেমিয়া (Hyperkalemia) রোগীর ইসিজি (ECG)-তে কোন পরিবর্তনটি সুস্পষ্টভাবে দেখা যায়?",
+    "options": [
+      "ST ডিপ্রেশন",
+      "লম্বা ও সূচালো T তরঙ্গ (Tall peaked T waves)",
+      "U তরঙ্গের উপস্থিতি",
+      "সংক্ষিপ্ত PR ব্যবধান"
+    ],
+    "correctIndex": 1,
+    "explanation": "রক্তে পটাশিয়ামের মাত্রা বেশি হলে (Hyperkalemia) ইসিজি-তে Tall, peaked T waves দেখা দেয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0166",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "ওআরএস (ORS) বা খাবার স্যালাইনে সোডিয়াম শোষণ ত্বরান্বিত করার জন্য কোন উপাদানটি অপরিহার্য?",
+    "options": [
+      "ক্যালসিয়াম",
+      "গ্লুকোজ",
+      "প্রোটিন",
+      "ভিটামিন সি"
+    ],
+    "correctIndex": 1,
+    "explanation": "অন্ত্রে সোডিয়াম-গ্লুকোজ কো-ট্রান্সপোর্ট প্রক্রিয়ায় পানি ও লবণ শোষণের জন্য গ্লুকোজ অপরিহার্য।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0167",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "অপিওয়েড (Opioid) ওভারডোজের প্রতিষেধক (Antidote) হিসেবে কোন ওষুধ ব্যবহৃত হয়?",
+    "options": [
+      "Protamine sulfate",
+      "Naloxone",
+      "Atropine",
+      "Flumazenil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Naloxone একটি অপিয়েড অ্যান্টাগনিস্ট, যা মরফিন বা হেরোইনের মতো অপিয়েডের বিষক্রিয়া কাটাতে ব্যবহৃত হয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0168",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সাবান তৈরির প্রক্রিয়ায় প্রধান উপজাত (By-product) হিসেবে কী পাওয়া যায়?",
+    "options": [
+      "মিথানল",
+      "গ্লিসারিন",
+      "অ্যাসিটোন",
+      "ফেনল"
+    ],
+    "correctIndex": 1,
+    "explanation": "স্যাপোনিফিকেশন বিক্রিয়ায় চর্বি ও ক্ষার থেকে সাবানের পাশাপাশি উপজাত হিসেবে গ্লিসারিন উৎপন্ন হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0169",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "চশমা ও ক্যামেরার লেন্স তৈরিতে সাধারণত কোন ধরনের কাচ ব্যবহৃত হয়?",
+    "options": [
+      "পাইরেক্স কাচ",
+      "ফ্লিন্ট কাচ",
+      "ওয়াটার গ্লাস",
+      "কোয়ার্টজ গ্লাস"
+    ],
+    "correctIndex": 1,
+    "explanation": "ফ্লিন্ট কাচের প্রতিসরাঙ্ক বেশি হওয়ায় এটি চশমা, প্রিজম ও অপটিক্যাল যন্ত্রের লেন্স তৈরিতে ব্যবহৃত হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0170",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১ হর্সপাওয়ার (Horsepower) সমান কত ওয়াট?",
+    "options": [
+      "৫৫০ ওয়াট",
+      "৭৪৬ ওয়াট",
+      "৭৮৬ ওয়াট",
+      "১০০০ ওয়াট"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্রিটিশ এককে ১ মেকানিক্যাল হর্সপাওয়ার = ৭৪৬ ওয়াট (বা ৫৫০ ফুট-পাউন্ড/সেকেন্ড)।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0171",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বৈদ্যুতিক ফিউজ তারের রেটিং কোন এককে প্রকাশ করা হয়?",
+    "options": [
+      "ভোল্ট",
+      "ওহম",
+      "অ্যাম্পিয়ার",
+      "ওয়াট"
+    ],
+    "correctIndex": 2,
+    "explanation": "ফিউজ তার সর্বোচ্চ কত তড়িৎপ্রবাহ নিরাপদে বহন করতে পারে তা অ্যাম্পিয়ার (Ampere) এককে নির্ধারিত হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0172",
+    "subjectId": "science",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "ফলের রস, জ্যাম ও জেলি দীর্ঘদিন সংরক্ষণে কোন রাসায়নিক প্রিজারভেটিভ ব্যবহৃত হয়?",
+    "options": [
+      "ফরমালিন",
+      "সোডিয়াম বেনজয়েট / বেনজয়িক অ্যাসিড",
+      "সালফিউরিক অ্যাসিড",
+      "ক্যালসিয়াম কার্বাইড"
+    ],
+    "correctIndex": 1,
+    "explanation": "অনুমোদিত খাদ্য সংরক্ষক হিসেবে সোডিয়াম বেনজয়েট ও বেনজয়িক অ্যাসিড অণুজীবের বৃদ্ধি রোধ করে।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0173",
+    "subjectId": "science",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "পিতল (Brass) কোন দুটি ধাতুর সংকর?",
+    "options": [
+      "তামা ও টিন",
+      "তামা ও দস্তা (জিংক)",
+      "লোহা ও কার্বন",
+      "দস্তা ও সিসা"
+    ],
+    "correctIndex": 1,
+    "explanation": "তামা (Cu) ও দস্তার (Zn) সংকর হলো পিতল (Brass), আর তামা ও টিনের সংকর হলো ব্রোঞ্জ (Bronze)।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0174",
+    "subjectId": "ict",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ই-মেইল প্রেরণের জন্য ইন্টারনেটে ব্যবহৃত প্রধান প্রোটোকল কোনটি?",
+    "options": [
+      "HTTP",
+      "FTP",
+      "SMTP",
+      "SNMP"
+    ],
+    "correctIndex": 2,
+    "explanation": "SMTP (Simple Mail Transfer Protocol) সার্ভারের মাধ্যমে ই-মেইল প্রেরণ করা হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0175",
+    "subjectId": "ict",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘Wi-Fi’ শব্দটিতে ‘Fi’ দ্বারা মূলত কী বোঝানো হয়?",
+    "options": [
+      "Fiber",
+      "Fidelity",
+      "Frequency",
+      "Filter"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hi-Fi (High Fidelity)-এর আদলে Wi-Fi (Wireless Fidelity) নামকরণ করা হয়েছে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0176",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ডোমেইন নেমকে (Hostname) আইপি (IP) অ্যাড্রেসে রূপান্তর করে কোন সিস্টেম?",
+    "options": [
+      "DHCP",
+      "DNS",
+      "NAT",
+      "ARP"
+    ],
+    "correctIndex": 1,
+    "explanation": "DNS (Domain Name System) মানুষের পাঠযোগ্য ডোমেইন নেমকে (যেমন example.com) সংখ্যাভিত্তিক IP অ্যাড্রেসে অনুবাদ করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0177",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বুলিয়ান বীজগণিতের (Boolean Algebra) উদ্ভাবক কে?",
+    "options": [
+      "অ্যালান টুরিং",
+      "জর্জ বুল",
+      "চার্লস ব্যাবেজ",
+      "জন ভন নিউম্যান"
+    ],
+    "correctIndex": 1,
+    "explanation": "ইংরেজ গণিতবিদ জর্জ বুল ১৮৫৪ সালে বাইনারি যুক্তির ওপর ভিত্তি করে বুলিয়ান বীজগণিত উদ্ভাবন করেন।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0178",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি মৌলিক লজিক গেট (Basic Logic Gate) নয়?",
+    "options": [
+      "AND গেট",
+      "OR গেট",
+      "NOR গেট",
+      "NOT গেট"
+    ],
+    "correctIndex": 2,
+    "explanation": "মৌলিক গেট তিনটি: AND, OR এবং NOT। NOR ও NAND হলো সর্বজনীন যৌগিক গেট।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0179",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘Touch Screen’ কোন ধরনের কম্পিউটার ডিভাইস?",
+    "options": [
+      "শুধু ইনপুট ডিভাইস",
+      "শুধু আউটপুট ডিভাইস",
+      "ইনপুট ও আউটপুট উভয়ই",
+      "প্রসেসিং ডিভাইস"
+    ],
+    "correctIndex": 2,
+    "explanation": "টাচ স্ক্রিন একই সাথে ডিসপ্লে হিসেবে আউটপুট দেখায় এবং স্পর্শের মাধ্যমে ইনপুট গ্রহণ করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0180",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "Mozilla Firefox কী ধরনের সফটওয়্যার?",
+    "options": [
+      "অপারেটিং সিস্টেম",
+      "অ্যাপ্লিকেশন সফটওয়্যার (ওয়েব ব্রাউজার)",
+      "ইউটিলিটি সফটওয়্যার",
+      "কম্পাইলার"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mozilla Firefox একটি ওপেন-সোর্স ওয়েব ব্রাউজার বা অ্যাপ্লিকেশন সফটওয়্যার।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0181",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন ম্যালওয়্যারটি ব্যবহারকারীর ফাইল এনক্রিপ্ট করে মুক্তিপণ দাবি করে?",
+    "options": [
+      "Adware",
+      "Spyware",
+      "Ransomware",
+      "Trojan Horse"
+    ],
+    "correctIndex": 2,
+    "explanation": "Ransomware কম্পিউটারের গুরুত্বপূর্ণ ফাইল লক বা এনক্রিপ্ট করে এবং ডিক্রিপ্ট করার জন্য মুক্তিপণ দাবি করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0182",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ব্লুটুথ (Bluetooth) প্রযুক্তির মাধ্যমে গঠিত ছোট নেটওয়ার্ককে কী বলে?",
+    "options": [
+      "Intranet",
+      "Piconet",
+      "Extranet",
+      "Ethernet"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্লুটুথ WPAN নেটওয়ার্কের ক্ষুদ্রতম ইউনিটকে Piconet বলা হয় (১টি মাস্টার ও সর্বোচ্চ ৭টি অ্যাক্টিভ স্লেভ নোড)।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0183",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ওয়েবসাইটের নিরাপত্তা নিশ্চিত করতে HTTP-এর সাথে কী যুক্ত হয়ে HTTPS হয়?",
+    "options": [
+      "FTP",
+      "SSL/TLS এনক্রিপশন",
+      "MAC ফিল্টারিং",
+      "BIOS"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS মানে Hypertext Transfer Protocol Secure, যা ডেটা আদান-প্রদানে SSL/TLS এনক্রিপশন ব্যবহার করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0184",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "নন-ভোল্যাটিলিটি না থাকলেও প্রসেসর ও র‍্যামের (RAM) মধ্যে দ্রুততম তথ্য আদান-প্রদান করে কোন মেমোরি?",
+    "options": [
+      "Hard Disk",
+      "Cache Memory",
+      "ROM",
+      "Optical Disc"
+    ],
+    "correctIndex": 1,
+    "explanation": "ক্যাশ মেমোরি (Cache Memory) CPU-এর কাছাকাছি অবস্থান করে ঘন ঘন ব্যবহৃত ডেটা দ্রুত সরবরাহ করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0185",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "নেটওয়ার্কের ডিভাইসগুলোকে স্বয়ংক্রিয়ভাবে IP অ্যাড্রেস বরাদ্দ করে কোন প্রোটোকল?",
+    "options": [
+      "SMTP",
+      "DHCP",
+      "ICMP",
+      "TELNET"
+    ],
+    "correctIndex": 1,
+    "explanation": "DHCP (Dynamic Host Configuration Protocol) স্বয়ংক্রিয়ভাবে ক্লায়েন্ট ডিভাইসে IP ঠিকানা প্রদান করে।",
+    "source": "PSC 9th-10th Grade ICT Archive"
+  },
+  {
+    "id": "psc_nc_0186",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x + 1/x = 3 হলে, x³ + 1/x³-এর মান কত?",
+    "options": [
+      "9",
+      "18",
+      "24",
+      "27"
+    ],
+    "correctIndex": 1,
+    "explanation": "x³ + 1/x³ = (x + 1/x)³ − 3(x + 1/x) = 3³ − 3×3 = 27 − 9 = 18।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0187",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "চিনির মূল্য ২০% কমলে কোনো পরিবারের খরচ অপরিবর্তিত রাখতে চিনির ব্যবহার শতকরা কত বৃদ্ধি করতে হবে?",
+    "options": [
+      "২০%",
+      "২৫%",
+      "৩০%",
+      "১৫%"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্যবহার বৃদ্ধি = {২০ / (১০০ − ২০)} × ১০০% = (২০/৮০) × ১০০% = ২৫%।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0188",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "logₓ(32) = 5/2 হলে, x-এর মান কত?",
+    "options": [
+      "2",
+      "4",
+      "8",
+      "16"
+    ],
+    "correctIndex": 1,
+    "explanation": "x^(5/2) = 32 = 2⁵ => (x^(1/2))⁵ = 2⁵ => √x = 2 => x = 4।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0189",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ত্রিভুজের তিন বাহুর অনুপাত ৩ : ৪ : ৫ হলে ত্রিভুজটি কোন ধরনের?",
+    "options": [
+      "সূক্ষ্মকোণী",
+      "স্থূলকোণী",
+      "সমকোণী",
+      "সমবাহু"
+    ],
+    "correctIndex": 2,
+    "explanation": "যেহেতু 3² + 4² = 9 + 16 = 25 = 5², তাই পিথাগোরাসের উপপাদ্য অনুযায়ী এটি সমকোণী ত্রিভুজ।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0190",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুটি সংখ্যার অনুপাত ৩ : ৪ এবং তাদের গ.সা.গু. ৪ হলে ল.সা.গু. কত?",
+    "options": [
+      "১২",
+      "১৬",
+      "৪৮",
+      "৬৪"
+    ],
+    "correctIndex": 2,
+    "explanation": "সংখ্যা দুটি ৩×৪ = ১২ এবং ৪×৪ = ১৬। ১২ ও ১৬-এর ল.সা.গু. = ৪৮ (বা গ.সা.গু. × অনুপাতের গুণফল = ৪ × ৩ × ৪ = ৪৮)।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0191",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "a² − b² = 7 এবং a − b = 1 হলে, a + b-এর মান কত?",
+    "options": [
+      "1",
+      "6",
+      "7",
+      "8"
+    ],
+    "correctIndex": 2,
+    "explanation": "a² − b² = (a + b)(a − b) => 7 = (a + b) × 1 => a + b = 7।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0192",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুই অঙ্কবিশিষ্ট একটি সংখ্যার অঙ্কদ্বয়ের সমষ্টি ৯; অঙ্কদ্বয় স্থান বিনিময় করলে সংখ্যাটি ৪৫ কমে যায়। সংখ্যাটি কত?",
+    "options": [
+      "২৭",
+      "৫৪",
+      "৬৩",
+      "৭২"
+    ],
+    "correctIndex": 3,
+    "explanation": "৭ + ২ = ৯ এবং স্থান বিনিময়ে ২৭ হয়; ৭২ − ২৭ = ৪৫। সুতরাং সংখ্যাটি ৭২।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0193",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ক একটি কাজ ১০ দিনে এবং খ একা কাজটি ১৫ দিনে করতে পারে। দুজনে একত্রে কাজটি কত দিনে শেষ করবে?",
+    "options": [
+      "৫ দিনে",
+      "৬ দিনে",
+      "৮ দিনে",
+      "১২.৫ দিনে"
+    ],
+    "correctIndex": 1,
+    "explanation": "একত্রে সময় = (১০ × ১৫) / (১০ + ১৫) = ১৫০ / ২৫ = ৬ দিন।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0194",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "শতকরা বার্ষিক ৫ টাকা হার সরল সুদে কত টাকার ৩ বছরের সুদে-আসলে ২৩০০ টাকা হবে?",
+    "options": [
+      "১৮০০ টাকা",
+      "২০০০ টাকা",
+      "২১০০ টাকা",
+      "২২০০ টাকা"
+    ],
+    "correctIndex": 1,
+    "explanation": "আসল P হলে, P(১ + ৩ × ৫/১০০) = ২৩০০ => ১.১৫P = ২৩০০ => P = ২০০০ টাকা।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0195",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "(২, ৩) ও (৪, ৯) বিন্দুগামী সরলরেখার ঢাল (Slope) কত?",
+    "options": [
+      "২",
+      "৩",
+      "৪",
+      "৬"
+    ],
+    "correctIndex": 1,
+    "explanation": "ঢাল m = (y₂ − y₁) / (x₂ − x₁) = (৯ − ৩) / (৪ − ২) = ৬ / ২ = ৩।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0196",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2025)",
+    "batchGroup": "psc-non-cadre",
+    "question": "log₁₀(0.001)-এর মান কত?",
+    "options": [
+      "-2",
+      "-3",
+      "3",
+      "-0.3"
+    ],
+    "correctIndex": 1,
+    "explanation": "0.001 = 10⁻³, সুতরাং log₁₀(10⁻³) = −3।",
+    "source": "PSC ATEO Preliminary (12 Sept 2025)"
+  },
+  {
+    "id": "psc_nc_0197",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "|x − 2| < 5 হলে নিচের কোনটি সঠিক?",
+    "options": [
+      "-3 < x < 7",
+      "-7 < x < 3",
+      "3 < x < 7",
+      "x < 7"
+    ],
+    "correctIndex": 0,
+    "explanation": "-5 < x − 2 < 5 => -5 + 2 < x < 5 + 2 => -3 < x < 7।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0198",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x + y = 2 এবং x − y = 4 হলে (x, y)-এর মান কত?",
+    "options": [
+      "(3, 1)",
+      "(3, -1)",
+      "(-1, 3)",
+      "(4, -2)"
+    ],
+    "correctIndex": 1,
+    "explanation": "সমীকরণ দুটি যোগ করে 2x = 6 => x = 3 এবং y = 2 − 3 = −1; সুতরাং (3, −1)।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0199",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১.১০১০০১০০০১... সংখ্যাটি কী ধরনের সংখ্যা?",
+    "options": [
+      "মূলদ সংখ্যা",
+      "অমূলদ সংখ্যা",
+      "পূর্ণ সংখ্যা",
+      "স্বাভাবিক সংখ্যা"
+    ],
+    "correctIndex": 1,
+    "explanation": "অসীম অনাবৃত দশমিক সংখ্যা হওয়ায় ১.১০১০০১০০০১... একটি অমূলদ সংখ্যা।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0200",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x³ + hx + 10 = 0 সমীকরণের একটি মূল 2 হলে, h-এর মান কত?",
+    "options": [
+      "-6",
+      "-9",
+      "9",
+      "-4"
+    ],
+    "correctIndex": 1,
+    "explanation": "x = 2 বসালে 2³ + 2h + 10 = 0 => 18 + 2h = 0 => h = −9।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0201",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "log_b(a) × log_c(b) × log_a(c)-এর মান কত?",
+    "options": [
+      "0",
+      "1",
+      "abc",
+      "a+b+c"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভিত্তি পরিবর্তনের সূত্র প্রয়োগ করলে (ln a/ln b) × (ln b/ln c) × (ln c/ln a) = 1।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0202",
+    "subjectId": "math",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি পণ্যের ক্রয়মূল্য বিক্রয়মূল্যের ৪/৫ অংশ হলে শতকরা লাভ কত?",
+    "options": [
+      "২০%",
+      "২৫%",
+      "৩০%",
+      "১৫%"
+    ],
+    "correctIndex": 1,
+    "explanation": "বিক্রয়মূল্য ৫ টাকা হলে ক্রয়মূল্য ৪ টাকা; লাভ = ১ টাকা। শতকরা লাভ = (১/৪) × ১০০% = ২৫%।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0203",
+    "subjectId": "math",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "বার্ষিক ১০% সরল মুনাফায় ৫০০০ টাকার ৬ বছরের মুনাফা কত টাকা হবে?",
+    "options": [
+      "২৫০০ টাকা",
+      "৩০০০ টাকা",
+      "৩৫০০ টাকা",
+      "৪০০০ টাকা"
+    ],
+    "correctIndex": 1,
+    "explanation": "সরল মুনাফা I = Pnr = ৫০০০ × ৬ × (১০/১০০) = ৩০০০ টাকা।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0204",
+    "subjectId": "math",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনো জিনিস ৫% ক্ষতির পরিবর্তে ১৫% লাভে বিক্রয় করলে ৬০ টাকা বেশি পাওয়া যায়। জিনিসটির ক্রয়মূল্য কত?",
+    "options": [
+      "২৫০ টাকা",
+      "৩০০ টাকা",
+      "৪০০ টাকা",
+      "৩৫০ টাকা"
+    ],
+    "correctIndex": 1,
+    "explanation": "পার্থক্য = ১৫% − (−৫%) = ২০%; প্রশ্নমতে ২০% = ৬০ টাকা => ১০০% = (৬০ × ১০০)/২০ = ৩০০ টাকা।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0205",
+    "subjectId": "math",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ছক্কা একবার নিক্ষেপ করলে ২-এর চেয়ে বড় সংখ্যা আসার সম্ভাবনা কত?",
+    "options": [
+      "১/২",
+      "২/৩",
+      "১/৩",
+      "৫/৬"
+    ],
+    "correctIndex": 1,
+    "explanation": "মোট ফলাফল {১, ২, ৩, ৪, ৫, ৬} = ৬টি; ২-এর চেয়ে বড় {৩, ৪, ৫, ৬} = ৪টি; সম্ভাবনা = ৪/৬ = ২/৩।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0206",
+    "subjectId": "math",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৫টি সংখ্যার গড় ১৮; একটি সংখ্যা বাদ দিলে বাকি ৪টি সংখ্যার গড় ১৬ হয়। বাদ দেওয়া সংখ্যাটি কত?",
+    "options": [
+      "২২",
+      "২৪",
+      "২৬",
+      "২৮"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাদ দেওয়া সংখ্যা = (৫ × ১৮) − (৪ × ১৬) = ৯০ − ৬৪ = ২৬।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0207",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ট্রাপিজিয়ামের সমান্তরাল বাহুদ্বয়ের দৈর্ঘ্য যথাক্রমে ১০ সেমি ও ১৪ সেমি এবং এদের মধ্যবর্তী দূরত্ব ৫ সেমি হলে ক্ষেত্রফল কত?",
+    "options": [
+      "৫০ বর্গসেমি",
+      "৬০ বর্গসেমি",
+      "৭০ বর্গসেমি",
+      "১২০ বর্গসেমি"
+    ],
+    "correctIndex": 1,
+    "explanation": "ক্ষেত্রফল = ½ × (১০ + ১৪) × ৫ = ১২ × ৫ = ৬০ বর্গসেমি।",
+    "source": "PSC Non-Cadre Math Archive"
+  },
+  {
+    "id": "psc_nc_0208",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনো তথ্যের গড় (Mean), মধ্যক (Median) ও প্রচুরক (Mode)-এর মধ্যে প্রমিত অভিজ্ঞতাভিত্তিক সম্পর্ক কোনটি?",
+    "options": [
+      "Mode = 3 Mean − 2 Median",
+      "Mean − Mode = 3(Mean − Median)",
+      "Median = 3 Mean − 2 Mode",
+      "Mean + Mode = 2 Median"
+    ],
+    "correctIndex": 1,
+    "explanation": "কার্ল পিয়ারসনের সূত্রানুযায়ী Mean − Mode = 3(Mean − Median), অর্থাৎ Mode = 3 Median − 2 Mean।",
+    "source": "PSC / BBS Statistical Officer Archive"
+  },
+  {
+    "id": "psc_nc_0209",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঘড়িতে যখন ৪টা ৩০ মিনিট বাজে, তখন ঘণ্টা ও মিনিটের কাঁটার মধ্যবর্তী কোণ কত ডিগ্রি?",
+    "options": [
+      "৩০°",
+      "৪৫°",
+      "৬০°",
+      "৭৫°"
+    ],
+    "correctIndex": 1,
+    "explanation": "সূত্র: |30H − 5.5M| = |30×4 − 5.5×30| = |120 − 165| = 45°।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0210",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঘড়িতে ঠিক ৮টা বাজলে ঘণ্টা ও মিনিটের কাঁটার মধ্যবর্তী ক্ষুদ্রতম কোণ কত?",
+    "options": [
+      "৯০°",
+      "১২০°",
+      "১৫০°",
+      "২৪০°"
+    ],
+    "correctIndex": 1,
+    "explanation": "ঠিক ৮টায় কাঁটা দুটির ব্যবধান ৪টি ঘর (৮ থেকে ১২), আর প্রতি ঘর ৩০° হলে কোণ = ৪ × ৩০° = ১২০°।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0211",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সিরিজটি পূর্ণ করুন: ২, ৫, ১০, ১৭, ২৬, ___?",
+    "options": [
+      "৩৫",
+      "৩৭",
+      "৩৯",
+      "৪১"
+    ],
+    "correctIndex": 1,
+    "explanation": "ধারাটির পার্থক্য যথাক্রমে +৩, +৫, +৭, +৯; তাই পরবর্তী পদ = ২৬ + ১১ = ৩৭।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0212",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বর্ণক্রমের ধারাটি পূর্ণ করুন: Z, X, V, T, R, ___?",
+    "options": [
+      "Q",
+      "P",
+      "O",
+      "N"
+    ],
+    "correctIndex": 1,
+    "explanation": "প্রতি ধাপে ২টি করে অক্ষর পিছিয়ে গেছে (Z→X→V→T→R), তাই R-এর ২ ঘর আগে P হবে।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0213",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সাদৃশ্য (Analogy) পূর্ণ করুন: Marathon : Race :: Hibernation : ___?",
+    "options": [
+      "Winter",
+      "Bear",
+      "Sleep",
+      "Dream"
+    ],
+    "correctIndex": 2,
+    "explanation": "ম্যারাথন যেমন দীর্ঘ সময়ের দৌড় (Race), তেমনি হাইবারনেশন হলো দীর্ঘ সময়ের ঘুম (Sleep)।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0214",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি কোনো সাংকেতিক ভাষায় CAT = 3120 হয়, তবে DOG-এর মান কত হবে?",
+    "options": [
+      "4157",
+      "4147",
+      "4167",
+      "3157"
+    ],
+    "correctIndex": 0,
+    "explanation": "বর্ণমালার অবস্থান অনুযায়ী C=3, A=1, T=20 -> 3120; অনুরূপভাবে D=4, O=15, G=7 -> 4157।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0215",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সাদৃশ্য পূর্ণ করুন: 3 : 27 :: 5 : ___?",
+    "options": [
+      "25",
+      "75",
+      "125",
+      "625"
+    ],
+    "correctIndex": 2,
+    "explanation": "3³ = 27; একইভাবে 5³ = 125।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0216",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "একজন ব্যক্তি উত্তর দিকে ৬ কি.মি. হেঁটে ডানদিকে ঘুরে ৮ কি.মি. হাঁটলেন। শুরুস্থান থেকে তাঁর সরলরৈখিক দূরত্ব কত?",
+    "options": [
+      "১০ কি.মি.",
+      "১২ কি.মি.",
+      "১৪ কি.মি.",
+      "৪৮ কি.মি."
+    ],
+    "correctIndex": 0,
+    "explanation": "পিথাগোরাসের উপপাদ্য অনুযায়ী দূরত্ব = √(6² + 8²) = √(36 + 64) = √100 = 10 কি.মি.।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0217",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "অক্ষর ধারাটি সম্পূর্ণ করুন: CEGI : DFHJ :: BDFH : ___?",
+    "options": [
+      "CEGI",
+      "EGIK",
+      "CFHK",
+      "DFHJ"
+    ],
+    "correctIndex": 0,
+    "explanation": "প্রথম জোড়ায় প্রতিটি অক্ষরের সাথে +১ যোগ হয়েছে (C→D, E→F, G→H, I→J); তাই BDFH + 1 = CEGI।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0218",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি অন্য তিনটি থেকে ভিন্ন (Odd One Out)?",
+    "options": [
+      "Needle",
+      "Saw",
+      "Hammer",
+      "Tailor"
+    ],
+    "correctIndex": 3,
+    "explanation": "Needle, Saw ও Hammer হলো যন্ত্রপাতি (Tools), কিন্তু Tailor হলো একটি পেশা বা ব্যক্তি।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0219",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন আন্তর্জাতিক সংস্থা সর্বপ্রথম ‘সুশাসন’ (Good Governance) ধারণাটি প্রবর্তন করে?",
+    "options": [
+      "জাতিসংঘ (UN)",
+      "বিশ্বব্যাংক (World Bank)",
+      "এশীয় উন্নয়ন ব্যাংক (ADB)",
+      "IMF"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৮৯ সালে সাব-সাহারান আফ্রিকা সংক্রান্ত এক প্রতিবেদনে বিশ্বব্যাংক প্রথম ‘Good Governance’ ধারণাটি ব্যবহার করে।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0220",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ন্যায়পাল’ (Ombudsman) পদটি সর্বপ্রথম কোন দেশে প্রবর্তিত হয়েছিল?",
+    "options": [
+      "যুক্তরাজ্য",
+      "সুইডেন",
+      "যুক্তরাষ্ট্র",
+      "ডেনমার্ক"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮০৯ সালে সুইডেনে বিশ্বে প্রথম সাংবিধানিকভাবে ন্যায়পাল (Ombudsman) পদ প্রবর্তিত হয়।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0221",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "লোকপ্রশাসনের জনক (Father of Public Administration) বলা হয় কাকে?",
+    "options": [
+      "ম্যাক্স ওয়েবার",
+      "উড্রো উইলসন",
+      "লুথার গুলিক",
+      "হেনরি ফেয়ল"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮৮৭ সালে প্রকাশিত বিখ্যাত প্রবন্ধ \"The Study of Administration\"-এর মাধ্যমে উড্রো উইলসন লোকপ্রশাসনের ভিত্তি স্থাপন করেন।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0222",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "আমলাতন্ত্রের (Bureaucracy) আদর্শ তত্ত্বের প্রবক্তা কে?",
+    "options": [
+      "ফ্রেডরিখ টেইলর",
+      "ম্যাক্স ওয়েবার",
+      "হার্বার্ট সাইমন",
+      "ডোয়াইট ওয়াল্ডো"
+    ],
+    "correctIndex": 1,
+    "explanation": "জার্মান সমাজবিজ্ঞানী ম্যাক্স ওয়েবার আধুনিক ও আদর্শ আমলাতন্ত্রের (Ideal Type Bureaucracy) তত্ত্ব প্রদান করেন।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0223",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "প্রশাসনিক কার্যাবলির বিখ্যাত সূত্র ‘POSDCORB’-এর প্রবক্তা কে?",
+    "options": [
+      "ম্যাক্স ওয়েবার",
+      "লুথার গুলিক",
+      "চেস্টার বার্নার্ড",
+      "এলটন মেয়ো"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৩৭ সালে লুথার গুলিক ব্যবস্থাপনার সাতটি কাজ বোঝাতে POSDCORB (Planning, Organizing, Staffing, Directing, Coordinating, Reporting, Budgeting) প্রবর্তন করেন।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0224",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশে ‘জাতীয় শুদ্ধাচার কৌশল’ (National Integrity Strategy) মন্ত্রিসভায় অনুমোদিত হয় কোন সালে?",
+    "options": [
+      "২০০৯ সালে",
+      "২০১২ সালে",
+      "২০১৫ সালে",
+      "২০১৮ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১২ সালের অক্টোবরে গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের মন্ত্রিসভা ‘সোনার বাংলা গড়ার প্রত্যয়: জাতীয় শুদ্ধাচার কৌশল’ অনুমোদন করে।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0225",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘Governance’ শব্দটির উৎপত্তি হয়েছে কোন গ্রিক শব্দ থেকে?",
+    "options": [
+      "Ethos",
+      "Kubernao",
+      "Demos",
+      "Polis"
+    ],
+    "correctIndex": 1,
+    "explanation": "গ্রিক শব্দ ‘Kubernao’ (অর্থ: চালনা করা বা হাল ধরা) থেকে লাতিন ‘gubernare’ হয়ে ইংরেজি Governance এসেছে।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0226",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "এশীয় উন্নয়ন ব্যাংক (ADB)-এর মতে সুশাসনের মূল স্তম্ভ কয়টি?",
+    "options": [
+      "৩টি",
+      "৪টি",
+      "৬টি",
+      "৮টি"
+    ],
+    "correctIndex": 1,
+    "explanation": "ADB-এর মতে সুশাসনের ৪টি মূল স্তম্ভ: জবাবদিহিতা (Accountability), অংশগ্রহণ (Participation), পূর্বাভাসযোগ্যতা (Predictability) এবং স্বচ্ছতা (Transparency)।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0227",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "রাষ্ট্রের সকল ক্ষমতার মালিক জনগণ—বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে এ কথা বলা হয়েছে?",
+    "options": [
+      "৫ অনুচ্ছেদ",
+      "৭ অনুচ্ছেদ",
+      "১১ অনুচ্ছেদ",
+      "১৯ অনুচ্ছেদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংবিধানের ৭(১) অনুচ্ছেদে বলা হয়েছে: প্রজাতন্ত্রের সকল ক্ষমতার মালিক জনগণ এবং সংবিধান প্রজাতন্ত্রের সর্বোচ্চ আইন।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0228",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘The Administrative State’ গ্রন্থটির রচয়িতা কে?",
+    "options": [
+      "উড্রো উইলসন",
+      "ডোয়াইট ওয়াল্ডো",
+      "লিওনার্দ ডি হোয়াইট",
+      "হার্বার্ট সাইমন"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৪৮ সালে প্রকাশিত ‘The Administrative State’ লোকপ্রশাসন শাস্ত্রের অন্যতম ক্লাসিক গ্রন্থ, যার রচয়িতা ডোয়াইট ওয়াল্ডো।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0229",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মনীষা’ শব্দের সঠিক সন্ধি-বিচ্ছেদ কোনটি?",
+    "options": [
+      "মনি + ইষা",
+      "মনঃ + ঈষা",
+      "মনস্ + ঈষা",
+      "মন + ইষা"
+    ],
+    "correctIndex": 2,
+    "explanation": "নিপাতনে সিদ্ধ ব্যঞ্জনসন্ধি অনুযায়ী মনস্ + ঈষা = মনীষা।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0230",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘যা পূর্বে কখনো দেখা যায়নি’—এককথায় কী বলে?",
+    "options": [
+      "অদৃষ্টপূর্ব",
+      "অভূতপূর্ব",
+      "অনন্য",
+      "অপার্থিব"
+    ],
+    "correctIndex": 0,
+    "explanation": "যা পূর্বে দেখা যায়নি = অদৃষ্টপূর্ব; আর যা পূর্বে কখনো ঘটেনি = অভূতপূর্ব।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0231",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘পর্যালোচনা’ শব্দের সঠিক সন্ধি-বিচ্ছেদ কোনটি?",
+    "options": [
+      "পর্য + আলোচনা",
+      "পরি + আলোচনা",
+      "পর্যা + লোচনা",
+      "পর + আলোচনা"
+    ],
+    "correctIndex": 1,
+    "explanation": "স্বরসন্ধির নিয়ম অনুযায়ী ই + আ = যা, অর্থাৎ পরি + আলোচনা = পর্যালোচনা।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0232",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2011)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রবীন্দ্রনাথ ঠাকুরের ‘অমিত ও লাবণ্য’ চরিত্র দুটি কোন উপন্যাসের?",
+    "options": [
+      "চোখের বালি",
+      "গোরা",
+      "শেষের কবিতা",
+      "ঘরে-বাইরে"
+    ],
+    "correctIndex": 2,
+    "explanation": "‘শেষের কবিতা’ উপন্যাসের কেন্দ্রীয় দুটি চরিত্র হলো ব্যারিস্টার অমিত রায় ও লাবণ্য।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2011)"
+  },
+  {
+    "id": "psc_nc_0233",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Govt Sec Teacher (2006)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সমাচার দর্পণ’ পত্রিকা কত খ্রিস্টাব্দে প্রকাশিত হয়?",
+    "options": [
+      "১৮০০ খ্রি.",
+      "১৮১৮ খ্রি.",
+      "১৮৩১ খ্রি.",
+      "১৮৪৮ খ্রি."
+    ],
+    "correctIndex": 1,
+    "explanation": "১৮১৮ সালের ২৩ মে শ্রীরামপুর মিশন থেকে জন ক্লার্ক মার্শম্যানের সম্পাদনায় বাংলা ভাষার প্রথম সাপ্তাহিক ‘সমাচার দর্পণ’ প্রকাশিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2006)"
+  },
+  {
+    "id": "psc_nc_0234",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় তৎসম শব্দে কোন বর্গীয় ধ্বনির পূর্বে সর্বদা ‘ণ’ যুক্ত হয়?",
+    "options": [
+      "চ বর্গীয়",
+      "ট বর্গীয়",
+      "ত বর্গীয়",
+      "প বর্গীয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "ণত্ব বিধান অনুযায়ী ট বর্গীয় ধ্বনির (ট, ঠ, ড, ঢ) পূর্বে যুক্তব্যঞ্জনে সর্বদা মূর্ধন্য ‘ণ’ বসে (যেমন: বণ্টন, কণ্ঠ, কাণ্ড)।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0235",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিখ্যাত চলচ্চিত্র ‘জীবন থেকে নেওয়া’-এর পরিচালক কে?",
+    "options": [
+      "আলমগীর কবির",
+      "জহির রায়হান",
+      "সুভাষ দত্ত",
+      "খান আতাউর রহমান"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭০ সালে মুক্তিপ্রাপ্ত ভাষা আন্দোলন ও স্বাধিকারভিত্তিক কালজয়ী চলচ্চিত্র ‘জীবন থেকে নেওয়া’-এর নির্মাতা জহির রায়হান।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0236",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কবি সুফিয়া কামালের বিখ্যাত কবিতা ‘তাহারেই পড়ে মনে’ কোন পত্রিকায় প্রথম প্রকাশিত হয়?",
+    "options": [
+      "সওগাত",
+      "মাসিক মোহাম্মদী",
+      "কল্লোল",
+      "সবুজপত্র"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৩৫ সালে ‘মাসিক মোহাম্মদী’ পত্রিকায় সুফিয়া কামালের ‘তাহারেই পড়ে মনে’ কবিতাটি প্রথম প্রকাশিত হয়।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0237",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মধ্যযুগের বাংলা সাহিত্যে ‘কবিকঙ্কণ’ উপাধি কে লাভ করেন?",
+    "options": [
+      "ভারতচন্দ্র রায়গুণাকর",
+      "মুকুন্দরাম চক্রবর্তী",
+      "বিজয় গুপ্ত",
+      "কাশীরাম দাস"
+    ],
+    "correctIndex": 1,
+    "explanation": "চণ্ডীমঙ্গল কাব্যের শ্রেষ্ঠ কবি মুকুন্দরাম চক্রবর্তী ‘কবিকঙ্কণ’ উপাধিতে ভূষিত হন।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0238",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘Excise duty’-এর সঠিক বাংলা পরিভাষা কোনটি?",
+    "options": [
+      "বাণিজ্য শুল্ক",
+      "আবগারি শুল্ক",
+      "আমদানি কর",
+      "আয়কর"
+    ],
+    "correctIndex": 1,
+    "explanation": "Excise duty-এর প্রচলিত সরকারি বাংলা পরিভাষা হলো ‘আবগারি শুল্ক’।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0239",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘একশত পঞ্চাশ বছর’-কে এককথায় কী বলে?",
+    "options": [
+      "শতবর্ষ",
+      "সার্ধশতবর্ষ",
+      "রজতজয়ন্তী",
+      "প্লাটিনাম জুবিলি"
+    ],
+    "correctIndex": 1,
+    "explanation": "একশত পঞ্চাশ বছর বা দেড়শ বছর = সার্ধশতবর্ষ।",
+    "source": "PSC Senior Staff Nurse (2021)"
+  },
+  {
+    "id": "psc_nc_0240",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রবীন্দ্রনাথ ঠাকুরের ‘সোনার তরী’ কবিতায় কোন ঋতুর প্রেক্ষাপট বর্ণিত হয়েছে?",
+    "options": [
+      "গ্রীষ্ম",
+      "বর্ষা",
+      "শরৎ",
+      "হেমন্ত"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘গগনে গরজে মেঘ, ঘন বরষা’—পঙ্‌ক্তিটিতে ‘সোনার তরী’ কবিতার বর্ষা ঋতুর চিত্র ফুটে উঠেছে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0241",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘নগর পুড়িলে দেবালয় কি এড়ায়’—প্রবচনটির রচয়িতা কে?",
+    "options": [
+      "মুকুন্দরাম চক্রবর্তী",
+      "ভারতচন্দ্র রায়গুণাকর",
+      "রামপ্রসাদ সেন",
+      "ঈশ্বরচন্দ্র গুপ্ত"
+    ],
+    "correctIndex": 1,
+    "explanation": "অন্নদামঙ্গল কাব্যের কবি ভারতচন্দ্র রায়গুণাকর এই বিখ্যাত প্রবচনমূলক উক্তিটি রচনা করেন।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0242",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘উসখুশ’ কোন ধরনের দ্বিরুক্ত শব্দ?",
+    "options": [
+      "শব্দের দ্বিরুক্তি",
+      "পদের দ্বিরুক্তি",
+      "ধ্বন্যাত্মক দ্বিরুক্তি",
+      "বিপরীতার্থক দ্বিরুক্তি"
+    ],
+    "correctIndex": 2,
+    "explanation": "অস্থির বা অনুভূতিগত অবস্থার দ্যোতনাবাহী ‘উসখুশ’ একটি ধ্বন্যাত্মক দ্বিরুক্ত শব্দ।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0243",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘দিনের আলো ও সন্ধ্যার আলোর মিলন’-কে এককথায় কী বলে?",
+    "options": [
+      "প্রদোষ",
+      "গোধূলি",
+      "সায়াহ্ন",
+      "নিশীথ"
+    ],
+    "correctIndex": 1,
+    "explanation": "দিনের আলো ও সন্ধ্যার আলোর মিলনকাল বা সূর্যাস্তের পরবর্তী ম্লান আলোর সময়কে গোধূলি বলে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0244",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘হাত ধুয়ে বসা’ বাগধারাটির অর্থ কী?",
+    "options": [
+      "পরিচ্ছন্ন হওয়া",
+      "আশা ত্যাগ করা বা নিবৃত্ত হওয়া",
+      "প্রস্তুতি নেওয়া",
+      "প্রতিশোধ নেওয়া"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘হাত ধুয়ে বসা’ বলতে কোনো কিছুর আশা ত্যাগ করে নিষ্ক্রিয় বা বিরত থাকা বোঝায়।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0245",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Food Inspector",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘দেবতা থেকে উৎপন্ন’-কে এককথায় কী বলে?",
+    "options": [
+      "দৈবিক",
+      "দৈব",
+      "দেবত্ব",
+      "দিব্য"
+    ],
+    "correctIndex": 0,
+    "explanation": "‘দেবতা থেকে উৎপন্ন’ বোঝাতে এককথায় ‘দৈবিক’ (বা দৈব) ব্যবহৃত হয়।",
+    "source": "PSC / Directorate of Food Exam Archive"
+  },
+  {
+    "id": "psc_nc_0246",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘অবিরাম’ ও ‘অভিরাম’ শব্দ দুটির অর্থের পার্থক্য যথাক্রমে—",
+    "options": [
+      "সুন্দর ও ক্রমাগত",
+      "বিরতিহীন ও সুন্দর",
+      "সদা ও বিশ্রাম",
+      "শান্ত ও চঞ্চল"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘অবিরাম’ অর্থ বিরতিহীন বা অনবরত এবং ‘অভিরাম’ অর্থ সুন্দর বা মনোরম।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0247",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোন বানানটি সঠিক?",
+    "options": [
+      "আকাংখা",
+      "আকাঙ্খা",
+      "আকাঙ্ক্ষা",
+      "আকাংক্ষা"
+    ],
+    "correctIndex": 2,
+    "explanation": "ঙ + ক্ষ (ঙ + ক + ষ) যুক্তবর্ণ দিয়ে গঠিত ‘আকাঙ্ক্ষা’ সঠিক বানান।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0248",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্বরবর্ণের সংক্ষিপ্ত রূপকে কী বলে?",
+    "options": [
+      "ফলা",
+      "কার",
+      "মাত্রা",
+      "যতি"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্যঞ্জনবর্ণের সাথে যুক্ত হওয়া স্বরবর্ণের সংক্ষিপ্ত রূপকে ‘কার’ (১০টি) এবং ব্যঞ্জনবর্ণের সংক্ষিপ্ত রূপকে ‘ফলা’ (৬টি) বলে।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0249",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘আমার জ্বর জ্বর লাগছে’—গঠনগত দিক থেকে এটি কোন ধরনের বাক্য?",
+    "options": [
+      "জটিল বাক্য",
+      "যৌগিক বাক্য",
+      "সরল বাক্য",
+      "খণ্ড বাক্য"
+    ],
+    "correctIndex": 2,
+    "explanation": "একটিমাত্র উদ্দেশ্য/কর্তা ও একটিমাত্র সমাপিকা ক্রিয়া থাকায় এটি সরল বাক্য।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0250",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘কাব্যে-আমপারা’ গ্রন্থটির অনুবাদক বা রচয়িতা কে?",
+    "options": [
+      "ফররুখ আহমদ",
+      "কাজী নজরুল ইসলাম",
+      "গোলাম মোস্তফা",
+      "মোজাম্মেল হক"
+    ],
+    "correctIndex": 1,
+    "explanation": "কাজী নজরুল ইসলাম ১৯৩৩ সালে পবিত্র কুরআনের আমপারা (৩০তম পারা) কাব্যানুবাদ করে ‘কাব্যে-আমপারা’ প্রকাশ করেন।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0251",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সত্যসুন্দর দাস’ ছদ্মনামে লিখতেন কোন কবি?",
+    "options": [
+      "যতীন্দ্রনাথ সেনগুপ্ত",
+      "মোহিতলাল মজুমদার",
+      "সুধীন্দ্রনাথ দত্ত",
+      "সত্যেন্দ্রনাথ দত্ত"
+    ],
+    "correctIndex": 1,
+    "explanation": "দেহাত্মবাদী কবি মোহিতলাল মজুমদার ‘সত্যসুন্দর দাস’ ও ‘চামার খায় আম’ ছদ্মনামে লিখতেন।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0252",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC NSI AD & Field Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা সাহিত্যে ‘যুগসন্ধিক্ষণের কবি’ বলা হয় কাকে?",
+    "options": [
+      "রামনিধি গুপ্ত",
+      "ঈশ্বরচন্দ্র গুপ্ত",
+      "মধুসূদন দত্ত",
+      "রঙ্গলাল বন্দ্যোপাধ্যায়"
+    ],
+    "correctIndex": 1,
+    "explanation": "মধ্যযুগ ও আধুনিক যুগের সংযোগস্থলে অবস্থান করায় ঈশ্বরচন্দ্র গুপ্তকে যুগসন্ধিক্ষণের কবি বলা হয়।",
+    "source": "PSC / NSI Recruitment Exam (May 2025)"
+  },
+  {
+    "id": "psc_nc_0253",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "মুক্তিযুদ্ধভিত্তিক উপন্যাস ‘রাইফেল রোটি আওরাত’-এর রচয়িতা কে?",
+    "options": [
+      "শওকত ওসমান",
+      "আনোয়ার পাশা",
+      "সৈয়দ শামসুল হক",
+      "সেলিনা হোসেন"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭১ সালে মুক্তিযুদ্ধ চলাকালীন রচিত প্রথম পূর্ণাঙ্গ মুক্তিযুদ্ধভিত্তিক উপন্যাস ‘রাইফেল রোটি আওরাত’-এর রচয়িতা শহীদ বুদ্ধিজীবী আনোয়ার পাশা।",
+    "source": "PSC Non-Cadre Bangla Archive"
+  },
+  {
+    "id": "psc_nc_0254",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘খাতক’ শব্দের বিপরীতার্থক শব্দ কোনটি?",
+    "options": [
+      "গ্রহীতা",
+      "মহাজন",
+      "দরিদ্র",
+      "শ্রমিক"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘খাতক’ অর্থ ঋণগ্রহীতা; এর বিপরীত শব্দ ‘মহাজন’ বা ‘উত্তমর্ণ’।",
+    "source": "PSC Family Planning Officer Exam Archive"
+  },
+  {
+    "id": "psc_nc_0255",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ছা-পোষা’ বাগধারাটির অর্থ কী?",
+    "options": [
+      "ধনী ব্যক্তি",
+      "অতি সাধারণ বা অসহায় পোষ্যভারগ্রস্ত",
+      "সাহসী মানুষ",
+      "অলস প্রকৃতির"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘ছা-পোষা’ বলতে বহু পোষ্যসহ অতি সামান্য আয়ের সাদাসিধে গৃহস্থ মানুষকে বোঝায়।",
+    "source": "PSC Family Planning Officer Exam Archive"
+  },
+  {
+    "id": "psc_nc_0256",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "In \"May God help you\", the word \"May\" is a—",
+    "options": [
+      "Principal verb",
+      "Modal auxiliary",
+      "Gerund",
+      "Participle"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"May\" expresses a wish or prayer here and functions as a Modal Auxiliary verb.",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0257",
+    "subjectId": "english",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Change into passive voice: \"I know him.\"",
+    "options": [
+      "He is known by me.",
+      "He is known to me.",
+      "He was known to me.",
+      "He has been known to me."
+    ],
+    "correctIndex": 1,
+    "explanation": "The verb \"know\" takes the fixed preposition \"to\" in the passive voice (\"known to\").",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0258",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "You should take care of ___ health.",
+    "options": [
+      "one’s",
+      "your",
+      "his",
+      "their"
+    ],
+    "correctIndex": 1,
+    "explanation": "When the subject pronoun is \"You\", the corresponding possessive determiner must be \"your\" (whereas \"One\" takes \"one's\").",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0259",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the antonym of \"Friendliness\"?",
+    "options": [
+      "Kindness",
+      "Enmity",
+      "Amity",
+      "Sympathy"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Friendliness\" denotes warmth or amity; its opposite is \"Enmity\" (hostility).",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0260",
+    "subjectId": "english",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the synonym of \"Patient\" (as an adjective):",
+    "options": [
+      "Restless",
+      "Calm",
+      "Hasty",
+      "Anxious"
+    ],
+    "correctIndex": 1,
+    "explanation": "As an adjective, \"patient\" means able to accept delays without annoyance; its synonym is \"Calm\".",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0261",
+    "subjectId": "english",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "Identify the correctly spelled word:",
+    "options": [
+      "Lietenant",
+      "Lieutenant",
+      "Liutenant",
+      "Lieutennant"
+    ],
+    "correctIndex": 1,
+    "explanation": "The correct military rank spelling is \"Lieutenant\".",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0262",
+    "subjectId": "english",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "Select the correct spelling:",
+    "options": [
+      "Bureaucrasy",
+      "Bureaucracy",
+      "Burocracy",
+      "Bureaocracy"
+    ],
+    "correctIndex": 1,
+    "explanation": "The correct spelling is \"Bureaucracy\".",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0263",
+    "subjectId": "english",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "Complete the sentence: Hardly had he reached the station ___ the train left.",
+    "options": [
+      "than",
+      "when",
+      "then",
+      "after"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Hardly had ... when\" and \"Scarcely had ... when\" are fixed correlative conjunctions (\"No sooner ... than\").",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0264",
+    "subjectId": "english",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the correct indirect form of: He said, \"Alas! I am undone.\"",
+    "options": [
+      "He cried out that he was undone.",
+      "He exclaimed with sorrow that he was undone.",
+      "He said with grief that I was undone.",
+      "He regretted that he is undone."
+    ],
+    "correctIndex": 1,
+    "explanation": "Exclamatory sentences expressing grief (\"Alas!\") take \"exclaimed with sorrow that\" in indirect narration.",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0265",
+    "subjectId": "english",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "What does the legal term \"Prima facie\" mean?",
+    "options": [
+      "At last sight",
+      "On the first impression",
+      "Without any law",
+      "By majority vote"
+    ],
+    "correctIndex": 1,
+    "explanation": "Latin \"prima facie\" means accepted as correct based on the first impression until proved otherwise.",
+    "source": "PSC Labour Inspector Exam Archive"
+  },
+  {
+    "id": "psc_nc_0266",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "One who walks in sleep is called a—",
+    "options": [
+      "Somniloquist",
+      "Somnambulist",
+      "Philanthropist",
+      "Pedestrian"
+    ],
+    "correctIndex": 1,
+    "explanation": "Somnambulist = sleepwalker (somniloquist = one who talks in sleep).",
+    "source": "PSC 9th-10th Grade Non-Cadre Archive"
+  },
+  {
+    "id": "psc_nc_0267",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘শেখ হাসিনা বিশ্ববিদ্যালয়’ (নেত্রকোণা বিশ্ববিদ্যালয়) কোন জেলায় প্রতিষ্ঠিত হয়েছে?",
+    "options": [
+      "কিশোরগঞ্জ",
+      "নেত্রকোণা",
+      "শেরপুর",
+      "জামালপুর"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০১৮ সালে নেত্রকোণা জেলায় এই পাবলিক বিশ্ববিদ্যালয়টি প্রতিষ্ঠিত হয়।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0268",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের স্বাধীনতার ঘোষণাপত্র আনুষ্ঠানিকভাবে কবে জারি করা হয়?",
+    "options": [
+      "২৬ মার্চ ১৯৭১",
+      "১০ এপ্রিল ১৯৭১",
+      "১৭ এপ্রিল ১৯৭১",
+      "১৬ ডিসেম্বর ১৯৭১"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭১ সালের ১০ এপ্রিল মুজিবনগর থেকে স্বাধীনতার ঘোষণাপত্র জারি করা হয় এবং ১৭ এপ্রিল আনুষ্ঠানিকভাবে পঠিত ও কার্যকর হয় (২৬ মার্চ থেকে ভূতাপেক্ষভাবে)।",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0269",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "আইনের দৃষ্টিতে সমতার অধিকার বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে বর্ণিত হয়েছে?",
+    "options": [
+      "২৬ অনুচ্ছেদ",
+      "২৭ অনুচ্ছেদ",
+      "৩১ অনুচ্ছেদ",
+      "৩৬ অনুচ্ছেদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংবিধানের ২৭ অনুচ্ছেদে বলা হয়েছে, সকল নাগরিক আইনের দৃষ্টিতে সমান এবং আইনের সমান আশ্রয় লাভের অধিকারী।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0270",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ কোন সালে আন্তর্জাতিক শ্রম সংস্থা (ILO)-এর সদস্যপদ লাভ করে?",
+    "options": [
+      "১৯৭১ সালে",
+      "১৯৭২ সালে",
+      "১৯৭৩ সালে",
+      "১৯৭৪ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭২ সালের ২২ জুন বাংলাদেশ আন্তর্জাতিক শ্রম সংস্থার (ILO) সদস্যপদ লাভ করে এবং ১ম দিনেই বহু কনভেনশন অনুসমর্থন করে।",
+    "source": "PSC Labour Inspector Exam Archive"
+  },
+  {
+    "id": "psc_nc_0271",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের মহা হিসাব-নিরীক্ষক ও নিয়ন্ত্রক (CAG) সংবিধানের কত অনুচ্ছেদ অনুযায়ী নিযুক্ত হন?",
+    "options": [
+      "১২৫ অনুচ্ছেদ",
+      "১২৭ অনুচ্ছেদ",
+      "১৩২ অনুচ্ছেদ",
+      "১৩৭ অনুচ্ছেদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংবিধানের ১২৭ অনুচ্ছেদ অনুযায়ী রাষ্ট্রপতি বাংলাদেশের মহা হিসাব-নিরীক্ষক ও নিয়ন্ত্রক (CAG) নিয়োগ করেন।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0272",
+    "subjectId": "international",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "জাতিসংঘের শিক্ষা, বিজ্ঞান ও সংস্কৃতি বিষয়ক সংস্থা UNESCO-এর সদর দপ্তর কোথায়?",
+    "options": [
+      "নিউইয়র্ক",
+      "জেনেভা",
+      "প্যারিস",
+      "ভিয়েনা"
+    ],
+    "correctIndex": 2,
+    "explanation": "UNESCO-এর সদর দপ্তর ফ্রান্সের রাজধানী প্যারিসে অবস্থিত।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0273",
+    "subjectId": "international",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "ফরাসি বিপ্লব (French Revolution) কত সালে সংঘটিত হয়?",
+    "options": [
+      "১৭৭৬ সালে",
+      "১৭৮৯ সালে",
+      "১৮১৫ সালে",
+      "১৮৪৮ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৭৮৯ সালের ১৪ জুলাই বাস্তিল দুর্গের পতনের মধ্য দিয়ে ঐতিহাসিক ফরাসি বিপ্লবের সূচনা হয়।",
+    "source": "PSC Senior Staff Nurse (2023)"
+  },
+  {
+    "id": "psc_nc_0274",
+    "subjectId": "international",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্ব স্বাস্থ্য সংস্থা (WHO) প্রতি বছর কোন তারিখে ‘বিশ্ব স্বাস্থ্য দিবস’ পালন করে?",
+    "options": [
+      "৭ মার্চ",
+      "৭ এপ্রিল",
+      "১২ মে",
+      "১০ ডিসেম্বর"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৪৮ সালের ৭ এপ্রিল WHO প্রতিষ্ঠিত হওয়ায় প্রতি বছর ৭ এপ্রিল বিশ্ব স্বাস্থ্য দিবস পালিত হয় (এবং ১২ মে আন্তর্জাতিক নার্স দিবস)।",
+    "source": "PSC Non-Cadre GK Archive"
+  },
+  {
+    "id": "psc_nc_0275",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানবদেহের বৃক্কের (Kidney) গঠনগত ও কার্যকরী একক কী?",
+    "options": [
+      "নিউরন",
+      "নেফ্রন",
+      "অ্যালভিওলাস",
+      "ভিলি"
+    ],
+    "correctIndex": 1,
+    "explanation": "প্রতিটি বৃক্কে প্রায় ১০–১২ লক্ষ নেফ্রন থাকে, যা রক্ত ছাঁকন ও মূত্র তৈরির মূল একক।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0276",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "রক্তের গ্লুকোজ নিয়ন্ত্রণের দীর্ঘমেয়াদি (২–৩ মাসের) গড় পরিমাপ কোন পরীক্ষার মাধ্যমে করা হয়?",
+    "options": [
+      "Fasting Blood Sugar",
+      "HbA1c",
+      "OGTT",
+      "Serum Creatinine"
+    ],
+    "correctIndex": 1,
+    "explanation": "গ্লাইকেটেড হিমোগ্লোবিন বা HbA1c পরীক্ষা গত ২ থেকে ৩ মাসের গড় রক্তের শর্করার মাত্রা নির্দেশ করে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0277",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "শ্বাসকষ্টে (Dyspnea) ভোগা রোগীকে স্বস্তি দিতে কোন পজিশনটি সবচেয়ে উপযোগী?",
+    "options": [
+      "Trendelenburg position",
+      "High Fowler’s position",
+      "Lithotomy position",
+      "Prone position"
+    ],
+    "correctIndex": 1,
+    "explanation": "High Fowler’s position-এ (শয্যার মাথার অংশ ৬০°–৯০° উঁচু) ফুসফুস পূর্ণভাবে প্রসারিত হওয়ার সুযোগ পায়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0278",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "হেপারিন (Heparin) বিষক্রিয়া বা অতিরিক্ত রক্তপাতের প্রতিষেধক (Antidote) কোনটি?",
+    "options": [
+      "Vitamin K",
+      "Protamine sulfate",
+      "Calcium gluconate",
+      "Deferoxamine"
+    ],
+    "correctIndex": 1,
+    "explanation": "Heparin-এর প্রতিষেধক হলো Protamine sulfate (আর Warfarin-এর প্রতিষেধক হলো Vitamin K)।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0279",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "ডিজক্সিন (Digoxin) ওষুধ প্রয়োগের আগে নার্সকে অবশ্যই রোগীর কী পরীক্ষা করতে হয়?",
+    "options": [
+      "রক্তচাপ",
+      "অ্যাপিক্যাল পালস (Apical pulse)",
+      "শরীরের ওজন",
+      "শ্বাস-প্রশ্বাসের হার"
+    ],
+    "correctIndex": 1,
+    "explanation": "Digoxin প্রয়োগের আগে পূর্ণ ১ মিনিট Apical pulse দেখতে হয়; প্রাপ্তবয়স্কদের পালস ৬০-এর নিচে হলে ওষুধটি সাময়িক বন্ধ রাখা হয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0280",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জেনার ডায়োড (Zener Diode) ইলেকট্রনিক সার্কিটে প্রধানত কী হিসেবে ব্যবহৃত হয়?",
+    "options": [
+      "অ্যামপ্লিফায়ার",
+      "ভোল্টেজ রেগুলেটর",
+      "অসিলেটর",
+      "সুইচিং রিলে"
+    ],
+    "correctIndex": 1,
+    "explanation": "রিভার্স ব্রেকডাউন অঞ্চলে স্থির ভোল্টেজ বজায় রাখে বলে জেনার ডায়োড ভোল্টেজ রেগুলেটর হিসেবে ব্যবহৃত হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0281",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সিলিকন (Silicon) তড়িৎ পরিবাহিতার দিক থেকে কী ধরনের পদার্থ?",
+    "options": [
+      "সুপরিবাহী",
+      "অর্ধপরিবাহী (Semiconductor)",
+      "অপরিবাহী",
+      "অতিপরিবাহী"
+    ],
+    "correctIndex": 1,
+    "explanation": "সিলিকন ও জার্মেনিয়াম হলো চতুর্যোজী অর্ধপরিবাহী (Semiconductor) মৌল, যা ট্রানজিস্টর ও আইসি তৈরিতে ব্যবহৃত হয়।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0282",
+    "subjectId": "science",
+    "bcsBatch": "PSC SAE (Non-Cadre)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ১২ ভোল্টের লেড-অ্যাসিড ব্যাটারিতে মোট কয়টি ২-ভোল্টের সেল শ্রেণিতে যুক্ত থাকে?",
+    "options": [
+      "৩টি",
+      "৪টি",
+      "৬টি",
+      "১২টি"
+    ],
+    "correctIndex": 2,
+    "explanation": "প্রতিটি লেড-অ্যাসিড সেলের নমিনাল ভোল্টেজ ২ ভোল্ট হওয়ায় ১২ ভোল্টের ব্যাটারিতে ৬টি সেল সিরিজে যুক্ত থাকে।",
+    "source": "PSC Sub-Assistant Engineer Exam"
+  },
+  {
+    "id": "psc_nc_0283",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ওয়াই-ফাই (Wi-Fi) নেটওয়ার্কে কোন IEEE স্ট্যান্ডার্ড ব্যবহৃত হয়?",
+    "options": [
+      "IEEE 802.3",
+      "IEEE 802.11",
+      "IEEE 802.15",
+      "IEEE 802.16"
+    ],
+    "correctIndex": 1,
+    "explanation": "ইথারনেট হলো IEEE 802.3, Wi-Fi হলো IEEE 802.11, ব্লুটুথ 802.15 এবং WiMAX হলো 802.16।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0284",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্টার টপোলজিতে (Star Topology) প্রতিটি কম্পিউটার কেন্দ্রীয় কোন ডিভাইসের সাথে যুক্ত থাকে?",
+    "options": [
+      "রিপিটার",
+      "হাব বা সুইচ",
+      "টার্মিনেটর",
+      "মডেম"
+    ],
+    "correctIndex": 1,
+    "explanation": "স্টার টপোলজিতে প্রতিটি নোড একটি কেন্দ্রীয় সুইচ বা হাবের মাধ্যমে পরস্পরের সাথে যোগাযোগ করে।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0285",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ইউনিকোড (Unicode) মূলত কত বিটের কোডিং ব্যবস্থা হিসেবে পরিচিত?",
+    "options": [
+      "৭ বিট",
+      "৮ বিট",
+      "১৬ বিট (বর্তমানে ২১-বিট কোডস্পেস)",
+      "৪ বিট"
+    ],
+    "correctIndex": 2,
+    "explanation": "BCS ও PSC-র প্রচলিত প্রশ্নানুসারে মৌলিক ইউনিকোড (UTF-16) ১৬ বিটের ব্যবস্থা হিসেবে বিবেচিত (ASCII ৭ বা ৮ বিট)।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0286",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি পণ্যের মূল্য প্রথমে ২০% বাড়িয়ে পরে আবার ২০% কমানো হলে মূল্যের নিট পরিবর্তন কী হবে?",
+    "options": [
+      "অপরিবর্তিত থাকবে",
+      "৪% কমবে",
+      "৪% বাড়বে",
+      "২% কমবে"
+    ],
+    "correctIndex": 1,
+    "explanation": "নিট পরিবর্তন = (+20 − 20 + (20×(−20))/100)% = −4%, অর্থাৎ ৪% কমবে।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0287",
+    "subjectId": "math",
+    "bcsBatch": "PSC Govt Sec Teacher (2019)",
+    "batchGroup": "psc-non-cadre",
+    "question": "log₂(32)-এর মান কত?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "16"
+    ],
+    "correctIndex": 1,
+    "explanation": "32 = 2⁵; সুতরাং log₂(2⁵) = 5।",
+    "source": "PSC Govt. Secondary School Assistant Teacher (2019)"
+  },
+  {
+    "id": "psc_nc_0288",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "০.০০০১-এর বর্গমূল কত?",
+    "options": [
+      "০.১",
+      "০.০১",
+      "০.০০১",
+      "০.০০০১"
+    ],
+    "correctIndex": 1,
+    "explanation": "০.০০০১ = ১/১০০০০; এর বর্গমূল = ১/১০০ = ০.০১।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0289",
+    "subjectId": "math",
+    "bcsBatch": "PSC ATEO (2015-16)",
+    "batchGroup": "psc-non-cadre",
+    "question": "০.০৪-এর বর্গমূল কত?",
+    "options": [
+      "০.০২",
+      "০.২",
+      "০.৪",
+      "০.০০২"
+    ],
+    "correctIndex": 1,
+    "explanation": "০.২ × ০.২ = ০.০৪; সুতরাং √০.০৪ = ০.২।",
+    "source": "PSC ATEO Exam Archive (2015-16)"
+  },
+  {
+    "id": "psc_nc_0290",
+    "subjectId": "math",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি দ্রব্যের ক্রয়মূল্য ও বিক্রয়মূল্যের অনুপাত ৫ : ৬ হলে শতকরা লাভ কত?",
+    "options": [
+      "১৬.৬৭%",
+      "২০%",
+      "২৫%",
+      "১৫%"
+    ],
+    "correctIndex": 1,
+    "explanation": "ক্রয়মূল্য ৫ ও বিক্রয়মূল্য ৬ হলে লাভ = ১; শতকরা লাভ = (১/৫) × ১০০% = ২০%।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0291",
+    "subjectId": "math",
+    "bcsBatch": "PSC Auditor (OCAG)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৭০ সেমি ব্যাসবিশিষ্ট একটি চাকা একবার ঘুরলে কত দূরত্ব অতিক্রম করবে? (π = ২২/৭)",
+    "options": [
+      "১১০ সেমি",
+      "২২০ সেমি",
+      "৪৪০ সেমি",
+      "১৪০ সেমি"
+    ],
+    "correctIndex": 1,
+    "explanation": "একবার ঘুরলে পরিধির সমান যায়; পরিধি = π × ব্যাস = (২২/৭) × ৭০ = ২২০ সেমি (বা ২.২ মিটার)।",
+    "source": "PSC / CAG Auditor Exam Archive"
+  },
+  {
+    "id": "psc_nc_0292",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "১ থেকে ৫০ পর্যন্ত মোট কয়টি মৌলিক সংখ্যা (Prime Numbers) আছে?",
+    "options": [
+      "১৪টি",
+      "১৫টি",
+      "১৬টি",
+      "১৭টি"
+    ],
+    "correctIndex": 1,
+    "explanation": "১ থেকে ৫০ পর্যন্ত মৌলিক সংখ্যা মোট ১৫টি (২, ৩, ৫, ৭, ১১, ১৩, ১৭, ১৯, ২৩, ২৯, ৩১, ৩৭, ৪১, ৪৩, ৪৭)।",
+    "source": "PSC Non-Cadre Math Archive"
+  },
+  {
+    "id": "psc_nc_0293",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "a + b = 5 এবং ab = 6 হলে, a² + b²-এর মান কত?",
+    "options": [
+      "11",
+      "13",
+      "19",
+      "25"
+    ],
+    "correctIndex": 1,
+    "explanation": "a² + b² = (a + b)² − 2ab = 5² − 2×6 = 25 − 12 = 13।",
+    "source": "PSC Non-Cadre Math Archive"
+  },
+  {
+    "id": "psc_nc_0294",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "প্রশান্ত মহাসাগরের গভীরতম খাতের নাম মারিয়ানা ট্রেঞ্চ। আর ‘পৃথিবীর ছাদ’ বলা হয় কোন মালভূমিকে?",
+    "options": [
+      "তিব্বত মালভূমি",
+      "পামির মালভূমি",
+      "দাক্ষিণাত্য মালভূমি",
+      "আনাতোলিয়া মালভূমি"
+    ],
+    "correctIndex": 1,
+    "explanation": "মধ্য এশিয়ায় অবস্থিত সুউচ্চ ‘পামির মালভূমি’-কে পৃথিবীর ছাদ (Roof of the World) বলা হয়।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0295",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ ডেল্টা প্ল্যান ২১০০ (Bangladesh Delta Plan 2100) মূলত কোন দেশের ডেল্টা ব্যবস্থাপনার আদলে প্রণীত?",
+    "options": [
+      "জাপান",
+      "নেদারল্যান্ডস",
+      "যুক্তরাষ্ট্র",
+      "জার্মানি"
+    ],
+    "correctIndex": 1,
+    "explanation": "নেদারল্যান্ডসের ব-দ্বীপ ব্যবস্থাপনার অভিজ্ঞতা ও কারিগরি সহায়তায় বাংলাদেশ ব-দ্বীপ পরিকল্পনা ২১০০ প্রণীত হয়েছে।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0296",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুপুর ২টা থেকে বিকাল ৫টা পর্যন্ত ঘড়ির ঘণ্টা ও মিনিটের কাঁটা দুটি কতবার পরস্পরের বিপরীত দিকে (১৮০° কোণে) অবস্থান করবে?",
+    "options": [
+      "২ বার",
+      "৩ বার",
+      "৪ বার",
+      "৫ বার"
+    ],
+    "correctIndex": 1,
+    "explanation": "প্রতি ঘণ্টায় ১ বার (তবে ৫টা–৭টার মাঝে ৬টার সময় কেবল একবার) বিপরীত হয়; ২–৩, ৩–৪, ৪–৫ এই ৩ ঘণ্টার প্রতি ঘণ্টায় একবার করে মোট ৩ বার।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0297",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ধারাটির পরবর্তী সংখ্যাটি কী? ৩, ৯, ২৭, ৮১, ___?",
+    "options": [
+      "১৬২",
+      "২৪৩",
+      "৩২৪",
+      "৭২৯"
+    ],
+    "correctIndex": 1,
+    "explanation": "এটি ৩ সাধারণ অনুপাতবিশিষ্ট গুণোত্তর ধারা; ৮১ × ৩ = ২৪৩।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0298",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "আন্তর্জাতিক সমবায় আন্দোলনের মূল নীতিমালা অনুযায়ী সদস্যদের ভোটাধিকারের ভিত্তি কী?",
+    "options": [
+      "শেয়ার সংখ্যা অনুযায়ী ভোট",
+      "একজন সদস্য, একটি ভোট (One man, one vote)",
+      "বিনিয়োগের অনুপাতে ভোট",
+      "জ্যেষ্ঠতার ভিত্তিতে ভোট"
+    ],
+    "correctIndex": 1,
+    "explanation": "আন্তর্জাতিক সমবায় জোটের (ICA) নীতি অনুযায়ী সমবায় সমিতিতে গণতান্ত্রিক নিয়ন্ত্রণ মানে প্রতিটি সদস্যের সমান (একটি করে) ভোটাধিকার।",
+    "source": "PSC / Co-operative Inspector Archive"
+  },
+  {
+    "id": "psc_nc_0299",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "সুশাসন প্রতিষ্ঠার পথে অন্যতম প্রধান অন্তরায় কোনটি?",
+    "options": [
+      "আইনের শাসন",
+      "স্বচ্ছতা ও জবাবদিহিতা",
+      "দুর্নীতি ও স্বজনপ্রীতি",
+      "তথ্য অধিকার আইন"
+    ],
+    "correctIndex": 2,
+    "explanation": "দুর্নীতি, স্বজনপ্রীতি ও জবাবদিহিতার অভাব প্রশাসনে সুশাসন প্রতিষ্ঠার পথে প্রধান বাধা।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0300",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষার উদ্ভব ঘটেছে নিচের কোন ভাষা থেকে?",
+    "options": [
+      "সংস্কৃত",
+      "পালি",
+      "প্রাকৃত",
+      "অপভ্রংশ"
+    ],
+    "correctIndex": 3,
+    "explanation": "ড. মুহম্মদ শহীদুল্লাহ ও সুনীতিকুমার চট্টোপাধ্যায়ের মতানুসারে গৌড়ীয়/মাগধী অপভ্রংশ থেকেই বাংলা ভাষার সরাসরি উদ্ভব হয়েছে।",
+    "source": "PSC Passport & Immigration AD Exam (2003)"
+  },
+  {
+    "id": "psc_nc_0301",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘চাঁদ’ কোন শ্রেণির শব্দ?",
+    "options": [
+      "তৎসম",
+      "অর্ধতৎসম",
+      "তদ্ভব",
+      "দেশি"
+    ],
+    "correctIndex": 2,
+    "explanation": "সংস্কৃত ‘চন্দ্র’ > প্রাকৃত ‘চন্দ’ > বাংলা ‘চাঁদ’; ধারাবাহিক বিবর্তনে আসায় এটি তদ্ভব শব্দ।",
+    "source": "PSC Upazila Election Officer Exam (2008)"
+  },
+  {
+    "id": "psc_nc_0302",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ছন্দের জাদুকর’ বলা হয় কোন কবিকে?",
+    "options": [
+      "কাজী নজরুল ইসলাম",
+      "সত্যেন্দ্রনাথ দত্ত",
+      "মোহিতলাল মজুমদার",
+      "যতীন্দ্রমোহন বাগচী"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলা কবিতায় অসাধারণ ছন্দ-বৈচিত্র্য ও ধ্বনিমাধুর্য সৃষ্টির জন্য সত্যেন্দ্রনাথ দত্তকে ছন্দের জাদুকর বলা হয়।",
+    "source": "PSC Upazila Social Service Officer Exam (2010)"
+  },
+  {
+    "id": "psc_nc_0303",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "সৈয়দ মুজতবা আলীর ‘দেশে-বিদেশে’ কোন শ্রেণির রচনা?",
+    "options": [
+      "ঐতিহাসিক উপন্যাস",
+      "ভ্রমণকাহিনি",
+      "নাটক",
+      "কাব্যগ্রন্থ"
+    ],
+    "correctIndex": 1,
+    "explanation": "আফগানিস্তানের কাবুলে অবস্থানকালীন অভিজ্ঞতার ওপর ভিত্তি করে রচিত ‘দেশে-বিদেশে’ (১৯৪৯) বাংলা সাহিত্যের অন্যতম শ্রেষ্ঠ ভ্রমণকাহিনি।",
+    "source": "PSC Upazila Social Service Officer Exam (2010)"
+  },
+  {
+    "id": "psc_nc_0304",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় প্রথম পূর্ণাঙ্গ মহাকাব্য ‘মেঘনাদবধ কাব্য’ কত সালে প্রকাশিত হয়?",
+    "options": [
+      "১৮৫৮ সালে",
+      "১৮৬১ সালে",
+      "১৮৬৫ সালে",
+      "১৮৭২ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "মাইকেল মধুসূদন দত্ত রচিত ৯ সর্গের অমিত্রাক্ষর ছন্দের মহাকাব্য ‘মেঘনাদবধ কাব্য’ ১৮৬১ সালে প্রকাশিত হয়।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0305",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "প্রমথ চৌধুরী সম্পাদিত বিখ্যাত সাহিত্য পত্রিকা কোনটি?",
+    "options": [
+      "কল্লোল",
+      "সবুজপত্র",
+      "ধূমকেতু",
+      "বঙ্গদর্শন"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯১৪ সালে প্রমথ চৌধুরীর সম্পাদনায় প্রকাশিত ‘সবুজপত্র’ বাংলা গদ্যে চলিত রীতি প্রতিষ্ঠায় অগ্রণী ভূমিকা রাখে।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0306",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ধূমকেতু’ পত্রিকার সম্পাদক কে ছিলেন?",
+    "options": [
+      "মুজাফফর আহমদ",
+      "কাজী নজরুল ইসলাম",
+      "মোহাম্মদ আকরম খাঁ",
+      "সত্যেন্দ্রনাথ দত্ত"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯২২ সালের ১১ আগস্ট কাজী নজরুল ইসলামের সম্পাদনায় অর্ধ-সাপ্তাহিক ‘ধূমকেতু’ প্রকাশিত হয়।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0307",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ক্ষ’ যুক্তবর্ণটি কোন দুটি বর্ণের সমন্বয়ে গঠিত?",
+    "options": [
+      "ক + শ",
+      "ক + ষ",
+      "খ + ষ",
+      "গ + ষ"
+    ],
+    "correctIndex": 1,
+    "explanation": "যুক্তবর্ণ ‘ক্ষ’ (যেমন: শিক্ষা, ক্ষমা) গঠিত হয় ক্ + ষ দিয়ে।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0308",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘যা চেটে খাওয়া যায়’-কে এককথায় কী বলে?",
+    "options": [
+      "পেয়",
+      "লেহ্য",
+      "চোষ্য",
+      "ভক্ষ্য"
+    ],
+    "correctIndex": 1,
+    "explanation": "চেটে খাওয়া যায় = লেহ্য; পান করা যায় = পেয়; চুষে খাওয়া যায় = চোষ্য।",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0309",
+    "subjectId": "english",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the correct passive form of: \"Do not open the door.\"",
+    "options": [
+      "Let the door not be opened.",
+      "Let not the door be opened.",
+      "The door is not opened.",
+      "Let the door be opened not."
+    ],
+    "correctIndex": 1,
+    "explanation": "Negative imperative passive follows the standard structure: \"Let not + object + be + V3\" (or \"Let the door not be opened\" — \"Let not the door be opened\" is the classical PSC key).",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0310",
+    "subjectId": "english",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the noun form of the word \"Brief\"?",
+    "options": [
+      "Briefly",
+      "Brevity",
+      "Briefing",
+      "Briefness"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"Brevity\" is the standard abstract noun derived from \"Brief\" (meaning concise use of words).",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0311",
+    "subjectId": "english",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "He prevented me ___ going there.",
+    "options": [
+      "to",
+      "on",
+      "from",
+      "against"
+    ],
+    "correctIndex": 2,
+    "explanation": "The verb \"prevent\" is followed by \"from + gerund\" (\"prevent someone from doing something\").",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0312",
+    "subjectId": "english",
+    "bcsBatch": "PSC Narcotics SI",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the meaning of the phrase \"A black sheep\"?",
+    "options": [
+      "A costly item",
+      "A person of bad character in a group",
+      "A rare animal",
+      "A clever leader"
+    ],
+    "correctIndex": 1,
+    "explanation": "\"A black sheep\" refers to a disreputable or disgraceful member of a family or group.",
+    "source": "PSC / DNC Sub-Inspector Exam"
+  },
+  {
+    "id": "psc_nc_0313",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "Slow and steady ___ the race.",
+    "options": [
+      "win",
+      "wins",
+      "winning",
+      "have won"
+    ],
+    "correctIndex": 1,
+    "explanation": "When two singular nouns express a single unified idea (proverbial unit), a singular verb (\"wins\") is used.",
+    "source": "PSC Non-Cadre English Archive"
+  },
+  {
+    "id": "psc_nc_0314",
+    "subjectId": "english",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which word is correctly spelled?",
+    "options": [
+      "Questionnaire",
+      "Questionaire",
+      "Questionniare",
+      "Questioneire"
+    ],
+    "correctIndex": 0,
+    "explanation": "\"Questionnaire\" contains double \"n\" after \"io\".",
+    "source": "PSC Non-Cadre English Archive"
+  },
+  {
+    "id": "psc_nc_0315",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশে পাসপোর্ট ও ভিসা সংক্রান্ত কার্যক্রম পরিচালনা করে কোন সংস্থা?",
+    "options": [
+      "বাংলাদেশ পুলিশ",
+      "বহিরাগমন ও পাসপোর্ট অধিদপ্তর",
+      "পররাষ্ট্র মন্ত্রণালয়",
+      "নির্বাচন কমিশন"
+    ],
+    "correctIndex": 1,
+    "explanation": "স্বরাষ্ট্র মন্ত্রণালয়ের সুরক্ষা সেবা বিভাগের অধীন বহিরাগমন ও পাসপোর্ট অধিদপ্তর (DIP) পাসপোর্ট ও ভিসা সেবা প্রদান করে।",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0316",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশে জাতীয় সংসদ নির্বাচনের জন্য ভোটার হওয়ার ন্যূনতম বয়স কত বছর?",
+    "options": [
+      "১৬ বছর",
+      "১৮ বছর",
+      "২০ বছর",
+      "২১ বছর"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংবিধানের ১২২(২)(খ) অনুচ্ছেদ অনুযায়ী ভোটার তালিকায় নাম অন্তর্ভুক্তির ন্যূনতম বয়স ১৮ বছর (সংসদ সদস্য প্রার্থীর ন্যূনতম বয়স ২৫ বছর)।",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0317",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "সমাজসেবা অধিদপ্তর কোন মন্ত্রণালয়ের অধীনস্থ একটি প্রতিষ্ঠান?",
+    "options": [
+      "মহিলা ও শিশু বিষয়ক মন্ত্রণালয়",
+      "সমাজকল্যাণ মন্ত্রণালয়",
+      "স্বাস্থ্য মন্ত্রণালয়",
+      "শ্রম ও কর্মসংস্থান মন্ত্রণালয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৬১ সালে সমাজকল্যাণ পরিদপ্তর হিসেবে যাত্রা শুরু করা সমাজসেবা অধিদপ্তর সমাজকল্যাণ মন্ত্রণালয়ের অধীন পরিচালিত হয়।",
+    "source": "PSC Social Services Officer Exam"
+  },
+  {
+    "id": "psc_nc_0318",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "জমি ও দলিল নিবন্ধন সংক্রান্ত প্রতিষ্ঠান ‘নিবন্ধন অধিদপ্তর’ কোন মন্ত্রণালয়ের অধীন?",
+    "options": [
+      "ভূমি মন্ত্রণালয়",
+      "আইন, বিচার ও সংসদ বিষয়ক মন্ত্রণালয়",
+      "অর্থ মন্ত্রণালয়",
+      "জনপ্রশাসন মন্ত্রণালয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "আইন ও বিচার বিভাগ (আইন, বিচার ও সংসদ বিষয়ক মন্ত্রণালয়)-এর অধীন নিবন্ধন অধিদপ্তরের মাধ্যমে সাব-রেজিস্ট্রারগণ দলিল নিবন্ধন করেন।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0319",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ দুর্নীতি দমন কমিশন (দুদক / ACC) কত সালে প্রতিষ্ঠিত হয়?",
+    "options": [
+      "২০০১ সালে",
+      "২০০৪ সালে",
+      "২০০৭ সালে",
+      "২০০৯ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "দুর্নীতি দমন কমিশন আইন, ২০০৪ অনুযায়ী ২১ নভেম্বর ২০০৪ সালে স্বাধীন দুর্নীতি দমন কমিশন (দুদক) গঠিত হয়।",
+    "source": "PSC / ACC Assistant Director Archive"
+  },
+  {
+    "id": "psc_nc_0320",
+    "subjectId": "international",
+    "bcsBatch": "PSC Passport AD",
+    "batchGroup": "psc-non-cadre",
+    "question": "পাসপোর্ট সূচকে বিশ্বের দেশগুলোর মধ্যে ইউরোপের পাসপোর্টমুক্ত অঞ্চল ‘শেনজেন’ (Schengen) চুক্তি কত সালে স্বাক্ষরিত হয়?",
+    "options": [
+      "১৯৮০ সালে",
+      "১৯৮৫ সালে",
+      "১৯৯৫ সালে",
+      "২০০১ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৮৫ সালের ১৪ জুন লুক্সেমবার্গের শেনজেন শহরে শেনজেন চুক্তি স্বাক্ষরিত হয় (কার্যকর ১৯৯৫ সালে)।",
+    "source": "PSC Passport & Immigration AD Exam"
+  },
+  {
+    "id": "psc_nc_0321",
+    "subjectId": "international",
+    "bcsBatch": "PSC Election Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "আধুনিক গণতন্ত্রে নারীদের সর্বপ্রথম জাতীয় নির্বাচনে ভোটাধিকার প্রদানকারী দেশ কোনটি?",
+    "options": [
+      "যুক্তরাষ্ট্র",
+      "যুক্তরাজ্য",
+      "নিউজিল্যান্ড",
+      "নরওয়ে"
+    ],
+    "correctIndex": 2,
+    "explanation": "১৮৯৩ সালে নিউজিল্যান্ড বিশ্বে সর্বপ্রথম নারীদের জাতীয় পর্যায়ে ভোটাধিকার প্রদান করে।",
+    "source": "PSC Upazila Election Officer Exam"
+  },
+  {
+    "id": "psc_nc_0322",
+    "subjectId": "international",
+    "bcsBatch": "PSC Social & Labour Officer",
+    "batchGroup": "psc-non-cadre",
+    "question": "আন্তর্জাতিক শ্রম সংস্থা (ILO)-এর সদর দপ্তর কোথায় অবস্থিত?",
+    "options": [
+      "প্যারিস",
+      "জেনেভা",
+      "রোম",
+      "নিউইয়র্ক"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯১৯ সালে ভার্সাই চুক্তির মাধ্যমে প্রতিষ্ঠিত ILO-এর সদর দপ্তর সুইজারল্যান্ডের জেনেভায় অবস্থিত।",
+    "source": "PSC Labour Inspector Exam Archive"
+  },
+  {
+    "id": "psc_nc_0323",
+    "subjectId": "international",
+    "bcsBatch": "PSC Sub-Registrar",
+    "batchGroup": "psc-non-cadre",
+    "question": "ম্যাগনা কার্টা (Magna Carta) মানবাধিকার সনদ কত সালে স্বাক্ষরিত হয়েছিল?",
+    "options": [
+      "১২১৫ সালে",
+      "১৬৮৯ সালে",
+      "১৭৮৯ সালে",
+      "১৯৪৮ সালে"
+    ],
+    "correctIndex": 0,
+    "explanation": "১২১৫ সালের ১৫ জুন ইংল্যান্ডের রাজা জন রানিমেড প্রান্তরে ঐতিহাসিক ম্যাগনা কার্টা সনদে স্বাক্ষর করেন।",
+    "source": "PSC Sub-Registrar Exam Archive"
+  },
+  {
+    "id": "psc_nc_0324",
+    "subjectId": "international",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্বখ্যাত ‘গ্রেট ব্যারিয়ার রিফ’ (Great Barrier Reef) কোন দেশে অবস্থিত?",
+    "options": [
+      "ইন্দোনেশিয়া",
+      "অস্ট্রেলিয়া",
+      "ফিলিপাইন",
+      "মালদ্বীপ"
+    ],
+    "correctIndex": 1,
+    "explanation": "বিশ্বের বৃহত্তম প্রবাল প্রাচীর ‘গ্রেট ব্যারিয়ার রিফ’ অস্ট্রেলিয়ার কুইন্সল্যান্ড উপকূলে কোরাল সাগরে অবস্থিত।",
+    "source": "PSC Non-Cadre GK Archive"
+  },
+  {
+    "id": "psc_nc_0325",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "হঠাৎ ভারী বর্ষণ বা উজানের ঢলে পাহাড়ি এলাকায় সৃষ্ট আকস্মিক বন্যাকে কী বলা হয়?",
+    "options": [
+      "নদীভাঙন",
+      "ফ্ল্যাশ ফ্লাড (আকস্মিক বন্যা)",
+      "জলোচ্ছ্বাস",
+      "খরা"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশের সিলেট-সুনামগঞ্জ হাওর ও উত্তর-পূর্বাঞ্চলে পাহাড়ি ঢলে সৃষ্ট স্বল্পস্থায়ী তীব্র বন্যা হলো Flash Flood।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0326",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "নদীভাঙনের ফলে নদীর এক তীরে ভূমি বিলীন হওয়াকে কী বলে?",
+    "options": [
+      "নদীপয়স্তি",
+      "নদীশিকস্তি",
+      "প্লাবনভূমি",
+      "খাঁড়ি"
+    ],
+    "correctIndex": 1,
+    "explanation": "নদীভাঙনে জমি ভেঙে নদীগর্ভে চলে যাওয়াকে ‘নদীশিকস্তি’ এবং নতুন চর জেগে ওঠাকে ‘নদীপয়স্তি’ বলে।",
+    "source": "PSC Geography & Disaster Mgmt Archive"
+  },
+  {
+    "id": "psc_nc_0327",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "যুক্তরাজ্য ও ফ্রান্সকে পৃথককারী ‘ইংলিশ চ্যানেল’ কোন দুটি সাগরকে সংযুক্ত করেছে?",
+    "options": [
+      "ভূমধ্যসাগর ও কৃষ্ণ সাগর",
+      "আটলান্টিক মহাসাগর ও উত্তর সাগর",
+      "লোহিত সাগর ও ভূমধ্যসাগর",
+      "বাল্টিক সাগর ও উত্তর সাগর"
+    ],
+    "correctIndex": 1,
+    "explanation": "ইংলিশ চ্যানেল গ্রেট ব্রিটেন ও উত্তর ফ্রান্সকে পৃথক করেছে এবং আটলান্টিক মহাসাগরকে উত্তর সাগরের সাথে যুক্ত করেছে।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0328",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রামসার কনভেনশন’ (Ramsar Convention, 1971) কী সংরক্ষণের সাথে সম্পর্কিত?",
+    "options": [
+      "মরুভূমি",
+      "জলাভূমি (Wetlands)",
+      "হিমবাহ",
+      "খনিজ সম্পদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "১৯৭১ সালের ২ ফেব্রুয়ারি ইরানের রামসার শহরে আন্তর্জাতিক গুরুত্বপূর্ণ জলাভূমি ও জলচর পাখি সংরক্ষণে রামসার কনভেনশন স্বাক্ষরিত হয়।",
+    "source": "PSC Geography & Environment Archive"
+  },
+  {
+    "id": "psc_nc_0329",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "হৃৎপিণ্ডের ডান অলিন্দ ও ডান নিলয়ের মাঝখানে অবস্থিত কপাটিকা কোনটি?",
+    "options": [
+      "বাইকাসপিড (মাইট্রাল) ভালভ",
+      "ট্রাইকাসপিড ভালভ",
+      "পালমোনারি ভালভ",
+      "অ্যাওর্টিক ভালভ"
+    ],
+    "correctIndex": 1,
+    "explanation": "ডান অলিন্দ ও ডান নিলয়ের মধ্যবর্তী কপাটিকা হলো ট্রাইকাসপিড (তিন পর্দাবিশিষ্ট) ভালভ; বাম অলিন্দ ও বাম নিলয়ের মাঝে বাইকাসপিড ভালভ।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0330",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "দ্বিতীয় করোটি স্নায়ু (Cranial Nerve II) ‘Optic Nerve’ মানবদেহের কোন ইন্দ্রিয়ের সাথে যুক্ত?",
+    "options": [
+      "শ্রবণ",
+      "দৃষ্টিশক্তি",
+      "ঘ্রাণ",
+      "স্বাদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "Optic Nerve (CN II) রেটিনা থেকে মস্তিষ্কে দর্শন সংকেত বহন করে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0331",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "একজন প্রাপ্তবয়স্ক সুস্থ মানুষের স্বাভাবিক বিশ্রামকালীন হৃৎস্পন্দনের হার (Heart Rate) কত?",
+    "options": [
+      "৪০–৬০ বিট/মিনিট",
+      "৬০–১০০ বিট/মিনিট",
+      "১০০–১২০ বিট/মিনিট",
+      "১২০–১৪০ বিট/মিনিট"
+    ],
+    "correctIndex": 1,
+    "explanation": "স্বাভাবিক প্রাপ্তবয়স্ক বিশ্রামকালীন হৃদস্পন্দনের হার প্রতি মিনিটে ৬০ থেকে ১০০ বিট।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0332",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "পিপিই (Personal Protective Equipment - PPE) খোলার সময় প্রথমে কোনটি খোলা উচিত?",
+    "options": [
+      "মাস্ক (Mask)",
+      "গ্লাভস (Gloves)",
+      "গাউন (Gown)",
+      "গগলস (Goggles)"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংক্রমণ প্রতিরোধে PPE খোলার (Doffing) সময় সবচেয়ে দূষিত গ্লাভস সবার আগে খোলা হয় এবং তারপর হাত পরিষ্কার করা হয়।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0333",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "প্রাপ্তবয়স্ক মানবদেহের মোট ওজনের প্রায় কত শতাংশ পানি?",
+    "options": [
+      "৩০%",
+      "৪৫%",
+      "৬০%",
+      "৮৫%"
+    ],
+    "correctIndex": 2,
+    "explanation": "একজন প্রাপ্তবয়স্ক মানুষের শরীরের মোট ওজনের প্রায় ৬০% পানি।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0334",
+    "subjectId": "science",
+    "bcsBatch": "PSC Senior Staff Nurse",
+    "batchGroup": "psc-non-cadre",
+    "question": "অবিরাম বমির (Persistent Vomiting) কারণে রোগীর দেহে কোন ধরনের অ্যাসিড-বেস ভারসাম্যহীনতা হতে পারে?",
+    "options": [
+      "Metabolic acidosis",
+      "Metabolic alkalosis",
+      "Respiratory acidosis",
+      "Respiratory alkalosis"
+    ],
+    "correctIndex": 1,
+    "explanation": "অতিরিক্ত বমিতে পাকস্থলীর হাইড্রোক্লোরিক অ্যাসিড (HCl) বেরিয়ে যাওয়ায় রক্তে ক্ষারীয়তা বা Metabolic alkalosis ঘটে।",
+    "source": "PSC Senior Staff Nurse Exam Archive"
+  },
+  {
+    "id": "psc_nc_0335",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "রিলেশনাল ডাটাবেসে দুই বা ততোধিক টেবিলের মধ্যে বৈধ সম্পর্ক নিশ্চিত করে কোনটি?",
+    "options": [
+      "Data Redundancy",
+      "Referential Integrity",
+      "Buffer Overflow",
+      "Normalization Loss"
+    ],
+    "correctIndex": 1,
+    "explanation": "Foreign Key ও Primary Key-র মাধ্যমে টেবিলসমূহের সম্পর্ক সামঞ্জস্যপূর্ণ রাখাকে Referential Integrity বলে।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0336",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ডেটা প্রেরণের জন্য প্রচলিত সিরিয়াল কমিউনিকেশন স্ট্যান্ডার্ড কোনটি?",
+    "options": [
+      "VGA",
+      "RS-232",
+      "HDMI",
+      "PCIe"
+    ],
+    "correctIndex": 1,
+    "explanation": "RS-232 হলো পেরিফেরাল ও মোডেম ডিভাইসের মধ্যে সিরিয়াল ডেটা কমিউনিকেশনের একটি ধ্রুপদী ইন্টারফেস স্ট্যান্ডার্ড।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0337",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "AWS (Amazon Web Services) প্রধানত কোন ধরনের প্রযুক্তি সেবার উদাহরণ?",
+    "options": [
+      "অ্যান্টিভাইরাস",
+      "ক্লাউড কম্পিউটিং প্ল্যাটফর্ম",
+      "হার্ডওয়্যার প্রিন্টার",
+      "অপারেটিং কার্নেল"
+    ],
+    "correctIndex": 1,
+    "explanation": "AWS হলো বিশ্বের অন্যতম বৃহৎ ক্লাউড কম্পিউটিং (IaaS, PaaS, SaaS) সেবা প্রদানকারী প্ল্যাটফর্ম।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0338",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ATM’-এর পূর্ণরূপ কী?",
+    "options": [
+      "Automatic Time Machine",
+      "Automated Teller Machine",
+      "Any Time Money",
+      "Automated Transfer Module"
+    ],
+    "correctIndex": 1,
+    "explanation": "ATM = Automated Teller Machine, যা ব্যাংকিং লেনদেনের স্বয়ংক্রিয় যন্ত্র।",
+    "source": "PSC Non-Cadre ICT Archive"
+  },
+  {
+    "id": "psc_nc_0339",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনো শ্রেণিবদ্ধ গণসংখ্যা নিবেশনের সকল আপেক্ষিক গণসংখ্যার (Relative Frequencies) সমষ্টি সর্বদা কত হয়?",
+    "options": [
+      "০",
+      "১",
+      "১০০",
+      "n (মোট উপাত্ত)"
+    ],
+    "correctIndex": 1,
+    "explanation": "প্রতিটি আপেক্ষিক গণসংখ্যা fᵢ/N হওয়ায় এদের সমষ্টি Σ(fᵢ/N) = N/N = 1 হয়।",
+    "source": "PSC / BBS Statistical Officer Archive"
+  },
+  {
+    "id": "psc_nc_0340",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনো চলকের প্রতিটি মানকে একটি ধ্রুবক k দ্বারা গুণ করলে নতুন তথ্যসারির পরিমিত ব্যবধান (Standard Deviation) কত গুণ হবে?",
+    "options": [
+      "k² গুণ",
+      "|k| গুণ",
+      "k গুণ বৃদ্ধি পাবে",
+      "অপরিবর্তিত থাকবে"
+    ],
+    "correctIndex": 1,
+    "explanation": "পরিমিত ব্যবধান মূলবিন্দু (Origin) নিরপেক্ষ কিন্তু মাপনীর (Scale) ওপর নির্ভরশীল; প্রতিটি মানকে k দিয়ে গুণ করলে পরিমিত ব্যবধান |k| গুণ হয়।",
+    "source": "PSC / BBS Statistical Officer Archive"
+  },
+  {
+    "id": "psc_nc_0341",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুটি চলকের মধ্যে সংশ্লেষাঙ্ক r = +1 হলে নির্ভরণ রেখা দুটি (Regression Lines) কেমন হবে?",
+    "options": [
+      "পরস্পর লম্ব",
+      "পরস্পর সমান্তরাল ও অচ্ছেদ্য",
+      "পরস্পরের সাথে মিশে এক ও অভিন্ন (Coincident) হবে",
+      "৪৫° কোণে ছেদ করবে"
+    ],
+    "correctIndex": 2,
+    "explanation": "যখন r = +1 বা −1 হয়, তখন দুটি নির্ভরণ রেখা পরস্পরের সাথে সম্পূর্ণ মিলে গিয়ে একটি সরলরেখায় পরিণত হয়।",
+    "source": "PSC / BBS Statistical Officer Archive"
+  },
+  {
+    "id": "psc_nc_0342",
+    "subjectId": "math",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "বৃত্তের একই চাপের ওপর দণ্ডায়মান কেন্দ্রস্থ কোণ বৃত্তস্থ কোণের—",
+    "options": [
+      "অর্ধেক",
+      "সমান",
+      "দ্বিগুণ",
+      "চারগুণ"
+    ],
+    "correctIndex": 2,
+    "explanation": "জ্যামিতির মৌলিক উপপাদ্য অনুযায়ী বৃত্তের একই চাপের ওপর দণ্ডায়মান কেন্দ্রস্থ কোণ বৃত্তস্থ কোণের দ্বিগুণ।",
+    "source": "PSC Non-Cadre Math Archive"
+  },
+  {
+    "id": "psc_nc_0343",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "ধারাটি সম্পূর্ণ করুন: AZ, CX, EV, GT, ___?",
+    "options": [
+      "IR",
+      "IQ",
+      "HS",
+      "JQ"
+    ],
+    "correctIndex": 0,
+    "explanation": "প্রথম বর্ণ +২ করে আগায় (A, C, E, G → I) এবং দ্বিতীয় বর্ণ −২ করে পিছায় (Z, X, V, T → R); সুতরাং পরবর্তী পদ IR।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0344",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘তৃষ্ণা’-এর সাথে ‘পানি’-র সম্পর্ক যেমন, ‘ক্ষুধা’-এর সাথে কিসের সম্পর্ক তেমন?",
+    "options": [
+      "বাতাস",
+      "খাদ্য",
+      "নিদ্রা",
+      "বিশ্রাম"
+    ],
+    "correctIndex": 1,
+    "explanation": "তৃষ্ণা মেটে পানিতে আর ক্ষুধা নিবৃত্ত হয় খাদ্যে।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0345",
+    "subjectId": "mental",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি আলো = অন্ধকার হয়, তবে সত্য = কী?",
+    "options": [
+      "ন্যায়",
+      "মিথ্যা",
+      "বিচার",
+      "আশা"
+    ],
+    "correctIndex": 1,
+    "explanation": "আলো ও অন্ধকার পরস্পর বিপরীত শব্দ; একইভাবে সত্যের বিপরীত হলো মিথ্যা।",
+    "source": "PSC Non-Cadre Mental Ability Archive"
+  },
+  {
+    "id": "psc_nc_0346",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "তথ্য অধিকার আইন বাংলাদেশে কোন সালে প্রণীত হয়?",
+    "options": [
+      "২০০৭ সালে",
+      "২০০৯ সালে",
+      "২০১২ সালে",
+      "২০১৫ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "সরকারি ও স্বায়ত্তশাসিত প্রতিষ্ঠানে স্বচ্ছতা ও জবাবদিহিতা নিশ্চিত করতে ২০০৯ সালে ‘তথ্য অধিকার আইন’ প্রণীত হয়।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0347",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানুষের কোন আচরণ ভালো বা মন্দ, ন্যায় বা অন্যায় তা বিচার করার দার্শনিক ও নৈতিক মানদণ্ডকে কী বলে?",
+    "options": [
+      "আইন",
+      "মূল্যবোধ ও নীতিশাস্ত্র (Values & Ethics)",
+      "প্রথা",
+      "আমলাতন্ত্র"
+    ],
+    "correctIndex": 1,
+    "explanation": "মানুষের আচরণের ন্যায়-অন্যায় ও ভালো-মন্দ বিচারের সামাজিক ও নৈতিক মানদণ্ডই মূল্যবোধ ও নৈতিকতা।",
+    "source": "PSC Ethics & Public Admin Archive"
+  },
+  {
+    "id": "psc_nc_0348",
+    "subjectId": "ethics",
+    "bcsBatch": "PSC Combined Non-Cadre",
+    "batchGroup": "psc-non-cadre",
+    "question": "জাতিসংঘের UNESCAP-এর মতে সুশাসনের (Good Governance) বৈশিষ্ট্য কয়টি?",
+    "options": [
+      "৪টি",
+      "৬টি",
+      "৮টি",
+      "১০টি"
+    ],
+    "correctIndex": 2,
+    "explanation": "UNESCAP-এর মতে সুশাসনের ৮টি প্রধান বৈশিষ্ট্য রয়েছে (অংশগ্রহণ, ঐকমত্য, জবাবদিহিতা, স্বচ্ছতা, সাড়াদান, কার্যকারিতা ও দক্ষতা, সমতা এবং আইনের শাসন)।",
+    "source": "PSC Ethics & Public Admin Archive"
+  }
+]
