@@ -94,8 +94,8 @@ export function AuthGate() {
 
               <div className="mt-10 pt-6 border-t border-slate-200 grid grid-cols-3 gap-6">
                 <div>
-                  <div className="font-mono-tabular text-2xl font-semibold text-slate-900">10</div>
-                  <div className="text-xs text-slate-500 mt-1">Official Subjects</div>
+                  <div className="font-mono-tabular text-2xl font-semibold text-slate-900">5,400+</div>
+                  <div className="text-xs text-slate-500 mt-1">10th–50th BCS MCQs</div>
                 </div>
                 <div>
                   <div className="font-mono-tabular text-2xl font-semibold text-slate-900">200</div>

@@ -109,14 +109,22 @@ export function QuestionBankPanel({
   const [fUpdatedNote, setFUpdatedNote] = useState('');
   const [savingForm, setSavingForm] = useState(false);
 
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteSubject, setPasteSubject] = useState<SubjectId>('bangladesh');
+  const [pasteBatch, setPasteBatch] = useState('51st BCS Prep');
+  const [pasteRaw, setPasteRaw] = useState('');
+
   const pageSize = compact ? 6 : 15;
 
-  const uniqueBatches = useMemo(() => {
-    const batches = new Set<string>();
+  const { uniqueBatches, batchCounts } = useMemo(() => {
+    const counts: Record<string, number> = {};
     allQuestions.forEach((q) => {
-      if (q.bcsBatch) batches.add(q.bcsBatch);
+      if (q.bcsBatch) {
+        counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
+      }
     });
-    return Array.from(batches).sort((a, b) => extractBatchNumber(b) - extractBatchNumber(a));
+    const list = Object.keys(counts).sort((a, b) => extractBatchNumber(b) - extractBatchNumber(a));
+    return { uniqueBatches: list, batchCounts: counts };
   }, [allQuestions]);
 
   const updatedCount = useMemo(
@@ -353,6 +361,93 @@ export function QuestionBankPanel({
     }
   };
 
+  const handleBulkTextImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !pasteRaw.trim()) return;
+    setSyncBusy(true);
+    setActionError(null);
+    setActionMessage(null);
+    try {
+      const blocks = pasteRaw
+        .trim()
+        .split(/\n\s*\n+/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+
+      const ansMap: Record<string, number> = {
+        a: 0, 'ক': 0, '1': 0,
+        b: 1, 'খ': 1, '2': 1,
+        c: 2, 'গ': 2, '3': 2,
+        d: 3, 'ঘ': 3, '4': 3,
+      };
+
+      const parsedItems: Array<{
+        subjectId: SubjectId;
+        bcsBatch: string;
+        batchGroup: BcsBatchGroup;
+        question: string;
+        options: [string, string, string, string];
+        correctIndex: number;
+        explanation: string;
+        source: string;
+      }> = [];
+
+      for (const block of blocks) {
+        const lines = block
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length < 5) continue;
+
+        const qLine = lines[0].replace(/^[\d০-৯]+[.)\]]\s*/, '').trim();
+        const opts: string[] = [];
+        let correctIdx = 0;
+        const expLines: string[] = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i];
+          const optMatch = line.match(/^(?:[A-Da-dক-ঘ][.)\]:]|[(\[]?[A-Da-dক-ঘ][)\]])\s*(.+)$/);
+          const ansMatch = line.match(/^(?:ans|answer|উত্তর|সঠিক উত্তর)\s*[:\-–]?\s*\(?([A-Da-dক-ঘ1-4])\)?/i);
+          if (ansMatch) {
+            const key = ansMatch[1].toLowerCase();
+            if (ansMap[key] !== undefined) correctIdx = ansMap[key];
+          } else if (optMatch && opts.length < 4) {
+            opts.push(optMatch[1].trim());
+          } else if (opts.length === 4) {
+            expLines.push(line.replace(/^(?:ব্যাখ্যা|explanation)\s*[:\-–]?\s*/i, '').trim());
+          }
+        }
+
+        if (qLine.length >= 3 && opts.length === 4) {
+          parsedItems.push({
+            subjectId: pasteSubject,
+            bcsBatch: pasteBatch || 'Custom Paste',
+            batchGroup: 'custom',
+            question: qLine,
+            options: [opts[0], opts[1], opts[2], opts[3]],
+            correctIndex: correctIdx,
+            explanation: expLines.join(' '),
+            source: pasteBatch || 'Bulk Text Import',
+          });
+        }
+      }
+
+      const imported = await importQuestionsToFirestore(user.uid, parsedItems);
+      if (imported === 0) {
+        throw new Error(
+          'Could not detect valid 4-option MCQs. Separate each question block with a blank line.'
+        );
+      }
+      setPasteRaw('');
+      setPasteOpen(false);
+      setActionMessage(`Imported ${imported} pasted MCQs into your Firestore database.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to parse pasted MCQs.');
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
   const handleSelectOption = async (q: McqQuestion, optIdx: number) => {
     if (selectedOptions[q.id] !== undefined) return;
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
@@ -430,9 +525,9 @@ export function QuestionBankPanel({
             BCS Real Question Bank (10th–50th BCS)
           </h3>
           <p className="text-xs text-slate-500 mt-1 font-mono-tabular">
-            {allQuestions.length} verified questions
+            {allQuestions.length.toLocaleString()} verified questions ({uniqueBatches.length} BCS papers)
             <span className="mx-2" aria-hidden="true">·</span>
-            {dbSyncedCount} synced in Firestore DB
+            {dbSyncedCount} saved in Firestore DB
             <span className="mx-2" aria-hidden="true">·</span>
             {updatedCount} with updated answers
           </p>
@@ -518,12 +613,21 @@ export function QuestionBankPanel({
 
               <button
                 type="button"
+                onClick={() => setPasteOpen((p) => !p)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-slate-500" />
+                <span>Paste MCQs</span>
+              </button>
+
+              <button
+                type="button"
                 disabled={syncBusy}
                 onClick={handleSyncOfficialBank}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${syncBusy ? 'animate-spin' : ''}`} />
-                <span>Sync DB</span>
+                <span>Sync Core DB</span>
               </button>
 
               <button
@@ -715,6 +819,78 @@ export function QuestionBankPanel({
         </form>
       )}
 
+      {/* Bulk Text / Web-Copy Importer */}
+      {pasteOpen && (
+        <form
+          onSubmit={handleBulkTextImport}
+          className="no-print px-6 py-5 bg-slate-50 border-b border-slate-200 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">
+                Bulk Paste MCQs from Web or Notes
+              </h4>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Separate each question block with a blank line (Question, 4 options ক–ঘ or A–D, and Answer: ক or Ans: A).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPasteOpen(false)}
+              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="text-xs font-medium text-slate-600">Target Subject</span>
+              <select
+                value={pasteSubject}
+                onChange={(e) => setPasteSubject(e.target.value as SubjectId)}
+                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn} ({s.nameEn})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs font-medium text-slate-600">Batch Label</span>
+              <input
+                type="text"
+                value={pasteBatch}
+                onChange={(e) => setPasteBatch(e.target.value)}
+                placeholder="e.g. 51st BCS Prep / Digest"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              />
+            </label>
+          </div>
+
+          <textarea
+            rows={6}
+            required
+            value={pasteRaw}
+            onChange={(e) => setPasteRaw(e.target.value)}
+            placeholder={`১. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে শিক্ষার কথা বলা হয়েছে?\nক) ১৫ অনুচ্ছেদ\nখ) ১৭ অনুচ্ছেদ\nগ) ১৯ অনুচ্ছেদ\nঘ) ২১ অনুচ্ছেদ\nউত্তর: খ\nব্যাখ্যা: সংবিধানের ১৭ নং অনুচ্ছেদে অবৈতনিক ও বাধ্যতামূলক শিক্ষার কথা বলা হয়েছে।`}
+            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 leading-relaxed"
+          />
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="submit"
+              disabled={syncBusy || !pasteRaw.trim()}
+              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+            >
+              {syncBusy ? 'Importing...' : 'Parse & Save to Firestore'}
+            </button>
+          </div>
+        </form>
+      )}
+
       {(actionMessage || actionError) && (
         <div
           className={`px-6 py-2.5 text-xs border-b border-slate-200 flex items-center justify-between ${
@@ -779,10 +955,12 @@ export function QuestionBankPanel({
             aria-label="Filter question bank by BCS exam batch"
             className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
           >
-            <option value="all">All BCS Papers (10th–50th)</option>
+            <option value="all">
+              All BCS Papers ({allQuestions.length.toLocaleString()})
+            </option>
             {uniqueBatches.map((batch) => (
               <option key={batch} value={batch}>
-                {batch}
+                {batch} ({batchCounts[batch] ?? 0})
               </option>
             ))}
           </select>

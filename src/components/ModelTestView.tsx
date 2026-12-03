@@ -71,6 +71,7 @@ export function ModelTestView({
   const [mode, setMode] = useState<ModelTestMode>('full_mock');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>('all');
+  const [specificBatch, setSpecificBatch] = useState<string>('all');
   const [questionCount, setQuestionCount] = useState<number>(25);
   const [durationMinutes, setDurationMinutes] = useState<number>(20);
 
@@ -88,14 +89,32 @@ export function ModelTestView({
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
 
+  const uniqueBatches = useMemo(() => {
+    const counts: Record<string, number> = {};
+    allQuestions.forEach((q) => {
+      if (q.bcsBatch) counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
+    });
+    return Object.keys(counts)
+      .sort((a, b) => {
+        const na = Number(a.match(/\d+/)?.[0] ?? 0);
+        const nb = Number(b.match(/\d+/)?.[0] ?? 0);
+        return nb - na;
+      })
+      .map((batch) => ({ batch, count: counts[batch] }));
+  }, [allQuestions]);
+
   const availablePool = useMemo(() => {
     if (usingCustomLaunch && launchQuestions) {
       return launchQuestions;
     }
-    const base =
+    let base =
       batchFilter === 'all'
         ? allQuestions
         : allQuestions.filter((q) => q.batchGroup === batchFilter);
+
+    if (specificBatch !== 'all') {
+      base = base.filter((q) => q.bcsBatch === specificBatch);
+    }
 
     if (mode === 'mistake_drill') {
       return base.filter((q) => {
@@ -107,7 +126,16 @@ export function ModelTestView({
       return base.filter((q) => q.subjectId === subjectFilter);
     }
     return base;
-  }, [usingCustomLaunch, launchQuestions, allQuestions, batchFilter, mode, subjectFilter, questionProgress]);
+  }, [
+    usingCustomLaunch,
+    launchQuestions,
+    allQuestions,
+    batchFilter,
+    specificBatch,
+    mode,
+    subjectFilter,
+    questionProgress,
+  ]);
 
   useEffect(() => {
     if (usingCustomLaunch && launchQuestions) {
@@ -393,7 +421,7 @@ export function ModelTestView({
             <h4 className="text-xs font-semibold text-slate-700 mb-3">
               OMR Question Palette
             </h4>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
               {examQuestions.map((q, idx) => {
                 const isAnswered = answers[q.id] !== undefined;
                 const isQFlagged = Boolean(flaggedIds[q.id]);
@@ -754,8 +782,8 @@ export function ModelTestView({
           {[
             { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
             { label: 'Standard 30 Qs · 22m', q: 30, m: 22 },
-            { label: 'Half Mock 60 Qs · 45m', q: 60, m: 45 },
-            { label: 'Full Bank 100 Qs · 70m', q: 100, m: 70 },
+            { label: 'Half Mock 100 Qs · 60m', q: 100, m: 60 },
+            { label: 'Full BCS 200 Qs · 120m', q: 200, m: 120 },
           ].map((preset) => (
             <button
               key={preset.label}
@@ -774,13 +802,44 @@ export function ModelTestView({
               <span className="text-xs font-medium text-slate-600">BCS Archive Cycle</span>
               <select
                 value={batchFilter}
-                onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
+                onChange={(e) => {
+                  setBatchFilter(e.target.value as 'all' | BcsBatchGroup);
+                  setSpecificBatch('all');
+                }}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
               >
                 <option value="all">All Cycles (10th–50th BCS)</option>
-                <option value="45th-50th">45th–50th BCS (Updated)</option>
+                <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>
                 <option value="10th-34th">10th–34th BCS</option>
+              </select>
+            </label>
+          )}
+
+          {!usingCustomLaunch && (
+            <label className="block">
+              <span className="text-xs font-medium text-slate-600">Exact Past Paper</span>
+              <select
+                value={specificBatch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSpecificBatch(val);
+                  if (val !== 'all') {
+                    const found = uniqueBatches.find((b) => b.batch === val);
+                    if (found) {
+                      setQuestionCount(Math.min(200, found.count));
+                      setDurationMinutes(found.count >= 150 ? 120 : 60);
+                    }
+                  }
+                }}
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                <option value="all">All Papers Combined</option>
+                {uniqueBatches.map(({ batch, count }) => (
+                  <option key={batch} value={batch}>
+                    {batch} ({count} Qs)
+                  </option>
+                ))}
               </select>
             </label>
           )}

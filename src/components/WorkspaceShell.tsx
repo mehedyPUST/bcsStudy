@@ -81,6 +81,7 @@ function WorkspaceContent() {
   >([]);
   const [bankQuestions, setBankQuestions] = useState<BankQuestionRecord[]>([]);
   const [bankLoaded, setBankLoaded] = useState(false);
+  const [archiveQuestions, setArchiveQuestions] = useState<McqQuestion[]>([]);
   const [customQuestions, setCustomQuestions] = useState<CustomQuestionRecord[]>([]);
   const [modelTests, setModelTests] = useState<ModelTestResultRecord[]>([]);
   const [notes, setNotes] = useState<StudyNoteRecord[]>([]);
@@ -88,6 +89,24 @@ function WorkspaceContent() {
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
 
   const seededForUidRef = useRef<string | null>(null);
+
+  // Load the full 10th–50th BCS static archive lazily so Firestore Spark reads stay minimal
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/data/bcs_archive.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: McqQuestion[]) => {
+        if (!cancelled && Array.isArray(data)) {
+          setArchiveQuestions(data);
+        }
+      })
+      .catch(() => {
+        // Keep curated highlights available even if offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!user || !profileReady) {
@@ -249,9 +268,17 @@ function WorkspaceContent() {
 
     const curatedIds = new Set(CURATED_MCQ_BANK.map((q) => q.id));
     const extraCustomDb = customFromDb.filter((q) => !curatedIds.has(q.id));
+    const customAndCuratedIds = new Set<string>([
+      ...curatedIds,
+      ...extraCustomDb.map((q) => q.id),
+      ...legacyCustom.map((q) => q.id),
+    ]);
+    const archiveMerged: McqQuestion[] = archiveQuestions
+      .filter((q) => !customAndCuratedIds.has(q.id))
+      .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
 
-    return [...extraCustomDb, ...legacyCustom, ...curatedMerged];
-  }, [bankQuestions, customQuestions]);
+    return [...extraCustomDb, ...legacyCustom, ...curatedMerged, ...archiveMerged];
+  }, [bankQuestions, customQuestions, archiveQuestions]);
 
   const handleNavigate = (
     view: AppView,
