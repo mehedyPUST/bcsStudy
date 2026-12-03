@@ -13,23 +13,31 @@ export type CardHue =
   | 'deep-emerald';
 
 const HUE_DEEP_OVERLAY: Record<CardHue, string> = {
-  emerald: 'bg-gradient-to-br from-emerald-500/[0.06] via-emerald-500/[0.02] to-transparent',
-  teal: 'bg-gradient-to-br from-teal-500/[0.06] via-teal-500/[0.02] to-transparent',
-  amber: 'bg-gradient-to-br from-amber-500/[0.06] via-amber-500/[0.02] to-transparent',
-  sky: 'bg-gradient-to-br from-blue-500/[0.06] via-sky-500/[0.02] to-transparent',
-  rose: 'bg-gradient-to-br from-rose-500/[0.06] via-rose-500/[0.02] to-transparent',
-  violet: 'bg-gradient-to-br from-purple-500/[0.06] via-purple-500/[0.02] to-transparent',
-  'deep-emerald': 'bg-gradient-to-br from-emerald-600/[0.07] via-emerald-500/[0.025] to-transparent',
+  emerald:
+    'bg-gradient-to-br from-emerald-500/[0.06] via-emerald-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  teal: 'bg-gradient-to-br from-teal-500/[0.06] via-teal-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  amber:
+    'bg-gradient-to-br from-amber-500/[0.06] via-amber-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  sky: 'bg-gradient-to-br from-blue-500/[0.06] via-sky-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  rose: 'bg-gradient-to-br from-rose-500/[0.06] via-rose-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  violet:
+    'bg-gradient-to-br from-purple-500/[0.06] via-purple-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+  'deep-emerald':
+    'bg-gradient-to-br from-emerald-600/[0.07] via-emerald-500/[0.025] to-transparent dark:from-white/[0.05] dark:via-white/[0.02] dark:to-transparent',
 };
 
 const HUE_SURFACE_CLASS: Record<CardHue, string> = {
-  emerald: 'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/75',
-  'deep-emerald': 'bcs-card-emerald border-emerald-300/80 hover:border-emerald-500/70',
-  teal: 'bcs-card-teal border-teal-200/90 hover:border-teal-400/75',
-  violet: 'bcs-card-violet border-purple-200/90 hover:border-purple-400/75',
-  amber: 'bcs-card-amber border-amber-200/90 hover:border-amber-400/75',
-  sky: 'bcs-card-sky border-blue-200/90 hover:border-blue-400/75',
-  rose: 'bcs-card-rose border-rose-200/90 hover:border-rose-400/75',
+  emerald:
+    'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/75 dark:border-white/20 dark:hover:border-white/50',
+  'deep-emerald':
+    'bcs-card-emerald border-emerald-300/80 hover:border-emerald-500/70 dark:border-white/25 dark:hover:border-white/55',
+  teal: 'bcs-card-teal border-teal-200/90 hover:border-teal-400/75 dark:border-white/20 dark:hover:border-white/50',
+  violet:
+    'bcs-card-violet border-purple-200/90 hover:border-purple-400/75 dark:border-white/20 dark:hover:border-white/50',
+  amber:
+    'bcs-card-amber border-amber-200/90 hover:border-amber-400/75 dark:border-white/20 dark:hover:border-white/50',
+  sky: 'bcs-card-sky border-blue-200/90 hover:border-blue-400/75 dark:border-white/20 dark:hover:border-white/50',
+  rose: 'bcs-card-rose border-rose-200/90 hover:border-rose-400/75 dark:border-white/20 dark:hover:border-white/50',
 };
 
 const DEPTH_VARIANTS = {

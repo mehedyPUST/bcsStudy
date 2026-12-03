@@ -594,15 +594,15 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className="bg-white border border-slate-200/85 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] overflow-hidden"
+      className="bg-white dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden"
     >
       {/* Header & Enterprise Actions */}
-      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
+      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
         <div>
-          <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900">
+          <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
             BCS Real Question Bank (10th–50th BCS)
           </h3>
-          <p className="text-xs text-slate-500 mt-1 font-mono-tabular">
+          <p className="text-xs text-slate-500 dark:text-white/60 mt-1 font-mono-tabular">
             {allQuestions.length.toLocaleString()} verified questions ({uniqueBatches.length} BCS papers)
             <span className="mx-2" aria-hidden="true">·</span>
             {dbSyncedCount} saved in Firestore DB
@@ -615,16 +615,16 @@ export function QuestionBankPanel({
           <button
             type="button"
             onClick={() => setShowAllAnswers((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showAllAnswers ? (
               <>
-                <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                <EyeOff className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
                 <span>Quiz Mode</span>
               </>
             ) : (
               <>
-                <Eye className="w-3.5 h-3.5 text-emerald-700" />
+                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
                 <span>Show Answers</span>
               </>
             )}
@@ -634,7 +634,7 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => onLaunchPracticeSet(filteredQuestions, buildFilterLabel())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               <span>Drill Filtered ({filteredQuestions.length})</span>
@@ -645,9 +645,9 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => onLaunchModelTest(filteredQuestions, buildFilterLabel())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5 text-emerald-800" />
+              <Play className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
               <span>Test Filtered</span>
             </button>
           )}
@@ -655,18 +655,18 @@ export function QuestionBankPanel({
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-emerald-800" />
+            <Plus className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
             <span>Add Question</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <Download className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
             <span>Export JSON</span>
           </button>
 
@@ -683,18 +683,18 @@ export function QuestionBankPanel({
                 type="button"
                 disabled={syncBusy}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-slate-500" />
+                <Upload className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
                 <span>Import JSON</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPasteOpen((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-slate-500" />
+                <Plus className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
                 <span>Paste MCQs</span>
               </button>
 
@@ -702,18 +702,18 @@ export function QuestionBankPanel({
                 type="button"
                 disabled={syncBusy}
                 onClick={handleSyncOfficialBank}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${syncBusy ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`} />
                 <span>Sync Core DB</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5 text-slate-500" />
+                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
                 <span>Print Sheet</span>
               </button>
             </>
@@ -723,7 +723,7 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => onNavigate('question-bank')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Full Question Bank</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -736,10 +736,10 @@ export function QuestionBankPanel({
       {editorOpen && (
         <form
           onSubmit={handleSaveQuestion}
-          className="px-6 py-5 bg-slate-50 border-b border-slate-200 space-y-4"
+          className="px-6 py-5 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-slate-900">
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
               {editingQuestion
                 ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
                 : 'Add New Question to Firestore Database'}
@@ -747,7 +747,7 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
@@ -755,11 +755,11 @@ export function QuestionBankPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Subject</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Subject</span>
               <select
                 value={fSubject}
                 onChange={(e) => setFSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -770,23 +770,23 @@ export function QuestionBankPanel({
             </label>
 
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">BCS Batch Label</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">BCS Batch Label</span>
               <input
                 type="text"
                 required
                 value={fBatch}
                 onChange={(e) => setFBatch(e.target.value)}
                 placeholder="e.g. 46th BCS / 47th–50th Updated"
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Cycle Group</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Cycle Group</span>
               <select
                 value={fGroup}
                 onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="45th-50th">45th–50th BCS</option>
                 <option value="35th-44th">35th–44th BCS</option>
@@ -796,25 +796,25 @@ export function QuestionBankPanel({
             </label>
 
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Source Reference</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Source Reference</span>
               <input
                 type="text"
                 value={fSource}
                 onChange={(e) => setFSource(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </label>
           </div>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-600">Question Text</span>
+            <span className="text-xs font-medium text-slate-600 dark:text-white/75">Question Text</span>
             <textarea
               required
               rows={2}
               value={fQuestion}
               onChange={(e) => setFQuestion(e.target.value)}
               placeholder="Write question prompt in Bangla or English..."
-              className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </label>
 
@@ -826,13 +826,13 @@ export function QuestionBankPanel({
               { label: 'Option ঘ (D)', val: fOpt3, set: setFOpt3 },
             ].map((item) => (
               <label key={item.label} className="block">
-                <span className="text-xs font-medium text-slate-600">{item.label}</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-white/75">{item.label}</span>
                 <input
                   type="text"
                   required
                   value={item.val}
                   onChange={(e) => item.set(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                 />
               </label>
             ))}
@@ -840,11 +840,11 @@ export function QuestionBankPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Correct Answer</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Correct Answer</span>
               <select
                 value={fCorrect}
                 onChange={(e) => setFCorrect(Number(e.target.value))}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value={0}>Option ক (A)</option>
                 <option value={1}>Option খ (B)</option>
@@ -854,18 +854,18 @@ export function QuestionBankPanel({
             </label>
 
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Explanation</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Explanation</span>
               <input
                 type="text"
                 value={fExplanation}
                 onChange={(e) => setFExplanation(e.target.value)}
                 placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">
                 Updated Answer Note (Optional)
               </span>
               <input
@@ -873,7 +873,7 @@ export function QuestionBankPanel({
                 value={fUpdatedNote}
                 onChange={(e) => setFUpdatedNote(e.target.value)}
                 placeholder="Updated fact if previous BCS answer changed..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </label>
           </div>
@@ -882,14 +882,14 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingForm}
-              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
             >
               {savingForm ? 'Saving to DB...' : editingQuestion ? 'Save Changes' : 'Save to Database'}
             </button>
@@ -901,21 +901,21 @@ export function QuestionBankPanel({
       {pasteOpen && (
         <form
           onSubmit={handleBulkTextImport}
-          className="no-print px-6 py-5 bg-slate-50 border-b border-slate-200 space-y-4"
+          className="no-print px-6 py-5 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-4"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Bulk Paste MCQs from Web or Notes
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">
                 Separate each question block with a blank line (Question, 4 options ক–ঘ or A–D, and Answer: ক or Ans: A).
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
@@ -923,11 +923,11 @@ export function QuestionBankPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Target Subject</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Target Subject</span>
               <select
                 value={pasteSubject}
                 onChange={(e) => setPasteSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -937,13 +937,13 @@ export function QuestionBankPanel({
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Batch Label</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Batch Label</span>
               <input
                 type="text"
                 value={pasteBatch}
                 onChange={(e) => setPasteBatch(e.target.value)}
                 placeholder="e.g. 51st BCS Prep / Digest"
-                className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </label>
           </div>
@@ -954,14 +954,14 @@ export function QuestionBankPanel({
             value={pasteRaw}
             onChange={(e) => setPasteRaw(e.target.value)}
             placeholder={`১. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে শিক্ষার কথা বলা হয়েছে?\nক) ১৫ অনুচ্ছেদ\nখ) ১৭ অনুচ্ছেদ\nগ) ১৯ অনুচ্ছেদ\nঘ) ২১ অনুচ্ছেদ\nউত্তর: খ\nব্যাখ্যা: সংবিধানের ১৭ নং অনুচ্ছেদে অবৈতনিক ও বাধ্যতামূলক শিক্ষার কথা বলা হয়েছে।`}
-            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 leading-relaxed"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white leading-relaxed"
           />
 
           <div className="flex justify-end gap-2">
             <button
               type="submit"
               disabled={syncBusy || !pasteRaw.trim()}
-              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
             >
               {syncBusy ? 'Importing...' : 'Parse & Save to Firestore'}
             </button>
@@ -971,8 +971,10 @@ export function QuestionBankPanel({
 
       {(actionMessage || actionError) && (
         <div
-          className={`px-6 py-2.5 text-xs border-b border-slate-200 flex items-center justify-between ${
-            actionError ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-900'
+          className={`px-6 py-2.5 text-xs border-b border-slate-200 dark:border-white/15 flex items-center justify-between ${
+            actionError
+              ? 'bg-rose-50 text-rose-800 dark:bg-black dark:text-white'
+              : 'bg-emerald-50 text-emerald-900 dark:bg-black dark:text-white'
           }`}
         >
           <span>{actionError ?? actionMessage}</span>
@@ -990,10 +992,10 @@ export function QuestionBankPanel({
       )}
 
       {/* Search & Filter Controls */}
-      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 border-b border-slate-200 space-y-3">
+      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-3">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
@@ -1003,7 +1005,7 @@ export function QuestionBankPanel({
               }}
               placeholder="Search real BCS questions in Bangla or English (e.g. চর্যাপদ, সংবিধান, 45th, UN, Padma)..."
               aria-label="Search question bank"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </div>
 
@@ -1014,7 +1016,7 @@ export function QuestionBankPanel({
               setPage(0);
             }}
             aria-label="Filter question bank by subject"
-            className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            className="px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           >
             <option value="all">All 10 Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -1031,7 +1033,7 @@ export function QuestionBankPanel({
               setPage(0);
             }}
             aria-label="Filter question bank by BCS exam batch"
-            className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            className="px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           >
             <option value="all">
               All BCS Papers ({allQuestions.length.toLocaleString()})
@@ -1045,7 +1047,7 @@ export function QuestionBankPanel({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'all', label: 'All (10th–50th)' },
@@ -1066,8 +1068,8 @@ export function QuestionBankPanel({
                 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                    : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -1075,7 +1077,7 @@ export function QuestionBankPanel({
             ))}
           </div>
 
-          <div className="text-xs font-mono-tabular text-slate-500 whitespace-nowrap shrink-0">
+          <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap shrink-0">
             {filteredQuestions.length} matching questions
           </div>
         </div>
@@ -1084,10 +1086,10 @@ export function QuestionBankPanel({
       {/* Question List */}
       {pageItems.length === 0 ? (
         <div className="p-10 text-center space-y-2">
-          <p className="text-sm font-medium text-slate-900">
+          <p className="text-sm font-medium text-slate-900 dark:text-white">
             No questions match your current filters
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-white/60">
             Try clearing the search query or switching back to All (10th–50th).
           </p>
           <button
@@ -1099,13 +1101,13 @@ export function QuestionBankPanel({
               setActiveTab('all');
               setPage(0);
             }}
-            className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer"
+            className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200">
+        <div className="divide-y divide-slate-200 dark:divide-white/15">
           {pageItems.map((q, idx) => {
             const globalNumber = safePage * pageSize + idx + 1;
             const subject = SUBJECT_MAP[q.subjectId];
@@ -1117,14 +1119,14 @@ export function QuestionBankPanel({
               <article key={q.id} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                 {/* Unboxed Metadata Line + Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs text-slate-500 flex flex-wrap items-center gap-y-1">
-                    <span className="font-mono-tabular font-semibold text-slate-700">
+                  <div className="text-xs text-slate-500 dark:text-white/60 flex flex-wrap items-center gap-y-1">
+                    <span className="font-mono-tabular font-semibold text-slate-700 dark:text-white">
                       #{String(globalNumber).padStart(2, '0')}
                     </span>
                     {q.bcsBatch && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-medium text-slate-800">{q.bcsBatch}</span>
+                        <span className="font-medium text-slate-800 dark:text-white">{q.bcsBatch}</span>
                       </>
                     )}
                     <span className="mx-2" aria-hidden="true">·</span>
@@ -1134,7 +1136,7 @@ export function QuestionBankPanel({
                     {q.updatedNote && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-medium text-emerald-800">Updated Answer</span>
+                        <span className="font-medium text-emerald-800 dark:text-white">Updated Answer</span>
                       </>
                     )}
                   </div>
@@ -1144,7 +1146,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => void handleCheckLatest(q)}
                       disabled={Boolean(verifyLoading[q.id])}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 bg-emerald-50/75 hover:bg-emerald-100/80 border border-emerald-200/80 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
@@ -1156,7 +1158,7 @@ export function QuestionBankPanel({
                         onClick={() =>
                           setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                         }
-                        className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
                       >
                         {isRevealed ? 'Hide' : 'Answer'}
                       </button>
@@ -1166,7 +1168,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => handleSaveToNotes(q)}
                       aria-label="Save question to Revision Notes"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <FilePlus2 className="w-3 h-3" />
                       <span>Note</span>
@@ -1176,7 +1178,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => openEditForm(q)}
                       aria-label="Edit question in database"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Edit</span>
@@ -1188,8 +1190,8 @@ export function QuestionBankPanel({
                       aria-label="Bookmark question"
                       className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                         progress?.bookmarked
-                          ? 'bg-amber-50 border-amber-200 text-amber-900'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                          ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
                       }`}
                     >
                       <Bookmark className="w-3 h-3" />
@@ -1201,7 +1203,7 @@ export function QuestionBankPanel({
                         type="button"
                         onClick={() => handleDeleteQuestion(q)}
                         aria-label="Delete custom question"
-                        className="p-1 text-slate-400 hover:text-rose-600 border border-slate-200 rounded-md cursor-pointer"
+                        className="p-1 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1210,7 +1212,7 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 leading-[1.65]">
+                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-white leading-[1.65]">
                   {q.question}
                 </h4>
 
@@ -1221,14 +1223,17 @@ export function QuestionBankPanel({
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
+                      'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40 dark:bg-black dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.06]';
                     if (isRevealed) {
                       if (isCorrect) {
-                        optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium';
+                        optClass =
+                          'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black';
                       } else if (isPicked && !isCorrect) {
-                        optClass = 'bg-rose-50 border-rose-500 text-rose-950';
+                        optClass =
+                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
                       } else {
-                        optClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                        optClass =
+                          'bg-slate-50 border-slate-200 text-slate-500 dark:bg-black dark:border-white/15 dark:text-white/50';
                       }
                     }
 
@@ -1240,7 +1245,13 @@ export function QuestionBankPanel({
                         className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
-                          <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
+                          <span
+                            className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                              isRevealed && isCorrect
+                                ? 'text-slate-500 dark:text-black/75'
+                                : 'text-slate-500 dark:text-white/60'
+                            }`}
+                          >
                             ({OPTION_LABELS[optIdx]})
                           </span>
                           <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
@@ -1248,13 +1259,13 @@ export function QuestionBankPanel({
                           </span>
                         </div>
                         {isRevealed && isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0">
                             <CheckCircle2 className="w-4 h-4" />
                             <span>Correct</span>
                           </span>
                         )}
                         {isRevealed && isPicked && !isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0">
                             <XCircle className="w-4 h-4" />
                             <span>Wrong</span>
                           </span>
@@ -1266,14 +1277,14 @@ export function QuestionBankPanel({
 
                 {/* Explanation & Updated Note */}
                 {isRevealed && (
-                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]">
+                  <div className="p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 dark:text-white/80 leading-[1.7]">
                     <div>
-                      <span className="font-semibold text-slate-900">Explanation: </span>
+                      <span className="font-semibold text-slate-900 dark:text-white">Explanation: </span>
                       <span>{q.explanation || 'No explanation provided.'}</span>
                     </div>
                     {q.updatedNote && (
-                      <div className="pt-2 border-t border-slate-200 text-xs sm:text-[13.5px]">
-                        <span className="font-semibold text-emerald-800">Updated Answer Note: </span>
+                      <div className="pt-2 border-t border-slate-200 dark:border-white/15 text-xs sm:text-[13.5px]">
+                        <span className="font-semibold text-emerald-800 dark:text-white">Updated Answer Note: </span>
                         <span>{q.updatedNote}</span>
                       </div>
                     )}
@@ -1298,8 +1309,8 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
-          <span className="text-xs font-mono-tabular text-slate-500">
+        <div className="no-print px-6 py-4 bg-slate-50 dark:bg-black border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-4">
+          <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
             {filteredQuestions.length}
@@ -1310,13 +1321,13 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={safePage === 0}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
             </button>
 
-            <span className="text-xs font-mono-tabular text-slate-600 px-1">
+            <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 px-1">
               {safePage + 1} / {totalPages}
             </span>
 
@@ -1324,7 +1335,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={safePage >= totalPages - 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />

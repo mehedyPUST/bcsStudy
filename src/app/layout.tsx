@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import { OfflineIndicator } from '@/src/components/OfflineIndicator';
 import { PWARegister } from '@/src/components/PWARegister';
+import { ThemeProvider } from '@/src/contexts/ThemeContext';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -39,14 +40,25 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(() => {
+  try {
+    var saved = localStorage.getItem('bcs-theme');
+    if (saved === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.style.colorScheme = 'dark';
+    }
+  } catch (e) {}
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -54,10 +66,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
-        <PWARegister />
-        {children}
-        <OfflineIndicator />
+      <body className="bg-[#F8FAFC] text-slate-900 dark:bg-black dark:text-white antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-white dark:selection:text-black">
+        <ThemeProvider>
+          <PWARegister />
+          {children}
+          <OfflineIndicator />
+        </ThemeProvider>
       </body>
     </html>
   );

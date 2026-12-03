@@ -110,15 +110,15 @@ export function SyllabusView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">
+          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             BCS Preliminary Syllabus Tracker
           </h2>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-white/75 mt-1">
             Update mastery stages and confidence levels across every PSC syllabus unit, or jump into
             subject MCQs directly.
           </p>
         </div>
-        <div className="text-xs font-mono-tabular text-slate-500">
+        <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/65">
           Showing {filteredTopics.length} of {BCS_SYLLABUS_TOPICS.length} topics
         </div>
       </div>
@@ -134,22 +134,31 @@ export function SyllabusView({
               onClick={() => setSelectedSubject((prev) => (prev === sub.id ? 'all' : sub.id))}
               className={`p-3 text-left rounded-xl border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-emerald-50 border-emerald-700'
-                  : 'bg-white border-slate-200 hover:bg-slate-50'
+                  ? 'bg-emerald-50 border-emerald-700 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-white dark:bg-black border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06]'
               }`}
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-900">{sub.shortCode}</span>
-                <span className="font-mono-tabular text-slate-500">{sub.marks}m</span>
+                <span className={`font-semibold ${active ? 'text-slate-900 dark:text-black' : 'text-slate-900 dark:text-white'}`}>
+                  {sub.shortCode}
+                </span>
+                <span className={`font-mono-tabular ${active ? 'text-slate-500 dark:text-black/70' : 'text-slate-500 dark:text-white/65'}`}>
+                  {sub.marks}m
+                </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular text-xs">
-                <span className="font-semibold text-emerald-800">{pct}%</span>
-                <span className="text-slate-500">
+                <span className={`font-semibold ${active ? 'text-emerald-800 dark:text-black' : 'text-emerald-800 dark:text-white'}`}>
+                  {pct}%
+                </span>
+                <span className={active ? 'text-slate-500 dark:text-black/70' : 'text-slate-500 dark:text-white/65'}>
                   {done}/{total}
                 </span>
               </div>
-              <div className="mt-1.5 h-1 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-700" style={{ width: `${pct}%` }} />
+              <div className={`mt-1.5 h-1 w-full rounded-full overflow-hidden ${active ? 'bg-slate-100 dark:bg-black/20' : 'bg-slate-100 dark:bg-white/15'}`}>
+                <div
+                  className={`h-full ${active ? 'bg-emerald-700 dark:bg-black' : 'bg-emerald-700 dark:bg-white'}`}
+                  style={{ width: `${pct}%` }}
+                />
               </div>
             </button>
           );
@@ -157,13 +166,13 @@ export function SyllabusView({
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value as SubjectId | 'all')}
             aria-label="Filter by subject"
-            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            className="px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
           >
             <option value="all">All 10 Subjects (200 Marks)</option>
             {BCS_SUBJECTS.map((s) => (
@@ -173,14 +182,14 @@ export function SyllabusView({
             ))}
           </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-slate-900 shadow-sm dark:shadow-none dark:text-black'
+                  : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               All
@@ -192,8 +201,8 @@ export function SyllabusView({
                 onClick={() => setStatusFilter(opt.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.value
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-sm dark:shadow-none dark:text-black'
+                    : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -203,21 +212,21 @@ export function SyllabusView({
         </div>
 
         <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search topic or keyword..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/45 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
           />
         </div>
       </div>
 
       {/* Topic List */}
-      <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl divide-y divide-slate-200 dark:divide-white/15">
         {filteredTopics.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-slate-500 dark:text-white/65">
             No syllabus topics match your current filter. Try clearing the search or status filter.
           </div>
         ) : (
@@ -232,10 +241,10 @@ export function SyllabusView({
             return (
               <div
                 key={topic.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-white/[0.06] transition-colors"
               >
                 <div className="max-w-2xl">
-                  <div className="text-xs text-slate-500 mb-1">
+                  <div className="text-xs text-slate-500 dark:text-white/65 mb-1">
                     <span>{sub.nameEn}</span>
                     <span className="mx-2" aria-hidden="true">·</span>
                     <span className="font-mono-tabular">{topic.weightHint}</span>
@@ -246,14 +255,14 @@ export function SyllabusView({
                       </>
                     )}
                   </div>
-                  <h3 className="text-base font-semibold text-slate-900">{topic.title}</h3>
-                  <p className="text-sm text-slate-600 mt-1 leading-relaxed">{topic.subtopics}</p>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">{topic.title}</h3>
+                  <p className="text-sm text-slate-600 dark:text-white/75 mt-1 leading-relaxed">{topic.subtopics}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {/* Confidence 1-5 */}
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-slate-500 mr-1">Confidence</span>
+                    <span className="text-xs text-slate-500 dark:text-white/65 mr-1">Confidence</span>
                     {[1, 2, 3, 4, 5].map((lvl) => (
                       <button
                         key={lvl}
@@ -262,8 +271,8 @@ export function SyllabusView({
                         onClick={() => handleConfidenceChange(topic.id, topic.subjectId, lvl)}
                         className={`w-7 h-7 text-xs font-mono-tabular rounded-md border transition-colors cursor-pointer ${
                           confidence >= lvl
-                            ? 'bg-emerald-800 border-emerald-800 text-white'
-                            : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                            ? 'bg-emerald-800 border-emerald-800 text-white dark:bg-white dark:border-white dark:text-black'
+                            : 'bg-white dark:bg-black border-slate-200 dark:border-white/25 text-slate-500 dark:text-white/65 hover:border-slate-300 dark:hover:border-white'
                         }`}
                       >
                         {lvl}
@@ -283,14 +292,14 @@ export function SyllabusView({
                       )
                     }
                     aria-label={`Status for ${topic.title}`}
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 cursor-pointer ${
+                    className={`px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30 cursor-pointer ${
                       status === 'mastered'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
                         : status === 'revised'
-                        ? 'bg-sky-50 border-sky-200 text-sky-900'
+                        ? 'bg-sky-50 border-sky-200 text-sky-900 dark:bg-black dark:border-white/50 dark:text-white'
                         : status === 'in_progress'
-                        ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-white border-slate-200 text-slate-700'
+                        ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-black dark:border-white/35 dark:text-white'
+                        : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white/80'
                     }`}
                   >
                     {STATUS_OPTIONS.map((opt) => (
@@ -304,7 +313,7 @@ export function SyllabusView({
                     <button
                       type="button"
                       onClick={() => onPracticeSubject(topic.subjectId)}
-                      className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-emerald-800 bg-white border border-slate-200 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-emerald-800 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-emerald-50 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <span>Practice</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />

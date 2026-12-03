@@ -47,19 +47,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl p-8">
-            <div className="flex items-center gap-3 text-rose-700 mb-4">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-black flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-8">
+            <div className="flex items-center gap-3 text-rose-700 dark:text-white mb-4">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h1 className="text-lg font-semibold text-slate-900">Something interrupted your study session</h1>
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Something interrupted your study session</h1>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed mb-6 break-words">
+            <p className="text-sm text-slate-600 dark:text-white/75 leading-relaxed mb-6 break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Reload workspace

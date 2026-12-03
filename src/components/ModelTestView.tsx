@@ -279,12 +279,12 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-6">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-3 sm:px-6 sm:py-4 shadow-xs flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-200 dark:border-white/25 rounded-xl px-4 py-3 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-slate-500 dark:text-white/65">
               BCS Negative Marking: +1.00 right · -0.50 wrong
             </div>
-            <h2 className="font-display text-lg font-bold text-slate-900">
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
               Question {activeIdx + 1} of {examQuestions.length}
             </h2>
           </div>
@@ -293,8 +293,8 @@ export function ModelTestView({
             <div
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm font-semibold ${
                 secondsLeft < 60
-                  ? 'bg-rose-50 border-rose-200 text-rose-800'
-                  : 'bg-slate-50 border-slate-200 text-slate-900'
+                  ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-slate-50 border-slate-200 text-slate-900 dark:bg-black dark:border-white/25 dark:text-white'
               }`}
             >
               <Clock className="w-4 h-4" />
@@ -305,7 +305,7 @@ export function ModelTestView({
               type="button"
               disabled={submitting}
               onClick={handleSubmitExam}
-              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
               {submitting ? 'Submitting...' : `Submit Test (${answeredTotal}/${examQuestions.length})`}
             </button>
@@ -314,9 +314,9 @@ export function ModelTestView({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* Question Stage */}
-          <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
+          <div className="lg:col-span-8 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-white/60">
                 <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
                 {activeQ.bcsBatch && (
                   <>
@@ -335,8 +335,8 @@ export function ModelTestView({
                 }
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   isFlagged
-                    ? 'bg-amber-50 border-amber-300 text-amber-900'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -344,7 +344,7 @@ export function ModelTestView({
               </button>
             </div>
 
-            <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 leading-[1.65]">
+            <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 dark:text-white leading-[1.65]">
               {activeQ.question}
             </h3>
 
@@ -363,11 +363,17 @@ export function ModelTestView({
                     }
                     className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${
                       selected
-                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium'
-                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black'
+                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
+                    <span
+                      className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                        selected
+                          ? 'text-slate-500 dark:text-black/75'
+                          : 'text-slate-500 dark:text-white/60'
+                      }`}
+                    >
                       ({OPTION_LABELS[idx]})
                     </span>
                     <span className="font-shonar-bangla text-[17px] sm:text-[19px] leading-[1.65]">
@@ -378,13 +384,13 @@ export function ModelTestView({
               })}
             </div>
 
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={activeIdx === 0}
                   onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-xl sm:rounded-lg hover:bg-slate-50 disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 dark:text-white border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
                 >
                   Previous
                 </button>
@@ -398,7 +404,7 @@ export function ModelTestView({
                         return next;
                       })
                     }
-                    className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
                   >
                     Clear choice
                   </button>
@@ -411,7 +417,7 @@ export function ModelTestView({
                 onClick={() =>
                   setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1))
                 }
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
               >
                 Next
               </button>
@@ -419,8 +425,8 @@ export function ModelTestView({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
-            <h4 className="text-xs font-semibold text-slate-700 mb-3">
+          <div className="lg:col-span-4 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
+            <h4 className="text-xs font-semibold text-slate-700 dark:text-white/80 mb-3">
               OMR Question Palette
             </h4>
             <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
@@ -435,12 +441,12 @@ export function ModelTestView({
                     onClick={() => setActiveIdx(idx)}
                     className={`h-9 text-xs font-mono-tabular font-medium rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-slate-900 bg-slate-900 text-white'
+                        ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black'
                         : isQFlagged
-                        ? 'border-amber-300 bg-amber-50 text-amber-900'
+                        ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white'
                         : isAnswered
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/20 dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     {idx + 1}
@@ -448,7 +454,7 @@ export function ModelTestView({
                 );
               })}
             </div>
-            <div className="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-mono-tabular">
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between text-xs text-slate-500 dark:text-white/65 font-mono-tabular">
               <span>Answered: {answeredTotal}</span>
               <span>Flagged: {flaggedTotal}</span>
               <span>Skipped: {examQuestions.length - answeredTotal}</span>
@@ -494,20 +500,20 @@ export function ModelTestView({
 
     return (
       <div className="space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/15">
             <div>
-              <p className="text-xs text-emerald-800 font-medium">
+              <p className="text-xs text-emerald-800 dark:text-white/75 font-medium">
                 Model Test Submitted · Time {formatTimer(elapsedSeconds)}
               </p>
-              <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
+              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1">
                 Exam Scorecard &amp; Subject Breakdown
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setPhase('setup')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors self-start sm:self-auto cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors self-start sm:self-auto cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               New Model Test
@@ -516,32 +522,32 @@ export function ModelTestView({
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
             <div>
-              <div className="text-xs text-slate-500">Net BCS Score</div>
-              <div className="font-mono-tabular text-2xl font-bold text-emerald-800 mt-1">
+              <div className="text-xs text-slate-500 dark:text-white/60">Net BCS Score</div>
+              <div className="font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-white mt-1">
                 {score} / {examQuestions.length}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Correct (+1)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 mt-1">
+              <div className="text-xs text-slate-500 dark:text-white/60">Correct (+1)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1">
                 {correctCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Penalty Lost (-0.50)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 mt-1">
+              <div className="text-xs text-slate-500 dark:text-white/60">Penalty Lost (-0.50)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-white/90 mt-1">
                 -{penalty} ({wrongCount})
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Skipped (0)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-600 mt-1">
+              <div className="text-xs text-slate-500 dark:text-white/60">Skipped (0)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-600 dark:text-white/75 mt-1">
                 {skippedCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Accuracy</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 mt-1">
+              <div className="text-xs text-slate-500 dark:text-white/60">Accuracy</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1">
                 {accuracy}%
               </div>
             </div>
@@ -550,16 +556,16 @@ export function ModelTestView({
 
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-900">
+          <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-white/15">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Subject-Wise Score Breakdown
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
+                  <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
                     <th className="py-2.5 px-6 font-medium">Subject</th>
                     <th className="py-2.5 px-4 font-medium text-right">Right</th>
                     <th className="py-2.5 px-4 font-medium text-right">Wrong</th>
@@ -567,20 +573,20 @@ export function ModelTestView({
                     <th className="py-2.5 px-6 font-medium text-right">Net Score</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
                   {subjectStats.map((row) => (
                     <tr key={row.sub.id}>
-                      <td className="py-3 px-6 font-medium text-slate-900">{row.sub.nameBn}</td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-emerald-800">
+                      <td className="py-3 px-6 font-medium text-slate-900 dark:text-white">{row.sub.nameBn}</td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-emerald-800 dark:text-white">
                         {row.right}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-white/85">
                         {row.wrong}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
                         {row.skipped}
                       </td>
-                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900">
+                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900 dark:text-white">
                         {row.net} / {row.total}
                       </td>
                     </tr>
@@ -592,10 +598,10 @@ export function ModelTestView({
         )}
 
         {/* Answer Review Filters & List */}
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-slate-900">Solution Review</h3>
-            <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Solution Review</h3>
+            <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto">
               {(
                 [
                   { id: 'all', label: `All (${examQuestions.length})` },
@@ -613,8 +619,8 @@ export function ModelTestView({
                   onClick={() => setReviewFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     reviewFilter === tab.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -624,11 +630,11 @@ export function ModelTestView({
           </div>
 
           {reviewedItems.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500">
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-white/60">
               No questions in this review category.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-200 dark:divide-white/15">
               {reviewedItems.map(({ q, idx }) => {
                 const chosen = answers[q.id];
                 const isCorrect = chosen === q.correctIndex;
@@ -636,14 +642,14 @@ export function ModelTestView({
                 return (
                   <div key={q.id} className="p-6 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-white/60">
                         <span className="font-mono-tabular">Q{idx + 1}</span>
                         <span className="mx-2" aria-hidden="true">·</span>
                         <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
                         {flaggedIds[q.id] && (
                           <>
                             <span className="mx-2" aria-hidden="true">·</span>
-                            <span className="text-amber-800 font-medium">Flagged</span>
+                            <span className="text-amber-800 dark:text-white font-medium">Flagged</span>
                           </>
                         )}
                       </div>
@@ -652,21 +658,21 @@ export function ModelTestView({
                         <button
                           type="button"
                           onClick={() => handleSaveQuestionNote(q)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer"
                         >
                           <FilePlus2 className="w-3 h-3" />
                           <span>{savedNoteIds[q.id] ? 'Saved to Notes' : 'Save to Notes'}</span>
                         </button>
 
                         {isSkipped ? (
-                          <span className="text-xs font-medium text-slate-500">Skipped (0.00)</span>
+                          <span className="text-xs font-medium text-slate-500 dark:text-white/60">Skipped (0.00)</span>
                         ) : isCorrect ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-white">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Correct (+1.00)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white/85">
                             <XCircle className="w-3.5 h-3.5" />
                             Wrong (-0.50)
                           </span>
@@ -674,28 +680,28 @@ export function ModelTestView({
                       </div>
                     </div>
 
-                    <h4 className="text-base sm:text-[17px] font-semibold text-slate-900 leading-[1.6]">
+                    <h4 className="text-base sm:text-[17px] font-semibold text-slate-900 dark:text-white leading-[1.6]">
                       {q.question}
                     </h4>
 
                     <div className="text-[13.5px] sm:text-sm space-y-1.5">
-                      <p className="text-emerald-900">
+                      <p className="text-emerald-900 dark:text-white">
                         <span className="font-semibold">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
                         <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
                           {q.options[q.correctIndex]}
                         </span>
                       </p>
                       {!isSkipped && !isCorrect && (
-                        <p className="text-rose-800">
+                        <p className="text-rose-800 dark:text-white/80">
                           <span className="font-semibold">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
                           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
                             {q.options[chosen]}
                           </span>
                         </p>
                       )}
-                      <p className="text-slate-600 pt-1 leading-[1.7]">{q.explanation}</p>
+                      <p className="text-slate-600 dark:text-white/75 pt-1 leading-[1.7]">{q.explanation}</p>
                       {q.updatedNote && (
-                        <p className="text-emerald-900 pt-1 leading-relaxed text-xs sm:text-[13.5px]">
+                        <p className="text-emerald-900 dark:text-white/85 pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                           <span className="font-semibold">Updated Answer Note:</span>{' '}
                           {q.updatedNote}
                         </p>
@@ -714,10 +720,10 @@ export function ModelTestView({
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="font-display text-2xl font-bold text-slate-900">
+        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
           Timed BCS Model Test Simulator
         </h2>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-600 dark:text-white/75 mt-1">
           Configure a timed exam with authentic PSC negative marking (+1.00 / -0.50), OMR flagging,
           and subject-wise scoring.
         </p>
@@ -725,8 +731,8 @@ export function ModelTestView({
 
       {/* Custom Filtered Pool Banner */}
       {usingCustomLaunch && launchQuestions && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-emerald-950">
+        <div className="bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/30 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-emerald-950 dark:text-white">
             <span className="font-semibold">Question Bank Test Pool Ready:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Set'}</span>
             <span className="mx-2" aria-hidden="true">·</span>
@@ -736,7 +742,7 @@ export function ModelTestView({
             <button
               type="button"
               onClick={onClearLaunch}
-              className="text-xs font-medium text-emerald-900 hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-medium text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer"
             >
               Switch to Standard Configurator
             </button>
@@ -745,7 +751,7 @@ export function ModelTestView({
       )}
 
       {/* Test Configurator */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 space-y-6">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -773,12 +779,20 @@ export function ModelTestView({
                 onClick={() => setMode(item.id)}
                 className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
                   mode === item.id
-                    ? 'border-emerald-700 bg-emerald-50/50'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-emerald-700 bg-emerald-50/50 text-slate-900 dark:border-white dark:bg-white dark:text-black'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 dark:border-white/25 dark:bg-black dark:hover:bg-white/[0.06] dark:text-white'
                 }`}
               >
-                <div className="text-sm font-semibold text-slate-900">{item.title}</div>
-                <div className="text-xs text-slate-500 mt-1">{item.desc}</div>
+                <div className="text-sm font-semibold">{item.title}</div>
+                <div
+                  className={`text-xs mt-1 ${
+                    mode === item.id
+                      ? 'text-slate-500 dark:text-black/75'
+                      : 'text-slate-500 dark:text-white/65'
+                  }`}
+                >
+                  {item.desc}
+                </div>
               </button>
             ))}
           </div>
@@ -786,7 +800,7 @@ export function ModelTestView({
 
         {/* Quick Duration & Size Presets */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 mr-1">Quick Presets:</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-white/65 mr-1">Quick Presets:</span>
           {[
             { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
             { label: 'Standard 30 Qs · 22m', q: 30, m: 22 },
@@ -797,7 +811,7 @@ export function ModelTestView({
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset.q, preset.m)}
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
               {preset.label}
             </button>
@@ -807,14 +821,14 @@ export function ModelTestView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {!usingCustomLaunch && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">BCS Archive Cycle</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">BCS Archive Cycle</span>
               <select
                 value={batchFilter}
                 onChange={(e) => {
                   setBatchFilter(e.target.value as 'all' | BcsBatchGroup);
                   setSpecificBatch('all');
                 }}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Cycles (10th–50th BCS)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
@@ -826,7 +840,7 @@ export function ModelTestView({
 
           {!usingCustomLaunch && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Exact Past Paper</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Exact Past Paper</span>
               <select
                 value={specificBatch}
                 onChange={(e) => {
@@ -840,7 +854,7 @@ export function ModelTestView({
                     }
                   }
                 }}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Papers Combined</option>
                 {uniqueBatches.map(({ batch, count }) => (
@@ -854,11 +868,11 @@ export function ModelTestView({
 
           {!usingCustomLaunch && mode === 'subject_test' && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Select Subject</span>
+              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Select Subject</span>
               <select
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -871,7 +885,7 @@ export function ModelTestView({
           )}
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-600">
+            <span className="text-xs font-medium text-slate-600 dark:text-white/75">
               Questions (Available: {availablePool.length})
             </span>
             <input
@@ -880,25 +894,25 @@ export function ModelTestView({
               max={Math.max(1, availablePool.length)}
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-600">Time Limit (Minutes)</span>
+            <span className="text-xs font-medium text-slate-600 dark:text-white/75">Time Limit (Minutes)</span>
             <input
               type="number"
               min={1}
               max={180}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200">
-          <div className="text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200 dark:border-white/15">
+          <div className="text-xs text-slate-500 dark:text-white/65">
             {availablePool.length === 0
               ? 'No questions in this selection yet. Practice questions or switch mode.'
               : `Ready with ${Math.min(questionCount, availablePool.length)} questions · ${durationMinutes} min timer`}
@@ -907,7 +921,7 @@ export function ModelTestView({
             type="button"
             disabled={availablePool.length === 0}
             onClick={handleStartTest}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
           >
             <Play className="w-4 h-4" />
             Start Model Test
@@ -916,23 +930,23 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Past Model Test History</h3>
-          <span className="text-xs font-mono-tabular text-slate-500">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/15 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Past Model Test History</h3>
+          <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
             {modelTests.length} attempts
           </span>
         </div>
 
         {modelTests.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
+          <div className="p-8 text-center text-xs text-slate-500 dark:text-white/60">
             Completed model test scores and accuracy logs will appear here.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
+                <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
                   <th className="py-2.5 px-6 font-medium">Test Session</th>
                   <th className="py-2.5 px-4 font-medium text-right">Right / Wrong</th>
                   <th className="py-2.5 px-4 font-medium text-right">Net Score</th>
@@ -940,24 +954,24 @@ export function ModelTestView({
                   <th className="py-2.5 px-6 font-medium text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
                 {modelTests.map((mt) => (
-                  <tr key={mt.id} className="hover:bg-slate-50">
+                  <tr key={mt.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.05]">
                     <td className="py-3 px-6">
-                      <div className="font-medium text-slate-900">{mt.title}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="font-medium text-slate-900 dark:text-white">{mt.title}</div>
+                      <div className="text-xs text-slate-500 dark:text-white/60">
                         {mt.createdAt
                           ? mt.createdAt.toDate().toLocaleDateString()
                           : 'Just now'}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 dark:text-white/80">
                       {mt.correctCount} / {mt.wrongCount}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800">
+                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-white">
                       {mt.score} / {mt.totalQuestions}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-500">
+                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
                       {formatTimer(mt.durationSeconds)}
                     </td>
                     <td className="py-3 px-6 text-right">
@@ -965,7 +979,7 @@ export function ModelTestView({
                         type="button"
                         aria-label="Delete model test record"
                         onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
-                        className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
+                        className="text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white p-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

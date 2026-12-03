@@ -42,8 +42,8 @@ export function AnswerFreshnessPanel({
 
   if (loading) {
     return (
-      <div className="p-3.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 flex items-center gap-2.5 text-xs text-emerald-900">
-        <Loader2 className="w-4 h-4 animate-spin text-emerald-700 shrink-0" />
+      <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-white/25 bg-emerald-50/50 dark:bg-black flex items-center gap-2.5 text-xs text-emerald-900 dark:text-white">
+        <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-white shrink-0" />
         <span>Checking latest facts via Groq AI web verification...</span>
       </div>
     );
@@ -51,15 +51,15 @@ export function AnswerFreshnessPanel({
 
   if (error) {
     return (
-      <div className="p-3.5 rounded-xl border border-rose-200 bg-rose-50/75 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900">
+      <div className="p-3.5 rounded-xl border border-rose-200 dark:border-white/40 bg-rose-50/75 dark:bg-black flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-white">
         <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-white shrink-0" />
           <span className="leading-relaxed">{error}</span>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 font-medium hover:bg-rose-100/60 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-white border border-rose-200 dark:border-white text-rose-800 dark:text-black font-medium hover:bg-rose-100/60 dark:hover:bg-white/90 cursor-pointer shrink-0"
         >
           <RefreshCw className="w-3 h-3" />
           Retry
@@ -74,10 +74,10 @@ export function AnswerFreshnessPanel({
   const isOutdated = result.status === 'outdated';
 
   const containerStyle = isUpToDate
-    ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950'
+    ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950 dark:border-white/30 dark:bg-black dark:text-white'
     : isOutdated
-      ? 'border-amber-300 bg-amber-50/75 text-amber-950'
-      : 'border-sky-200 bg-sky-50/65 text-sky-950';
+      ? 'border-amber-300 bg-amber-50/75 text-amber-950 dark:border-white/60 dark:bg-black dark:text-white'
+      : 'border-sky-200 bg-sky-50/65 text-sky-950 dark:border-white/30 dark:bg-black dark:text-white';
 
   const badgeText = isUpToDate
     ? 'Latest Verified Answer'
@@ -96,11 +96,11 @@ export function AnswerFreshnessPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-semibold">
           {isUpToDate ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-white shrink-0" />
           ) : isOutdated ? (
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-white shrink-0" />
           ) : (
-            <Info className="w-4 h-4 text-sky-700 shrink-0" />
+            <Info className="w-4 h-4 text-sky-700 dark:text-white shrink-0" />
           )}
           <span>{badgeText}</span>
         </div>
@@ -124,8 +124,8 @@ export function AnswerFreshnessPanel({
       <p className="text-[13.5px] sm:text-sm leading-[1.65] opacity-90">{result.latestFacts}</p>
 
       {suggestedChanged && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-white/85 border border-amber-200/80 text-slate-900">
-          <span className="font-semibold text-amber-900">Suggested Latest Option: </span>
+        <div className="px-3.5 py-2.5 rounded-lg bg-white/85 dark:bg-black border border-amber-200/80 dark:border-white/35 text-slate-900 dark:text-white">
+          <span className="font-semibold text-amber-900 dark:text-white">Suggested Latest Option: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[result.suggestedCorrectIndex]}){' '}
             {question.options[result.suggestedCorrectIndex]}
@@ -142,7 +142,7 @@ export function AnswerFreshnessPanel({
               href={src.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-slate-200/80 text-[11px] font-medium text-slate-700 hover:text-emerald-800 hover:border-emerald-300 transition-colors max-w-[220px] truncate"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 dark:bg-black border border-slate-200/80 dark:border-white/25 text-[11px] font-medium text-slate-700 dark:text-white hover:text-emerald-800 dark:hover:border-white hover:border-emerald-300 transition-colors max-w-[220px] truncate"
             >
               <span className="truncate">{src.title}</span>
               <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -154,7 +154,7 @@ export function AnswerFreshnessPanel({
       {(showApply || applied) && (
         <div className="pt-1 flex items-center justify-end">
           {applied ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-white">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Saved updated answer &amp; note to your Question Bank
             </span>
@@ -163,7 +163,7 @@ export function AnswerFreshnessPanel({
               type="button"
               disabled={applying}
               onClick={onApplyUpdate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 text-white dark:text-black text-xs font-semibold transition-colors cursor-pointer"
             >
               {applying ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
