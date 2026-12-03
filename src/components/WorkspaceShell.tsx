@@ -501,8 +501,25 @@ function WorkspaceContent() {
   if (authLoading) {
     return (
       <div className="min-h-screen bcs-ambient-canvas flex items-center justify-center p-6">
-        <div className="bg-white/95 dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl px-6 py-4 shadow-sm dark:shadow-none text-sm text-slate-600 dark:text-white">
-          Loading your BCS study workspace...
+        <div
+          role="status"
+          aria-label="Loading your BCS study workspace"
+          className="relative w-24 h-24 flex items-center justify-center"
+        >
+          <span
+            className="absolute inset-0 rounded-full border-[3px] border-emerald-500/15 dark:border-white/15"
+            aria-hidden="true"
+          />
+          <span
+            className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-emerald-600 border-r-teal-500 dark:border-t-white dark:border-r-white/60 animate-spin"
+            aria-hidden="true"
+          />
+          <img
+            src="/icon.svg"
+            alt="BCS Prep Desk"
+            className="w-14 h-14 rounded-2xl shadow-md shadow-emerald-600/20 dark:shadow-none select-none"
+          />
+          <span className="sr-only">Loading your BCS study workspace...</span>
         </div>
       </div>
     );
