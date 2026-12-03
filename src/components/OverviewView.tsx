@@ -5,12 +5,15 @@ import {
   AlertCircle,
   ArrowUpRight,
   Award,
+  BookOpen,
   CheckCircle2,
   CheckSquare,
   Clock,
   Database,
   Download,
   FileCheck2,
+  FileText,
+  Globe,
   Plus,
   Settings,
   Square,
@@ -284,8 +287,8 @@ export function OverviewView({
         hue="emerald"
         className="no-print border ring-1 ring-inset ring-white/75 dark:ring-0 rounded-xl sm:rounded-2xl p-4 sm:p-5"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-1 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-white/75">
               <span className="font-semibold text-emerald-700 dark:text-white">
                 {profile?.targetBcs ?? '47th BCS'}
@@ -297,50 +300,164 @@ export function OverviewView({
                   </span>
                   <span className="font-mono-tabular font-medium text-amber-700 dark:text-white">
                     {stats.daysRemaining >= 0
-                      ? `${stats.daysRemaining} days to target exam`
-                      : 'Target exam date passed'}
+                      ? `${stats.daysRemaining}d left`
+                      : 'Exam passed'}
                   </span>
                 </>
               )}
-              <span aria-hidden="true" className="text-slate-300 dark:text-white/35">
+              <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-white/35">
                 ·
               </span>
-              <span className="font-mono-tabular text-slate-600 dark:text-white/75">
+              <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-white/75">
                 {allQuestions.length.toLocaleString()} Archive MCQs
               </span>
-              <span aria-hidden="true" className="text-slate-300 dark:text-white/35">
+              <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-white/35">
                 ·
               </span>
-              <span className="font-mono-tabular text-slate-600 dark:text-white/75">
+              <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-white/75">
                 {dbSyncedCount} Synced in Firestore
               </span>
             </div>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
               Welcome back, {profile?.displayName ?? 'Aspirant'}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleExportReport}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Export Readiness Report"
+              title="Export Readiness Report"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export Readiness Report</span>
+              <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Export Readiness Report</span>
             </button>
 
             <button
               type="button"
               onClick={openGoalEditor}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Edit Target & Goal"
+              title="Edit Target & Goal"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Edit Target &amp; Goal</span>
+              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Edit Target &amp; Goal</span>
             </button>
           </div>
         </div>
       </SurfaceCard>
+
+      {/* Mobile Icon-Based Workspace Launcher Grid */}
+      <section
+        aria-label="Workspace Apps"
+        className="no-print lg:hidden rounded-2xl border border-slate-200/85 dark:border-white/25 bg-white/95 dark:bg-black p-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none"
+      >
+        <div className="grid grid-cols-4 gap-2.5">
+          {[
+            {
+              key: 'recent',
+              label: 'Recent',
+              icon: Globe,
+              box: 'bg-amber-50 border-amber-200/90 text-amber-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: null as string | number | null,
+              badgeTone: '',
+              onClick: () => onNavigate('recent'),
+            },
+            {
+              key: 'bank',
+              label: 'Bank',
+              icon: Database,
+              box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: allQuestions.length > 999 ? `${Math.floor(allQuestions.length / 1000)}k+` : allQuestions.length,
+              badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('question-bank'),
+            },
+            {
+              key: 'syllabus',
+              label: 'Syllabus',
+              icon: CheckSquare,
+              box: 'bg-teal-50 border-teal-200/90 text-teal-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: `${stats.syllabusPct}%`,
+              badgeTone: 'bg-teal-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('syllabus'),
+            },
+            {
+              key: 'practice',
+              label: 'Practice',
+              icon: BookOpen,
+              box: 'bg-violet-50 border-violet-200/90 text-violet-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: null,
+              badgeTone: '',
+              onClick: () => onNavigate('practice'),
+            },
+            {
+              key: 'model-test',
+              label: 'Mock',
+              icon: Timer,
+              box: 'bg-emerald-50 border-emerald-200/90 text-emerald-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: modelTests.length > 0 ? modelTests.length : null,
+              badgeTone: 'bg-emerald-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('model-test'),
+            },
+            {
+              key: 'mistakes',
+              label: 'Mistakes',
+              icon: AlertCircle,
+              box: 'bg-rose-50 border-rose-200/90 text-rose-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: stats.mistakeCount > 0 ? stats.mistakeCount : null,
+              badgeTone: 'bg-rose-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('practice', 'all', stats.mistakeCount > 0 ? 'mistakes' : 'all'),
+            },
+            {
+              key: 'notes',
+              label: 'Notes',
+              icon: FileText,
+              box: 'bg-amber-50 border-amber-200/90 text-amber-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: null,
+              badgeTone: '',
+              onClick: () => onNavigate('notes'),
+            },
+            {
+              key: 'study-log',
+              label: 'Focus',
+              icon: Clock,
+              box: 'bg-teal-50 border-teal-200/90 text-teal-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: stats.todayMinutes > 0 ? `${stats.todayMinutes}m` : null,
+              badgeTone: 'bg-slate-800 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('study-log'),
+            },
+          ].map((app) => {
+            const Icon = app.icon;
+            return (
+              <button
+                key={app.key}
+                type="button"
+                onClick={app.onClick}
+                aria-label={app.label}
+                className="flex flex-col items-center gap-1.5 py-1 rounded-xl transition-transform active:scale-92 cursor-pointer"
+              >
+                <span
+                  className={`relative w-12 h-12 rounded-2xl border flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-4px_rgba(15,23,42,0.08)] dark:shadow-none ${app.box}`}
+                >
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                  {app.badge !== null && (
+                    <span
+                      className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[9px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-black ${app.badgeTone}`}
+                    >
+                      {app.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-white/85 truncate max-w-full">
+                  {app.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Inline Goal Editor */}
       {editingGoal && (

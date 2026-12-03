@@ -731,38 +731,63 @@ function WorkspaceContent() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {mistakeCount > 0 && (
-            <button
-              type="button"
-              onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-              aria-label={`${mistakeCount} mistakes to review`}
-              className="inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-xl border border-amber-200/90 dark:border-white/25 bg-amber-50/85 dark:bg-black hover:bg-amber-100/80 dark:hover:bg-white/10 text-xs font-medium text-amber-800 dark:text-white transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-white" aria-hidden="true" />
-              <span className="font-mono-tabular">
-                {mistakeCount}
-                <span className="hidden sm:inline"> Mistakes</span>
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleNavigate('practice', 'all', 'mistakes')}
+                aria-label={`${mistakeCount} mistakes to review`}
+                title={`${mistakeCount} mistakes to review`}
+                className="lg:hidden relative w-9 h-9 rounded-xl border border-amber-200/90 dark:border-white/25 bg-amber-50/90 dark:bg-black hover:bg-amber-100/80 dark:hover:bg-white/10 text-amber-700 dark:text-white flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+              >
+                <AlertCircle className="w-4 h-4" aria-hidden="true" />
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 dark:bg-white text-white dark:text-black text-[9px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-white dark:ring-black">
+                  {mistakeCount > 99 ? '99+' : mistakeCount}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('practice', 'all', 'mistakes')}
+                aria-label={`${mistakeCount} mistakes to review`}
+                className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-amber-200/90 dark:border-white/25 bg-amber-50/85 dark:bg-black hover:bg-amber-100/80 dark:hover:bg-white/10 text-xs font-medium text-amber-800 dark:text-white transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-white" aria-hidden="true" />
+                <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
+              </button>
+            </>
           )}
 
-          <ThemeToggle variant="compact" />
+          <div className="lg:hidden flex items-center gap-1.5">
+            <ThemeToggle variant="icon" />
+            <PWAInstallButton variant="icon" />
+            <button
+              type="button"
+              onClick={() => handleNavigate('model-test')}
+              aria-label="Start Model Test"
+              title="Start Model Test"
+              className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 text-white dark:text-black flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 shrink-0 cursor-pointer"
+            >
+              <Timer className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
 
-          <PWAInstallButton variant="compact" />
+          <div className="hidden lg:flex items-center gap-2">
+            <ThemeToggle variant="compact" />
+            <PWAInstallButton variant="compact" />
+            <button
+              type="button"
+              onClick={() => handleNavigate('model-test')}
+              className="h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Start Model Test
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={() => handleNavigate('model-test')}
-            className="h-8 sm:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="sm:hidden">Mock</span>
-            <span className="hidden sm:inline">Start Model Test</span>
-          </button>
-
-          <button
-            type="button"
-            aria-label="Open workspace menu"
+            aria-label="Open workspace apps"
+            title="Workspace Apps"
             onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden relative w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none active:scale-95 transition-transform cursor-pointer shrink-0"
+            className="lg:hidden relative w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none active:scale-95 transition-transform cursor-pointer shrink-0"
           >
             {initials}
             {isAdmin && pendingRequestCount > 0 && (
@@ -895,8 +920,8 @@ function WorkspaceContent() {
                 </button>
               </div>
 
-              <nav className="p-4 overflow-y-auto space-y-4" aria-label="Workspace Sections">
-                <div className="grid grid-cols-2 gap-2.5">
+              <nav className="p-4 overflow-y-auto space-y-5" aria-label="Workspace Apps">
+                <div className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-3">
                   {NAV_ITEMS.filter((item) => item.group !== 'admin' || isAdmin).map((item) => {
                     const Icon = item.icon;
                     const isActive = activeView === item.id;
@@ -908,65 +933,93 @@ function WorkspaceContent() {
                         type="button"
                         onClick={() => handleNavigate(item.id)}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`relative rounded-2xl border p-3 text-left flex flex-col gap-2.5 transition-all active:scale-[0.98] cursor-pointer ${
-                          isActive
-                            ? 'bg-emerald-50/90 border-emerald-500/40 ring-1 ring-emerald-500/20 dark:bg-white/[0.12] dark:border-white dark:ring-0'
-                            : 'bg-slate-50/75 border-slate-200/80 hover:bg-slate-100/80 dark:bg-black dark:border-white/20 dark:hover:bg-white/[0.08]'
-                        }`}
+                        aria-label={item.label}
+                        className="group flex flex-col items-center gap-1.5 py-1.5 px-1 rounded-2xl transition-transform active:scale-92 cursor-pointer"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
-                              isActive
-                                ? 'bg-emerald-500/15 border-emerald-500/30 dark:bg-white dark:border-white'
-                                : chip.box
-                            }`}
-                          >
-                            <Icon
-                              className={`w-4 h-4 ${
-                                isActive ? 'text-emerald-700 dark:text-black' : chip.icon
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </span>
-                          {badge !== null && (
-                            <span
-                              className={`font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                                item.id === 'notes' || item.id === 'admin'
-                                  ? 'bg-amber-100 text-amber-800 dark:bg-white dark:text-black'
-                                  : 'bg-white text-slate-600 border border-slate-200 dark:bg-black dark:text-white dark:border-white/25'
-                              }`}
-                            >
-                              {badge}
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          className={`text-[13px] leading-snug ${
+                        <span
+                          className={`relative w-13 h-13 rounded-2xl border flex items-center justify-center transition-all ${
                             isActive
-                              ? 'font-bold text-emerald-950 dark:text-white'
-                              : 'font-semibold text-slate-800 dark:text-white/90'
+                              ? 'bg-gradient-to-br from-emerald-600 to-teal-700 border-emerald-500 text-white shadow-md shadow-emerald-600/25 ring-2 ring-emerald-500/25 dark:bg-none dark:bg-white dark:text-black dark:border-white dark:ring-white/30'
+                              : `${chip.box} shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-4px_rgba(15,23,42,0.1)] dark:shadow-none`
                           }`}
                         >
-                          {item.label}
-                        </div>
+                          <Icon
+                            className={`w-6 h-6 ${
+                              isActive ? 'text-white dark:text-black' : chip.icon
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {badge !== null && (
+                            <span
+                              className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-black ${
+                                item.id === 'notes' || item.id === 'admin'
+                                  ? 'bg-amber-500 text-white dark:bg-white dark:text-black'
+                                  : 'bg-slate-800 text-white dark:bg-white dark:text-black'
+                              }`}
+                            >
+                              {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
+                            </span>
+                          )}
+                        </span>
+                        <span
+                          className={`text-[11px] leading-tight text-center truncate max-w-full ${
+                            isActive
+                              ? 'font-bold text-emerald-800 dark:text-white'
+                              : 'font-medium text-slate-600 dark:text-white/75'
+                          }`}
+                        >
+                          {item.shortLabel}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="space-y-2.5">
-                  <ThemeToggle variant="sidebar" />
+                <div className="pt-3 border-t border-slate-200/80 dark:border-white/15 flex items-center justify-around gap-2">
+                  {mistakeCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('practice', 'all', 'mistakes')}
+                      aria-label={`Review ${mistakeCount} mistakes`}
+                      title="Mistakes Drill"
+                      className="flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+                    >
+                      <span className="relative w-10 h-10 rounded-xl border border-amber-200/90 dark:border-white/25 bg-amber-50 dark:bg-black text-amber-700 dark:text-white flex items-center justify-center">
+                        <AlertCircle className="w-4 h-4" aria-hidden="true" />
+                        <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 dark:bg-white text-white dark:text-black text-[9px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-white dark:ring-black">
+                          {mistakeCount > 99 ? '99+' : mistakeCount}
+                        </span>
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-600 dark:text-white/70">
+                        Mistakes
+                      </span>
+                    </button>
+                  )}
 
-                  <PWAInstallButton variant="sheet" />
+                  <div className="flex flex-col items-center gap-1">
+                    <ThemeToggle variant="icon" />
+                    <span className="text-[10px] font-medium text-slate-600 dark:text-white/70">
+                      Theme
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-center gap-1 empty:hidden">
+                    <PWAInstallButton variant="icon" />
+                  </div>
 
                   <button
                     type="button"
                     onClick={signOutUser}
-                    className="w-full h-11 flex items-center justify-center gap-2 px-4 text-xs font-semibold text-rose-700 dark:text-white bg-rose-50/80 dark:bg-black hover:bg-rose-100/80 dark:hover:bg-white/10 border border-rose-200/80 dark:border-white/25 rounded-2xl transition-colors active:scale-[0.99] cursor-pointer"
+                    aria-label="Sign out of workspace"
+                    title="Sign out"
+                    className="flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
                   >
-                    <LogOut className="w-4 h-4" />
-                    <span>Sign out of workspace</span>
+                    <span className="w-9 h-9 rounded-xl border border-rose-200/90 dark:border-white/25 bg-rose-50/90 dark:bg-black hover:bg-rose-100 dark:hover:bg-white/10 text-rose-700 dark:text-white flex items-center justify-center">
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-600 dark:text-white/70">
+                      Sign out
+                    </span>
                   </button>
                 </div>
               </nav>
@@ -1080,38 +1133,42 @@ function WorkspaceContent() {
         </div>
       </main>
 
-      {/* Mobile Fixed Bottom Quick-Nav */}
+      {/* Mobile Icon-Based Bottom Dock */}
       <nav
         aria-label="Mobile quick navigation"
         className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 dark:bg-black backdrop-blur-2xl border-t border-slate-200/90 dark:border-white/20 shadow-[0_-6px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-5 px-2 py-1.5">
           {(['overview', 'recent', 'question-bank', 'practice'] as AppView[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
+            const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
             const active = activeView === id && !mobileNavOpen;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => handleNavigate(id)}
+                aria-label={item.label}
+                title={item.label}
                 aria-current={active ? 'page' : undefined}
-                className={`relative min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 transition-all active:scale-95 cursor-pointer ${
-                  active
-                    ? 'text-emerald-700 dark:text-white'
-                    : 'text-slate-500 dark:text-white/55 hover:text-slate-800 dark:hover:text-white'
-                }`}
+                className="relative h-12 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-white"
+                    className="absolute -top-1.5 left-4 right-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-white"
                     aria-hidden="true"
                   />
                 )}
-                <Icon className="w-[19px] h-[19px]" aria-hidden="true" />
-                <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
-                  {item.shortLabel}
+                <span
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 shadow-xs dark:bg-white dark:border-white dark:text-black'
+                      : `border-transparent bg-transparent ${chip.icon} opacity-75 hover:opacity-100 hover:bg-slate-100/80 dark:hover:bg-white/10`
+                  }`}
+                >
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
               </button>
             );
@@ -1127,31 +1184,32 @@ function WorkspaceContent() {
               <button
                 type="button"
                 onClick={() => setMobileNavOpen((prev) => !prev)}
+                aria-label="Workspace Apps"
+                title="Workspace Apps"
                 aria-expanded={mobileNavOpen}
-                className={`relative min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 transition-all active:scale-95 cursor-pointer ${
-                  active
-                    ? 'text-emerald-700 dark:text-white'
-                    : 'text-slate-500 dark:text-white/55 hover:text-slate-800 dark:hover:text-white'
-                }`}
+                className="relative h-12 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-white"
+                    className="absolute -top-1.5 left-4 right-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-white"
                     aria-hidden="true"
                   />
                 )}
-                <span className="relative">
-                  <LayoutGrid className="w-[19px] h-[19px]" aria-hidden="true" />
+                <span
+                  className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-all ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 shadow-xs dark:bg-white dark:border-white dark:text-black'
+                      : 'border-transparent bg-transparent text-slate-600 dark:text-white/70 hover:bg-slate-100/80 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <LayoutGrid className="w-5 h-5" aria-hidden="true" />
                   {hasAttentionDot && (
                     <span
-                      className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-amber-500 dark:bg-white ring-2 ring-white dark:ring-black"
+                      className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 dark:bg-white ring-2 ring-white dark:ring-black"
                       aria-hidden="true"
                     />
                   )}
-                </span>
-                <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
-                  More
                 </span>
               </button>
             );

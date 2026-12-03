@@ -5,7 +5,7 @@ import { Download, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '@/src/hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
-  variant?: 'compact' | 'sidebar' | 'sheet' | 'banner';
+  variant?: 'compact' | 'icon' | 'sidebar' | 'sheet' | 'banner';
   collapsed?: boolean;
 }
 
@@ -32,6 +32,18 @@ export function PWAInstallButton({
 
   return (
     <>
+      {variant === 'icon' && (
+        <button
+          type="button"
+          onClick={handleClick}
+          aria-label={label}
+          title={label}
+          className="w-9 h-9 rounded-xl border border-emerald-200 dark:border-white/25 bg-emerald-50/90 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/10 text-emerald-700 dark:text-white flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+        >
+          <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      )}
+
       {variant === 'compact' && (
         <button
           type="button"
