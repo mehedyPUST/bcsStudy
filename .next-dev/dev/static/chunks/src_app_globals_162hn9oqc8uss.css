@@ -646,7 +646,9 @@
   }
 
   .font-shonar-bangla {
+    text-rendering: optimizelegibility;
     font-family: Shonar Bangla, Noto Serif Bengali, SolaimanLipi, Hind Siliguri, serif;
+    line-height: 1.65;
   }
 }
 
@@ -1179,6 +1181,10 @@
 
   .min-h-\[52px\] {
     min-height: 52px;
+  }
+
+  .min-h-\[54px\] {
+    min-height: 54px;
   }
 
   .min-h-\[56px\] {
@@ -3430,6 +3436,28 @@
     font-size: 15px;
   }
 
+  .text-\[16px\] {
+    font-size: 16px;
+  }
+
+  .text-\[17px\] {
+    font-size: 17px;
+  }
+
+  .text-\[18px\] {
+    font-size: 18px;
+  }
+
+  .leading-\[1\.6\] {
+    --tw-leading: 1.6;
+    line-height: 1.6;
+  }
+
+  .leading-\[1\.7\] {
+    --tw-leading: 1.7;
+    line-height: 1.7;
+  }
+
   .leading-\[1\.12\] {
     --tw-leading: 1.12;
     line-height: 1.12;
@@ -3438,6 +3466,11 @@
   .leading-\[1\.15\] {
     --tw-leading: 1.15;
     line-height: 1.15;
+  }
+
+  .leading-\[1\.65\] {
+    --tw-leading: 1.65;
+    line-height: 1.65;
   }
 
   .leading-relaxed {
@@ -4981,8 +5014,36 @@
       font-size: 11px;
     }
 
+    .sm\:text-\[13\.5px\] {
+      font-size: 13.5px;
+    }
+
     .sm\:text-\[13px\] {
       font-size: 13px;
+    }
+
+    .sm\:text-\[15px\] {
+      font-size: 15px;
+    }
+
+    .sm\:text-\[17px\] {
+      font-size: 17px;
+    }
+
+    .sm\:text-\[18\.5px\] {
+      font-size: 18.5px;
+    }
+
+    .sm\:text-\[18px\] {
+      font-size: 18px;
+    }
+
+    .sm\:text-\[19px\] {
+      font-size: 19px;
+    }
+
+    .sm\:text-\[21px\] {
+      font-size: 21px;
     }
 
     .sm\:text-\[26px\] {

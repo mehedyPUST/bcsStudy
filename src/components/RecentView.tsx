@@ -503,18 +503,18 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
                 </div>
 
                 {/* Question */}
-                <h3 className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                <h3 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 leading-[1.65]">
                   {item.question}
                 </h3>
 
                 {/* 4 Options with Shonar Bangla Font */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {item.options.map((opt, optIdx) => {
                     const isCorrect = item.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-white border-slate-200 text-slate-700 hover:border-emerald-600 hover:bg-emerald-50/40';
+                      'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
                     if (isRevealed) {
                       if (isCorrect) {
                         optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium';
@@ -532,25 +532,25 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
                         onClick={() =>
                           setSelectedOptions((prev) => ({ ...prev, [item.id]: optIdx }))
                         }
-                        className={`min-h-[48px] px-3.5 py-2.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
-                        <div className="flex items-baseline gap-2.5 min-w-0">
-                          <span className="font-mono-tabular text-xs font-semibold text-slate-500 shrink-0">
+                        <div className="flex items-baseline gap-3 min-w-0">
+                          <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="font-shonar-bangla text-[15px] sm:text-base leading-snug">
+                          <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
                             {opt}
                           </span>
                         </div>
                         {isRevealed && isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-4 h-4" />
                             <span>Correct</span>
                           </span>
                         )}
                         {isRevealed && isPicked && !isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0">
-                            <XCircle className="w-3.5 h-3.5" />
+                            <XCircle className="w-4 h-4" />
                             <span>Wrong</span>
                           </span>
                         )}
@@ -561,7 +561,7 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
 
                 {/* Explanation */}
                 {isRevealed && item.explanation && (
-                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed">
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]">
                     <span className="font-semibold text-slate-900">BCS Context: </span>
                     <span>{item.explanation}</span>
                   </div>

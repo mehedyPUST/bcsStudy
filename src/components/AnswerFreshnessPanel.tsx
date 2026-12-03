@@ -120,13 +120,13 @@ export function AnswerFreshnessPanel({
         </div>
       </div>
 
-      <p className="font-medium leading-relaxed">{result.summary}</p>
-      <p className="leading-relaxed opacity-90">{result.latestFacts}</p>
+      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.65]">{result.summary}</p>
+      <p className="text-[13.5px] sm:text-sm leading-[1.65] opacity-90">{result.latestFacts}</p>
 
       {suggestedChanged && (
-        <div className="px-3 py-2 rounded-lg bg-white/80 border border-amber-200/80 text-slate-900">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white/85 border border-amber-200/80 text-slate-900">
           <span className="font-semibold text-amber-900">Suggested Latest Option: </span>
-          <span className="font-shonar-bangla text-sm font-medium">
+          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[result.suggestedCorrectIndex]}){' '}
             {question.options[result.suggestedCorrectIndex]}
           </span>

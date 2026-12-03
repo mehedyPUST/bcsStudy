@@ -475,16 +475,18 @@ export function NotesView({
                     <span>{savedFromMistake[q.id] ? 'Saved to Notes' : 'Save as Note'}</span>
                   </button>
                 </div>
-                <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
-                <p className="text-xs text-emerald-900">
+                <h4 className="text-base sm:text-[17px] font-semibold text-slate-900 leading-[1.6]">
+                  {q.question}
+                </h4>
+                <p className="text-sm text-emerald-900">
                   <span className="font-semibold">Correct Answer:</span>{' '}
-                  <span className="font-shonar-bangla text-sm">
+                  <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
                     {q.options[q.correctIndex]}
                   </span>
                 </p>
-                <p className="text-xs text-slate-600 leading-relaxed">{q.explanation}</p>
+                <p className="text-[13.5px] sm:text-sm text-slate-600 leading-[1.7]">{q.explanation}</p>
                 {q.updatedNote && (
-                  <p className="text-xs text-emerald-900 leading-relaxed">
+                  <p className="text-xs sm:text-[13.5px] text-emerald-900 leading-relaxed">
                     <span className="font-semibold">Updated Answer Note:</span> {q.updatedNote}
                   </p>
                 )}

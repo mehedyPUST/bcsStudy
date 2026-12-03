@@ -344,7 +344,7 @@ export function ModelTestView({
               </button>
             </div>
 
-            <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+            <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 leading-[1.65]">
               {activeQ.question}
             </h3>
 
@@ -361,16 +361,16 @@ export function ModelTestView({
                         [activeQ.id]: idx,
                       }))
                     }
-                    className={`min-h-[48px] w-full px-3.5 py-3 sm:px-4 sm:py-3.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-baseline gap-3 cursor-pointer ${
+                    className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${
                       selected
                         ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium'
                         : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="font-mono-tabular text-xs font-semibold text-slate-500">
+                    <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
                       ({OPTION_LABELS[idx]})
                     </span>
-                    <span className="font-shonar-bangla text-[15px] sm:text-base leading-snug">
+                    <span className="font-shonar-bangla text-[17px] sm:text-[19px] leading-[1.65]">
                       {opt}
                     </span>
                   </button>
@@ -674,22 +674,28 @@ export function ModelTestView({
                       </div>
                     </div>
 
-                    <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
+                    <h4 className="text-base sm:text-[17px] font-semibold text-slate-900 leading-[1.6]">
+                      {q.question}
+                    </h4>
 
-                    <div className="text-xs space-y-1">
+                    <div className="text-[13.5px] sm:text-sm space-y-1.5">
                       <p className="text-emerald-900">
                         <span className="font-semibold">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
-                        <span className="font-shonar-bangla text-sm">{q.options[q.correctIndex]}</span>
+                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
+                          {q.options[q.correctIndex]}
+                        </span>
                       </p>
                       {!isSkipped && !isCorrect && (
                         <p className="text-rose-800">
                           <span className="font-semibold">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
-                          <span className="font-shonar-bangla text-sm">{q.options[chosen]}</span>
+                          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
+                            {q.options[chosen]}
+                          </span>
                         </p>
                       )}
-                      <p className="text-slate-600 pt-1 leading-relaxed">{q.explanation}</p>
+                      <p className="text-slate-600 pt-1 leading-[1.7]">{q.explanation}</p>
                       {q.updatedNote && (
-                        <p className="text-emerald-900 pt-1 leading-relaxed">
+                        <p className="text-emerald-900 pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                           <span className="font-semibold">Updated Answer Note:</span>{' '}
                           {q.updatedNote}
                         </p>

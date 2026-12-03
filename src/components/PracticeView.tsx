@@ -819,7 +819,7 @@ export function PracticeView({
           )}
 
           {/* Prompt */}
-          <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+          <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 leading-[1.65]">
             {activeQuestion.question}
           </h3>
 
@@ -842,12 +842,12 @@ export function PracticeView({
                 <div className="p-5 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-4">
                   <div>
                     <div className="text-xs font-semibold text-emerald-800">Correct Answer</div>
-                    <div className="font-shonar-bangla text-lg font-semibold text-slate-900 mt-1">
+                    <div className="font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-900 leading-[1.6] mt-1.5">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
                   </div>
-                  <div className="text-sm text-slate-700 leading-relaxed border-t border-emerald-200/80 pt-3">
+                  <div className="text-[14px] sm:text-[15px] text-slate-700 leading-[1.7] border-t border-emerald-200/80 pt-3">
                     {activeQuestion.explanation || 'No explanation provided.'}
                   </div>
                   {activeQuestion.updatedNote && (
@@ -906,13 +906,13 @@ export function PracticeView({
                       type="button"
                       disabled={revealed}
                       onClick={() => handleSelectOption(idx)}
-                      className={`min-h-[48px] w-full px-3.5 py-3 sm:px-4 sm:py-3.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                      className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-mono-tabular text-xs font-semibold text-slate-500">
+                      <div className="flex items-baseline gap-3.5">
+                        <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
                           ({OPTION_LABELS[idx]})
                         </span>
-                        <span className="font-shonar-bangla text-[15px] sm:text-base leading-relaxed">
+                        <span className="font-shonar-bangla text-[17px] sm:text-[19px] leading-[1.65]">
                           {opt}
                         </span>
                       </div>
@@ -935,12 +935,12 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
+                <div className="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
                   <div>
                     <div className="text-xs font-semibold text-slate-700 mb-1">
                       Explanation &amp; Context
                     </div>
-                    <p className="text-sm text-slate-700 leading-relaxed">
+                    <p className="text-[14px] sm:text-[15px] text-slate-700 leading-[1.7]">
                       {activeQuestion.explanation ||
                         'No explanation provided for this custom question.'}
                     </p>
@@ -950,7 +950,7 @@ export function PracticeView({
                       <div className="text-xs font-semibold text-emerald-800 mb-0.5">
                         Updated Answer Note
                       </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                         {activeQuestion.updatedNote}
                       </p>
                     </div>

@@ -24,6 +24,8 @@
 
   .font-shonar-bangla {
     font-family: 'Shonar Bangla', 'Noto Serif Bengali', 'SolaimanLipi', 'Hind Siliguri', serif;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
   }
 }
 

@@ -1210,18 +1210,18 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 leading-[1.65]">
                   {q.question}
                 </h4>
 
                 {/* 4 Options Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {q.options.map((opt, optIdx) => {
                     const isCorrect = q.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-white border-slate-200 text-slate-700 hover:border-emerald-600 hover:bg-emerald-50/40';
+                      'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
                     if (isRevealed) {
                       if (isCorrect) {
                         optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium';
@@ -1237,23 +1237,25 @@ export function QuestionBankPanel({
                         key={optIdx}
                         type="button"
                         onClick={() => handleSelectOption(q, optIdx)}
-                        className={`min-h-[46px] px-3.5 py-2.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
-                        <div className="flex items-baseline gap-2.5 min-w-0">
-                          <span className="font-mono-tabular text-xs font-semibold text-slate-500 shrink-0">
+                        <div className="flex items-baseline gap-3 min-w-0">
+                          <span className="font-mono-tabular text-sm font-semibold text-slate-500 shrink-0">
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="font-shonar-bangla text-[15px] leading-snug">{opt}</span>
+                          <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
+                            {opt}
+                          </span>
                         </div>
                         {isRevealed && isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-4 h-4" />
                             <span>Correct</span>
                           </span>
                         )}
                         {isRevealed && isPicked && !isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0">
-                            <XCircle className="w-3.5 h-3.5" />
+                            <XCircle className="w-4 h-4" />
                             <span>Wrong</span>
                           </span>
                         )}
@@ -1264,13 +1266,13 @@ export function QuestionBankPanel({
 
                 {/* Explanation & Updated Note */}
                 {isRevealed && (
-                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs text-slate-700 leading-relaxed">
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]">
                     <div>
                       <span className="font-semibold text-slate-900">Explanation: </span>
                       <span>{q.explanation || 'No explanation provided.'}</span>
                     </div>
                     {q.updatedNote && (
-                      <div className="pt-2 border-t border-slate-200">
+                      <div className="pt-2 border-t border-slate-200 text-xs sm:text-[13.5px]">
                         <span className="font-semibold text-emerald-800">Updated Answer Note: </span>
                         <span>{q.updatedNote}</span>
                       </div>

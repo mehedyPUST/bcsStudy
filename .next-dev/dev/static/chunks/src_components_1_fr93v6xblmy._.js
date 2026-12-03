@@ -2119,7 +2119,7 @@ function AnswerFreshnessPanel({ question, result, loading = false, error = null,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                className: "font-medium leading-relaxed",
+                className: "text-[13.5px] sm:text-sm font-medium leading-[1.65]",
                 children: result.summary
             }, void 0, false, {
                 fileName: "[project]/src/components/AnswerFreshnessPanel.tsx",
@@ -2127,7 +2127,7 @@ function AnswerFreshnessPanel({ question, result, loading = false, error = null,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                className: "leading-relaxed opacity-90",
+                className: "text-[13.5px] sm:text-sm leading-[1.65] opacity-90",
                 children: result.latestFacts
             }, void 0, false, {
                 fileName: "[project]/src/components/AnswerFreshnessPanel.tsx",
@@ -2135,7 +2135,7 @@ function AnswerFreshnessPanel({ question, result, loading = false, error = null,
                 columnNumber: 7
             }, this),
             suggestedChanged && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "px-3 py-2 rounded-lg bg-white/80 border border-amber-200/80 text-slate-900",
+                className: "px-3.5 py-2.5 rounded-lg bg-white/85 border border-amber-200/80 text-slate-900",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         className: "font-semibold text-amber-900",
@@ -2146,7 +2146,7 @@ function AnswerFreshnessPanel({ question, result, loading = false, error = null,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                        className: "font-shonar-bangla text-sm font-medium",
+                        className: "font-shonar-bangla text-[16px] sm:text-[17px] font-medium",
                         children: [
                             "(",
                             OPTION_LABELS[result.suggestedCorrectIndex],
@@ -3336,7 +3336,7 @@ function NotesView({ notes, allQuestions, questionProgress, onNavigatePractice }
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                        className: "text-sm font-semibold text-slate-900",
+                                        className: "text-base sm:text-[17px] font-semibold text-slate-900 leading-[1.6]",
                                         children: q.question
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/NotesView.tsx",
@@ -3344,48 +3344,48 @@ function NotesView({ notes, allQuestions, questionProgress, onNavigatePractice }
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-emerald-900",
+                                        className: "text-sm text-emerald-900",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 className: "font-semibold",
                                                 children: "Correct Answer:"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/NotesView.tsx",
-                                                lineNumber: 480,
+                                                lineNumber: 482,
                                                 columnNumber: 19
                                             }, this),
                                             ' ',
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "font-shonar-bangla text-sm",
+                                                className: "font-shonar-bangla text-[16px] sm:text-[17px] font-medium",
                                                 children: q.options[q.correctIndex]
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/NotesView.tsx",
-                                                lineNumber: 481,
+                                                lineNumber: 483,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/NotesView.tsx",
-                                        lineNumber: 479,
+                                        lineNumber: 481,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-slate-600 leading-relaxed",
+                                        className: "text-[13.5px] sm:text-sm text-slate-600 leading-[1.7]",
                                         children: q.explanation
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/NotesView.tsx",
-                                        lineNumber: 485,
+                                        lineNumber: 487,
                                         columnNumber: 17
                                     }, this),
                                     q.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-emerald-900 leading-relaxed",
+                                        className: "text-xs sm:text-[13.5px] text-emerald-900 leading-relaxed",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 className: "font-semibold",
                                                 children: "Updated Answer Note:"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/NotesView.tsx",
-                                                lineNumber: 488,
+                                                lineNumber: 490,
                                                 columnNumber: 21
                                             }, this),
                                             " ",
@@ -3393,7 +3393,7 @@ function NotesView({ notes, allQuestions, questionProgress, onNavigatePractice }
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/NotesView.tsx",
-                                        lineNumber: 487,
+                                        lineNumber: 489,
                                         columnNumber: 19
                                     }, this)
                                 ]
@@ -4872,7 +4872,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                className: "text-sm sm:text-base font-semibold text-slate-900 leading-relaxed",
+                                className: "text-[17px] sm:text-[18.5px] font-semibold text-slate-900 leading-[1.65]",
                                 children: item.question
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
@@ -4880,11 +4880,11 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "grid grid-cols-1 md:grid-cols-2 gap-2.5",
+                                className: "grid grid-cols-1 md:grid-cols-2 gap-3",
                                 children: item.options.map((opt, optIdx)=>{
                                     const isCorrect = item.correctIndex === optIdx;
                                     const isPicked = picked === optIdx;
-                                    let optClass = 'bg-white border-slate-200 text-slate-700 hover:border-emerald-600 hover:bg-emerald-50/40';
+                                    let optClass = 'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
                                     if (isRevealed) {
                                         if (isCorrect) {
                                             optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium';
@@ -4900,13 +4900,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                     ...prev,
                                                     [item.id]: optIdx
                                                 })),
-                                        className: `min-h-[48px] px-3.5 py-2.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`,
+                                        className: `min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`,
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "flex items-baseline gap-2.5 min-w-0",
+                                                className: "flex items-baseline gap-3 min-w-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-mono-tabular text-xs font-semibold text-slate-500 shrink-0",
+                                                        className: "font-mono-tabular text-sm font-semibold text-slate-500 shrink-0",
                                                         children: [
                                                             "(",
                                                             OPTION_LABELS[optIdx],
@@ -4918,7 +4918,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         columnNumber: 27
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-shonar-bangla text-[15px] sm:text-base leading-snug",
+                                                        className: "font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]",
                                                         children: opt
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
@@ -4935,7 +4935,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
-                                                        className: "w-3.5 h-3.5"
+                                                        className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
                                                         lineNumber: 547,
@@ -4958,7 +4958,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__["XCircle"], {
-                                                        className: "w-3.5 h-3.5"
+                                                        className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
                                                         lineNumber: 553,
@@ -4990,7 +4990,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 columnNumber: 17
                             }, this),
                             isRevealed && item.explanation && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed",
+                                className: "p-4 bg-slate-50 border border-slate-200 rounded-xl text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         className: "font-semibold text-slate-900",
