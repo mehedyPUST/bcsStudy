@@ -827,59 +827,61 @@ export async function approveSignupRequest(
 
   const reqRef = doc(db, 'signupRequests', docId);
   const approvedRef = doc(db, 'approvedUsers', docId);
-  const path = `signupRequests/${docId}`;
+  const reqPath = `signupRequests/${docId}`;
+  const approvedPath = `approvedUsers/${docId}`;
+
+  let reqSnap;
+  try {
+    reqSnap = await getDoc(reqRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, reqPath);
+  }
+
+  let approvedSnap;
+  try {
+    approvedSnap = await getDoc(approvedRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, approvedPath);
+  }
+
+  const batch = writeBatch(db);
+  if (reqSnap.exists()) {
+    batch.update(reqRef, {
+      status: 'approved',
+      reviewedBy: cleanAdmin,
+      reviewNote: cleanReviewNote,
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  if (approvedSnap.exists()) {
+    batch.update(approvedRef, {
+      displayName: cleanName,
+      targetBcs: cleanTarget,
+      status: 'approved',
+      approvedBy: cleanAdmin,
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    batch.set(approvedRef, {
+      email: cleanEmail,
+      displayName: cleanName,
+      targetBcs: cleanTarget,
+      status: 'approved',
+      approvedBy: cleanAdmin,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
 
   try {
-    const [reqSnap, approvedSnap] = await Promise.all([
-      getDoc(reqRef),
-      getDoc(approvedRef),
-    ]);
-
-    const batch = writeBatch(db);
-    if (reqSnap.exists()) {
-      batch.update(reqRef, {
-        status: 'approved',
-        reviewedBy: cleanAdmin,
-        reviewNote: cleanReviewNote,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      batch.set(reqRef, {
-        email: cleanEmail,
-        displayName: cleanName,
-        targetBcs: cleanTarget,
-        note: '',
-        status: 'approved',
-        reviewedBy: cleanAdmin,
-        reviewNote: cleanReviewNote,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    if (approvedSnap.exists()) {
-      batch.update(approvedRef, {
-        displayName: cleanName,
-        targetBcs: cleanTarget,
-        status: 'approved',
-        approvedBy: cleanAdmin,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      batch.set(approvedRef, {
-        email: cleanEmail,
-        displayName: cleanName,
-        targetBcs: cleanTarget,
-        status: 'approved',
-        approvedBy: cleanAdmin,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
     await batch.commit();
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    handleFirestoreError(
+      error,
+      OperationType.WRITE,
+      reqSnap.exists() ? reqPath : approvedPath
+    );
   }
 }
 
@@ -920,6 +922,7 @@ export async function preApproveGmailUser(
     targetBcs: string;
   }
 ): Promise<void> {
+  const cleanAdmin = assertValidGmail(adminEmail);
   const cleanEmail = assertValidGmail(input.email);
   const cleanName = assertValidString(
     input.displayName,
@@ -934,17 +937,55 @@ export async function preApproveGmailUser(
     FIELD_LIMITS.targetBcsMaxBytes
   );
   const docId = emailToDocId(cleanEmail);
+  const approvedRef = doc(db, 'approvedUsers', docId);
+  const approvedPath = `approvedUsers/${docId}`;
 
-  await approveSignupRequest(
-    adminEmail,
-    {
-      id: docId,
-      email: cleanEmail,
-      displayName: cleanName,
-      targetBcs: cleanTarget,
-    },
-    'Approved by admin'
-  );
+  let approvedSnap;
+  try {
+    approvedSnap = await getDoc(approvedRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, approvedPath);
+  }
+
+  try {
+    if (approvedSnap.exists()) {
+      await updateDoc(approvedRef, {
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        status: 'approved',
+        approvedBy: cleanAdmin,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(approvedRef, {
+        email: cleanEmail,
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        status: 'approved',
+        approvedBy: cleanAdmin,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, approvedPath);
+  }
+
+  // If this Gmail also had a pending/declined signup request, sync its status best-effort.
+  try {
+    const reqRef = doc(db, 'signupRequests', docId);
+    const reqSnap = await getDoc(reqRef);
+    if (reqSnap.exists() && reqSnap.data()?.status !== 'approved') {
+      await updateDoc(reqRef, {
+        status: 'approved',
+        reviewedBy: cleanAdmin,
+        reviewNote: 'Approved by admin',
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch {
+    // Allowlist entry in approvedUsers is already saved and grants Google sign-in access.
+  }
 }
 
 export async function revokeApprovedUser(
