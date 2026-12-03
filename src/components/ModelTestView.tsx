@@ -277,9 +277,9 @@ export function ModelTestView({
     const isFlagged = Boolean(flaggedIds[activeQ.id]);
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Live Exam Header */}
-        <div className="bg-white border border-slate-200 rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-3 sm:px-6 sm:py-4 shadow-xs flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
             <div className="text-xs text-slate-500">
               BCS Negative Marking: +1.00 right · -0.50 wrong
@@ -312,9 +312,9 @@ export function ModelTestView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* Question Stage */}
-          <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between gap-3">
               <div className="text-xs text-slate-500">
                 <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
@@ -344,7 +344,7 @@ export function ModelTestView({
               </button>
             </div>
 
-            <h3 className="text-lg font-semibold text-slate-900 leading-relaxed">
+            <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
               {activeQ.question}
             </h3>
 
@@ -361,7 +361,7 @@ export function ModelTestView({
                         [activeQ.id]: idx,
                       }))
                     }
-                    className={`w-full px-4 py-3.5 text-left text-sm border rounded-lg transition-colors flex items-baseline gap-3 cursor-pointer ${
+                    className={`min-h-[48px] w-full px-3.5 py-3 sm:px-4 sm:py-3.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-baseline gap-3 cursor-pointer ${
                       selected
                         ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium'
                         : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
@@ -382,7 +382,7 @@ export function ModelTestView({
                   type="button"
                   disabled={activeIdx === 0}
                   onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-xl sm:rounded-lg hover:bg-slate-50 disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
                 >
                   Previous
                 </button>
@@ -396,7 +396,7 @@ export function ModelTestView({
                         return next;
                       })
                     }
-                    className="px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     Clear choice
                   </button>
@@ -409,7 +409,7 @@ export function ModelTestView({
                 onClick={() =>
                   setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1))
                 }
-                className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-lg cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
               >
                 Next
               </button>
@@ -417,7 +417,7 @@ export function ModelTestView({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 self-start">
+          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
             <h4 className="text-xs font-semibold text-slate-700 mb-3">
               OMR Question Palette
             </h4>

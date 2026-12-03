@@ -10,8 +10,8 @@ import {
   FileText,
   GraduationCap,
   LayoutDashboard,
+  LayoutGrid,
   LogOut,
-  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
@@ -635,16 +635,11 @@ function WorkspaceContent() {
       </div>
 
       {/* GRID 2: Top-Right Workspace Header */}
-      <header className="no-print lg:col-start-2 lg:row-start-1 h-[56px] lg:h-[60px] shrink-0 bg-white/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 ring-1 ring-inset ring-white/75 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] px-3 sm:px-5 flex items-center justify-between gap-3 z-30">
+      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[56px] lg:h-[60px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 ring-1 ring-inset ring-white/75 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] px-3 sm:px-5 flex items-center justify-between gap-2.5 z-30">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <button
-            type="button"
-            aria-label="Open navigation"
-            onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 bg-white text-slate-700 flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
+          <span className="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+            <GraduationCap className="w-4 h-4" aria-hidden="true" />
+          </span>
 
           <button
             type="button"
@@ -662,7 +657,7 @@ function WorkspaceContent() {
 
           <span className="hidden lg:block h-4 w-px bg-slate-200" aria-hidden="true" />
 
-          <div className="min-w-0 flex items-baseline gap-2.5">
+          <div className="min-w-0 flex flex-col lg:flex-row lg:items-baseline lg:gap-2.5">
             <AnimatePresence mode="wait">
               <motion.h1
                 key={activeView}
@@ -670,35 +665,58 @@ function WorkspaceContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.14 }}
-                className="font-display font-bold lg:font-semibold text-slate-900 truncate text-[15px] sm:text-base lg:text-sm tracking-tight"
+                className="font-display font-bold lg:font-semibold text-slate-900 truncate text-[15px] sm:text-base lg:text-sm tracking-tight leading-tight"
               >
                 {activeNavLabel}
               </motion.h1>
             </AnimatePresence>
-            <span className="hidden sm:inline text-xs text-slate-400 font-mono-tabular whitespace-nowrap">
+            <span className="lg:hidden text-[11px] text-slate-500 font-mono-tabular truncate leading-tight">
+              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
+            </span>
+            <span className="hidden lg:inline text-xs text-slate-400 font-mono-tabular whitespace-nowrap">
               {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {mistakeCount > 0 && (
             <button
               type="button"
               onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-amber-200/90 bg-amber-50/85 hover:bg-amber-100/80 text-xs font-medium text-amber-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label={`${mistakeCount} mistakes to review`}
+              className="inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-xl border border-amber-200/90 bg-amber-50/85 hover:bg-amber-100/80 text-xs font-medium text-amber-800 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <AlertCircle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-              <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
+              <span className="font-mono-tabular">
+                {mistakeCount}
+                <span className="hidden sm:inline"> Mistakes</span>
+              </span>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => handleNavigate('model-test')}
-            className="h-9 px-3.5 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-8 sm:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Start Model Test
+            <span className="sm:hidden">Mock</span>
+            <span className="hidden sm:inline">Start Model Test</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Open workspace menu"
+            onClick={() => setMobileNavOpen(true)}
+            className="lg:hidden relative w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white text-[11px] font-bold flex items-center justify-center shadow-2xs active:scale-95 transition-transform cursor-pointer shrink-0"
+          >
+            {initials}
+            {isAdmin && pendingRequestCount > 0 && (
+              <span
+                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white"
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
       </header>
@@ -768,70 +786,120 @@ function WorkspaceContent() {
         </aside>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Native Bottom Sheet Navigation */}
       <AnimatePresence>
         {mobileNavOpen && (
-          <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div className="no-print fixed inset-0 z-50 lg:hidden flex flex-col justify-end">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
               onClick={() => setMobileNavOpen(false)}
             />
             <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-              className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 flex flex-col justify-between shadow-xl"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+              className="relative z-10 w-full max-h-[85dvh] bg-white rounded-t-3xl border-t border-slate-200/90 flex flex-col shadow-2xl pb-[env(safe-area-inset-bottom)]"
             >
-              <div>
-                <div className="px-4 py-4 border-b border-slate-200/80 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <div className="font-display text-sm font-bold text-slate-900">
-                        BCS Prep Desk
-                      </div>
-                      <div className="text-[11px] text-emerald-700 font-medium">
-                        {profile?.targetBcs ?? '47th BCS'}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close navigation"
-                    onClick={() => setMobileNavOpen(false)}
-                    className="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <nav className="p-3 overflow-y-auto" aria-label="Mobile Navigation">
-                  {renderGroupedNav(true)}
-                </nav>
+              <div className="pt-2.5 pb-1 flex justify-center shrink-0" aria-hidden="true">
+                <span className="w-10 h-1 rounded-full bg-slate-300" />
               </div>
 
-              <div className="p-3 border-t border-slate-200/80 space-y-2">
-                <div className="px-2">
-                  <div className="text-sm font-semibold text-slate-900 truncate">{displayName}</div>
-                  <div className="text-xs text-slate-500 truncate">
-                    {profile?.targetBcs ?? '47th BCS'}
+              <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white text-xs font-bold flex items-center justify-center shadow-sm shrink-0">
+                    {initials}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-display text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <span className="truncate">{displayName}</span>
+                      {isAdmin && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
+                          Admin
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} Archive MCQs
+                    </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={signOutUser}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                  aria-label="Close menu"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center cursor-pointer shrink-0"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign out</span>
+                  <X className="w-4 h-4" />
                 </button>
               </div>
+
+              <nav className="p-4 overflow-y-auto space-y-4" aria-label="Workspace Sections">
+                <div className="grid grid-cols-2 gap-2.5">
+                  {NAV_ITEMS.filter((item) => item.group !== 'admin' || isAdmin).map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeView === item.id;
+                    const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
+                    const badge = navBadgeCount(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavigate(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`relative rounded-2xl border p-3 text-left flex flex-col gap-2.5 transition-all active:scale-[0.98] cursor-pointer ${
+                          isActive
+                            ? 'bg-emerald-50/90 border-emerald-500/40 ring-1 ring-emerald-500/20'
+                            : 'bg-slate-50/75 border-slate-200/80 hover:bg-slate-100/80'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                              isActive ? 'bg-emerald-500/15 border-emerald-500/30' : chip.box
+                            }`}
+                          >
+                            <Icon
+                              className={`w-4 h-4 ${isActive ? 'text-emerald-700' : chip.icon}`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                          {badge !== null && (
+                            <span
+                              className={`font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                item.id === 'notes' || item.id === 'admin'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-white text-slate-600 border border-slate-200'
+                              }`}
+                            >
+                              {badge}
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`text-[13px] leading-snug ${
+                            isActive ? 'font-bold text-emerald-950' : 'font-semibold text-slate-800'
+                          }`}
+                        >
+                          {item.label}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={signOutUser}
+                  className="w-full h-11 flex items-center justify-center gap-2 px-4 text-xs font-semibold text-rose-700 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/80 rounded-2xl transition-colors active:scale-[0.99] cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign out of workspace</span>
+                </button>
+              </nav>
             </motion.aside>
           </div>
         )}
@@ -844,9 +912,15 @@ function WorkspaceContent() {
       >
         <div
           ref={mainScrollRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-4 sm:px-5 sm:py-5 lg:px-1 lg:py-5 pb-20 lg:pb-5 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3.5 sm:px-5 sm:py-5 lg:px-1 lg:py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
         >
-          <div className="max-w-6xl mx-auto w-full">
+          <motion.div
+            key={activeView}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14 }}
+            className="max-w-6xl mx-auto w-full"
+          >
             {activeView === 'overview' && (
               <OverviewView
                 allQuestions={allQuestions}
@@ -926,44 +1000,82 @@ function WorkspaceContent() {
                 approvedUsers={approvedUsers}
               />
             )}
-          </div>
+          </motion.div>
         </div>
       </main>
 
       {/* Mobile Fixed Bottom Quick-Nav */}
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.12)]"
+        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur-2xl border-t border-slate-200/90 shadow-[0_-6px_24px_-10px_rgba(15,23,42,0.12)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {(['overview', 'question-bank', 'practice', 'model-test'] as AppView[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
-            const active = activeView === id;
+            const active = activeView === id && !mobileNavOpen;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => handleNavigate(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 transition-colors cursor-pointer ${
+                className={`relative min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 transition-all active:scale-95 cursor-pointer ${
                   active ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute top-0 left-4 right-4 h-[2.5px] bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500"
+                    className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500"
                     aria-hidden="true"
                   />
                 )}
-                <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                <Icon className="w-[19px] h-[19px]" aria-hidden="true" />
                 <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
                   {item.shortLabel}
                 </span>
               </button>
             );
           })}
+
+          {(() => {
+            const isMoreView = (['syllabus', 'notes', 'study-log', 'admin'] as AppView[]).includes(
+              activeView
+            );
+            const active = mobileNavOpen || isMoreView;
+            const hasAttentionDot = mistakeCount > 0 || (isAdmin && pendingRequestCount > 0);
+            return (
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((prev) => !prev)}
+                aria-expanded={mobileNavOpen}
+                className={`relative min-h-[56px] flex flex-col items-center justify-center gap-0.5 px-1 transition-all active:scale-95 cursor-pointer ${
+                  active ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="bcs-mobile-tab-line"
+                    className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative">
+                  <LayoutGrid className="w-[19px] h-[19px]" aria-hidden="true" />
+                  {hasAttentionDot && (
+                    <span
+                      className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                  More
+                </span>
+              </button>
+            );
+          })()}
         </div>
       </nav>
     </div>

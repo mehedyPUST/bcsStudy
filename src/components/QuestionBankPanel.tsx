@@ -519,7 +519,7 @@ export function QuestionBankPanel({
       className="bg-white border border-slate-200/85 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] overflow-hidden"
     >
       {/* Header & Enterprise Actions */}
-      <div className="px-6 py-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
         <div>
           <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900">
             BCS Real Question Bank (10th–50th BCS)
@@ -533,7 +533,7 @@ export function QuestionBankPanel({
           </p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
             onClick={() => setShowAllAnswers((prev) => !prev)}
@@ -912,7 +912,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Search & Filter Controls */}
-      <div className="no-print px-6 py-4 bg-slate-50 border-b border-slate-200 space-y-3">
+      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 border-b border-slate-200 space-y-3">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -967,7 +967,7 @@ export function QuestionBankPanel({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'all', label: 'All (10th–50th)' },
@@ -1036,7 +1036,7 @@ export function QuestionBankPanel({
             const isRevealed = showAllAnswers || Boolean(revealedIds[q.id]) || picked !== undefined;
 
             return (
-              <article key={q.id} className="p-5 sm:p-6 space-y-4">
+              <article key={q.id} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                 {/* Unboxed Metadata Line + Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="text-xs text-slate-500 flex flex-wrap items-center gap-y-1">
@@ -1149,7 +1149,7 @@ export function QuestionBankPanel({
                         key={optIdx}
                         type="button"
                         onClick={() => handleSelectOption(q, optIdx)}
-                        className={`px-3.5 py-2.5 text-left text-sm border rounded-lg transition-colors flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        className={`min-h-[46px] px-3.5 py-2.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
                         <div className="flex items-baseline gap-2.5 min-w-0">
                           <span className="font-mono-tabular text-xs font-semibold text-slate-500 shrink-0">

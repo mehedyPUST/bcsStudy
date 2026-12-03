@@ -1,11 +1,23 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#059669',
+};
 
 export const metadata: Metadata = {
   title: 'BCS Prep Desk — Personal BCS Preparation Workspace',
   description:
     'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'BCS Prep Desk',
+  },
   openGraph: {
     title: 'BCS Prep Desk — Personal BCS Preparation Workspace',
     description:

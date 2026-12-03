@@ -555,7 +555,7 @@ export function PracticeView({
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>
 
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto no-scrollbar">
                 {(
                   [
                     { id: 'all', label: 'All Questions' },
@@ -664,7 +664,7 @@ export function PracticeView({
           </p>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
           {/* Unboxed Metadata Line */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="text-xs text-slate-500">
@@ -731,7 +731,7 @@ export function PracticeView({
           )}
 
           {/* Prompt */}
-          <h3 className="text-lg font-semibold text-slate-900 leading-relaxed">
+          <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
             {activeQuestion.question}
           </h3>
 
@@ -818,7 +818,7 @@ export function PracticeView({
                       type="button"
                       disabled={revealed}
                       onClick={() => handleSelectOption(idx)}
-                      className={`w-full px-4 py-3.5 text-left text-sm border rounded-lg transition-colors flex items-center justify-between gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                      className={`min-h-[48px] w-full px-3.5 py-3 sm:px-4 sm:py-3.5 text-left text-sm border rounded-xl sm:rounded-lg transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
                       <div className="flex items-baseline gap-3">
                         <span className="font-mono-tabular text-xs font-semibold text-slate-500">
@@ -876,7 +876,7 @@ export function PracticeView({
               type="button"
               onClick={handlePrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -892,7 +892,7 @@ export function PracticeView({
               type="button"
               onClick={handleNext}
               disabled={safeIndex >= filteredQuestions.length - 1}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               Next Question
               <ChevronRight className="w-4 h-4" />

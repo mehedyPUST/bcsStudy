@@ -416,81 +416,81 @@ export function OverviewView({
       )}
 
       {/* 4-Column Headline KPI Strip (Tinted Cards + Gradient Icon Tiles) */}
-      <section className="no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <section className="no-print grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
         <SurfaceCard
           hue="deep-emerald"
           delay={0.02}
-          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
-            <span>Weighted 200-Mark Readiness</span>
-            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-emerald-500/20 bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4 text-white" aria-hidden="true" />
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 leading-snug">
+            <span>200-Mark Readiness</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-emerald-500/20 bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shrink-0">
+              <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-700">
-            {stats.projectedScore200} <span className="text-sm font-medium text-slate-500">/ 200</span>
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-700">
+            {stats.projectedScore200} <span className="text-xs sm:text-sm font-medium text-slate-500">/ 200</span>
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
-            {stats.masteredTopics}/{stats.totalTopics} syllabus units mastered ({stats.syllabusPct}%)
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 tabular-nums leading-snug">
+            {stats.masteredTopics}/{stats.totalTopics} units ({stats.syllabusPct}%)
           </div>
         </SurfaceCard>
 
         <SurfaceCard
           hue="sky"
           delay={0.05}
-          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 leading-snug">
             <span>Practice Accuracy</span>
-            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-blue-500/20 bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-white" aria-hidden="true" />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-blue-500/20 bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-700">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-700">
             {stats.accuracyPct}%
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
-            {stats.totalAttempts} attempts · {stats.bookmarkedCount} bookmarked
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 tabular-nums leading-snug">
+            {stats.totalAttempts} attempts · {stats.bookmarkedCount} saved
           </div>
         </SurfaceCard>
 
         <SurfaceCard
           hue="amber"
           delay={0.08}
-          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
-            <span>Today&apos;s Focus Study</span>
-            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-amber-500/20 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4 text-white" aria-hidden="true" />
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 leading-snug">
+            <span>Today&apos;s Focus</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-amber-500/20 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shrink-0">
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700">
             {stats.todayMinutes}m
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
-            {stats.activeWeekDays}/7d active streak · Goal {dailyGoal}m
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 tabular-nums leading-snug">
+            {stats.activeWeekDays}/7d streak · Goal {dailyGoal}m
           </div>
         </SurfaceCard>
 
         <SurfaceCard
           hue="violet"
           delay={0.11}
-          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
-            <span>Question Bank &amp; Tests</span>
-            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-purple-500/20 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shrink-0">
-              <Database className="w-4 h-4 text-white" aria-hidden="true" />
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 leading-snug">
+            <span>Question Bank</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-purple-500/20 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shrink-0">
+              <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-700">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-700">
             {allQuestions.length.toLocaleString()}
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 tabular-nums leading-snug">
             {modelTests.length} mock tests
-            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ' · Ready to simulate'}
+            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ' · Ready'}
           </div>
         </SurfaceCard>
       </section>
