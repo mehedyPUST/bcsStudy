@@ -83,8 +83,9 @@ export async function POST(req: NextRequest) {
 
     const { content, modelUsed, toolSources } = await callGroqChat({
       preferWebSearch: true,
+      jsonMode: true,
       temperature: 0.15,
-      maxTokens: 1400,
+      maxTokens: 1600,
       messages: [
         {
           role: 'system',

@@ -108,24 +108,25 @@ export async function POST(req: NextRequest) {
 
     const { content, modelUsed, toolSources } = await callGroqChat({
       preferWebSearch: true,
-      temperature: 0.25,
-      maxTokens: 3200,
+      jsonMode: true,
+      temperature: 0.2,
+      maxTokens: 4500,
       messages: [
         {
           role: 'system',
           content:
             'You are a senior Bangladesh Civil Service (BCS) Preliminary Current Affairs editor. ' +
-            `Today's date is ${todayKey} (Asia/Dhaka). Use live web search AND the provided recent headlines to analyze the most important national (Bangladesh) and international developments from today and the past few days that are high-yield for BCS Preliminary preparation (Economy, Bangladesh Bank, National Policy/Appointments, Bilateral/UN Diplomacy, Climate/Geography, Science & ICT, Awards/Reports). ` +
-            'Generate 8 to 10 accurate, non-trivial BCS-style MCQs (write questions in crisp Bangla or English matching standard BCS style—a balanced mix of Bangladesh Affairs and International Affairs/Science/ICT). ' +
+            `Today's date is ${todayKey} (Asia/Dhaka). Use the provided recent headlines and up-to-date facts to create 8 accurate, high-yield BCS-style MCQs covering Bangladesh Affairs, International Affairs, Economy/Bangladesh Bank, Climate/Geography, and Science/ICT. ` +
+            'Write questions in crisp Bangla or English matching standard BCS Preliminary style, with concise 1-2 sentence explanations. ' +
             `Allowed subjectId values: ${ALLOWED_SUBJECTS.join(', ')}. ` +
-            'Respond strictly with a single valid JSON object matching this exact schema:\n' +
-            '{"title":"concise headline for today\'s digest","summary":"2-3 sentence overview of today\'s top BCS developments","items":[{"subjectId":"bangladesh","topicTag":"Economy","question":"...","options":["opt1","opt2","opt3","opt4"],"correctIndex":0,"explanation":"exam-focused explanation","sourceTitle":"Source name","sourceUrl":"https://..."}]}',
+            'Output strictly valid JSON only (properly escape any double quotes inside strings as \\"), matching this exact schema:\n' +
+            '{"title":"concise headline for today\'s digest","summary":"2-3 sentence overview of today\'s top BCS developments","items":[{"subjectId":"bangladesh","topicTag":"Economy","question":"...","options":["opt1","opt2","opt3","opt4"],"correctIndex":0,"explanation":"concise exam-focused explanation","sourceTitle":"Source name","sourceUrl":"https://..."}]}',
         },
         {
           role: 'user',
           content: [
-            `Collect and synthesize today's (${todayKey}) BCS Current Affairs MCQ digest from the internet.`,
-            'Recent fetched news headlines for grounding (also perform live web search for Bangladesh & Global current affairs):',
+            `Collect and synthesize today's (${todayKey}) BCS Current Affairs MCQ digest.`,
+            'Recent fetched news headlines for grounding:',
             headlineContext,
           ].join('\n\n'),
         },

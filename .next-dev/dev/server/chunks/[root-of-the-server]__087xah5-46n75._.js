@@ -75,18 +75,19 @@ async function POST(req) {
         const headlineContext = headlines.length > 0 ? headlines.map((h, i)=>`${i + 1}. [${h.source}] ${h.title}${h.pubDate ? ` (${h.pubDate})` : ''}${h.link ? ` — ${h.link}` : ''}`).join('\n') : 'No RSS headlines fetched; rely directly on live web search for today.';
         const { content, modelUsed, toolSources } = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$server$2f$groqClient$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["callGroqChat"])({
             preferWebSearch: true,
-            temperature: 0.25,
-            maxTokens: 3200,
+            jsonMode: true,
+            temperature: 0.2,
+            maxTokens: 4500,
             messages: [
                 {
                     role: 'system',
-                    content: 'You are a senior Bangladesh Civil Service (BCS) Preliminary Current Affairs editor. ' + `Today's date is ${todayKey} (Asia/Dhaka). Use live web search AND the provided recent headlines to analyze the most important national (Bangladesh) and international developments from today and the past few days that are high-yield for BCS Preliminary preparation (Economy, Bangladesh Bank, National Policy/Appointments, Bilateral/UN Diplomacy, Climate/Geography, Science & ICT, Awards/Reports). ` + 'Generate 8 to 10 accurate, non-trivial BCS-style MCQs (write questions in crisp Bangla or English matching standard BCS style—a balanced mix of Bangladesh Affairs and International Affairs/Science/ICT). ' + `Allowed subjectId values: ${ALLOWED_SUBJECTS.join(', ')}. ` + 'Respond strictly with a single valid JSON object matching this exact schema:\n' + '{"title":"concise headline for today\'s digest","summary":"2-3 sentence overview of today\'s top BCS developments","items":[{"subjectId":"bangladesh","topicTag":"Economy","question":"...","options":["opt1","opt2","opt3","opt4"],"correctIndex":0,"explanation":"exam-focused explanation","sourceTitle":"Source name","sourceUrl":"https://..."}]}'
+                    content: 'You are a senior Bangladesh Civil Service (BCS) Preliminary Current Affairs editor. ' + `Today's date is ${todayKey} (Asia/Dhaka). Use the provided recent headlines and up-to-date facts to create 8 accurate, high-yield BCS-style MCQs covering Bangladesh Affairs, International Affairs, Economy/Bangladesh Bank, Climate/Geography, and Science/ICT. ` + 'Write questions in crisp Bangla or English matching standard BCS Preliminary style, with concise 1-2 sentence explanations. ' + `Allowed subjectId values: ${ALLOWED_SUBJECTS.join(', ')}. ` + 'Output strictly valid JSON only (properly escape any double quotes inside strings as \\"), matching this exact schema:\n' + '{"title":"concise headline for today\'s digest","summary":"2-3 sentence overview of today\'s top BCS developments","items":[{"subjectId":"bangladesh","topicTag":"Economy","question":"...","options":["opt1","opt2","opt3","opt4"],"correctIndex":0,"explanation":"concise exam-focused explanation","sourceTitle":"Source name","sourceUrl":"https://..."}]}'
                 },
                 {
                     role: 'user',
                     content: [
-                        `Collect and synthesize today's (${todayKey}) BCS Current Affairs MCQ digest from the internet.`,
-                        'Recent fetched news headlines for grounding (also perform live web search for Bangladesh & Global current affairs):',
+                        `Collect and synthesize today's (${todayKey}) BCS Current Affairs MCQ digest.`,
+                        'Recent fetched news headlines for grounding:',
                         headlineContext
                     ].join('\n\n')
                 }
@@ -303,20 +304,144 @@ function isSafeHttpUrl(rawUrl) {
         return false;
     }
 }
+function sanitizeJsonString(raw) {
+    // Replace unescaped newlines/tabs inside strings and strip trailing commas before } or ]
+    let out = '';
+    let inString = false;
+    let escaped = false;
+    for(let i = 0; i < raw.length; i++){
+        const ch = raw[i];
+        if (inString) {
+            if (escaped) {
+                out += ch;
+                escaped = false;
+                continue;
+            }
+            if (ch === '\\') {
+                out += ch;
+                escaped = true;
+                continue;
+            }
+            if (ch === '"') {
+                inString = false;
+                out += ch;
+                continue;
+            }
+            if (ch === '\n') {
+                out += '\\n';
+                continue;
+            }
+            if (ch === '\r') {
+                out += '\\r';
+                continue;
+            }
+            if (ch === '\t') {
+                out += '\\t';
+                continue;
+            }
+            out += ch;
+        } else {
+            if (ch === '"') {
+                inString = true;
+                out += ch;
+                continue;
+            }
+            if (ch === ',') {
+                let j = i + 1;
+                while(j < raw.length && /\s/.test(raw[j])){
+                    j++;
+                }
+                if (j < raw.length && (raw[j] === '}' || raw[j] === ']')) {
+                    continue;
+                }
+            }
+            out += ch;
+        }
+    }
+    return out;
+}
+function extractBalancedArrayObjects(text) {
+    const itemsKeyMatch = /"items"\s*:\s*\[/i.exec(text);
+    if (!itemsKeyMatch) return [];
+    const startIdx = itemsKeyMatch.index + itemsKeyMatch[0].length;
+    const recovered = [];
+    let inString = false;
+    let escaped = false;
+    let depth = 0;
+    let objStart = -1;
+    for(let i = startIdx; i < text.length; i++){
+        const ch = text[i];
+        if (inString) {
+            if (escaped) {
+                escaped = false;
+            } else if (ch === '\\') {
+                escaped = true;
+            } else if (ch === '"') {
+                inString = false;
+            }
+            continue;
+        }
+        if (ch === '"') {
+            inString = true;
+            continue;
+        }
+        if (ch === '{') {
+            if (depth === 0) {
+                objStart = i;
+            }
+            depth++;
+        } else if (ch === '}') {
+            if (depth > 0) {
+                depth--;
+                if (depth === 0 && objStart !== -1) {
+                    const objSlice = text.slice(objStart, i + 1);
+                    try {
+                        recovered.push(JSON.parse(sanitizeJsonString(objSlice)));
+                    } catch  {
+                    // Skip malformed individual object, keep valid items
+                    }
+                    objStart = -1;
+                }
+            }
+        } else if (ch === ']' && depth === 0) {
+            break;
+        }
+    }
+    return recovered;
+}
 function extractJsonObject(rawText) {
     const withoutThinking = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
     const fencedMatch = withoutThinking.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const candidate = fencedMatch ? fencedMatch[1].trim() : withoutThinking;
+    const firstBrace = candidate.indexOf('{');
+    const lastBrace = candidate.lastIndexOf('}');
+    const sliced = firstBrace !== -1 && lastBrace > firstBrace ? candidate.slice(firstBrace, lastBrace + 1) : candidate;
     try {
-        return JSON.parse(candidate);
+        return JSON.parse(sliced);
     } catch  {
-        const firstBrace = candidate.indexOf('{');
-        const lastBrace = candidate.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-            const slice = candidate.slice(firstBrace, lastBrace + 1);
-            return JSON.parse(slice);
+        try {
+            return JSON.parse(sanitizeJsonString(sliced));
+        } catch (parseErr) {
+            const salvagedItems = extractBalancedArrayObjects(candidate);
+            if (salvagedItems.length > 0) {
+                const titleMatch = candidate.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+                const summaryMatch = candidate.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+                const safeDecode = (val)=>{
+                    if (!val) return undefined;
+                    try {
+                        return JSON.parse(`"${val}"`);
+                    } catch  {
+                        return val;
+                    }
+                };
+                return {
+                    title: safeDecode(titleMatch?.[1]),
+                    summary: safeDecode(summaryMatch?.[1]),
+                    items: salvagedItems
+                };
+            }
+            throw parseErr instanceof Error ? parseErr : new Error('Groq did not return valid JSON.');
         }
-        throw new Error('Groq did not return valid JSON.');
     }
 }
 async function getCandidateModels(apiKey, preferWebSearch) {
@@ -374,62 +499,80 @@ async function callGroqChat(params) {
     const candidateModels = await getCandidateModels(apiKey, params.preferWebSearch);
     let lastError = 'Groq API request failed.';
     for (const model of candidateModels.slice(0, 6)){
-        try {
-            const res = await fetch(GROQ_CHAT_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`
-                },
-                body: JSON.stringify({
+        const attemptModes = params.jsonMode ? [
+            true,
+            false
+        ] : [
+            false
+        ];
+        for (const useJsonFormat of attemptModes){
+            try {
+                const payload = {
                     model,
                     messages: params.messages,
                     temperature: params.temperature ?? 0.25,
                     max_completion_tokens: params.maxTokens ?? 2400
-                }),
-                signal: AbortSignal.timeout(45000)
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                lastError = data?.error?.message || `Groq HTTP ${res.status}`;
-                if (res.status === 401) {
-                    throw new Error(`Groq authentication error: ${lastError}`);
+                };
+                if (useJsonFormat) {
+                    payload.response_format = {
+                        type: 'json_object'
+                    };
                 }
-                // Invalidate model cache if model access changed
-                if (res.status === 404 || lastError.toLowerCase().includes('does not exist')) {
-                    cachedModels = null;
+                const res = await fetch(GROQ_CHAT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(payload),
+                    signal: AbortSignal.timeout(45000)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    lastError = data?.error?.message || `Groq HTTP ${res.status}`;
+                    if (res.status === 401) {
+                        throw new Error(`Groq authentication error: ${lastError}`);
+                    }
+                    if (res.status === 404 || lastError.toLowerCase().includes('does not exist')) {
+                        cachedModels = null;
+                        break;
+                    }
+                    if (useJsonFormat && res.status === 400 && (lastError.toLowerCase().includes('response_format') || lastError.toLowerCase().includes('json'))) {
+                        continue;
+                    }
+                    break;
                 }
-                continue;
-            }
-            const content = data?.choices?.[0]?.message?.content?.trim();
-            if (!content) {
-                lastError = 'Groq returned an empty response.';
-                continue;
-            }
-            const toolSources = [];
-            const seenUrls = new Set();
-            const executedTools = data?.choices?.[0]?.message?.executed_tools ?? [];
-            for (const tool of executedTools){
-                const results = tool.search_results?.results ?? [];
-                for (const item of results){
-                    if (item.url && isSafeHttpUrl(item.url) && !seenUrls.has(item.url)) {
-                        seenUrls.add(item.url);
-                        toolSources.push({
-                            title: (item.title || item.url).slice(0, 140),
-                            url: item.url
-                        });
+                const content = data?.choices?.[0]?.message?.content?.trim();
+                if (!content) {
+                    lastError = 'Groq returned an empty response.';
+                    break;
+                }
+                const toolSources = [];
+                const seenUrls = new Set();
+                const executedTools = data?.choices?.[0]?.message?.executed_tools ?? [];
+                for (const tool of executedTools){
+                    const results = tool.search_results?.results ?? [];
+                    for (const item of results){
+                        if (item.url && isSafeHttpUrl(item.url) && !seenUrls.has(item.url)) {
+                            seenUrls.add(item.url);
+                            toolSources.push({
+                                title: (item.title || item.url).slice(0, 140),
+                                url: item.url
+                            });
+                        }
                     }
                 }
-            }
-            return {
-                content,
-                modelUsed: data.model || model,
-                toolSources: toolSources.slice(0, 8)
-            };
-        } catch (error) {
-            lastError = error instanceof Error ? error.message : String(error);
-            if (lastError.startsWith('Groq authentication error')) {
-                throw error;
+                return {
+                    content,
+                    modelUsed: data.model || model,
+                    toolSources: toolSources.slice(0, 8)
+                };
+            } catch (error) {
+                lastError = error instanceof Error ? error.message : String(error);
+                if (lastError.startsWith('Groq authentication error')) {
+                    throw error;
+                }
+                break;
             }
         }
     }
