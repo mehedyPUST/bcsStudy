@@ -234,6 +234,7 @@ export type AppView =
   | 'overview'
   | 'recent'
   | 'question-bank'
+  | 'psc-question-bank'
   | 'syllabus'
   | 'practice'
   | 'model-test'

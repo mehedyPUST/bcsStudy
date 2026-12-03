@@ -5,6 +5,7 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
+  Briefcase,
   CheckSquare,
   Clock,
   Database,
@@ -93,11 +94,19 @@ const NAV_ITEMS: NavItemConfig[] = [
   },
   {
     id: 'question-bank',
-    label: 'Question Bank',
-    shortLabel: 'Bank',
+    label: 'BCS Question Bank',
+    shortLabel: 'BCS Bank',
     icon: Database,
     group: 'core',
     iconColor: 'sky',
+  },
+  {
+    id: 'psc-question-bank',
+    label: 'PSC Question Bank',
+    shortLabel: 'PSC Bank',
+    icon: Briefcase,
+    group: 'core',
+    iconColor: 'teal',
   },
   {
     id: 'syllabus',
@@ -554,9 +563,13 @@ function WorkspaceContent() {
       .map((p) => p[0]?.toUpperCase() || '')
       .join('') || 'BP';
 
+  const bcsQuestionCount = allQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre').length;
+  const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
+
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
-    if (id === 'question-bank' && allQuestions.length > 0) return allQuestions.length;
+    if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
+    if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -1129,14 +1142,39 @@ function WorkspaceContent() {
               <div className="space-y-4 sm:space-y-5">
                 <div className="no-print hidden lg:block">
                   <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                    BCS &amp; PSC Non-BCS Question Bank
+                    BCS Question Bank
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
-                    Search 10th–50th BCS and PSC Non-Cadre recruitment questions, review updated
-                    statutory answers, edit records, or import and export JSON backups.
+                    Search 10th–50th BCS Preliminary questions, review updated statutory answers,
+                    edit records, or import and export JSON backups.
                   </p>
                 </div>
                 <QuestionBankPanel
+                  key="bcs"
+                  bankScope="bcs"
+                  allQuestions={allQuestions}
+                  questionProgress={questionProgressMap}
+                  dbSyncedCount={bankQuestions.length}
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              </div>
+            )}
+            {activeView === 'psc-question-bank' && (
+              <div className="space-y-4 sm:space-y-5">
+                <div className="no-print hidden lg:block">
+                  <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                    PSC Non-Cadre Question Bank
+                  </h2>
+                  <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+                    Search BPSC Non-Cadre recruitment questions across ATEO, Govt Secondary Teacher,
+                    Senior Staff Nurse, SAE, Sub-Registrar, Auditor, Food Inspector, and Officer exams.
+                  </p>
+                </div>
+                <QuestionBankPanel
+                  key="psc"
+                  bankScope="psc"
                   allQuestions={allQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
@@ -1200,7 +1238,7 @@ function WorkspaceContent() {
         className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 dark:bg-black backdrop-blur-2xl border-t border-slate-200/90 dark:border-white/20 shadow-[0_-6px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5 px-2 py-1.5">
-          {(['overview', 'recent', 'question-bank', 'practice'] as AppView[]).map((id) => {
+          {(['overview', 'question-bank', 'psc-question-bank', 'practice'] as AppView[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
             const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
@@ -1237,7 +1275,7 @@ function WorkspaceContent() {
 
           {(() => {
             const isMoreView = (
-              ['syllabus', 'model-test', 'notes', 'study-log', 'admin'] as AppView[]
+              ['recent', 'syllabus', 'model-test', 'notes', 'study-log', 'admin'] as AppView[]
             ).includes(activeView);
             const active = mobileNavOpen || isMoreView;
             const hasAttentionDot = mistakeCount > 0 || (isAdmin && pendingRequestCount > 0);

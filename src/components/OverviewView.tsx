@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
+  Briefcase,
   CheckCircle2,
   CheckSquare,
   Clock,
@@ -222,6 +223,15 @@ export function OverviewView({
     return counts;
   }, [allQuestions]);
 
+  const bcsBankCount = useMemo(
+    () => allQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre').length,
+    [allQuestions]
+  );
+  const pscBankCount = useMemo(
+    () => allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length,
+    [allQuestions]
+  );
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !newTaskTitle.trim()) return;
@@ -354,8 +364,26 @@ export function OverviewView({
         aria-label="Workspace Apps"
         className="no-print lg:hidden rounded-2xl border border-slate-200/85 dark:border-white/25 bg-white/95 dark:bg-black p-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none"
       >
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-3 gap-2.5">
           {[
+            {
+              key: 'bcs-bank',
+              label: 'BCS Bank',
+              icon: Database,
+              box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: bcsBankCount > 999 ? `${Math.floor(bcsBankCount / 1000)}k+` : bcsBankCount,
+              badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('question-bank'),
+            },
+            {
+              key: 'psc-bank',
+              label: 'PSC Bank',
+              icon: Briefcase,
+              box: 'bg-teal-50 border-teal-200/90 text-teal-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: pscBankCount,
+              badgeTone: 'bg-teal-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('psc-question-bank'),
+            },
             {
               key: 'recent',
               label: 'Recent',
@@ -366,21 +394,12 @@ export function OverviewView({
               onClick: () => onNavigate('recent'),
             },
             {
-              key: 'bank',
-              label: 'Bank',
-              icon: Database,
-              box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
-              badge: allQuestions.length > 999 ? `${Math.floor(allQuestions.length / 1000)}k+` : allQuestions.length,
-              badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
-              onClick: () => onNavigate('question-bank'),
-            },
-            {
               key: 'syllabus',
               label: 'Syllabus',
               icon: CheckSquare,
-              box: 'bg-teal-50 border-teal-200/90 text-teal-700 dark:bg-black dark:border-white/25 dark:text-white',
+              box: 'bg-emerald-50 border-emerald-200/90 text-emerald-700 dark:bg-black dark:border-white/25 dark:text-white',
               badge: `${stats.syllabusPct}%`,
-              badgeTone: 'bg-teal-600 text-white dark:bg-white dark:text-black',
+              badgeTone: 'bg-emerald-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('syllabus'),
             },
             {
@@ -396,9 +415,9 @@ export function OverviewView({
               key: 'model-test',
               label: 'Mock',
               icon: Timer,
-              box: 'bg-emerald-50 border-emerald-200/90 text-emerald-700 dark:bg-black dark:border-white/25 dark:text-white',
+              box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
               badge: modelTests.length > 0 ? modelTests.length : null,
-              badgeTone: 'bg-emerald-600 text-white dark:bg-white dark:text-black',
+              badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('model-test'),
             },
             {
@@ -597,7 +616,7 @@ export function OverviewView({
           className="border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
           <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-white/75 leading-snug">
-            <span>Question Bank</span>
+            <span>Question Banks</span>
             <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-purple-500/20 dark:shadow-none bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-black dark:border dark:border-white/25 flex items-center justify-center shrink-0">
               <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
@@ -605,10 +624,26 @@ export function OverviewView({
           <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-700 dark:text-white">
             {allQuestions.length.toLocaleString()}
           </div>
-          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
-            {allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length.toLocaleString()} PSC Non-BCS ·{' '}
-            {modelTests.length} mock tests
-            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
+          <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+            <button
+              type="button"
+              onClick={() => onNavigate('question-bank')}
+              className="font-semibold text-sky-700 dark:text-white hover:underline cursor-pointer"
+            >
+              {bcsBankCount.toLocaleString()} BCS
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('psc-question-bank')}
+              className="font-semibold text-teal-700 dark:text-white hover:underline cursor-pointer"
+            >
+              {pscBankCount.toLocaleString()} PSC
+            </button>
+            <span aria-hidden="true">·</span>
+            <span>
+              {modelTests.length} tests{stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
+            </span>
           </div>
         </SurfaceCard>
       </section>

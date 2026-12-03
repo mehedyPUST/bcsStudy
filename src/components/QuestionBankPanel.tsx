@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -49,6 +49,7 @@ interface QuestionBankPanelProps {
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   dbSyncedCount: number;
+  bankScope?: 'all' | 'bcs' | 'psc';
   compact?: boolean;
   onNavigate?: (
     view: AppView,
@@ -65,6 +66,11 @@ type BankTab =
   | '35th-44th'
   | '10th-34th'
   | 'psc-non-cadre'
+  | 'psc-combined'
+  | 'psc-teacher'
+  | 'psc-officer'
+  | 'psc-medical'
+  | 'psc-technical'
   | 'updated'
   | 'bookmarked'
   | 'custom';
@@ -77,12 +83,25 @@ function extractBatchNumber(batch?: string): number {
   return match ? Number(match[0]) : 0;
 }
 
+function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
+  const batch = q.bcsBatch ?? '';
+  if (tab === 'psc-teacher') return /teacher|ateo/i.test(batch);
+  if (tab === 'psc-officer') {
+    return /officer|passport|sub-registrar|auditor|inspector|narcotics/i.test(batch);
+  }
+  if (tab === 'psc-medical') return /nurse/i.test(batch);
+  if (tab === 'psc-technical') return /sae|engineer/i.test(batch);
+  if (tab === 'psc-combined') return /combined/i.test(batch);
+  return true;
+}
+
 const VALID_SUBJECTS = new Set<string>(BCS_SUBJECTS.map((s) => s.id));
 
 export function QuestionBankPanel({
   allQuestions,
   questionProgress,
   dbSyncedCount,
+  bankScope = 'all',
   compact = false,
   onNavigate,
   onLaunchPracticeSet,
@@ -137,17 +156,38 @@ export function QuestionBankPanel({
 
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteSubject, setPasteSubject] = useState<SubjectId>('bangladesh');
-  const [pasteBatch, setPasteBatch] = useState('51st BCS Prep');
+  const [pasteBatch, setPasteBatch] = useState(
+    bankScope === 'psc' ? 'PSC Non-Cadre Prep' : '51st BCS Prep'
+  );
   const [pasteRaw, setPasteRaw] = useState('');
 
+  useEffect(() => {
+    setActiveTab('all');
+    setSpecificBatch('all');
+    setSubjectFilter('all');
+    setSearchQuery('');
+    setPage(0);
+    setPasteBatch(bankScope === 'psc' ? 'PSC Non-Cadre Prep' : '51st BCS Prep');
+  }, [bankScope]);
+
   const pageSize = compact ? 6 : 15;
+
+  const scopedQuestions = useMemo(() => {
+    if (bankScope === 'bcs') {
+      return allQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre');
+    }
+    if (bankScope === 'psc') {
+      return allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre');
+    }
+    return allQuestions;
+  }, [allQuestions, bankScope]);
 
   const { uniqueBatches, batchCounts, totalPaperCount, pscNonCadreCount } = useMemo(() => {
     const allPaperSet = new Set<string>();
     const counts: Record<string, number> = {};
     let pscCount = 0;
 
-    allQuestions.forEach((q) => {
+    scopedQuestions.forEach((q) => {
       if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
       if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
 
@@ -157,9 +197,11 @@ export function QuestionBankPanel({
         activeTab === '10th-34th' ||
         activeTab === 'psc-non-cadre'
           ? q.batchGroup === activeTab
-          : activeTab === 'custom'
-            ? Boolean(q.isCustom)
-            : true;
+          : activeTab.startsWith('psc-')
+            ? matchesPscTrack(q, activeTab)
+            : activeTab === 'custom'
+              ? Boolean(q.isCustom)
+              : true;
 
       if (matchesTab && q.bcsBatch) {
         counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
@@ -175,16 +217,16 @@ export function QuestionBankPanel({
       totalPaperCount: allPaperSet.size,
       pscNonCadreCount: pscCount,
     };
-  }, [allQuestions, activeTab]);
+  }, [scopedQuestions, activeTab]);
 
   const updatedCount = useMemo(
-    () => allQuestions.filter((q) => Boolean(q.updatedNote)).length,
-    [allQuestions]
+    () => scopedQuestions.filter((q) => Boolean(q.updatedNote)).length,
+    [scopedQuestions]
   );
 
   const filteredQuestions = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
-    return allQuestions.filter((q) => {
+    return scopedQuestions.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
 
@@ -195,6 +237,8 @@ export function QuestionBankPanel({
         activeTab === 'psc-non-cadre'
       ) {
         if (q.batchGroup !== activeTab) return false;
+      } else if (activeTab.startsWith('psc-')) {
+        if (!matchesPscTrack(q, activeTab)) return false;
       } else if (activeTab === 'updated') {
         if (!q.updatedNote) return false;
       } else if (activeTab === 'bookmarked') {
@@ -222,7 +266,7 @@ export function QuestionBankPanel({
 
       return true;
     });
-  }, [allQuestions, subjectFilter, specificBatch, activeTab, searchQuery, questionProgress]);
+  }, [scopedQuestions, subjectFilter, specificBatch, activeTab, searchQuery, questionProgress]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
@@ -231,8 +275,15 @@ export function QuestionBankPanel({
   const openCreateForm = () => {
     setEditingQuestion(null);
     setFSubject(subjectFilter === 'all' ? 'bangladesh' : subjectFilter);
-    setFBatch('Personal Bank');
-    setFGroup('custom');
+    if (bankScope === 'psc') {
+      setFBatch('PSC Combined Non-Cadre');
+      setFGroup('psc-non-cadre');
+      setFSource('PSC Non-Cadre Digest');
+    } else {
+      setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal Bank');
+      setFGroup('custom');
+      setFSource('Personal Digest / Textbook');
+    }
     setFQuestion('');
     setFOpt0('');
     setFOpt1('');
@@ -240,7 +291,6 @@ export function QuestionBankPanel({
     setFOpt3('');
     setFCorrect(0);
     setFExplanation('');
-    setFSource('Personal Digest / Textbook');
     setFUpdatedNote('');
     setActionError(null);
     setEditorOpen(true);
@@ -418,7 +468,7 @@ export function QuestionBankPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `bcs-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `${bankScope === 'psc' ? 'psc' : 'bcs'}-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -454,8 +504,8 @@ export function QuestionBankPanel({
           if (rawOpts.length !== 4) return null;
           return {
             subjectId,
-            bcsBatch: item.bcsBatch ? String(item.bcsBatch) : 'Imported Bank',
-            batchGroup: 'custom' as BcsBatchGroup,
+            bcsBatch: item.bcsBatch ? String(item.bcsBatch) : bankScope === 'psc' ? 'PSC Imported Bank' : 'Imported Bank',
+            batchGroup: (bankScope === 'psc' ? 'psc-non-cadre' : 'custom') as BcsBatchGroup,
             question: String(item.question || ''),
             options: [rawOpts[0], rawOpts[1], rawOpts[2], rawOpts[3]] as [
               string,
@@ -543,8 +593,8 @@ export function QuestionBankPanel({
         if (qLine.length >= 3 && opts.length === 4) {
           parsedItems.push({
             subjectId: pasteSubject,
-            bcsBatch: pasteBatch || 'Custom Paste',
-            batchGroup: 'custom',
+            bcsBatch: pasteBatch || (bankScope === 'psc' ? 'PSC Non-Cadre Paste' : 'Custom Paste'),
+            batchGroup: bankScope === 'psc' ? 'psc-non-cadre' : 'custom',
             question: qLine,
             options: [opts[0], opts[1], opts[2], opts[3]],
             correctIndex: correctIdx,
@@ -626,16 +676,60 @@ export function QuestionBankPanel({
     }
     if (specificBatch !== 'all') {
       parts.push(specificBatch);
-    } else if (activeTab === 'psc-non-cadre') {
-      parts.push('PSC Non-BCS');
+    } else if (activeTab === 'psc-non-cadre' || bankScope === 'psc') {
+      parts.push(activeTab !== 'all' ? activeTab.replace('psc-', 'PSC ') : 'PSC Non-BCS');
     } else if (activeTab !== 'all') {
       parts.push(activeTab);
     }
     if (searchQuery.trim()) {
       parts.push(`"${searchQuery.trim()}"`);
     }
-    return parts.length > 0 ? parts.join(' · ') : 'Filtered BCS Set';
+    return parts.length > 0
+      ? parts.join(' · ')
+      : bankScope === 'psc'
+        ? 'Filtered PSC Non-BCS Set'
+        : 'Filtered BCS Set';
   };
+
+  const bankHeadingTitle =
+    bankScope === 'bcs'
+      ? 'BCS Preliminary Question Bank'
+      : bankScope === 'psc'
+        ? 'PSC Non-Cadre Question Bank'
+        : 'BCS & PSC Non-BCS Question Bank';
+
+  const bankTabs: { id: BankTab; label: string }[] =
+    bankScope === 'bcs'
+      ? [
+          { id: 'all', label: `All BCS (${scopedQuestions.length.toLocaleString()})` },
+          { id: '45th-50th', label: '45th–50th BCS' },
+          { id: '35th-44th', label: '35th–44th BCS' },
+          { id: '10th-34th', label: '10th–34th BCS' },
+          { id: 'updated', label: 'Updated Answers' },
+          { id: 'bookmarked', label: 'Saved' },
+          { id: 'custom', label: 'Custom' },
+        ]
+      : bankScope === 'psc'
+        ? [
+            { id: 'all', label: `All PSC (${scopedQuestions.length.toLocaleString()})` },
+            { id: 'psc-combined', label: 'Combined Non-Cadre' },
+            { id: 'psc-teacher', label: 'Teacher & ATEO' },
+            { id: 'psc-officer', label: 'Officer & Admin' },
+            { id: 'psc-medical', label: 'Nurse & Medical' },
+            { id: 'psc-technical', label: 'SAE & Tech' },
+            { id: 'bookmarked', label: 'Saved' },
+            { id: 'custom', label: 'Custom PSC' },
+          ]
+        : [
+            { id: 'all', label: 'All Bank' },
+            { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount})` },
+            { id: '45th-50th', label: '45th–50th BCS' },
+            { id: '35th-44th', label: '35th–44th BCS' },
+            { id: '10th-34th', label: '10th–34th BCS' },
+            { id: 'updated', label: 'Updated Answers' },
+            { id: 'bookmarked', label: 'Saved' },
+            { id: 'custom', label: 'Custom' },
+          ];
 
   return (
     <section
@@ -646,12 +740,16 @@ export function QuestionBankPanel({
       <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
         <div>
           <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
-            BCS &amp; PSC Non-BCS Question Bank
+            {bankHeadingTitle}
           </h3>
           <p className="text-xs text-slate-500 dark:text-white/60 mt-1 font-mono-tabular">
-            {allQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers
-            <span className="mx-1.5" aria-hidden="true">·</span>
-            {pscNonCadreCount.toLocaleString()} PSC Non-BCS)
+            {scopedQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers)
+            {bankScope === 'all' && (
+              <>
+                <span className="mx-1.5" aria-hidden="true">·</span>
+                {pscNonCadreCount.toLocaleString()} PSC Non-BCS
+              </>
+            )}
             <span className="mx-2" aria-hidden="true">·</span>
             {dbSyncedCount} saved in Firestore DB
             <span className="mx-2" aria-hidden="true">·</span>
@@ -746,15 +844,17 @@ export function QuestionBankPanel({
                 <span>Paste MCQs</span>
               </button>
 
-              <button
-                type="button"
-                disabled={syncBusy}
-                onClick={handleSyncOfficialBank}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`} />
-                <span>Sync Core DB</span>
-              </button>
+              {bankScope !== 'psc' && (
+                <button
+                  type="button"
+                  disabled={syncBusy}
+                  onClick={handleSyncOfficialBank}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`} />
+                  <span>Sync Core DB</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -767,15 +867,47 @@ export function QuestionBankPanel({
             </>
           )}
 
-          {compact && onNavigate && (
+          {!compact && onNavigate && bankScope === 'bcs' && (
+            <button
+              type="button"
+              onClick={() => onNavigate('psc-question-bank')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>PSC Question Bank</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {!compact && onNavigate && bankScope === 'psc' && (
             <button
               type="button"
               onClick={() => onNavigate('question-bank')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Full Question Bank</span>
+              <span>BCS Question Bank</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
+          )}
+
+          {compact && onNavigate && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate('question-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>BCS Question Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('psc-question-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-white bg-teal-50 hover:bg-teal-100 dark:bg-black border border-teal-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>PSC Question Bank ({pscNonCadreCount})</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -1053,7 +1185,13 @@ export function QuestionBankPanel({
                   setSearchQuery(e.target.value);
                   setPage(0);
                 }}
-                placeholder="Search BCS & PSC MCQs..."
+                placeholder={
+                  bankScope === 'psc'
+                    ? 'Search PSC Non-Cadre MCQs (ATEO, Nurse, SAE, Officer)...'
+                    : bankScope === 'bcs'
+                      ? 'Search 10th–50th BCS MCQs...'
+                      : 'Search BCS & PSC MCQs...'
+                }
                 aria-label="Search question bank"
                 className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
@@ -1103,13 +1241,15 @@ export function QuestionBankPanel({
                 setSpecificBatch(e.target.value);
                 setPage(0);
               }}
-              aria-label="Filter question bank by BCS exam batch"
+              aria-label="Filter question bank by exam batch"
               className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             >
               <option value="all">
-                {activeTab === 'psc-non-cadre'
-                  ? `All PSC Non-BCS Papers (${pscNonCadreCount.toLocaleString()})`
-                  : `All Exam Papers (${allQuestions.length.toLocaleString()})`}
+                {bankScope === 'psc' || activeTab === 'psc-non-cadre'
+                  ? `All PSC Recruitment Papers (${pscNonCadreCount.toLocaleString()})`
+                  : bankScope === 'bcs'
+                    ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
+                    : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
               </option>
               {uniqueBatches.map((batch) => (
                 <option key={batch} value={batch}>
@@ -1122,18 +1262,7 @@ export function QuestionBankPanel({
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar`}>
-            {(
-              [
-                { id: 'all', label: 'All Bank' },
-                { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount})` },
-                { id: '45th-50th', label: '45th–50th BCS' },
-                { id: '35th-44th', label: '35th–44th BCS' },
-                { id: '10th-34th', label: '10th–34th BCS' },
-                { id: 'updated', label: 'Updated Answers' },
-                { id: 'bookmarked', label: 'Saved' },
-                { id: 'custom', label: 'Custom' },
-              ] as { id: BankTab; label: string }[]
-            ).map((tab) => (
+            {bankTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
