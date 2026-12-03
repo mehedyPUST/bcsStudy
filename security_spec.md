@@ -1,7 +1,7 @@
 # Security Specification: BCS Prep Hub
 
 ## 1. Data Invariants
-1. **Strict Ownership Isolation**: Every document across `users/{userId}` and all seven subcollections (`syllabusProgress`, `questionProgress`, `customQuestions`, `modelTestResults`, `studyNotes`, `studyTasks`, `studySessions`) belongs strictly to `userId` (`== request.auth.uid`). No cross-user read, list, create, update, or delete is allowed.
+1. **Strict Ownership Isolation**: Every document across `users/{userId}` and all eight subcollections (`syllabusProgress`, `questionProgress`, `customQuestions`, `questionBank`, `modelTestResults`, `studyNotes`, `studyTasks`, `studySessions`) belongs strictly to `userId` (`== request.auth.uid`). No cross-user read, list, create, update, or delete is allowed.
 2. **Master Gate Parent Integrity**: Subcollection `create` operations require the parent `/users/{userId}` profile document to exist (`exists(...)`), preventing orphaned subcollection writes.
 3. **Verified Email Requirement**: All mutating operations (`create`, `update`, `delete`) require `request.auth != null && request.auth.token.email_verified == true`.
 4. **Temporal Integrity & Immortality**: `createdAt` and `updatedAt` fields must equal `request.time` on creation; `createdAt`, `uid`/`userId`, and identifier fields remain immutable across updates.

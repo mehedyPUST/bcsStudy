@@ -111,6 +111,34 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidBankQuestion(data, userId, questionId) {
+      return data.keys().hasAll(['userId', 'questionId', 'subjectId', 'bcsBatch', 'batchGroup', 'question', 'options', 'correctIndex', 'explanation', 'source', 'updatedNote', 'isCustom', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'questionId', 'subjectId', 'bcsBatch', 'batchGroup', 'question', 'options', 'correctIndex', 'explanation', 'source', 'updatedNote', 'isCustom', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.questionId)
+        && data.questionId == questionId
+        && data.questionId.size() <= 80
+        && isValidId(data.subjectId)
+        && data.subjectId.size() <= 40
+        && data.bcsBatch is string && data.bcsBatch.size() >= 1 && data.bcsBatch.size() <= 80
+        && data.batchGroup in ['10th-34th', '35th-44th', '45th-50th', 'custom']
+        && data.question is string && data.question.size() >= 3 && data.question.size() <= 2000
+        && data.options is list && data.options.size() == 4
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 800
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 800
+        && data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 800
+        && data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 800
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+        && data.explanation is string && data.explanation.size() <= 3000
+        && data.source is string && data.source.size() <= 300
+        && data.updatedNote is string && data.updatedNote.size() <= 1500
+        && data.isCustom is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidModelTestResult(data, userId) {
       return data.keys().hasAll(['userId', 'title', 'mode', 'subjectFilter', 'totalQuestions', 'answeredCount', 'correctCount', 'wrongCount', 'score', 'durationSeconds', 'createdAt'])
         && data.keys().hasOnly(['userId', 'title', 'mode', 'subjectFilter', 'totalQuestions', 'answeredCount', 'correctCount', 'wrongCount', 'score', 'durationSeconds', 'createdAt'])
@@ -235,7 +263,7 @@ service cloud.firestore {
         allow delete: if isVerifiedOwner(userId) && isValidId(questionId);
       }
 
-      // Subcollection: User custom MCQs
+      // Subcollection: User custom MCQs (legacy/personal bank)
       match /customQuestions/{questionId} {
         allow get: if isOwner(userId) && isValidId(questionId);
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
@@ -252,6 +280,27 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['subjectId', 'question', 'options', 'correctIndex', 'explanation', 'source', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(questionId);
+      }
+
+      // Subcollection: Database-persisted BCS Question Bank (10th-50th BCS + custom/edited items)
+      match /questionBank/{questionId} {
+        allow get: if isOwner(userId) && isValidId(questionId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(questionId)
+          && isValidBankQuestion(incoming(), userId, questionId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(questionId)
+          && isValidBankQuestion(incoming(), userId, questionId)
+          && incoming().userId == existing().userId
+          && incoming().questionId == existing().questionId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['subjectId', 'bcsBatch', 'batchGroup', 'question', 'options', 'correctIndex', 'explanation', 'source', 'updatedNote', 'isCustom', 'updatedAt']);
         allow delete: if isVerifiedOwner(userId) && isValidId(questionId);
       }
 

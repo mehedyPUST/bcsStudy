@@ -229,6 +229,104 @@
         "updatedAt"
       ]
     },
+    "BankQuestion": {
+      "title": "BankQuestion",
+      "description": "Database-persisted BCS MCQ entry (10th-50th BCS archive or personal entry) with updated answer notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable question identifier matching the document ID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "bcsBatch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "BCS examination cycle label such as 10th BCS, 46th BCS, or Personal Bank."
+        },
+        "batchGroup": {
+          "type": "string",
+          "enum": ["10th-34th", "35th-44th", "45th-50th", "custom"],
+          "description": "BCS cycle grouping for filtering."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000,
+          "description": "MCQ prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "Exactly 4 answer choices for the MCQ."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index (0 to 3) of the correct option."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Reference explanation or context."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Source reference such as 45th BCS Preliminary."
+        },
+        "updatedNote": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Updated statutory or current-affairs note when an answer changed over time."
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "Whether the user authored or customized this question."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when stored in Firestore."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "questionId",
+        "subjectId",
+        "bcsBatch",
+        "batchGroup",
+        "question",
+        "options",
+        "correctIndex",
+        "explanation",
+        "source",
+        "updatedNote",
+        "isCustom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "ModelTestResult": {
       "title": "ModelTestResult",
       "description": "Completed timed BCS mock test summary including negative marking score.",
@@ -479,6 +577,12 @@
         "$ref": "#/entities/CustomQuestion"
       },
       "description": "User-authored custom MCQs stored in their personal bank."
+    },
+    "/users/{userId}/questionBank/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/BankQuestion"
+      },
+      "description": "Full database-backed BCS question bank (10th-50th BCS archive plus personal/edited MCQs)."
     },
     "/users/{userId}/modelTestResults/{resultId}": {
       "schema": {

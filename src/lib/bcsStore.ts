@@ -10,6 +10,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
@@ -21,7 +22,10 @@ import {
   truncateUtf8,
 } from '@/src/lib/validation';
 import type {
+  BankQuestionRecord,
+  BcsBatchGroup,
   CustomQuestionRecord,
+  McqQuestion,
   ModelTestMode,
   ModelTestResultRecord,
   QuestionProgressRecord,
@@ -245,6 +249,215 @@ export async function deleteCustomQuestion(
     await deleteDoc(doc(db, 'users', userId, 'customQuestions', questionId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function seedQuestionBankToFirestore(
+  userId: string,
+  questions: McqQuestion[],
+  existingIds: Set<string>
+): Promise<number> {
+  const missing = questions.filter(
+    (q) => !existingIds.has(q.id) && isValidDocumentId(q.id, FIELD_LIMITS.questionIdMaxBytes)
+  );
+  if (missing.length === 0) return 0;
+
+  const chunkSize = 400;
+  let written = 0;
+
+  try {
+    for (let i = 0; i < missing.length; i += chunkSize) {
+      const chunk = missing.slice(i, i + chunkSize);
+      const batch = writeBatch(db);
+      for (const q of chunk) {
+        const cleanQuestion = truncateUtf8(q.question, FIELD_LIMITS.questionMaxBytes);
+        const cleanOptions: [string, string, string, string] = [
+          truncateUtf8(q.options[0], FIELD_LIMITS.optionMaxBytes) || 'Option A',
+          truncateUtf8(q.options[1], FIELD_LIMITS.optionMaxBytes) || 'Option B',
+          truncateUtf8(q.options[2], FIELD_LIMITS.optionMaxBytes) || 'Option C',
+          truncateUtf8(q.options[3], FIELD_LIMITS.optionMaxBytes) || 'Option D',
+        ];
+        const ref = doc(db, 'users', userId, 'questionBank', q.id);
+        batch.set(ref, {
+          userId,
+          questionId: q.id,
+          subjectId: q.subjectId,
+          bcsBatch: truncateUtf8(q.bcsBatch || 'BCS Archive', FIELD_LIMITS.bcsBatchMaxBytes) || 'BCS Archive',
+          batchGroup: q.batchGroup ?? '45th-50th',
+          question: cleanQuestion,
+          options: cleanOptions,
+          correctIndex: clampInt(q.correctIndex, 0, 3),
+          explanation: truncateUtf8(q.explanation || '', FIELD_LIMITS.explanationMaxBytes),
+          source: truncateUtf8(q.source || 'BCS Archive', FIELD_LIMITS.sourceMaxBytes),
+          updatedNote: truncateUtf8(q.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes),
+          isCustom: Boolean(q.isCustom),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      written += chunk.length;
+    }
+    return written;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${userId}/questionBank`);
+  }
+}
+
+export async function saveBankQuestion(
+  userId: string,
+  input: {
+    id?: string;
+    subjectId: SubjectId;
+    bcsBatch: string;
+    batchGroup: BcsBatchGroup;
+    question: string;
+    options: [string, string, string, string];
+    correctIndex: number;
+    explanation: string;
+    source: string;
+    updatedNote: string;
+    isCustom: boolean;
+    existsInDb?: boolean;
+  }
+): Promise<string> {
+  const id = input.id && isValidDocumentId(input.id, FIELD_LIMITS.questionIdMaxBytes)
+    ? input.id
+    : generateSafeId('bq');
+  const path = `users/${userId}/questionBank/${id}`;
+
+  const cleanQuestion = assertValidString(
+    input.question,
+    'Question',
+    FIELD_LIMITS.questionMinBytes,
+    FIELD_LIMITS.questionMaxBytes
+  );
+  const cleanOptions: [string, string, string, string] = [
+    assertValidString(input.options[0], 'Option A', 1, FIELD_LIMITS.optionMaxBytes),
+    assertValidString(input.options[1], 'Option B', 1, FIELD_LIMITS.optionMaxBytes),
+    assertValidString(input.options[2], 'Option C', 1, FIELD_LIMITS.optionMaxBytes),
+    assertValidString(input.options[3], 'Option D', 1, FIELD_LIMITS.optionMaxBytes),
+  ];
+  const cleanBatch =
+    truncateUtf8(input.bcsBatch || 'Personal Bank', FIELD_LIMITS.bcsBatchMaxBytes) ||
+    'Personal Bank';
+  const cleanExplanation = truncateUtf8(input.explanation || '', FIELD_LIMITS.explanationMaxBytes);
+  const cleanSource = truncateUtf8(input.source || 'Personal Bank', FIELD_LIMITS.sourceMaxBytes);
+  const cleanUpdatedNote = truncateUtf8(input.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes);
+  const safeCorrectIndex = clampInt(input.correctIndex, 0, 3);
+
+  try {
+    const ref = doc(db, 'users', userId, 'questionBank', id);
+    if (input.existsInDb) {
+      await updateDoc(ref, {
+        subjectId: input.subjectId,
+        bcsBatch: cleanBatch,
+        batchGroup: input.batchGroup,
+        question: cleanQuestion,
+        options: cleanOptions,
+        correctIndex: safeCorrectIndex,
+        explanation: cleanExplanation,
+        source: cleanSource,
+        updatedNote: cleanUpdatedNote,
+        isCustom: input.isCustom,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        userId,
+        questionId: id,
+        subjectId: input.subjectId,
+        bcsBatch: cleanBatch,
+        batchGroup: input.batchGroup,
+        question: cleanQuestion,
+        options: cleanOptions,
+        correctIndex: safeCorrectIndex,
+        explanation: cleanExplanation,
+        source: cleanSource,
+        updatedNote: cleanUpdatedNote,
+        isCustom: input.isCustom,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteBankQuestion(
+  userId: string,
+  questionId: string
+): Promise<void> {
+  const path = `users/${userId}/questionBank/${questionId}`;
+  try {
+    await deleteDoc(doc(db, 'users', userId, 'questionBank', questionId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function importQuestionsToFirestore(
+  userId: string,
+  items: Array<{
+    subjectId: SubjectId;
+    bcsBatch?: string;
+    batchGroup?: BcsBatchGroup;
+    question: string;
+    options: [string, string, string, string];
+    correctIndex: number;
+    explanation?: string;
+    source?: string;
+    updatedNote?: string;
+  }>
+): Promise<number> {
+  const validItems = items.filter(
+    (item) =>
+      item.question?.trim().length >= 3 &&
+      Array.isArray(item.options) &&
+      item.options.length === 4 &&
+      item.options.every((o) => typeof o === 'string' && o.trim().length >= 1)
+  );
+  if (validItems.length === 0) return 0;
+
+  const chunkSize = 350;
+  let imported = 0;
+  try {
+    for (let i = 0; i < validItems.length; i += chunkSize) {
+      const chunk = validItems.slice(i, i + chunkSize);
+      const batch = writeBatch(db);
+      for (const item of chunk) {
+        const id = generateSafeId('imp');
+        const ref = doc(db, 'users', userId, 'questionBank', id);
+        batch.set(ref, {
+          userId,
+          questionId: id,
+          subjectId: item.subjectId,
+          bcsBatch: truncateUtf8(item.bcsBatch || 'Imported Bank', FIELD_LIMITS.bcsBatchMaxBytes) || 'Imported Bank',
+          batchGroup: item.batchGroup ?? 'custom',
+          question: truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes),
+          options: [
+            truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes),
+            truncateUtf8(item.options[1], FIELD_LIMITS.optionMaxBytes),
+            truncateUtf8(item.options[2], FIELD_LIMITS.optionMaxBytes),
+            truncateUtf8(item.options[3], FIELD_LIMITS.optionMaxBytes),
+          ],
+          correctIndex: clampInt(item.correctIndex, 0, 3),
+          explanation: truncateUtf8(item.explanation || '', FIELD_LIMITS.explanationMaxBytes),
+          source: truncateUtf8(item.source || 'JSON Import', FIELD_LIMITS.sourceMaxBytes),
+          updatedNote: truncateUtf8(item.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes),
+          isCustom: true,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      imported += chunk.length;
+    }
+    return imported;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${userId}/questionBank`);
   }
 }
 
@@ -490,6 +703,7 @@ export async function deleteStudySession(
 }
 
 export type {
+  BankQuestionRecord,
   CustomQuestionRecord,
   ModelTestResultRecord,
   StudyNoteRecord,

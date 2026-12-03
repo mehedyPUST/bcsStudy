@@ -2,18 +2,21 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   CheckSquare,
+  Download,
   Plus,
   Settings,
   Square,
   Trash2,
-  ArrowUpRight,
 } from 'lucide-react';
+import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type {
   AppView,
+  McqQuestion,
   ModelTestResultRecord,
   QuestionProgressRecord,
   StudySessionRecord,
@@ -23,21 +26,33 @@ import type {
 } from '@/src/types/bcs';
 
 interface OverviewViewProps {
+  allQuestions: McqQuestion[];
+  dbSyncedCount: number;
   syllabusProgress: Record<string, SyllabusProgressRecord>;
   questionProgress: Record<string, QuestionProgressRecord>;
   modelTests: ModelTestResultRecord[];
   tasks: StudyTaskRecord[];
   sessions: StudySessionRecord[];
-  onNavigate: (view: AppView, subjectFilter?: SubjectId | 'all') => void;
+  onNavigate: (
+    view: AppView,
+    subjectFilter?: SubjectId | 'all',
+    mode?: 'all' | 'bookmarked' | 'mistakes' | 'custom'
+  ) => void;
+  onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
+  onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
 export function OverviewView({
+  allQuestions,
+  dbSyncedCount,
   syllabusProgress,
   questionProgress,
   modelTests,
   tasks,
   sessions,
   onNavigate,
+  onLaunchPracticeSet,
+  onLaunchModelTest,
 }: OverviewViewProps) {
   const { user, profile, updateProfileSettings } = useAuth();
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -87,25 +102,79 @@ export function OverviewView({
       const st = syllabusProgress[t.id]?.status;
       return st === 'mastered' || st === 'revised';
     }).length;
+    const lowConfidenceCount = BCS_SYLLABUS_TOPICS.filter((t) => {
+      const rec = syllabusProgress[t.id];
+      return rec && rec.confidence <= 2;
+    }).length;
     const syllabusPct = totalTopics > 0 ? Math.round((masteredTopics / totalTopics) * 100) : 0;
 
     let totalAttempts = 0;
     let totalCorrect = 0;
     let mistakeCount = 0;
+    let bookmarkedCount = 0;
     Object.values(questionProgress).forEach((qp) => {
       totalAttempts += qp.attempts;
       totalCorrect += qp.correctCount;
       if (qp.lastWrong) mistakeCount += 1;
+      if (qp.bookmarked) bookmarkedCount += 1;
     });
     const accuracyPct =
       totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
+    // 200-mark weighted readiness score based strictly on recorded syllabus + accuracy data
+    let projectedScore200 = 0;
+    let prioritySubject = BCS_SUBJECTS[0];
+    let highestMarkGap = -1;
+
+    BCS_SUBJECTS.forEach((sub) => {
+      const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
+      const topicWeightSum = subTopics.reduce((acc, t) => {
+        const st = syllabusProgress[t.id]?.status ?? 'not_started';
+        if (st === 'mastered') return acc + 1;
+        if (st === 'revised') return acc + 0.85;
+        if (st === 'in_progress') return acc + 0.4;
+        return acc;
+      }, 0);
+      const topicRatio = subTopics.length > 0 ? topicWeightSum / subTopics.length : 0;
+
+      const subQ = Object.values(questionProgress).filter((qp) => qp.subjectId === sub.id);
+      const subAttempts = subQ.reduce((a, b) => a + b.attempts, 0);
+      const subCorrect = subQ.reduce((a, b) => a + b.correctCount, 0);
+      const accRatio = subAttempts > 0 ? subCorrect / subAttempts : topicRatio;
+
+      const readiness = subAttempts > 0 ? 0.6 * topicRatio + 0.4 * accRatio : topicRatio;
+      projectedScore200 += readiness * sub.marks;
+
+      const gap = sub.marks * (1 - readiness);
+      if (gap > highestMarkGap) {
+        highestMarkGap = gap;
+        prioritySubject = sub;
+      }
+    });
+
     const todayStr = new Date().toISOString().slice(0, 10);
-    const todayMinutes = sessions.reduce((acc, ses) => {
-      if (!ses.createdAt) return acc;
-      const d = ses.createdAt.toDate().toISOString().slice(0, 10);
-      return d === todayStr ? acc + ses.minutes : acc;
-    }, 0);
+    const sevenDaysAgoMs = Date.now() - 6 * 24 * 60 * 60 * 1000;
+    const activeWeekDays = new Set<string>();
+    let todayMinutes = 0;
+
+    sessions.forEach((ses) => {
+      if (!ses.createdAt) return;
+      const dt = ses.createdAt.toDate();
+      const d = dt.toISOString().slice(0, 10);
+      if (d === todayStr) {
+        todayMinutes += ses.minutes;
+      }
+      if (dt.getTime() >= sevenDaysAgoMs) {
+        activeWeekDays.add(d);
+      }
+    });
+
+    const bestScore = modelTests.reduce<number | null>(
+      (max, mt) => (max === null || mt.score > max ? mt.score : max),
+      null
+    );
+
+    const updatedAnswerCount = allQuestions.filter((q) => Boolean(q.updatedNote)).length;
 
     let daysRemaining: number | null = null;
     if (profile?.examDate) {
@@ -119,14 +188,29 @@ export function OverviewView({
     return {
       totalTopics,
       masteredTopics,
+      lowConfidenceCount,
       syllabusPct,
+      projectedScore200: Number(projectedScore200.toFixed(1)),
+      prioritySubject,
       totalAttempts,
       accuracyPct,
       mistakeCount,
+      bookmarkedCount,
       todayMinutes,
+      activeWeekDays: activeWeekDays.size,
+      bestScore,
+      updatedAnswerCount,
       daysRemaining,
     };
-  }, [syllabusProgress, questionProgress, sessions, profile?.examDate]);
+  }, [allQuestions, syllabusProgress, questionProgress, sessions, modelTests, profile?.examDate]);
+
+  const subjectBankCounts = useMemo(() => {
+    const counts: Partial<Record<SubjectId, number>> = {};
+    allQuestions.forEach((q) => {
+      counts[q.subjectId] = (counts[q.subjectId] ?? 0) + 1;
+    });
+    return counts;
+  }, [allQuestions]);
 
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,16 +232,50 @@ export function OverviewView({
     }
   };
 
+  const handleExportReport = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      aspirant: profile?.displayName ?? 'Aspirant',
+      targetBcs: profile?.targetBcs ?? '47th BCS',
+      weightedReadinessOutOf200: stats.projectedScore200,
+      syllabusMasteryPct: stats.syllabusPct,
+      masteredTopics: stats.masteredTopics,
+      totalTopics: stats.totalTopics,
+      practiceAccuracyPct: stats.accuracyPct,
+      totalAttempts: stats.totalAttempts,
+      questionBankTotal: allQuestions.length,
+      dbSyncedQuestions: dbSyncedCount,
+      modelTestsCompleted: modelTests.length,
+      recentModelTests: modelTests.slice(0, 20).map((m) => ({
+        title: m.title,
+        score: m.score,
+        totalQuestions: m.totalQuestions,
+        correctCount: m.correctCount,
+        wrongCount: m.wrongCount,
+        durationSeconds: m.durationSeconds,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `bcs-readiness-report-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
 
   return (
     <div className="space-y-8">
-      {/* Greeting & Target Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Greeting & Executive Actions */}
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs text-slate-500">
-            {profile?.targetBcs ?? '47th BCS'}
+            <span>{profile?.targetBcs ?? '47th BCS'}</span>
             {stats.daysRemaining !== null && (
               <>
                 <span className="mx-2" aria-hidden="true">·</span>
@@ -168,27 +286,40 @@ export function OverviewView({
                 </span>
               </>
             )}
+            <span className="mx-2" aria-hidden="true">·</span>
+            <span className="font-mono-tabular">{dbSyncedCount} Qs in Firestore</span>
           </p>
           <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
             Welcome back, {profile?.displayName ?? 'Aspirant'}
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={openGoalEditor}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Settings className="w-3.5 h-3.5" />
-          Edit Target & Goal
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleExportReport}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export Readiness Report
+          </button>
+
+          <button
+            type="button"
+            onClick={openGoalEditor}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            Edit Target &amp; Goal
+          </button>
+        </div>
       </div>
 
       {/* Inline Goal Editor */}
       {editingGoal && (
         <form
           onSubmit={handleSaveGoals}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="no-print bg-white border border-slate-200 rounded-xl p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">
@@ -259,22 +390,22 @@ export function OverviewView({
         </form>
       )}
 
-      {/* 4-Column KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4-Column Executive KPI Strip */}
+      <div className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Syllabus Revised / Mastered</div>
+          <div className="text-xs text-slate-500">Weighted 200-Mark Readiness</div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {stats.syllabusPct}%
+              {stats.projectedScore200} / 200
             </span>
             <span className="font-mono-tabular text-xs text-slate-500">
-              {stats.masteredTopics} / {stats.totalTopics} topics
+              {stats.masteredTopics}/{stats.totalTopics} topics
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-emerald-700 transition-all"
-              style={{ width: `${stats.syllabusPct}%` }}
+              style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
             />
           </div>
         </div>
@@ -289,9 +420,14 @@ export function OverviewView({
               {stats.totalAttempts} attempts
             </span>
           </div>
-          <p className="mt-3 text-xs text-slate-500 tabular-nums">
-            {stats.mistakeCount} questions queued in Mistake Vault
-          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice', 'all', 'mistakes')}
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-emerald-800 tabular-nums cursor-pointer"
+          >
+            <span>{stats.mistakeCount} mistakes · {stats.bookmarkedCount} saved</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -301,7 +437,7 @@ export function OverviewView({
               {stats.todayMinutes}m
             </span>
             <span className="font-mono-tabular text-xs text-slate-500">
-              Goal {dailyGoal}m
+              {stats.activeWeekDays}/7d active · Goal {dailyGoal}m
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -313,13 +449,13 @@ export function OverviewView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Model Tests Completed</div>
+          <div className="text-xs text-slate-500">Question Bank &amp; Tests</div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {modelTests.length}
+              {allQuestions.length} Qs
             </span>
             <span className="font-mono-tabular text-xs text-slate-500">
-              {modelTests[0] ? `Last: ${modelTests[0].score} pts` : 'No tests yet'}
+              {modelTests.length} tests{stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
             </span>
           </div>
           <button
@@ -333,9 +469,79 @@ export function OverviewView({
         </div>
       </div>
 
-      {/* Main Split: 10-Subject Readiness Table + Daily Checklist */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Subject Readiness Table */}
+      {/* Actionable Daily Revision Priorities */}
+      <div className="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500">Priority Subject Gap</div>
+            <div className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+              {stats.prioritySubject.nameBn}
+            </div>
+            <div className="text-xs text-slate-500 font-mono-tabular mt-0.5">
+              {stats.prioritySubject.marks} marks weight
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice', stats.prioritySubject.id)}
+            className="px-3 py-1.5 text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Practice
+          </button>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500">Mistake Vault Drill</div>
+            <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono-tabular">
+              {stats.mistakeCount} missed MCQs
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5">
+              {stats.mistakeCount > 0 ? 'Turn wrong answers into marks' : 'Zero pending mistakes'}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice', 'all', stats.mistakeCount > 0 ? 'mistakes' : 'all')}
+            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {stats.mistakeCount > 0 ? 'Drill Now' : 'Practice'}
+          </button>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500">Statutory Updates &amp; Topics</div>
+            <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono-tabular">
+              {stats.updatedAnswerCount} updated answers
+            </div>
+            <div className="text-xs text-slate-500 font-mono-tabular mt-0.5">
+              {stats.lowConfidenceCount} low-confidence syllabus units
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('syllabus')}
+            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Syllabus
+          </button>
+        </div>
+      </div>
+
+      {/* Real BCS Question Bank Directly in Dashboard */}
+      <QuestionBankPanel
+        allQuestions={allQuestions}
+        questionProgress={questionProgress}
+        dbSyncedCount={dbSyncedCount}
+        compact
+        onNavigate={onNavigate}
+        onLaunchPracticeSet={onLaunchPracticeSet}
+        onLaunchModelTest={onLaunchModelTest}
+      />
+
+      {/* Main Split: 10-Subject Readiness Matrix + Daily Checklist */}
+      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
@@ -343,7 +549,7 @@ export function OverviewView({
                 Subject Readiness (200 Marks)
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Click any subject to drill MCQs or update syllabus mastery.
+                Official mark weight, syllabus coverage, bank size, and subject accuracy.
               </p>
             </div>
             <button
@@ -360,9 +566,10 @@ export function OverviewView({
               <thead>
                 <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
                   <th className="py-2.5 px-6 font-medium">Subject</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Marks</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Topics</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Accuracy</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Marks</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Bank Qs</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Topics</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Accuracy</th>
                   <th className="py-2.5 px-6 font-medium text-right">Action</th>
                 </tr>
               </thead>
@@ -390,13 +597,16 @@ export function OverviewView({
                         <div className="font-medium text-slate-900">{sub.nameBn}</div>
                         <div className="text-xs text-slate-500">{sub.nameEn}</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700">
                         {sub.marks}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700">
+                        {subjectBankCounts[sub.id] ?? 0}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700">
                         {subDone}/{subTopics.length}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-700">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700">
                         {subAcc}
                       </td>
                       <td className="py-3 px-6 text-right">

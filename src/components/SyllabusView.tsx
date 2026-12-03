@@ -1,15 +1,22 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { ArrowUpRight, Search } from 'lucide-react';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
-import type { SubjectId, SyllabusProgressRecord, SyllabusStatus } from '@/src/types/bcs';
+import type {
+  McqQuestion,
+  SubjectId,
+  SyllabusProgressRecord,
+  SyllabusStatus,
+} from '@/src/types/bcs';
 
 interface SyllabusViewProps {
   syllabusProgress: Record<string, SyllabusProgressRecord>;
   initialSubject?: SubjectId | 'all';
+  allQuestions?: McqQuestion[];
+  onPracticeSubject?: (subjectId: SubjectId) => void;
 }
 
 const STATUS_OPTIONS: { value: SyllabusStatus; label: string }[] = [
@@ -22,12 +29,34 @@ const STATUS_OPTIONS: { value: SyllabusStatus; label: string }[] = [
 export function SyllabusView({
   syllabusProgress,
   initialSubject = 'all',
+  allQuestions = [],
+  onPracticeSubject,
 }: SyllabusViewProps) {
   const { user } = useAuth();
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>(initialSubject);
   const [statusFilter, setStatusFilter] = useState<SyllabusStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
+
+  const bankCountsBySubject = useMemo(() => {
+    const map: Partial<Record<SubjectId, number>> = {};
+    allQuestions.forEach((q) => {
+      map[q.subjectId] = (map[q.subjectId] ?? 0) + 1;
+    });
+    return map;
+  }, [allQuestions]);
+
+  const subjectSummary = useMemo(() => {
+    return BCS_SUBJECTS.map((sub) => {
+      const topics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
+      const done = topics.filter((t) => {
+        const st = syllabusProgress[t.id]?.status;
+        return st === 'mastered' || st === 'revised';
+      }).length;
+      const pct = topics.length > 0 ? Math.round((done / topics.length) * 100) : 0;
+      return { sub, total: topics.length, done, pct };
+    });
+  }, [syllabusProgress]);
 
   const filteredTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -85,12 +114,46 @@ export function SyllabusView({
             BCS Preliminary Syllabus Tracker
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Update mastery stages and confidence levels across every PSC syllabus unit.
+            Update mastery stages and confidence levels across every PSC syllabus unit, or jump into
+            subject MCQs directly.
           </p>
         </div>
         <div className="text-xs font-mono-tabular text-slate-500">
           Showing {filteredTopics.length} of {BCS_SYLLABUS_TOPICS.length} topics
         </div>
+      </div>
+
+      {/* 10-Subject Quick Overview Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        {subjectSummary.map(({ sub, total, done, pct }) => {
+          const active = selectedSubject === sub.id;
+          return (
+            <button
+              key={sub.id}
+              type="button"
+              onClick={() => setSelectedSubject((prev) => (prev === sub.id ? 'all' : sub.id))}
+              className={`p-3 text-left rounded-xl border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-emerald-50 border-emerald-700'
+                  : 'bg-white border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-900">{sub.shortCode}</span>
+                <span className="font-mono-tabular text-slate-500">{sub.marks}m</span>
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular text-xs">
+                <span className="font-semibold text-emerald-800">{pct}%</span>
+                <span className="text-slate-500">
+                  {done}/{total}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full bg-emerald-700" style={{ width: `${pct}%` }} />
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Filters Toolbar */}
@@ -164,6 +227,7 @@ export function SyllabusView({
             const status: SyllabusStatus = progress?.status ?? 'not_started';
             const confidence = progress?.confidence ?? 3;
             const isSaving = savingId === topic.id;
+            const bankCount = bankCountsBySubject[topic.subjectId] ?? 0;
 
             return (
               <div
@@ -175,12 +239,18 @@ export function SyllabusView({
                     <span>{sub.nameEn}</span>
                     <span className="mx-2" aria-hidden="true">·</span>
                     <span className="font-mono-tabular">{topic.weightHint}</span>
+                    {bankCount > 0 && (
+                      <>
+                        <span className="mx-2" aria-hidden="true">·</span>
+                        <span className="font-mono-tabular">{bankCount} subject MCQs</span>
+                      </>
+                    )}
                   </div>
                   <h3 className="text-base font-semibold text-slate-900">{topic.title}</h3>
                   <p className="text-sm text-slate-600 mt-1 leading-relaxed">{topic.subtopics}</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 shrink-0">
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {/* Confidence 1-5 */}
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-slate-500 mr-1">Confidence</span>
@@ -229,6 +299,17 @@ export function SyllabusView({
                       </option>
                     ))}
                   </select>
+
+                  {onPracticeSubject && (
+                    <button
+                      type="button"
+                      onClick={() => onPracticeSubject(topic.subjectId)}
+                      className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-emerald-800 bg-white border border-slate-200 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <span>Practice</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             );

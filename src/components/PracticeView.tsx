@@ -1,20 +1,27 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  FilePlus2,
+  Layers,
   Plus,
+  RotateCcw,
+  Search,
+  Shuffle,
   Trash2,
   XCircle,
 } from 'lucide-react';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
-  createCustomQuestion,
+  deleteBankQuestion,
   deleteCustomQuestion,
   recordQuestionAttempt,
+  saveBankQuestion,
+  saveStudyNote,
   toggleQuestionBookmark,
 } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -30,25 +37,45 @@ interface PracticeViewProps {
   questionProgress: Record<string, QuestionProgressRecord>;
   initialSubject?: SubjectId | 'all';
   initialMode?: 'all' | 'bookmarked' | 'mistakes' | 'custom';
+  launchQuestions?: McqQuestion[] | null;
+  launchLabel?: string | null;
+  onClearLaunch?: () => void;
 }
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
+function shuffleItems<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export function PracticeView({
   allQuestions,
   questionProgress,
   initialSubject = 'all',
   initialMode = 'all',
+  launchQuestions = null,
+  launchLabel = null,
+  onClearLaunch,
 }: PracticeViewProps) {
   const { user } = useAuth();
+  const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>('mcq');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>('all');
   const [bankFilter, setBankFilter] = useState<'all' | 'bookmarked' | 'mistakes' | 'custom'>(
     initialMode
   );
+  const [searchQuery, setSearchQuery] = useState('');
+  const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
+  const [noteStatus, setNoteStatus] = useState<string | null>(null);
 
   // Add Custom Question Modal state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -72,7 +99,11 @@ export function PracticeView({
     setBankFilter(initialMode);
   }, [initialMode]);
 
-  const filteredQuestions = useMemo(() => {
+  const baseQuestions = useMemo(() => {
+    if (launchQuestions && launchQuestions.length > 0) {
+      return launchQuestions;
+    }
+    const needle = searchQuery.trim().toLowerCase();
     return allQuestions.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return false;
@@ -80,37 +111,69 @@ export function PracticeView({
       if (bankFilter === 'bookmarked' && !prog?.bookmarked) return false;
       if (bankFilter === 'mistakes' && !prog?.lastWrong) return false;
       if (bankFilter === 'custom' && !q.isCustom) return false;
+      if (needle) {
+        const hay = [
+          q.question,
+          ...q.options,
+          q.explanation,
+          q.updatedNote ?? '',
+          q.bcsBatch ?? '',
+          q.source,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
       return true;
     });
-  }, [allQuestions, subjectFilter, batchFilter, bankFilter, questionProgress]);
+  }, [
+    launchQuestions,
+    allQuestions,
+    subjectFilter,
+    batchFilter,
+    bankFilter,
+    searchQuery,
+    questionProgress,
+  ]);
+
+  const filteredQuestions = useMemo(() => {
+    if (shuffledSeed === 0) return baseQuestions;
+    return shuffleItems(baseQuestions);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseQuestions, shuffledSeed]);
 
   useEffect(() => {
     setCurrentIndex(0);
     setSelectedOption(null);
-  }, [subjectFilter, batchFilter, bankFilter]);
+    setFlashcardRevealed(false);
+    setNoteStatus(null);
+  }, [subjectFilter, batchFilter, bankFilter, searchQuery, launchQuestions]);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const activeQuestion = filteredQuestions[safeIndex];
   const activeProgress = activeQuestion ? questionProgress[activeQuestion.id] : undefined;
 
-  const handleSelectOption = async (optionIdx: number) => {
-    if (!user || !activeQuestion || selectedOption !== null || savingAttempt) return;
-    setSelectedOption(optionIdx);
-    setSavingAttempt(true);
-    try {
-      await recordQuestionAttempt(
-        user.uid,
-        activeQuestion.id,
-        activeQuestion.subjectId,
-        optionIdx === activeQuestion.correctIndex,
-        activeProgress
-      );
-    } finally {
-      setSavingAttempt(false);
-    }
-  };
+  const handleSelectOption = useCallback(
+    async (optionIdx: number) => {
+      if (!user || !activeQuestion || selectedOption !== null || savingAttempt) return;
+      setSelectedOption(optionIdx);
+      setSavingAttempt(true);
+      try {
+        await recordQuestionAttempt(
+          user.uid,
+          activeQuestion.id,
+          activeQuestion.subjectId,
+          optionIdx === activeQuestion.correctIndex,
+          activeProgress
+        );
+      } finally {
+        setSavingAttempt(false);
+      }
+    },
+    [user, activeQuestion, selectedOption, savingAttempt, activeProgress]
+  );
 
-  const handleBookmark = async () => {
+  const handleBookmark = useCallback(async () => {
     if (!user || !activeQuestion) return;
     await toggleQuestionBookmark(
       user.uid,
@@ -119,21 +182,113 @@ export function PracticeView({
       !(activeProgress?.bookmarked ?? false),
       activeProgress
     );
-  };
+  }, [user, activeQuestion, activeProgress]);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (safeIndex < filteredQuestions.length - 1) {
       setCurrentIndex(safeIndex + 1);
       setSelectedOption(null);
+      setFlashcardRevealed(false);
+      setNoteStatus(null);
     }
-  };
+  }, [safeIndex, filteredQuestions.length]);
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     if (safeIndex > 0) {
       setCurrentIndex(safeIndex - 1);
       setSelectedOption(null);
+      setFlashcardRevealed(false);
+      setNoteStatus(null);
+    }
+  }, [safeIndex]);
+
+  const handleFlashcardGrade = async (known: boolean) => {
+    if (!user || !activeQuestion || savingAttempt) return;
+    setSavingAttempt(true);
+    try {
+      await recordQuestionAttempt(
+        user.uid,
+        activeQuestion.id,
+        activeQuestion.subjectId,
+        known,
+        activeProgress
+      );
+      if (safeIndex < filteredQuestions.length - 1) {
+        setCurrentIndex(safeIndex + 1);
+        setFlashcardRevealed(false);
+        setNoteStatus(null);
+      }
+    } finally {
+      setSavingAttempt(false);
     }
   };
+
+  const handleSaveToNotes = async () => {
+    if (!user || !activeQuestion) return;
+    const label = OPTION_LABELS[activeQuestion.correctIndex] ?? 'A';
+    const content = [
+      `Question (${activeQuestion.bcsBatch ?? activeQuestion.source}): ${activeQuestion.question}`,
+      `Correct Answer: (${label}) ${activeQuestion.options[activeQuestion.correctIndex]}`,
+      activeQuestion.explanation ? `Explanation: ${activeQuestion.explanation}` : '',
+      activeQuestion.updatedNote ? `Updated Note: ${activeQuestion.updatedNote}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    await saveStudyNote(user.uid, {
+      subjectId: activeQuestion.subjectId,
+      title: activeQuestion.question.slice(0, 90),
+      content,
+      pinned: false,
+    });
+    setNoteStatus('Saved to Revision Notes.');
+  };
+
+  // Keyboard shortcuts for rapid practice
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (!activeQuestion) return;
+
+      if (studyStyle === 'mcq' && selectedOption === null) {
+        if (e.key === '1') void handleSelectOption(0);
+        if (e.key === '2') void handleSelectOption(1);
+        if (e.key === '3') void handleSelectOption(2);
+        if (e.key === '4') void handleSelectOption(3);
+      } else if (studyStyle === 'flashcard' && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        setFlashcardRevealed((v) => !v);
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') {
+        handleNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') {
+        handlePrev();
+      } else if (e.key === 's' || e.key === 'S') {
+        void handleBookmark();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeQuestion,
+    studyStyle,
+    selectedOption,
+    handleSelectOption,
+    handleNext,
+    handlePrev,
+    handleBookmark,
+  ]);
 
   const handleCreateQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,13 +296,17 @@ export function PracticeView({
     setFormBusy(true);
     setFormError(null);
     try {
-      await createCustomQuestion(user.uid, {
+      await saveBankQuestion(user.uid, {
         subjectId: cSubject,
+        bcsBatch: 'My Bank',
+        batchGroup: 'custom',
         question: cQuestion,
         options: [cOpt0, cOpt1, cOpt2, cOpt3],
         correctIndex: cCorrect,
         explanation: cExplanation,
         source: cSource,
+        updatedNote: '',
+        isCustom: true,
       });
       setCQuestion('');
       setCOpt0('');
@@ -163,9 +322,13 @@ export function PracticeView({
     }
   };
 
-  const handleDeleteCustom = async (questionId: string) => {
+  const handleDeleteCustom = async (q: McqQuestion) => {
     if (!user) return;
-    await deleteCustomQuestion(user.uid, questionId);
+    if (q.id.startsWith('cq_')) {
+      await deleteCustomQuestion(user.uid, q.id);
+    } else {
+      await deleteBankQuestion(user.uid, q.id);
+    }
     setSelectedOption(null);
   };
 
@@ -174,22 +337,72 @@ export function PracticeView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-slate-900">
-            BCS MCQ Practice Bank
+            BCS MCQ Practice &amp; Rapid Flashcards
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Practice subject-wise questions, review mistakes, or save your own MCQs.
+            Practice subject-wise questions, flip rapid recall flashcards, and save key explanations
+            to your revision notes.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAddForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          {showAddForm ? 'Close Form' : 'Add Custom MCQ'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setStudyStyle('mcq')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                studyStyle === 'mcq'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              MCQ Mode
+            </button>
+            <button
+              type="button"
+              onClick={() => setStudyStyle('flashcard')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                studyStyle === 'flashcard'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Flashcards</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            {showAddForm ? 'Close Form' : 'Add Custom MCQ'}
+          </button>
+        </div>
       </div>
+
+      {/* Launched Filtered Banner */}
+      {launchQuestions && launchQuestions.length > 0 && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-emerald-950">
+            <span className="font-semibold">Focused Question Set:</span>{' '}
+            <span>{launchLabel ?? 'Filtered Question Bank'}</span>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <span className="font-mono-tabular">{launchQuestions.length} questions loaded</span>
+          </div>
+          {onClearLaunch && (
+            <button
+              type="button"
+              onClick={onClearLaunch}
+              className="text-xs font-medium text-emerald-900 hover:underline whitespace-nowrap cursor-pointer"
+            >
+              Return to Full Bank
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Add Custom MCQ Form */}
       {showAddForm && (
@@ -312,65 +525,133 @@ export function PracticeView({
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
-            aria-label="Filter questions by subject"
-            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
-          >
-            <option value="all">All Subjects</option>
-            {BCS_SUBJECTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nameBn} ({s.marks})
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={batchFilter}
-            onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
-            aria-label="Filter questions by BCS cycle"
-            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
-          >
-            <option value="all">All Cycles (10th–50th BCS)</option>
-            <option value="45th-50th">45th–50th BCS (Latest & Updated)</option>
-            <option value="35th-44th">35th–44th BCS (New Syllabus)</option>
-            <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
-          </select>
-
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
-            {(
-              [
-                { id: 'all', label: 'All Questions' },
-                { id: 'bookmarked', label: 'Bookmarked' },
-                { id: 'mistakes', label: 'Mistakes' },
-                { id: 'custom', label: 'My Bank' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setBankFilter(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  bankFilter === tab.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+      {!(launchQuestions && launchQuestions.length > 0) && (
+        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
+                aria-label="Filter questions by subject"
+                className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
               >
-                {tab.label}
+                <option value="all">All Subjects</option>
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn} ({s.marks})
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={batchFilter}
+                onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
+                aria-label="Filter questions by BCS cycle"
+                className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                <option value="all">All Cycles (10th–50th BCS)</option>
+                <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
+                <option value="35th-44th">35th–44th BCS (New Syllabus)</option>
+                <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
+              </select>
+
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+                {(
+                  [
+                    { id: 'all', label: 'All Questions' },
+                    { id: 'bookmarked', label: 'Bookmarked' },
+                    { id: 'mistakes', label: 'Mistakes' },
+                    { id: 'custom', label: 'My Bank' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setBankFilter(tab.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      bankFilter === tab.id
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-56">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search question..."
+                  aria-label="Search practice questions"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShuffledSeed((s) => s + 1);
+                  setCurrentIndex(0);
+                  setSelectedOption(null);
+                  setFlashcardRevealed(false);
+                }}
+                title="Shuffle question order"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Shuffle</span>
               </button>
-            ))}
+            </div>
           </div>
         </div>
+      )}
 
-        <div className="text-xs font-mono-tabular text-slate-500">
-          {filteredQuestions.length > 0
-            ? `Question ${safeIndex + 1} of ${filteredQuestions.length}`
-            : '0 questions'}
+      {/* Counter & Quick Jump Bar */}
+      {filteredQuestions.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="text-xs font-mono-tabular text-slate-500">
+            Question {safeIndex + 1} of {filteredQuestions.length}
+            {shuffledSeed > 0 && (
+              <>
+                <span className="mx-2" aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => setShuffledSeed(0)}
+                  className="text-emerald-800 hover:underline cursor-pointer"
+                >
+                  Restore ordered list
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <span>Jump to #</span>
+            <input
+              type="number"
+              min={1}
+              max={filteredQuestions.length}
+              value={safeIndex + 1}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
+                  setCurrentIndex(next - 1);
+                  setSelectedOption(null);
+                  setFlashcardRevealed(false);
+                }
+              }}
+              aria-label="Jump to question number"
+              className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Question Card */}
       {!activeQuestion ? (
@@ -379,13 +660,13 @@ export function PracticeView({
             No questions found in this filter
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            Switch to All Questions or add your own custom MCQ above.
+            Switch to All Questions, clear your search, or add your own custom MCQ above.
           </p>
         </div>
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           {/* Unboxed Metadata Line */}
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="text-xs text-slate-500">
               <span>{SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}</span>
               {activeQuestion.bcsBatch && (
@@ -409,9 +690,18 @@ export function PracticeView({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                onClick={handleSaveToNotes}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-emerald-900 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" />
+                <span>Save to Notes</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleBookmark}
                 aria-label="Bookmark question"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
                     ? 'bg-amber-50 border-amber-200 text-amber-900'
                     : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -420,10 +710,11 @@ export function PracticeView({
                 <Bookmark className="w-3.5 h-3.5" />
                 {activeProgress?.bookmarked ? 'Saved' : 'Save'}
               </button>
+
               {activeQuestion.isCustom && (
                 <button
                   type="button"
-                  onClick={() => handleDeleteCustom(activeQuestion.id)}
+                  onClick={() => handleDeleteCustom(activeQuestion)}
                   aria-label="Delete custom question"
                   className="p-1.5 text-slate-400 hover:text-rose-600 border border-slate-200 rounded-lg cursor-pointer"
                 >
@@ -433,87 +724,154 @@ export function PracticeView({
             </div>
           </div>
 
+          {noteStatus && (
+            <div className="px-3.5 py-2 text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg">
+              {noteStatus}
+            </div>
+          )}
+
           {/* Prompt */}
           <h3 className="text-lg font-semibold text-slate-900 leading-relaxed">
             {activeQuestion.question}
           </h3>
 
-          {/* Options */}
-          <div className="grid grid-cols-1 gap-3">
-            {activeQuestion.options.map((opt, idx) => {
-              const isSelected = selectedOption === idx;
-              const isCorrect = activeQuestion.correctIndex === idx;
-              const revealed = selectedOption !== null;
-
-              let styleClass =
-                'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
-              if (revealed) {
-                if (isCorrect) {
-                  styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950';
-                } else if (isSelected && !isCorrect) {
-                  styleClass = 'bg-rose-50 border-rose-500 text-rose-950';
-                } else {
-                  styleClass = 'bg-slate-50 border-slate-200 text-slate-500';
-                }
-              }
-
-              return (
+          {studyStyle === 'flashcard' ? (
+            <div className="space-y-4">
+              {!flashcardRevealed ? (
                 <button
-                  key={idx}
                   type="button"
-                  disabled={revealed}
-                  onClick={() => handleSelectOption(idx)}
-                  className={`w-full px-4 py-3.5 text-left text-sm border rounded-lg transition-colors flex items-center justify-between gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                  onClick={() => setFlashcardRevealed(true)}
+                  className="w-full py-10 px-6 border border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100/80 text-center transition-colors cursor-pointer"
                 >
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono-tabular text-xs font-semibold text-slate-500">
-                      ({OPTION_LABELS[idx]})
-                    </span>
-                    <span className="leading-relaxed">{opt}</span>
-                  </div>
-                  {revealed && isCorrect && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Correct (+1)
-                    </span>
-                  )}
-                  {revealed && isSelected && !isCorrect && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0">
-                      <XCircle className="w-4 h-4" />
-                      Wrong (-0.50)
-                    </span>
-                  )}
+                  <span className="block text-sm font-semibold text-slate-800">
+                    Recall answer mentally, then click or press Space to reveal
+                  </span>
+                  <span className="block text-xs text-slate-500 mt-1">
+                    Active recall strengthens retention for BCS factual MCQs
+                  </span>
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Explanation */}
-          {selectedOption !== null && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
-              <div>
-                <div className="text-xs font-semibold text-slate-700 mb-1">
-                  Explanation & Context
-                </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  {activeQuestion.explanation || 'No explanation provided for this custom question.'}
-                </p>
-              </div>
-              {activeQuestion.updatedNote && (
-                <div className="pt-2.5 border-t border-slate-200">
-                  <div className="text-xs font-semibold text-emerald-800 mb-0.5">
-                    Updated Answer Note
+              ) : (
+                <div className="p-5 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-4">
+                  <div>
+                    <div className="text-xs font-semibold text-emerald-800">Correct Answer</div>
+                    <div className="text-base font-semibold text-slate-900 mt-1">
+                      ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
+                      {activeQuestion.options[activeQuestion.correctIndex]}
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {activeQuestion.updatedNote}
-                  </p>
+                  <div className="text-sm text-slate-700 leading-relaxed border-t border-emerald-200/80 pt-3">
+                    {activeQuestion.explanation || 'No explanation provided.'}
+                  </div>
+                  {activeQuestion.updatedNote && (
+                    <div className="text-xs text-emerald-950 border-t border-emerald-200/80 pt-3">
+                      <span className="font-semibold">Updated Answer Note: </span>
+                      {activeQuestion.updatedNote}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      disabled={savingAttempt}
+                      onClick={() => handleFlashcardGrade(false)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-rose-800 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Needs Review (Mistake Vault)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAttempt}
+                      onClick={() => handleFlashcardGrade(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Got It (+1)
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
+          ) : (
+            <>
+              {/* Options */}
+              <div className="grid grid-cols-1 gap-3">
+                {activeQuestion.options.map((opt, idx) => {
+                  const isSelected = selectedOption === idx;
+                  const isCorrect = activeQuestion.correctIndex === idx;
+                  const revealed = selectedOption !== null;
+
+                  let styleClass =
+                    'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
+                  if (revealed) {
+                    if (isCorrect) {
+                      styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950';
+                    } else if (isSelected && !isCorrect) {
+                      styleClass = 'bg-rose-50 border-rose-500 text-rose-950';
+                    } else {
+                      styleClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={revealed}
+                      onClick={() => handleSelectOption(idx)}
+                      className={`w-full px-4 py-3.5 text-left text-sm border rounded-lg transition-colors flex items-center justify-between gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                    >
+                      <div className="flex items-baseline gap-3">
+                        <span className="font-mono-tabular text-xs font-semibold text-slate-500">
+                          ({OPTION_LABELS[idx]})
+                        </span>
+                        <span className="leading-relaxed">{opt}</span>
+                      </div>
+                      {revealed && isCorrect && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Correct (+1)
+                        </span>
+                      )}
+                      {revealed && isSelected && !isCorrect && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0">
+                          <XCircle className="w-4 h-4" />
+                          Wrong (-0.50)
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Explanation */}
+              {selectedOption !== null && (
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-700 mb-1">
+                      Explanation &amp; Context
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {activeQuestion.explanation ||
+                        'No explanation provided for this custom question.'}
+                    </p>
+                  </div>
+                  {activeQuestion.updatedNote && (
+                    <div className="pt-2.5 border-t border-slate-200">
+                      <div className="text-xs font-semibold text-emerald-800 mb-0.5">
+                        Updated Answer Note
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        {activeQuestion.updatedNote}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
-          {/* Navigation Controls */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
+          {/* Navigation Controls & Keyboard Hints */}
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handlePrev}
@@ -523,6 +881,12 @@ export function PracticeView({
               <ChevronLeft className="w-4 h-4" />
               Previous
             </button>
+
+            <span className="hidden md:inline text-xs text-slate-400">
+              {studyStyle === 'mcq'
+                ? 'Shortcuts: 1–4 Answer · ←/→ Navigate · S Save'
+                : 'Shortcuts: Space Reveal · ←/→ Navigate · S Save'}
+            </span>
 
             <button
               type="button"

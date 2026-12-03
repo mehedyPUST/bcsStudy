@@ -54,6 +54,7 @@ export interface McqQuestion {
   batchGroup?: BcsBatchGroup;
   updatedNote?: string;
   isCustom?: boolean;
+  inDatabase?: boolean;
 }
 
 export interface QuestionProgressRecord {
@@ -76,6 +77,24 @@ export interface CustomQuestionRecord {
   correctIndex: number;
   explanation: string;
   source: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface BankQuestionRecord {
+  id: string;
+  userId: string;
+  questionId: string;
+  subjectId: SubjectId;
+  bcsBatch: string;
+  batchGroup: BcsBatchGroup;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+  source: string;
+  updatedNote: string;
+  isCustom: boolean;
   createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
 }
@@ -140,6 +159,7 @@ export interface UserProfileRecord {
 
 export type AppView =
   | 'overview'
+  | 'question-bank'
   | 'syllabus'
   | 'practice'
   | 'model-test'

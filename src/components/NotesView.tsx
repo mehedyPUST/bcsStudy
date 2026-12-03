@@ -3,9 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Download,
   Edit3,
+  FilePlus2,
   Pin,
   Plus,
+  Printer,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -31,6 +34,8 @@ interface NotesViewProps {
   onNavigatePractice: (view: AppView, subjectFilter?: SubjectId | 'all', mode?: 'mistakes') => void;
 }
 
+const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
 export function NotesView({
   notes,
   allQuestions,
@@ -41,6 +46,7 @@ export function NotesView({
   const [activeTab, setActiveTab] = useState<'notes' | 'mistakes'>('notes');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [savedFromMistake, setSavedFromMistake] = useState<Record<string, boolean>>({});
 
   // Note Editor state
   const [editingNoteId, setEditingNoteId] = useState<string | undefined>(undefined);
@@ -54,7 +60,7 @@ export function NotesView({
 
   const openNewNote = () => {
     setEditingNoteId(undefined);
-    setNoteSubject('bangla');
+    setNoteSubject(subjectFilter === 'all' ? 'bangla' : subjectFilter);
     setNoteTitle('');
     setNoteContent('');
     setNotePinned(false);
@@ -94,6 +100,27 @@ export function NotesView({
     }
   };
 
+  const handleSaveMistakeAsNote = async (q: McqQuestion) => {
+    if (!user || savedFromMistake[q.id]) return;
+    const label = OPTION_LABELS[q.correctIndex] ?? 'A';
+    const content = [
+      `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
+      `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
+      q.explanation ? `Explanation: ${q.explanation}` : '',
+      q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    await saveStudyNote(user.uid, {
+      subjectId: q.subjectId,
+      title: q.question.slice(0, 90),
+      content,
+      pinned: false,
+    });
+    setSavedFromMistake((prev) => ({ ...prev, [q.id]: true }));
+  };
+
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return [...notes]
@@ -109,41 +136,96 @@ export function NotesView({
   }, [notes, subjectFilter, searchQuery]);
 
   const mistakeQuestions = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
     return allQuestions.filter((q) => {
       const prog = questionProgress[q.id];
       if (!prog?.lastWrong) return false;
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
+      if (needle) {
+        const hay = `${q.question} ${q.explanation} ${q.updatedNote ?? ''}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
       return true;
     });
-  }, [allQuestions, questionProgress, subjectFilter]);
+  }, [allQuestions, questionProgress, subjectFilter, searchQuery]);
+
+  const handleExportMarkdown = () => {
+    const lines: string[] = [
+      '# BCS Prep Desk — Revision Notes',
+      `Exported: ${new Date().toISOString().slice(0, 10)}`,
+      '',
+    ];
+    filteredNotes.forEach((n, i) => {
+      const sub = SUBJECT_MAP[n.subjectId];
+      lines.push(`## ${i + 1}. ${n.title}`);
+      lines.push(`Subject: ${sub?.nameBn ?? n.subjectId}${n.pinned ? ' (Pinned)' : ''}`);
+      lines.push('');
+      lines.push(n.content);
+      lines.push('');
+      lines.push('---');
+      lines.push('');
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `bcs-revision-notes-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-slate-900">
-            Revision Notes & Mistake Vault
+            Revision Notes &amp; Mistake Vault
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Store concise BCS mnemonics, constitutional notes, and review every missed MCQ.
+            Store concise BCS mnemonics, constitutional notes, convert mistakes into permanent notes,
+            and export or print revision sheets.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openNewNote}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          New Study Note
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {filteredNotes.length > 0 && activeTab === 'notes' && (
+            <>
+              <button
+                type="button"
+                onClick={handleExportMarkdown}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export .md</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={openNewNote}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New Study Note
+          </button>
+        </div>
       </div>
 
       {/* Note Editor */}
       {showEditor && (
         <form
           onSubmit={handleSaveNote}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="no-print bg-white border border-slate-200 rounded-xl p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-slate-900">
@@ -224,7 +306,7 @@ export function NotesView({
       )}
 
       {/* Tabs & Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="no-print bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
             <button
@@ -265,18 +347,16 @@ export function NotesView({
           </select>
         </div>
 
-        {activeTab === 'notes' && (
-          <div className="relative min-w-[240px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search notes..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
-            />
-          </div>
-        )}
+        <div className="relative min-w-[240px]">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={activeTab === 'notes' ? 'Search notes...' : 'Search mistakes...'}
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+          />
+        </div>
       </div>
 
       {/* Content View */}
@@ -285,7 +365,8 @@ export function NotesView({
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
             <p className="text-sm font-medium text-slate-900">No revision notes yet</p>
             <p className="text-xs text-slate-500 mt-1">
-              Capture high-yield Bangla literature facts, English idioms, or math shortcuts here.
+              Capture high-yield Bangla literature facts, English idioms, or save tricky MCQs from
+              the Question Bank.
             </p>
           </div>
         ) : (
@@ -306,7 +387,7 @@ export function NotesView({
                         </>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="no-print flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         aria-label="Pin note"
@@ -356,7 +437,7 @@ export function NotesView({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex justify-end">
+          <div className="no-print flex justify-end">
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
@@ -369,13 +450,30 @@ export function NotesView({
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
             {mistakeQuestions.map((q) => (
               <div key={q.id} className="p-5 space-y-2">
-                <div className="text-xs text-slate-500">
-                  <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
-                  <span className="mx-2" aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">
-                    {questionProgress[q.id]?.correctCount ?? 0}/
-                    {questionProgress[q.id]?.attempts ?? 0} attempts right
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs text-slate-500">
+                    <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                    {q.bcsBatch && (
+                      <>
+                        <span className="mx-2" aria-hidden="true">·</span>
+                        <span>{q.bcsBatch}</span>
+                      </>
+                    )}
+                    <span className="mx-2" aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">
+                      {questionProgress[q.id]?.correctCount ?? 0}/
+                      {questionProgress[q.id]?.attempts ?? 0} attempts right
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSaveMistakeAsNote(q)}
+                    className="no-print inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md cursor-pointer"
+                  >
+                    <FilePlus2 className="w-3 h-3" />
+                    <span>{savedFromMistake[q.id] ? 'Saved to Notes' : 'Save as Note'}</span>
+                  </button>
                 </div>
                 <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
                 <p className="text-xs text-emerald-900">
@@ -383,6 +481,11 @@ export function NotesView({
                   {q.options[q.correctIndex]}
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed">{q.explanation}</p>
+                {q.updatedNote && (
+                  <p className="text-xs text-emerald-900 leading-relaxed">
+                    <span className="font-semibold">Updated Answer Note:</span> {q.updatedNote}
+                  </p>
+                )}
               </div>
             ))}
           </div>

@@ -47,6 +47,8 @@ export const FIELD_LIMITS = {
   optionMaxBytes: 800,
   explanationMaxBytes: 3000,
   sourceMaxBytes: 300,
+  bcsBatchMaxBytes: 80,
+  updatedNoteMaxBytes: 1500,
   testTitleMinBytes: 2,
   testTitleMaxBytes: 300,
   noteTitleMinBytes: 1,

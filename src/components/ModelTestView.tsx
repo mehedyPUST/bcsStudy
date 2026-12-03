@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
+  FilePlus2,
+  Flag,
   Play,
   RotateCcw,
   Trash2,
@@ -14,6 +16,7 @@ import {
   deleteModelTestResult,
   recordQuestionAttempt,
   saveModelTestResult,
+  saveStudyNote,
 } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type {
@@ -29,9 +32,13 @@ interface ModelTestViewProps {
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   modelTests: ModelTestResultRecord[];
+  launchQuestions?: McqQuestion[] | null;
+  launchLabel?: string | null;
+  onClearLaunch?: () => void;
 }
 
 type ExamPhase = 'setup' | 'running' | 'summary';
+type ReviewFilter = 'all' | 'wrong' | 'skipped' | 'flagged';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -55,6 +62,9 @@ export function ModelTestView({
   allQuestions,
   questionProgress,
   modelTests,
+  launchQuestions = null,
+  launchLabel = null,
+  onClearLaunch,
 }: ModelTestViewProps) {
   const { user } = useAuth();
   const [phase, setPhase] = useState<ExamPhase>('setup');
@@ -66,6 +76,9 @@ export function ModelTestView({
 
   const [examQuestions, setExamQuestions] = useState<McqQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [activeIdx, setActiveIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -73,7 +86,12 @@ export function ModelTestView({
 
   const submitRef = useRef<() => Promise<void>>(async () => {});
 
+  const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
+
   const availablePool = useMemo(() => {
+    if (usingCustomLaunch && launchQuestions) {
+      return launchQuestions;
+    }
     const base =
       batchFilter === 'all'
         ? allQuestions
@@ -89,7 +107,20 @@ export function ModelTestView({
       return base.filter((q) => q.subjectId === subjectFilter);
     }
     return base;
-  }, [allQuestions, batchFilter, mode, subjectFilter, questionProgress]);
+  }, [usingCustomLaunch, launchQuestions, allQuestions, batchFilter, mode, subjectFilter, questionProgress]);
+
+  useEffect(() => {
+    if (usingCustomLaunch && launchQuestions) {
+      setQuestionCount(launchQuestions.length);
+      setDurationMinutes(Math.max(5, Math.ceil(launchQuestions.length * 0.75)));
+      setPhase('setup');
+    }
+  }, [usingCustomLaunch, launchQuestions]);
+
+  const applyPreset = (qCount: number, mins: number) => {
+    setQuestionCount(Math.min(qCount, Math.max(1, availablePool.length)));
+    setDurationMinutes(mins);
+  };
 
   const handleStartTest = () => {
     if (availablePool.length === 0) return;
@@ -97,6 +128,9 @@ export function ModelTestView({
     const picked = shuffleArray(availablePool).slice(0, count);
     setExamQuestions(picked);
     setAnswers({});
+    setFlaggedIds({});
+    setSavedNoteIds({});
+    setReviewFilter('all');
     setActiveIdx(0);
     const totalSecs = Math.max(60, durationMinutes * 60);
     setSecondsLeft(totalSecs);
@@ -119,8 +153,9 @@ export function ModelTestView({
         }
       }
     });
-    const score = Number((correctCount - wrongCount * 0.5).toFixed(2));
-    return { answeredCount, correctCount, wrongCount, score };
+    const penalty = Number((wrongCount * 0.5).toFixed(2));
+    const score = Number((correctCount - penalty).toFixed(2));
+    return { answeredCount, correctCount, wrongCount, penalty, score };
   };
 
   const handleSubmitExam = async () => {
@@ -128,12 +163,13 @@ export function ModelTestView({
     setSubmitting(true);
     try {
       const { answeredCount, correctCount, wrongCount, score } = computeScore();
-      const title =
-        mode === 'full_mock'
-          ? `Mixed BCS Mock (${examQuestions.length} Qs)`
-          : mode === 'mistake_drill'
-          ? `Mistake & Saved Drill (${examQuestions.length} Qs)`
-          : `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`;
+      const title = usingCustomLaunch
+        ? `${launchLabel ?? 'Filtered Bank'} Test (${examQuestions.length} Qs)`
+        : mode === 'full_mock'
+        ? `Mixed BCS Mock (${examQuestions.length} Qs)`
+        : mode === 'mistake_drill'
+        ? `Mistake & Saved Drill (${examQuestions.length} Qs)`
+        : `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`;
 
       await saveModelTestResult(user.uid, {
         title,
@@ -147,7 +183,6 @@ export function ModelTestView({
         durationSeconds: elapsedSeconds,
       });
 
-      // Update per-question progress for answered questions
       await Promise.all(
         examQuestions.map((q) => {
           const chosen = answers[q.id];
@@ -186,9 +221,32 @@ export function ModelTestView({
     return () => window.clearInterval(interval);
   }, [phase]);
 
+  const handleSaveQuestionNote = async (q: McqQuestion) => {
+    if (!user || savedNoteIds[q.id]) return;
+    const label = OPTION_LABELS[q.correctIndex] ?? 'A';
+    const content = [
+      `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
+      `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
+      q.explanation ? `Explanation: ${q.explanation}` : '',
+      q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    await saveStudyNote(user.uid, {
+      subjectId: q.subjectId,
+      title: q.question.slice(0, 90),
+      content,
+      pinned: false,
+    });
+    setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+  };
+
   if (phase === 'running' && examQuestions.length > 0) {
     const activeQ = examQuestions[activeIdx];
     const answeredTotal = Object.keys(answers).length;
+    const flaggedTotal = Object.values(flaggedIds).filter(Boolean).length;
+    const isFlagged = Boolean(flaggedIds[activeQ.id]);
 
     return (
       <div className="space-y-6">
@@ -203,7 +261,7 @@ export function ModelTestView({
             </h2>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <div
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm font-semibold ${
                 secondsLeft < 60
@@ -229,10 +287,33 @@ export function ModelTestView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Question Stage */}
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
-            <div className="text-xs text-slate-500">
-              <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
-              <span className="mx-2" aria-hidden="true">·</span>
-              <span>{activeQ.source}</span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs text-slate-500">
+                <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
+                {activeQ.bcsBatch && (
+                  <>
+                    <span className="mx-2" aria-hidden="true">·</span>
+                    <span>{activeQ.bcsBatch}</span>
+                  </>
+                )}
+                <span className="mx-2" aria-hidden="true">·</span>
+                <span>{activeQ.source}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setFlaggedIds((prev) => ({ ...prev, [activeQ.id]: !prev[activeQ.id] }))
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                  isFlagged
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>{isFlagged ? 'Flagged' : 'Flag for Review'}</span>
+              </button>
             </div>
 
             <h3 className="text-lg font-semibold text-slate-900 leading-relaxed">
@@ -315,6 +396,7 @@ export function ModelTestView({
             <div className="grid grid-cols-5 gap-2">
               {examQuestions.map((q, idx) => {
                 const isAnswered = answers[q.id] !== undefined;
+                const isQFlagged = Boolean(flaggedIds[q.id]);
                 const isCurrent = idx === activeIdx;
                 return (
                   <button
@@ -324,6 +406,8 @@ export function ModelTestView({
                     className={`h-9 text-xs font-mono-tabular font-medium rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
                         ? 'border-slate-900 bg-slate-900 text-white'
+                        : isQFlagged
+                        ? 'border-amber-300 bg-amber-50 text-amber-900'
                         : isAnswered
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -336,6 +420,7 @@ export function ModelTestView({
             </div>
             <div className="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-mono-tabular">
               <span>Answered: {answeredTotal}</span>
+              <span>Flagged: {flaggedTotal}</span>
               <span>Skipped: {examQuestions.length - answeredTotal}</span>
             </div>
           </div>
@@ -345,19 +430,48 @@ export function ModelTestView({
   }
 
   if (phase === 'summary') {
-    const { answeredCount, correctCount, wrongCount, score } = computeScore();
+    const { answeredCount, correctCount, wrongCount, penalty, score } = computeScore();
     const skippedCount = examQuestions.length - answeredCount;
     const accuracy =
       answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+    // Compute per-subject performance breakdown
+    const subjectStats = BCS_SUBJECTS.map((sub) => {
+      const qs = examQuestions.filter((q) => q.subjectId === sub.id);
+      if (qs.length === 0) return null;
+      let right = 0;
+      let wrong = 0;
+      let skipped = 0;
+      qs.forEach((q) => {
+        const chosen = answers[q.id];
+        if (chosen === undefined) skipped += 1;
+        else if (chosen === q.correctIndex) right += 1;
+        else wrong += 1;
+      });
+      const net = Number((right - wrong * 0.5).toFixed(2));
+      return { sub, total: qs.length, right, wrong, skipped, net };
+    }).filter((row): row is NonNullable<typeof row> => row !== null);
+
+    const reviewedItems = examQuestions
+      .map((q, idx) => ({ q, idx }))
+      .filter(({ q }) => {
+        const chosen = answers[q.id];
+        if (reviewFilter === 'wrong') return chosen !== undefined && chosen !== q.correctIndex;
+        if (reviewFilter === 'skipped') return chosen === undefined;
+        if (reviewFilter === 'flagged') return Boolean(flaggedIds[q.id]);
+        return true;
+      });
 
     return (
       <div className="space-y-6">
         <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
             <div>
-              <p className="text-xs text-emerald-800 font-medium">Model Test Submitted</p>
+              <p className="text-xs text-emerald-800 font-medium">
+                Model Test Submitted · Time {formatTimer(elapsedSeconds)}
+              </p>
               <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-                Exam Scorecard & Solution Review
+                Exam Scorecard &amp; Subject Breakdown
               </h2>
             </div>
             <button
@@ -384,9 +498,9 @@ export function ModelTestView({
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Wrong (-0.50)</div>
+              <div className="text-xs text-slate-500">Penalty Lost (-0.50)</div>
               <div className="font-mono-tabular text-2xl font-semibold text-rose-700 mt-1">
-                {wrongCount}
+                -{penalty} ({wrongCount})
               </div>
             </div>
             <div>
@@ -404,58 +518,158 @@ export function ModelTestView({
           </div>
         </div>
 
-        {/* Full Answer Review */}
-        <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-          {examQuestions.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isCorrect = chosen === q.correctIndex;
-            const isSkipped = chosen === undefined;
-            return (
-              <div key={q.id} className="p-6 space-y-3">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="text-xs text-slate-500">
-                    <span className="font-mono-tabular">Q{idx + 1}</span>
-                    <span className="mx-2" aria-hidden="true">·</span>
-                    <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+        {/* Subject-Wise Breakdown Table */}
+        {subjectStats.length > 1 && (
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Subject-Wise Score Breakdown
+              </h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
+                    <th className="py-2.5 px-6 font-medium">Subject</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Right</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Wrong</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Skipped</th>
+                    <th className="py-2.5 px-6 font-medium text-right">Net Score</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-sm">
+                  {subjectStats.map((row) => (
+                    <tr key={row.sub.id}>
+                      <td className="py-3 px-6 font-medium text-slate-900">{row.sub.nameBn}</td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-emerald-800">
+                        {row.right}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700">
+                        {row.wrong}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500">
+                        {row.skipped}
+                      </td>
+                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900">
+                        {row.net} / {row.total}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Answer Review Filters & List */}
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-slate-900">Solution Review</h3>
+            <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
+              {(
+                [
+                  { id: 'all', label: `All (${examQuestions.length})` },
+                  { id: 'wrong', label: `Wrong (${wrongCount})` },
+                  { id: 'skipped', label: `Skipped (${skippedCount})` },
+                  {
+                    id: 'flagged',
+                    label: `Flagged (${Object.values(flaggedIds).filter(Boolean).length})`,
+                  },
+                ] as { id: ReviewFilter; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setReviewFilter(tab.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    reviewFilter === tab.id
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {reviewedItems.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500">
+              No questions in this review category.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-200">
+              {reviewedItems.map(({ q, idx }) => {
+                const chosen = answers[q.id];
+                const isCorrect = chosen === q.correctIndex;
+                const isSkipped = chosen === undefined;
+                return (
+                  <div key={q.id} className="p-6 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="text-xs text-slate-500">
+                        <span className="font-mono-tabular">Q{idx + 1}</span>
+                        <span className="mx-2" aria-hidden="true">·</span>
+                        <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                        {flaggedIds[q.id] && (
+                          <>
+                            <span className="mx-2" aria-hidden="true">·</span>
+                            <span className="text-amber-800 font-medium">Flagged</span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveQuestionNote(q)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md cursor-pointer"
+                        >
+                          <FilePlus2 className="w-3 h-3" />
+                          <span>{savedNoteIds[q.id] ? 'Saved to Notes' : 'Save to Notes'}</span>
+                        </button>
+
+                        {isSkipped ? (
+                          <span className="text-xs font-medium text-slate-500">Skipped (0.00)</span>
+                        ) : isCorrect ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Correct (+1.00)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700">
+                            <XCircle className="w-3.5 h-3.5" />
+                            Wrong (-0.50)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
+
+                    <div className="text-xs space-y-1">
+                      <p className="text-emerald-900">
+                        <span className="font-semibold">Correct Answer:</span> (
+                        {OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
+                      </p>
+                      {!isSkipped && !isCorrect && (
+                        <p className="text-rose-800">
+                          <span className="font-semibold">Your Answer:</span> (
+                          {OPTION_LABELS[chosen]}) {q.options[chosen]}
+                        </p>
+                      )}
+                      <p className="text-slate-600 pt-1 leading-relaxed">{q.explanation}</p>
+                      {q.updatedNote && (
+                        <p className="text-emerald-900 pt-1 leading-relaxed">
+                          <span className="font-semibold">Updated Answer Note:</span>{' '}
+                          {q.updatedNote}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  {isSkipped ? (
-                    <span className="text-xs font-medium text-slate-500">Skipped (0.00)</span>
-                  ) : isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Correct (+1.00)
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700">
-                      <XCircle className="w-3.5 h-3.5" />
-                      Wrong (-0.50)
-                    </span>
-                  )}
-                </div>
-
-                <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
-
-                <div className="text-xs space-y-1">
-                  <p className="text-emerald-900">
-                    <span className="font-semibold">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
-                    {q.options[q.correctIndex]}
-                  </p>
-                  {!isSkipped && !isCorrect && (
-                    <p className="text-rose-800">
-                      <span className="font-semibold">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
-                      {q.options[chosen]}
-                    </p>
-                  )}
-                  <p className="text-slate-600 pt-1 leading-relaxed">{q.explanation}</p>
-                  {q.updatedNote && (
-                    <p className="text-emerald-900 pt-1 leading-relaxed">
-                      <span className="font-semibold">Updated Answer Note:</span> {q.updatedNote}
-                    </p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -468,64 +682,110 @@ export function ModelTestView({
           Timed BCS Model Test Simulator
         </h2>
         <p className="text-sm text-slate-600 mt-1">
-          Configure a timed exam with authentic PSC negative marking (+1.00 / -0.50).
+          Configure a timed exam with authentic PSC negative marking (+1.00 / -0.50), OMR flagging,
+          and subject-wise scoring.
         </p>
       </div>
 
+      {/* Custom Filtered Pool Banner */}
+      {usingCustomLaunch && launchQuestions && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-emerald-950">
+            <span className="font-semibold">Question Bank Test Pool Ready:</span>{' '}
+            <span>{launchLabel ?? 'Filtered Question Set'}</span>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <span className="font-mono-tabular">{launchQuestions.length} questions</span>
+          </div>
+          {onClearLaunch && (
+            <button
+              type="button"
+              onClick={onClearLaunch}
+              className="text-xs font-medium text-emerald-900 hover:underline whitespace-nowrap cursor-pointer"
+            >
+              Switch to Standard Configurator
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Test Configurator */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {(
-            [
-              {
-                id: 'full_mock',
-                title: 'Mixed BCS Mock',
-                desc: 'Randomized across all 10 BCS subjects',
-              },
-              {
-                id: 'subject_test',
-                title: 'Subject-Wise Test',
-                desc: 'Focused assessment on a single subject',
-              },
-              {
-                id: 'mistake_drill',
-                title: 'Mistake & Saved Drill',
-                desc: 'Re-test your previously wrong & bookmarked Qs',
-              },
-            ] as const
-          ).map((item) => (
+        {!usingCustomLaunch && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {(
+              [
+                {
+                  id: 'full_mock',
+                  title: 'Mixed BCS Mock',
+                  desc: 'Randomized across all 10 BCS subjects',
+                },
+                {
+                  id: 'subject_test',
+                  title: 'Subject-Wise Test',
+                  desc: 'Focused assessment on a single subject',
+                },
+                {
+                  id: 'mistake_drill',
+                  title: 'Mistake & Saved Drill',
+                  desc: 'Re-test your previously wrong & bookmarked Qs',
+                },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMode(item.id)}
+                className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
+                  mode === item.id
+                    ? 'border-emerald-700 bg-emerald-50/50'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="text-sm font-semibold text-slate-900">{item.title}</div>
+                <div className="text-xs text-slate-500 mt-1">{item.desc}</div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Quick Duration & Size Presets */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-slate-500 mr-1">Quick Presets:</span>
+          {[
+            { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
+            { label: 'Standard 30 Qs · 22m', q: 30, m: 22 },
+            { label: 'Half Mock 60 Qs · 45m', q: 60, m: 45 },
+            { label: 'Full Bank 100 Qs · 70m', q: 100, m: 70 },
+          ].map((preset) => (
             <button
-              key={item.id}
+              key={preset.label}
               type="button"
-              onClick={() => setMode(item.id)}
-              className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
-                mode === item.id
-                  ? 'border-emerald-700 bg-emerald-50/50'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
-              }`}
+              onClick={() => applyPreset(preset.q, preset.m)}
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
-              <div className="text-sm font-semibold text-slate-900">{item.title}</div>
-              <div className="text-xs text-slate-500 mt-1">{item.desc}</div>
+              {preset.label}
             </button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <label className="block">
-            <span className="text-xs font-medium text-slate-600">BCS Archive Cycle</span>
-            <select
-              value={batchFilter}
-              onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
-            >
-              <option value="all">All Cycles (10th–50th BCS)</option>
-              <option value="45th-50th">45th–50th BCS (Updated)</option>
-              <option value="35th-44th">35th–44th BCS</option>
-              <option value="10th-34th">10th–34th BCS</option>
-            </select>
-          </label>
+          {!usingCustomLaunch && (
+            <label className="block">
+              <span className="text-xs font-medium text-slate-600">BCS Archive Cycle</span>
+              <select
+                value={batchFilter}
+                onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                <option value="all">All Cycles (10th–50th BCS)</option>
+                <option value="45th-50th">45th–50th BCS (Updated)</option>
+                <option value="35th-44th">35th–44th BCS</option>
+                <option value="10th-34th">10th–34th BCS</option>
+              </select>
+            </label>
+          )}
 
-          {mode === 'subject_test' && (
+          {!usingCustomLaunch && mode === 'subject_test' && (
             <label className="block">
               <span className="text-xs font-medium text-slate-600">Select Subject</span>
               <select

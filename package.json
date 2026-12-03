@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000 -H 0.0.0.0",
+    "dev": "sh -c 'P=3000; H=0.0.0.0; while [ $# -gt 0 ]; do case \"$1\" in --port|-p) P=\"$2\"; shift 2;; --host|-H) H=\"$2\"; shift 2;; *) shift;; esac; done; unset PORT; exec next dev -p \"$P\" -H \"$H\"' --",
     "build": "next build",
     "start": "next start -p 3000 -H 0.0.0.0",
     "clean": "rm -rf .next dist server.js",

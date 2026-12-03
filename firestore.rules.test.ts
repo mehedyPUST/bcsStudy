@@ -109,4 +109,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'allow list enforces isOwner(userId) && resource.data.userId == request.auth.uid',
   },
+  {
+    id: 13,
+    name: 'Invalid batchGroup enum or immutable questionId tamper on questionBank',
+    targetPath: '/users/my_uid/questionBank/q_bn_10_01',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidBankQuestion enforces batchGroup enum and immutable questionId/createdAt',
+  },
 ];
