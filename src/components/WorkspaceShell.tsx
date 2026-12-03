@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   BookOpen,
   CheckSquare,
   Clock,
@@ -411,6 +412,16 @@ function WorkspaceContent() {
     [signupRequests]
   );
 
+  const todayFocusMinutes = useMemo(() => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return sessions.reduce((total, ses) => {
+      if (!ses.createdAt) return total;
+      return ses.createdAt.toDate().toISOString().slice(0, 10) === todayStr
+        ? total + ses.minutes
+        : total;
+    }, 0);
+  }, [sessions]);
+
   const allQuestions: McqQuestion[] = useMemo(() => {
     const dbById = new Map<string, McqQuestion>();
     const customFromDb: McqQuestion[] = [];
@@ -704,9 +715,21 @@ function WorkspaceContent() {
       {/* GRID 2: Top-Right Workspace Header */}
       <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[56px] lg:h-[60px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white/95 dark:bg-black backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 dark:border-white/20 ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-3 sm:px-5 flex items-center justify-between gap-2.5 z-30">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <span className="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
-            <GraduationCap className="w-4 h-4" aria-hidden="true" />
-          </span>
+          {activeView !== 'overview' ? (
+            <button
+              type="button"
+              onClick={() => handleNavigate('overview')}
+              aria-label="Back to Overview"
+              title="Back to Overview"
+              className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 dark:border-white/25 bg-slate-50/90 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-white flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            </span>
+          )}
 
           <button
             type="button"
@@ -937,6 +960,27 @@ function WorkspaceContent() {
                 </button>
               </div>
 
+              {(() => {
+                const goal = profile?.dailyGoalMinutes ?? 240;
+                const pct = Math.min(100, Math.round((todayFocusMinutes / goal) * 100));
+                return (
+                  <div className="px-4 py-2.5 bg-slate-50/80 dark:bg-white/[0.04] border-b border-slate-200/75 dark:border-white/10 flex items-center gap-3 shrink-0">
+                    <span className="text-[11px] font-medium text-slate-600 dark:text-white/75 whitespace-nowrap">
+                      Today&apos;s Focus
+                    </span>
+                    <div className="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-white/15 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 dark:bg-none dark:bg-white transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="font-mono-tabular text-[11px] font-semibold text-emerald-700 dark:text-white whitespace-nowrap">
+                      {todayFocusMinutes}m / {goal}m
+                    </span>
+                  </div>
+                );
+              })()}
+
               <nav className="p-4 overflow-y-auto space-y-5" aria-label="Workspace Apps">
                 <div className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-3">
                   {NAV_ITEMS.filter((item) => item.group !== 'admin' || isAdmin).map((item) => {
@@ -1082,8 +1126,8 @@ function WorkspaceContent() {
               />
             )}
             {activeView === 'question-bank' && (
-              <div className="space-y-5">
-                <div className="no-print">
+              <div className="space-y-4 sm:space-y-5">
+                <div className="no-print hidden lg:block">
                   <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
                     BCS &amp; PSC Non-BCS Question Bank
                   </h2>

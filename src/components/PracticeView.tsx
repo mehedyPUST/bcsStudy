@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Search,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   XCircle,
@@ -85,6 +86,8 @@ export function PracticeView({
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
   const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
   const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Add Custom Question Modal state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -410,10 +413,16 @@ export function PracticeView({
     }
   };
 
+  const activeFilterCount =
+    (subjectFilter !== 'all' ? 1 : 0) +
+    (batchFilter !== 'all' ? 1 : 0) +
+    (bankFilter !== 'all' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
+        <div className="hidden lg:block">
           <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             BCS MCQ Practice &amp; Rapid Flashcards
           </h2>
@@ -423,41 +432,80 @@ export function PracticeView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-xl sm:rounded-lg">
             <button
               type="button"
               onClick={() => setStudyStyle('mcq')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
                   ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
                   : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              MCQ Mode
+              MCQ
             </button>
             <button
               type="button"
               onClick={() => setStudyStyle('flashcard')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
                   ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
                   : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Flashcards</span>
+              <span>Cards</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            {showAddForm ? 'Close Form' : 'Add Custom MCQ'}
-          </button>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {!(launchQuestions && launchQuestions.length > 0) && (
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                aria-expanded={mobileFiltersOpen}
+                className={`lg:hidden relative inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  mobileFiltersOpen || activeFilterCount > 0
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filter</span>
+                {activeFilterCount > 0 && (
+                  <span className="font-mono-tabular text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-700 text-white dark:bg-black dark:text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setShuffledSeed((s) => s + 1);
+                setCurrentIndex(0);
+                setSelectedOption(null);
+                setFlashcardRevealed(false);
+              }}
+              aria-label="Shuffle questions"
+              title="Shuffle questions"
+              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl active:scale-95 transition-transform shrink-0 cursor-pointer"
+            >
+              <Shuffle className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="sm:hidden">{showAddForm ? 'Close' : 'Add'}</span>
+              <span className="hidden sm:inline">{showAddForm ? 'Close Form' : 'Add Custom MCQ'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -602,9 +650,13 @@ export function PracticeView({
         </form>
       )}
 
-      {/* Filter Bar */}
+      {/* Filter Bar (Collapsible on Mobile) */}
       {!(launchQuestions && launchQuestions.length > 0) && (
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-4 space-y-3">
+        <div
+          className={`${
+            mobileFiltersOpen ? 'block' : 'hidden lg:block'
+          } bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-3.5 sm:p-4 space-y-3`}
+        >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <select
@@ -743,7 +795,30 @@ export function PracticeView({
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
+        <div
+          onTouchStart={(e) => {
+            const touch = e.changedTouches[0];
+            if (touch) {
+              touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+            }
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStartRef.current;
+            touchStartRef.current = null;
+            const touch = e.changedTouches[0];
+            if (!start || !touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx < 0) {
+                handleNext();
+              } else {
+                handlePrev();
+              }
+            }
+          }}
+          className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
+        >
           {/* Unboxed Metadata Line */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="text-xs text-slate-500 dark:text-white/60">
@@ -981,13 +1056,13 @@ export function PracticeView({
             onApplyUpdate={() => void handleApplyVerification(activeQuestion)}
           />
 
-          {/* Navigation Controls & Keyboard Hints */}
-          <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-3">
+          {/* Navigation Controls & Keyboard/Swipe Hints */}
+          <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handlePrev}
               disabled={safeIndex === 0}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -1003,12 +1078,15 @@ export function PracticeView({
               type="button"
               onClick={handleNext}
               disabled={safeIndex >= filteredQuestions.length - 1}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               Next Question
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
+          <p className="sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45">
+            Tip: Swipe left or right to switch questions
+          </p>
         </div>
       )}
     </div>

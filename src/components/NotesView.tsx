@@ -177,9 +177,9 @@ export function NotesView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+        <div className="hidden lg:block">
           <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Revision Notes &amp; Mistake Vault
           </h2>
@@ -189,13 +189,13 @@ export function NotesView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-auto">
           {filteredNotes.length > 0 && activeTab === 'notes' && (
             <>
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export .md</span>
@@ -203,7 +203,7 @@ export function NotesView({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>
@@ -213,7 +213,7 @@ export function NotesView({
           <button
             type="button"
             onClick={openNewNote}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New Study Note
@@ -306,13 +306,13 @@ export function NotesView({
       )}
 
       {/* Tabs & Filters */}
-      <div className="no-print bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg">
+      <div className="no-print bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg">
             <button
               type="button"
               onClick={() => setActiveTab('notes')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
                   ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
                   : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
@@ -323,7 +323,7 @@ export function NotesView({
             <button
               type="button"
               onClick={() => setActiveTab('mistakes')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
                   ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
                   : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
@@ -336,7 +336,7 @@ export function NotesView({
           <select
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
-            className="px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           >
             <option value="all">All Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -347,14 +347,14 @@ export function NotesView({
           </select>
         </div>
 
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full lg:w-64 min-w-0">
           <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={activeTab === 'notes' ? 'Search notes...' : 'Search mistakes...'}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           />
         </div>
       </div>
@@ -370,11 +370,11 @@ export function NotesView({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {filteredNotes.map((note) => (
               <article
                 key={note.id}
-                className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 flex flex-col justify-between gap-4"
+                className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -392,29 +392,29 @@ export function NotesView({
                         type="button"
                         aria-label="Pin note"
                         onClick={() => user && toggleStudyNotePin(user.uid, note.id, !note.pinned)}
-                        className={`p-1.5 rounded-md cursor-pointer ${
+                        className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg sm:rounded-md cursor-pointer ${
                           note.pinned
                             ? 'text-emerald-800 bg-emerald-50 dark:text-black dark:bg-white'
                             : 'text-slate-400 dark:text-white/55 hover:text-slate-700 dark:hover:text-white'
                         }`}
                       >
-                        <Pin className="w-3.5 h-3.5" />
+                        <Pin className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       </button>
                       <button
                         type="button"
                         aria-label="Edit note"
                         onClick={() => openEditNote(note)}
-                        className="p-1.5 text-slate-400 dark:text-white/55 hover:text-slate-700 dark:hover:text-white rounded-md cursor-pointer"
+                        className="w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center text-slate-400 dark:text-white/55 hover:text-slate-700 dark:hover:text-white rounded-lg sm:rounded-md cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       </button>
                       <button
                         type="button"
                         aria-label="Delete note"
                         onClick={() => user && deleteStudyNote(user.uid, note.id)}
-                        className="p-1.5 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white rounded-md cursor-pointer"
+                        className="w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white rounded-lg sm:rounded-md cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -441,7 +441,7 @@ export function NotesView({
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-xl sm:rounded-lg cursor-pointer"
             >
               <span>Practice Mistake Queue</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -449,7 +449,7 @@ export function NotesView({
           </div>
           <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl divide-y divide-slate-200 dark:divide-white/15">
             {mistakeQuestions.map((q) => (
-              <div key={q.id} className="p-5 space-y-2">
+              <div key={q.id} className="p-4 sm:p-5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs text-slate-500 dark:text-white/60">
                     <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
@@ -469,7 +469,7 @@ export function NotesView({
                   <button
                     type="button"
                     onClick={() => handleSaveMistakeAsNote(q)}
-                    className="no-print inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer"
+                    className="no-print min-h-[36px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md cursor-pointer"
                   >
                     <FilePlus2 className="w-3 h-3" />
                     <span>{savedFromMistake[q.id] ? 'Saved to Notes' : 'Save as Note'}</span>

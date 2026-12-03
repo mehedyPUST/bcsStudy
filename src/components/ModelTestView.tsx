@@ -6,9 +6,11 @@ import {
   Clock,
   FilePlus2,
   Flag,
+  LayoutGrid,
   Play,
   RotateCcw,
   Trash2,
+  X,
   XCircle,
 } from 'lucide-react';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
@@ -84,8 +86,10 @@ export function ModelTestView({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [mobileOmrOpen, setMobileOmrOpen] = useState(false);
 
   const submitRef = useRef<() => Promise<void>>(async () => {});
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
 
@@ -280,25 +284,43 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-6">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-200 dark:border-white/25 rounded-xl px-4 py-3 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <div>
-            <div className="text-xs text-slate-500 dark:text-white/65">
+        <div className="sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+          <div className="min-w-0">
+            <div className="hidden sm:block text-xs text-slate-500 dark:text-white/65">
               BCS Negative Marking: +1.00 right · -0.50 wrong
             </div>
-            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              Question {activeIdx + 1} of {examQuestions.length}
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              Q{activeIdx + 1} <span className="text-slate-400 dark:text-white/50 font-normal">/ {examQuestions.length}</span>
             </h2>
+            <div className="sm:hidden text-[11px] font-mono-tabular text-slate-500 dark:text-white/60">
+              +1 / -0.50 · {answeredTotal} done
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOmrOpen((prev) => !prev)}
+              aria-label="Toggle OMR Question Palette"
+              aria-expanded={mobileOmrOpen}
+              className={`lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
+                mobileOmrOpen
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+              }`}
+            >
+              {mobileOmrOpen ? <X className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
+              <span>OMR</span>
+            </button>
+
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm font-semibold ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
                 secondsLeft < 60
                   ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-white dark:border-white dark:text-black'
                   : 'bg-slate-50 border-slate-200 text-slate-900 dark:bg-black dark:border-white/25 dark:text-white'
               }`}
             >
-              <Clock className="w-4 h-4" />
+              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>{formatTimer(secondsLeft)}</span>
             </div>
 
@@ -306,16 +328,86 @@ export function ModelTestView({
               type="button"
               disabled={submitting}
               onClick={handleSubmitExam}
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="h-9 px-3 sm:px-4 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
-              {submitting ? 'Submitting...' : `Submit Test (${answeredTotal}/${examQuestions.length})`}
+              {submitting ? 'Saving...' : (
+                <>
+                  <span className="sm:hidden">Submit</span>
+                  <span className="hidden sm:inline">{`Submit Test (${answeredTotal}/${examQuestions.length})`}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
 
+        {/* Mobile Quick OMR Drawer */}
+        {mobileOmrOpen && (
+          <div className="lg:hidden bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-4 shadow-lg dark:shadow-none space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-slate-700 dark:text-white/80">
+                Jump to Question (OMR Palette)
+              </h4>
+              <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-white/60">
+                {answeredTotal} answered · {flaggedTotal} flagged
+              </span>
+            </div>
+            <div className="grid grid-cols-6 gap-2 max-h-[240px] overflow-y-auto pr-1">
+              {examQuestions.map((q, idx) => {
+                const isAnswered = answers[q.id] !== undefined;
+                const isQFlagged = Boolean(flaggedIds[q.id]);
+                const isCurrent = idx === activeIdx;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveIdx(idx);
+                      setMobileOmrOpen(false);
+                    }}
+                    className={`h-10 text-xs font-mono-tabular font-medium rounded-xl border transition-colors cursor-pointer ${
+                      isCurrent
+                        ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black'
+                        : isQFlagged
+                        ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white'
+                        : isAnswered
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white'
+                        : 'border-slate-200 bg-white text-slate-600 dark:border-white/20 dark:bg-black dark:text-white/70'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* Question Stage */}
-          <div className="lg:col-span-8 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6">
+          <div
+            onTouchStart={(e) => {
+              const touch = e.changedTouches[0];
+              if (touch) {
+                touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+              }
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              const touch = e.changedTouches[0];
+              if (!start || !touch) return;
+              const dx = touch.clientX - start.x;
+              const dy = touch.clientY - start.y;
+              if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx < 0) {
+                  setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+                } else {
+                  setActiveIdx((i) => Math.max(0, i - 1));
+                }
+              }
+            }}
+            className="lg:col-span-8 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
+          >
             <div className="flex items-center justify-between gap-3">
               <div className="text-xs text-slate-500 dark:text-white/60">
                 <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
@@ -385,32 +477,31 @@ export function ModelTestView({
               })}
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                disabled={activeIdx === 0}
+                onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
+                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 dark:text-white border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                Previous
+              </button>
+
+              {answers[activeQ.id] !== undefined && (
                 <button
                   type="button"
-                  disabled={activeIdx === 0}
-                  onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                  className="min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 dark:text-white border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+                  onClick={() =>
+                    setAnswers((prev) => {
+                      const next = { ...prev };
+                      delete next[activeQ.id];
+                      return next;
+                    })
+                  }
+                  className="min-h-[48px] sm:min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer shrink-0"
                 >
-                  Previous
+                  Clear
                 </button>
-                {answers[activeQ.id] !== undefined && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setAnswers((prev) => {
-                        const next = { ...prev };
-                        delete next[activeQ.id];
-                        return next;
-                      })
-                    }
-                    className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-                  >
-                    Clear choice
-                  </button>
-                )}
-              </div>
+              )}
 
               <button
                 type="button"
@@ -418,11 +509,14 @@ export function ModelTestView({
                 onClick={() =>
                   setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1))
                 }
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
               >
                 Next
               </button>
             </div>
+            <p className="sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45">
+              Tip: Swipe left or right to switch questions
+            </p>
           </div>
 
           {/* Question Navigator Grid */}
@@ -522,7 +616,7 @@ export function ModelTestView({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <div className="text-xs text-slate-500 dark:text-white/60">Net BCS Score</div>
               <div className="font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-white mt-1">
                 {score} / {examQuestions.length}
@@ -558,12 +652,29 @@ export function ModelTestView({
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
           <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-white/15">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Subject-Wise Score Breakdown
               </h3>
             </div>
-            <div className="overflow-x-auto">
+            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/15">
+              {subjectStats.map((row) => (
+                <div key={row.sub.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm text-slate-900 dark:text-white truncate">
+                      {row.sub.nameBn}
+                    </div>
+                    <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/65 mt-0.5">
+                      +{row.right} · -{row.wrong} · {row.skipped} skip
+                    </div>
+                  </div>
+                  <div className="font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white shrink-0">
+                    {row.net} / {row.total}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
@@ -719,8 +830,8 @@ export function ModelTestView({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="space-y-4 sm:space-y-8">
+      <div className="hidden lg:block">
         <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
           Timed BCS &amp; PSC Model Test Simulator
         </h2>
@@ -800,23 +911,25 @@ export function ModelTestView({
         )}
 
         {/* Quick Duration & Size Presets */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 dark:text-white/65 mr-1">Quick Presets:</span>
-          {[
-            { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
-            { label: 'Standard 30 Qs · 22m', q: 30, m: 22 },
-            { label: 'Half Mock 100 Qs · 60m', q: 100, m: 60 },
-            { label: 'Full BCS 200 Qs · 120m', q: 200, m: 120 },
-          ].map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => applyPreset(preset.q, preset.m)}
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {preset.label}
-            </button>
-          ))}
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-slate-500 dark:text-white/65">Quick Presets</div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            {[
+              { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
+              { label: 'Standard 30 Qs · 22m', q: 30, m: 22 },
+              { label: 'Half 100 Qs · 60m', q: 100, m: 60 },
+              { label: 'Full 200 Qs · 120m', q: 200, m: 120 },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => applyPreset(preset.q, preset.m)}
+                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -917,7 +1030,7 @@ export function ModelTestView({
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200 dark:border-white/15">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-200 dark:border-white/15">
           <div className="text-xs text-slate-500 dark:text-white/65">
             {availablePool.length === 0
               ? 'No questions in this selection yet. Practice questions or switch mode.'
@@ -927,7 +1040,7 @@ export function ModelTestView({
             type="button"
             disabled={availablePool.length === 0}
             onClick={handleStartTest}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
           >
             <Play className="w-4 h-4" />
             Start Model Test
@@ -936,8 +1049,8 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History Table */}
-      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-white/15 flex items-center justify-between">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Past Model Test History</h3>
           <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
             {modelTests.length} attempts
@@ -949,52 +1062,84 @@ export function ModelTestView({
             Completed model test scores and accuracy logs will appear here.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
-                  <th className="py-2.5 px-6 font-medium">Test Session</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Right / Wrong</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Net Score</th>
-                  <th className="py-2.5 px-4 font-medium text-right">Time</th>
-                  <th className="py-2.5 px-6 font-medium text-right">Remove</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
-                {modelTests.map((mt) => (
-                  <tr key={mt.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.05]">
-                    <td className="py-3 px-6">
-                      <div className="font-medium text-slate-900 dark:text-white">{mt.title}</div>
-                      <div className="text-xs text-slate-500 dark:text-white/60">
-                        {mt.createdAt
-                          ? mt.createdAt.toDate().toLocaleDateString()
-                          : 'Just now'}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 dark:text-white/80">
-                      {mt.correctCount} / {mt.wrongCount}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-white">
-                      {mt.score} / {mt.totalQuestions}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
-                      {formatTimer(mt.durationSeconds)}
-                    </td>
-                    <td className="py-3 px-6 text-right">
-                      <button
-                        type="button"
-                        aria-label="Delete model test record"
-                        onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
-                        className="text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white p-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
+          <>
+            {/* Mobile History Cards */}
+            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/15">
+              {modelTests.map((mt) => (
+                <div key={mt.id} className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="font-medium text-sm text-slate-900 dark:text-white truncate">
+                      {mt.title}
+                    </div>
+                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-white/65 flex flex-wrap items-center gap-x-2">
+                      <span className="font-semibold text-emerald-800 dark:text-white">
+                        {mt.score}/{mt.totalQuestions}
+                      </span>
+                      <span>·</span>
+                      <span>+{mt.correctCount} / -{mt.wrongCount}</span>
+                      <span>·</span>
+                      <span>{formatTimer(mt.durationSeconds)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Delete model test record"
+                    onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
+                    <th className="py-2.5 px-6 font-medium">Test Session</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Right / Wrong</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Net Score</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Time</th>
+                    <th className="py-2.5 px-6 font-medium text-right">Remove</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
+                  {modelTests.map((mt) => (
+                    <tr key={mt.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.05]">
+                      <td className="py-3 px-6">
+                        <div className="font-medium text-slate-900 dark:text-white">{mt.title}</div>
+                        <div className="text-xs text-slate-500 dark:text-white/60">
+                          {mt.createdAt
+                            ? mt.createdAt.toDate().toLocaleDateString()
+                            : 'Just now'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 dark:text-white/80">
+                        {mt.correctCount} / {mt.wrongCount}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-white">
+                        {mt.score} / {mt.totalQuestions}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
+                        {formatTimer(mt.durationSeconds)}
+                      </td>
+                      <td className="py-3 px-6 text-right">
+                        <button
+                          type="button"
+                          aria-label="Delete model test record"
+                          onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
+                          className="text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white p-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -17,6 +17,7 @@ import {
   Printer,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
@@ -98,6 +99,12 @@ export function QuestionBankPanel({
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [page, setPage] = useState(0);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (subjectFilter !== 'all' ? 1 : 0) +
+    (specificBatch !== 'all' ? 1 : 0) +
+    (activeTab !== 'all' ? 1 : 0);
 
   // Sync / Import feedback
   const [syncBusy, setSyncBusy] = useState(false);
@@ -1035,63 +1042,86 @@ export function QuestionBankPanel({
 
       {/* Search & Filter Controls */}
       <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-3">
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setPage(0);
-              }}
-              placeholder="Search BCS & PSC Non-BCS questions in Bangla or English (e.g. চর্যাপদ, সংবিধান, ATEO, Nurse, 45th)..."
-              aria-label="Search question bank"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-            />
+        <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 flex-1">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="Search BCS & PSC MCQs..."
+                aria-label="Search question bank"
+                className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              aria-label="Toggle bank filters"
+              className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
+                mobileFiltersOpen || activeFilterCount > 0
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Filter</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-800 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
           </div>
 
-          <select
-            value={subjectFilter}
-            onChange={(e) => {
-              setSubjectFilter(e.target.value as SubjectId | 'all');
-              setPage(0);
-            }}
-            aria-label="Filter question bank by subject"
-            className="px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-          >
-            <option value="all">All 10 Subjects</option>
-            {BCS_SUBJECTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nameBn} ({s.marks})
-              </option>
-            ))}
-          </select>
+          <div className={`${mobileFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden md:flex'} gap-2.5 sm:gap-3`}>
+            <select
+              value={subjectFilter}
+              onChange={(e) => {
+                setSubjectFilter(e.target.value as SubjectId | 'all');
+                setPage(0);
+              }}
+              aria-label="Filter question bank by subject"
+              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            >
+              <option value="all">All 10 Subjects</option>
+              {BCS_SUBJECTS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nameBn} ({s.marks})
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={specificBatch}
-            onChange={(e) => {
-              setSpecificBatch(e.target.value);
-              setPage(0);
-            }}
-            aria-label="Filter question bank by BCS exam batch"
-            className="px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-          >
-            <option value="all">
-              {activeTab === 'psc-non-cadre'
-                ? `All PSC Non-BCS Papers (${pscNonCadreCount.toLocaleString()})`
-                : `All Exam Papers (${allQuestions.length.toLocaleString()})`}
-            </option>
-            {uniqueBatches.map((batch) => (
-              <option key={batch} value={batch}>
-                {batch} ({batchCounts[batch] ?? 0})
+            <select
+              value={specificBatch}
+              onChange={(e) => {
+                setSpecificBatch(e.target.value);
+                setPage(0);
+              }}
+              aria-label="Filter question bank by BCS exam batch"
+              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            >
+              <option value="all">
+                {activeTab === 'psc-non-cadre'
+                  ? `All PSC Non-BCS Papers (${pscNonCadreCount.toLocaleString()})`
+                  : `All Exam Papers (${allQuestions.length.toLocaleString()})`}
               </option>
-            ))}
-          </select>
+              {uniqueBatches.map((batch) => (
+                <option key={batch} value={batch}>
+                  {batch} ({batchCounts[batch] ?? 0})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar`}>
             {(
               [
                 { id: 'all', label: 'All Bank' },
@@ -1123,8 +1153,22 @@ export function QuestionBankPanel({
             ))}
           </div>
 
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap shrink-0">
-            {filteredQuestions.length} matching questions
+          <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap shrink-0">
+            <span>{filteredQuestions.length} matching questions</span>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSubjectFilter('all');
+                  setSpecificBatch('all');
+                  setActiveTab('all');
+                  setPage(0);
+                }}
+                className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
+              >
+                Clear ({activeFilterCount})
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -1192,7 +1236,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => void handleCheckLatest(q)}
                       disabled={Boolean(verifyLoading[q.id])}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
@@ -1204,7 +1248,7 @@ export function QuestionBankPanel({
                         onClick={() =>
                           setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                         }
-                        className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                       >
                         {isRevealed ? 'Hide' : 'Answer'}
                       </button>
@@ -1214,7 +1258,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => handleSaveToNotes(q)}
                       aria-label="Save question to Revision Notes"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <FilePlus2 className="w-3 h-3" />
                       <span>Note</span>
@@ -1224,7 +1268,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => openEditForm(q)}
                       aria-label="Edit question in database"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Edit</span>
@@ -1234,7 +1278,7 @@ export function QuestionBankPanel({
                       type="button"
                       onClick={() => handleBookmark(q)}
                       aria-label="Bookmark question"
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                         progress?.bookmarked
                           ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
                           : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
@@ -1249,7 +1293,7 @@ export function QuestionBankPanel({
                         type="button"
                         onClick={() => handleDeleteQuestion(q)}
                         aria-label="Delete custom question"
-                        className="p-1 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer"
+                        className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 sm:p-1 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1355,7 +1399,7 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-6 py-4 bg-slate-50 dark:bg-black border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-4">
+        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
@@ -1367,7 +1411,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={safePage === 0}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
@@ -1381,7 +1425,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={safePage >= totalPages - 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
