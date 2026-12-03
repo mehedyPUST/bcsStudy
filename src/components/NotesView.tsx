@@ -1,0 +1,393 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Edit3,
+  Pin,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
+import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
+import {
+  deleteStudyNote,
+  saveStudyNote,
+  toggleStudyNotePin,
+} from '@/src/lib/bcsStore';
+import { useAuth } from '@/src/contexts/AuthContext';
+import type {
+  AppView,
+  McqQuestion,
+  QuestionProgressRecord,
+  StudyNoteRecord,
+  SubjectId,
+} from '@/src/types/bcs';
+
+interface NotesViewProps {
+  notes: StudyNoteRecord[];
+  allQuestions: McqQuestion[];
+  questionProgress: Record<string, QuestionProgressRecord>;
+  onNavigatePractice: (view: AppView, subjectFilter?: SubjectId | 'all', mode?: 'mistakes') => void;
+}
+
+export function NotesView({
+  notes,
+  allQuestions,
+  questionProgress,
+  onNavigatePractice,
+}: NotesViewProps) {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<'notes' | 'mistakes'>('notes');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Note Editor state
+  const [editingNoteId, setEditingNoteId] = useState<string | undefined>(undefined);
+  const [showEditor, setShowEditor] = useState(false);
+  const [noteSubject, setNoteSubject] = useState<SubjectId>('bangla');
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteContent, setNoteContent] = useState('');
+  const [notePinned, setNotePinned] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
+
+  const openNewNote = () => {
+    setEditingNoteId(undefined);
+    setNoteSubject('bangla');
+    setNoteTitle('');
+    setNoteContent('');
+    setNotePinned(false);
+    setNoteError(null);
+    setShowEditor(true);
+  };
+
+  const openEditNote = (note: StudyNoteRecord) => {
+    setEditingNoteId(note.id);
+    setNoteSubject(note.subjectId);
+    setNoteTitle(note.title);
+    setNoteContent(note.content);
+    setNotePinned(note.pinned);
+    setNoteError(null);
+    setShowEditor(true);
+  };
+
+  const handleSaveNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setSaving(true);
+    setNoteError(null);
+    try {
+      await saveStudyNote(user.uid, {
+        id: editingNoteId,
+        subjectId: noteSubject,
+        title: noteTitle,
+        content: noteContent,
+        pinned: notePinned,
+      });
+      setShowEditor(false);
+      setEditingNoteId(undefined);
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not save study note.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const filteredNotes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return [...notes]
+      .filter((n) => {
+        if (subjectFilter !== 'all' && n.subjectId !== subjectFilter) return false;
+        if (q) {
+          const hay = `${n.title} ${n.content}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned));
+  }, [notes, subjectFilter, searchQuery]);
+
+  const mistakeQuestions = useMemo(() => {
+    return allQuestions.filter((q) => {
+      const prog = questionProgress[q.id];
+      if (!prog?.lastWrong) return false;
+      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
+      return true;
+    });
+  }, [allQuestions, questionProgress, subjectFilter]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-slate-900">
+            Revision Notes & Mistake Vault
+          </h2>
+          <p className="text-sm text-slate-600 mt-1">
+            Store concise BCS mnemonics, constitutional notes, and review every missed MCQ.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openNewNote}
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          New Study Note
+        </button>
+      </div>
+
+      {/* Note Editor */}
+      {showEditor && (
+        <form
+          onSubmit={handleSaveNote}
+          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-slate-900">
+              {editingNoteId ? 'Edit Revision Note' : 'Create Revision Note'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowEditor(false)}
+              className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label className="block">
+              <span className="text-xs font-medium text-slate-600">Subject</span>
+              <select
+                value={noteSubject}
+                onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn} ({s.nameEn})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block sm:col-span-2">
+              <span className="text-xs font-medium text-slate-600">Title</span>
+              <input
+                type="text"
+                required
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+                placeholder="e.g. Important Constitutional Amendments (1st to 17th)"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              />
+            </label>
+          </div>
+
+          <label className="block">
+            <span className="text-xs font-medium text-slate-600">Note Content</span>
+            <textarea
+              required
+              rows={6}
+              value={noteContent}
+              onChange={(e) => setNoteContent(e.target.value)}
+              placeholder="Write bullet points, dates, formulas, or Bangla grammar rules..."
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 leading-relaxed"
+            />
+          </label>
+
+          <div className="flex items-center justify-between pt-2">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={notePinned}
+                onChange={(e) => setNotePinned(e.target.checked)}
+                className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-700"
+              />
+              Pin this note to top
+            </label>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer"
+            >
+              {saving ? 'Saving...' : 'Save Note'}
+            </button>
+          </div>
+
+          {noteError && <p className="text-xs text-rose-700">{noteError}</p>}
+        </form>
+      )}
+
+      {/* Tabs & Filters */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setActiveTab('notes')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'notes'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Personal Notes ({notes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('mistakes')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'mistakes'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Mistake Vault ({mistakeQuestions.length})
+            </button>
+          </div>
+
+          <select
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
+            className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+          >
+            <option value="all">All Subjects</option>
+            {BCS_SUBJECTS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nameBn}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {activeTab === 'notes' && (
+          <div className="relative min-w-[240px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search notes..."
+              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Content View */}
+      {activeTab === 'notes' ? (
+        filteredNotes.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
+            <p className="text-sm font-medium text-slate-900">No revision notes yet</p>
+            <p className="text-xs text-slate-500 mt-1">
+              Capture high-yield Bangla literature facts, English idioms, or math shortcuts here.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {filteredNotes.map((note) => (
+              <article
+                key={note.id}
+                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="text-xs text-slate-500">
+                      <span>{SUBJECT_MAP[note.subjectId]?.nameBn}</span>
+                      {note.pinned && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">·</span>
+                          <span className="text-emerald-800 font-medium">Pinned</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        aria-label="Pin note"
+                        onClick={() => user && toggleStudyNotePin(user.uid, note.id, !note.pinned)}
+                        className={`p-1.5 rounded-md cursor-pointer ${
+                          note.pinned
+                            ? 'text-emerald-800 bg-emerald-50'
+                            : 'text-slate-400 hover:text-slate-700'
+                        }`}
+                      >
+                        <Pin className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Edit note"
+                        onClick={() => openEditNote(note)}
+                        className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Delete note"
+                        onClick={() => user && deleteStudyNote(user.uid, note.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-md cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <h3 className="text-base font-semibold text-slate-900 mb-2">{note.title}</h3>
+                  <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">
+                    {note.content}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      ) : mistakeQuestions.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
+          <p className="text-sm font-medium text-slate-900">Your Mistake Vault is clear</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Any MCQ you answer incorrectly during Practice or Model Tests will appear here for
+            focused revision.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg cursor-pointer"
+            >
+              <span>Practice Mistake Queue</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {mistakeQuestions.map((q) => (
+              <div key={q.id} className="p-5 space-y-2">
+                <div className="text-xs text-slate-500">
+                  <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">
+                    {questionProgress[q.id]?.correctCount ?? 0}/
+                    {questionProgress[q.id]?.attempts ?? 0} attempts right
+                  </span>
+                </div>
+                <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
+                <p className="text-xs text-emerald-900">
+                  <span className="font-semibold">Correct Answer:</span>{' '}
+                  {q.options[q.correctIndex]}
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">{q.explanation}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

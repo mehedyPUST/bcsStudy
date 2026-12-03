@@ -1,0 +1,15 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = (phase) => ({
+  distDir: phase === 'phase-development-server' ? '.next-dev' : '.next',
+  allowedDevOrigins: [
+    '*.run.app',
+    '*.asia-east1.run.app',
+    'ais-dev-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',
+    'ais-pre-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',
+  ],
+  images: {
+    unoptimized: true,
+  },
+});
+
+export default nextConfig;

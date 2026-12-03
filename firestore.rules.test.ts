@@ -1,0 +1,112 @@
+/**
+ * Security Rule Verification Matrix for BCS Prep Hub
+ * Documents the 12 adversarial payloads from security_spec.md and expected PERMISSION_DENIED outcomes.
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  targetPath: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  expectedOutcome: 'PERMISSION_DENIED';
+  enforcedBy: string;
+}
+
+export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Cross-user profile read',
+    targetPath: '/users/other_uid',
+    operation: 'get',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isOwner(userId) requires request.auth.uid == userId',
+  },
+  {
+    id: 2,
+    name: 'Identity spoofing on subcollection create',
+    targetPath: '/users/my_uid/studyNotes/note_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidStudyNote enforces data.userId == request.auth.uid',
+  },
+  {
+    id: 3,
+    name: 'Shadow field injection (isAdmin)',
+    targetPath: '/users/my_uid',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidUserProfile enforces keys().hasOnly([...])',
+  },
+  {
+    id: 4,
+    name: 'Unverified email mutation',
+    targetPath: '/users/my_uid/studyTasks/task_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isVerifiedOwner requires request.auth.token.email_verified == true',
+  },
+  {
+    id: 5,
+    name: 'Client timestamp forgery on create',
+    targetPath: '/users/my_uid/studyNotes/note_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'incoming().createdAt == request.time && incoming().updatedAt == request.time',
+  },
+  {
+    id: 6,
+    name: 'Immutable field tampering on update',
+    targetPath: '/users/my_uid/studyNotes/note_1',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'incoming().createdAt == existing().createdAt && affectedKeys().hasOnly([...])',
+  },
+  {
+    id: 7,
+    name: 'Document ID poisoning with invalid characters',
+    targetPath: '/users/my_uid/syllabusProgress/bad$id..',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidId enforces ^[a-zA-Z0-9_\\-]+$ and length <= 128',
+  },
+  {
+    id: 8,
+    name: 'Oversized note content payload',
+    targetPath: '/users/my_uid/studyNotes/note_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidStudyNote enforces data.content.size() <= 12000',
+  },
+  {
+    id: 9,
+    name: 'Array length or element type poisoning on custom question options',
+    targetPath: '/users/my_uid/customQuestions/q_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidCustomQuestion enforces options.size() == 4 and string bounds on [0..3]',
+  },
+  {
+    id: 10,
+    name: 'Invalid status enum on syllabus progress',
+    targetPath: '/users/my_uid/syllabusProgress/bn_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidSyllabusProgress enforces status in [not_started, in_progress, revised, mastered]',
+  },
+  {
+    id: 11,
+    name: 'Out-of-bounds dailyGoalMinutes or correctIndex',
+    targetPath: '/users/my_uid',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidUserProfile enforces 15 <= dailyGoalMinutes <= 960',
+  },
+  {
+    id: 12,
+    name: 'Cross-user subcollection list query',
+    targetPath: '/users/other_uid/studyNotes',
+    operation: 'list',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'allow list enforces isOwner(userId) && resource.data.userId == request.auth.uid',
+  },
+];

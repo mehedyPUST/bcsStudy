@@ -1,0 +1,23 @@
+# Security Specification: BCS Prep Hub
+
+## 1. Data Invariants
+1. **Strict Ownership Isolation**: Every document across `users/{userId}` and all seven subcollections (`syllabusProgress`, `questionProgress`, `customQuestions`, `modelTestResults`, `studyNotes`, `studyTasks`, `studySessions`) belongs strictly to `userId` (`== request.auth.uid`). No cross-user read, list, create, update, or delete is allowed.
+2. **Master Gate Parent Integrity**: Subcollection `create` operations require the parent `/users/{userId}` profile document to exist (`exists(...)`), preventing orphaned subcollection writes.
+3. **Verified Email Requirement**: All mutating operations (`create`, `update`, `delete`) require `request.auth != null && request.auth.token.email_verified == true`.
+4. **Temporal Integrity & Immortality**: `createdAt` and `updatedAt` fields must equal `request.time` on creation; `createdAt`, `uid`/`userId`, and identifier fields remain immutable across updates.
+5. **Strict Key & Size Enforcement**: Every create enforces `keys().hasAll(...) && keys().hasOnly(...)`; every update uses `affectedKeys().hasOnly(...)` combined with `isValid[Entity](incoming())`. Every string and array is bounded by explicit `.size()` checks.
+6. **Secure List Queries**: `allow list` rules explicitly verify `request.auth.uid == userId && resource.data.userId == request.auth.uid` without `get()` or `exists()` calls inside `list`.
+
+## 2. The "Dirty Dozen" Adversarial Payloads
+1. **Cross-User Profile Read (`GET /users/otherUid`)**: Authenticated user attempts to read another user's profile -> `PERMISSION_DENIED`.
+2. **Identity Spoofing on Create (`POST /users/{uid}/studyNotes/note1` with `userId: "otherUid"`)**: Authenticated user sets `userId` to someone else -> `PERMISSION_DENIED`.
+3. **Shadow Field Injection (`POST /users/{uid}` with `isAdmin: true`)**: Attacker injects an undeclared field -> `PERMISSION_DENIED` (`hasOnly` rejection).
+4. **Unverified Email Write**: Authenticated token with `email_verified: false` attempts write -> `PERMISSION_DENIED`.
+5. **Client Timestamp Forgery**: Payload supplies a past/future `createdAt` instead of `request.time` -> `PERMISSION_DENIED`.
+6. **Immutable `createdAt` Tampering on Update**: Update payload modifies `createdAt` or `userId` -> `PERMISSION_DENIED`.
+7. **ID Poisoning (`topicId` > 128 chars or containing `../$`)**: Document ID fails `isValidId()` regex -> `PERMISSION_DENIED`.
+8. **Payload Size Exhaustion**: `studyNotes.content` exceeds 4000 chars or `displayName` exceeds 100 chars -> `PERMISSION_DENIED`.
+9. **Array Poisoning on `customQuestions.options`**: `options` has 3 or 5 items, or an element is a number instead of string -> `PERMISSION_DENIED`.
+10. **Invalid Enum Status on `syllabusProgress`**: `status: "hacked_status"` -> `PERMISSION_DENIED`.
+11. **Out-of-Bounds Numeric Values**: `dailyGoalMinutes: 5000` or `correctIndex: 9` -> `PERMISSION_DENIED`.
+12. **Blanket List Query on Another User's Subcollection**: `LIST /users/otherUid/studyNotes` -> `PERMISSION_DENIED`.

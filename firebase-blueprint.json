@@ -1,0 +1,508 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal BCS preparation profile and daily study goal settings for an authenticated aspirant.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Display name shown in the personal study workspace."
+        },
+        "targetBcs": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Target BCS examination cycle such as 47th BCS or 48th BCS."
+        },
+        "dailyGoalMinutes": {
+          "type": "integer",
+          "description": "Target daily focused study duration in minutes between 15 and 960."
+        },
+        "examDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional target preliminary exam date in YYYY-MM-DD format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "targetBcs",
+        "dailyGoalMinutes",
+        "examDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyllabusProgress": {
+      "title": "SyllabusProgress",
+      "description": "Per-topic mastery status and confidence rating across the 10 BCS Preliminary subjects.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the BCS syllabus topic."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "revised", "mastered"],
+          "description": "Current preparation stage for this syllabus topic."
+        },
+        "confidence": {
+          "type": "integer",
+          "description": "Self-rated confidence level from 1 to 5."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last progress update."
+        }
+      },
+      "required": [
+        "userId",
+        "topicId",
+        "subjectId",
+        "status",
+        "confidence",
+        "updatedAt"
+      ]
+    },
+    "QuestionProgress": {
+      "title": "QuestionProgress",
+      "description": "Tracks user attempts, accuracy, mistake flag, and bookmark state for each MCQ.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the practice question."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "attempts": {
+          "type": "integer",
+          "description": "Total number of times the user answered this question."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Total number of times the user answered correctly."
+        },
+        "lastWrong": {
+          "type": "boolean",
+          "description": "Whether the most recent attempt was incorrect for mistake drill filtering."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the question is saved for revision."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last attempt or bookmark toggle."
+        }
+      },
+      "required": [
+        "userId",
+        "questionId",
+        "subjectId",
+        "attempts",
+        "correctCount",
+        "lastWrong",
+        "bookmarked",
+        "updatedAt"
+      ]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "User-created personal MCQ added to their private BCS practice bank.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000,
+          "description": "MCQ prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "Exactly 4 answer choices for the MCQ."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index (0 to 3) of the correct option."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Short reference explanation or mnemonic."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Source reference such as textbook, past BCS paper, or personal note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "subjectId",
+        "question",
+        "options",
+        "correctIndex",
+        "explanation",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ModelTestResult": {
+      "title": "ModelTestResult",
+      "description": "Completed timed BCS mock test summary including negative marking score.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "Descriptive label of the model test session."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["full_mock", "subject_test", "mistake_drill"],
+          "description": "Type of model test taken."
+        },
+        "subjectFilter": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Subject ID or 'all' if mixed mock test."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the test."
+        },
+        "answeredCount": {
+          "type": "integer",
+          "description": "Number of questions answered."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "wrongCount": {
+          "type": "integer",
+          "description": "Number of incorrect answers."
+        },
+        "score": {
+          "type": "number",
+          "description": "Final BCS score calculated as correctCount - (wrongCount * 0.5)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Total elapsed duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the test was submitted."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "subjectFilter",
+        "totalQuestions",
+        "answeredCount",
+        "correctCount",
+        "wrongCount",
+        "score",
+        "durationSeconds",
+        "createdAt"
+      ]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Personal BCS short note, mnemonic, or revision sheet.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Title of the study note."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Detailed revision note body."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether this note is pinned at the top for quick revision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "subjectId",
+        "title",
+        "content",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Daily BCS preparation checklist item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Actionable study task description."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state of the study task."
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Target completion date in YYYY-MM-DD format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "subjectId",
+        "title",
+        "completed",
+        "dueDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Completed timed focus study session logged by the aspirant.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "BCS subject studied."
+        },
+        "minutes": {
+          "type": "integer",
+          "description": "Minutes studied in this session (1 to 360)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Short summary of what was covered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session was logged."
+        }
+      },
+      "required": [
+        "userId",
+        "subjectId",
+        "minutes",
+        "note",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private profile and BCS goal settings for each authenticated user."
+    },
+    "/users/{userId}/syllabusProgress/{topicId}": {
+      "schema": {
+        "$ref": "#/entities/SyllabusProgress"
+      },
+      "description": "Topic-level BCS syllabus mastery status for a user."
+    },
+    "/users/{userId}/questionProgress/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/QuestionProgress"
+      },
+      "description": "Per-question attempt stats, bookmarks, and mistake tracking for a user."
+    },
+    "/users/{userId}/customQuestions/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/CustomQuestion"
+      },
+      "description": "User-authored custom MCQs stored in their personal bank."
+    },
+    "/users/{userId}/modelTestResults/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/ModelTestResult"
+      },
+      "description": "Immutable history of completed timed BCS mock tests."
+    },
+    "/users/{userId}/studyNotes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/StudyNote"
+      },
+      "description": "Personal BCS revision notes and mnemonics."
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/StudyTask"
+      },
+      "description": "Daily BCS preparation checklist items."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/StudySession"
+      },
+      "description": "Immutable log of completed focus timer study sessions."
+    }
+  }
+}
