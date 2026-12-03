@@ -674,6 +674,147 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "DailyDigest": {
+      "title": "DailyDigest",
+      "description": "Once-a-day AI-collected BCS Current Affairs summary metadata keyed by YYYY-MM-DD in Asia/Dhaka.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Calendar date key in YYYY-MM-DD format."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Headline title for the daily BCS current affairs digest."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Concise synthesis of today's BCS-relevant national and global developments."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Number of generated MCQs included in this daily digest (1 to 20)."
+        },
+        "collectedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID that triggered the daily collection."
+        },
+        "modelUsed": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Groq model identifier used to synthesize the digest."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily digest was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily digest was last updated."
+        }
+      },
+      "required": [
+        "dateKey",
+        "title",
+        "summary",
+        "itemCount",
+        "collectedByUid",
+        "modelUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyDigestItem": {
+      "title": "DailyDigestItem",
+      "description": "Individual BCS-formatted current affairs MCQ collected for a daily digest.",
+      "type": "object",
+      "properties": {
+        "digestDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Parent digest date key in YYYY-MM-DD format."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mapped BCS subject identifier."
+        },
+        "topicTag": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Short topic label such as Bangladesh Economy or Diplomacy."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000,
+          "description": "Current affairs MCQ prompt."
+        },
+        "options": {
+          "type": "array",
+          "description": "Exactly 4 answer choices for the MCQ."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index (0 to 3) of the correct option."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Exam-focused explanation of the current event."
+        },
+        "sourceTitle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Name of the news or reference source."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Reference URL (http/https) or empty string."
+        },
+        "collectedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID that triggered the daily collection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was created."
+        }
+      },
+      "required": [
+        "digestDate",
+        "subjectId",
+        "topicTag",
+        "question",
+        "options",
+        "correctIndex",
+        "explanation",
+        "sourceTitle",
+        "sourceUrl",
+        "collectedByUid",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -742,6 +883,18 @@
         "$ref": "#/entities/ApprovedUser"
       },
       "description": "Whitelist of Gmail addresses approved by admin to sign in with Google and access the workspace."
+    },
+    "/dailyDigests/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyDigest"
+      },
+      "description": "Once-a-day AI-collected BCS current affairs digest metadata indexed by YYYY-MM-DD."
+    },
+    "/dailyDigests/{dateKey}/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/DailyDigestItem"
+      },
+      "description": "Individual BCS current affairs MCQs generated for a given day's digest."
     }
   }
 }

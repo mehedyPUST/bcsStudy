@@ -12,9 +12,11 @@ import {
   RotateCcw,
   Search,
   Shuffle,
+  Sparkles,
   Trash2,
   XCircle,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   deleteBankQuestion,
@@ -24,8 +26,10 @@ import {
   saveStudyNote,
   toggleQuestionBookmark,
 } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type {
+  AnswerVerificationResult,
   BcsBatchGroup,
   McqQuestion,
   QuestionProgressRecord,
@@ -76,6 +80,11 @@ export function PracticeView({
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
 
   // Add Custom Question Modal state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -330,6 +339,75 @@ export function PracticeView({
       await deleteBankQuestion(user.uid, q.id);
     }
     setSelectedOption(null);
+  };
+
+  const handleCheckLatest = async (q: McqQuestion) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Could not verify answer.',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'BCS Archive',
+        batchGroup: q.batchGroup ?? '45th-50th',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source,
+        updatedNote: `[AI Verified ${getDhakaDateKey()}] ${verdict.latestFacts}`,
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setNoteStatus('Updated answer & verification note saved to your Question Bank.');
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Failed to save updated answer.',
+      }));
+    } finally {
+      setApplyingVerifyId(null);
+    }
   };
 
   return (
@@ -687,7 +765,17 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleCheckLatest(activeQuestion)}
+                disabled={Boolean(verifyLoading[activeQuestion.id])}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50/75 border border-emerald-200 hover:bg-emerald-100/80 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{verifyLoading[activeQuestion.id] ? 'Checking...' : 'Check Latest'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleSaveToNotes}
@@ -754,7 +842,7 @@ export function PracticeView({
                 <div className="p-5 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-4">
                   <div>
                     <div className="text-xs font-semibold text-emerald-800">Correct Answer</div>
-                    <div className="text-base font-semibold text-slate-900 mt-1">
+                    <div className="font-shonar-bangla text-lg font-semibold text-slate-900 mt-1">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
@@ -824,7 +912,9 @@ export function PracticeView({
                         <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                           ({OPTION_LABELS[idx]})
                         </span>
-                        <span className="leading-relaxed">{opt}</span>
+                        <span className="font-shonar-bangla text-[15px] sm:text-base leading-relaxed">
+                          {opt}
+                        </span>
                       </div>
                       {revealed && isCorrect && (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
@@ -869,6 +959,17 @@ export function PracticeView({
               )}
             </>
           )}
+
+          <AnswerFreshnessPanel
+            question={activeQuestion}
+            result={verifyResults[activeQuestion.id]}
+            loading={Boolean(verifyLoading[activeQuestion.id])}
+            error={verifyErrors[activeQuestion.id] ?? null}
+            applying={applyingVerifyId === activeQuestion.id}
+            applied={Boolean(appliedVerifyIds[activeQuestion.id])}
+            onRetry={() => void handleCheckLatest(activeQuestion)}
+            onApplyUpdate={() => void handleApplyVerification(activeQuestion)}
+          />
 
           {/* Navigation Controls & Keyboard Hints */}
           <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">

@@ -183,6 +183,44 @@ export interface ApprovedUserRecord {
   updatedAt?: Timestamp | null;
 }
 
+export interface DailyDigestRecord {
+  id: string;
+  dateKey: string;
+  title: string;
+  summary: string;
+  itemCount: number;
+  collectedByUid: string;
+  modelUsed: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface DailyDigestItemRecord {
+  id: string;
+  digestDate: string;
+  subjectId: SubjectId;
+  topicTag: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  collectedByUid: string;
+  createdAt?: Timestamp | null;
+}
+
+export interface AnswerVerificationResult {
+  status: 'up_to_date' | 'outdated' | 'context_dependent';
+  isLatest: boolean;
+  suggestedCorrectIndex: number;
+  summary: string;
+  latestFacts: string;
+  checkedAt: string;
+  modelUsed: string;
+  sources: Array<{ title: string; url: string }>;
+}
+
 export type AccessCheckStatus =
   | 'loading'
   | 'signed_out'
@@ -194,6 +232,7 @@ export type AccessCheckStatus =
 
 export type AppView =
   | 'overview'
+  | 'recent'
   | 'question-bank'
   | 'syllabus'
   | 'practice'

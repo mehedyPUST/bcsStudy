@@ -370,7 +370,9 @@ export function ModelTestView({
                     <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                       ({OPTION_LABELS[idx]})
                     </span>
-                    <span>{opt}</span>
+                    <span className="font-shonar-bangla text-[15px] sm:text-base leading-snug">
+                      {opt}
+                    </span>
                   </button>
                 );
               })}
@@ -676,13 +678,13 @@ export function ModelTestView({
 
                     <div className="text-xs space-y-1">
                       <p className="text-emerald-900">
-                        <span className="font-semibold">Correct Answer:</span> (
-                        {OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
+                        <span className="font-semibold">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
+                        <span className="font-shonar-bangla text-sm">{q.options[q.correctIndex]}</span>
                       </p>
                       {!isSkipped && !isCorrect && (
                         <p className="text-rose-800">
-                          <span className="font-semibold">Your Answer:</span> (
-                          {OPTION_LABELS[chosen]}) {q.options[chosen]}
+                          <span className="font-semibold">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
+                          <span className="font-shonar-bangla text-sm">{q.options[chosen]}</span>
                         </p>
                       )}
                       <p className="text-slate-600 pt-1 leading-relaxed">{q.explanation}</p>

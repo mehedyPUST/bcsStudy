@@ -478,7 +478,9 @@ export function NotesView({
                 <h4 className="text-sm font-semibold text-slate-900">{q.question}</h4>
                 <p className="text-xs text-emerald-900">
                   <span className="font-semibold">Correct Answer:</span>{' '}
-                  {q.options[q.correctIndex]}
+                  <span className="font-shonar-bangla text-sm">
+                    {q.options[q.correctIndex]}
+                  </span>
                 </p>
                 <p className="text-xs text-slate-600 leading-relaxed">{q.explanation}</p>
                 {q.updatedNote && (

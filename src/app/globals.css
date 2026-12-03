@@ -21,6 +21,10 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  .font-shonar-bangla {
+    font-family: 'Shonar Bangla', 'Noto Serif Bengali', 'SolaimanLipi', 'Hind Siliguri', serif;
+  }
 }
 
 .tabular-nums {

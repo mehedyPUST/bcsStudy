@@ -8,6 +8,7 @@ import {
   Clock,
   Database,
   FileText,
+  Globe,
   GraduationCap,
   LayoutDashboard,
   LayoutGrid,
@@ -28,11 +29,14 @@ import { ModelTestView } from '@/src/components/ModelTestView';
 import { NotesView } from '@/src/components/NotesView';
 import { OverviewView } from '@/src/components/OverviewView';
 import { PracticeView } from '@/src/components/PracticeView';
+import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
+import { RecentView } from '@/src/components/RecentView';
 import { StudyLogView } from '@/src/components/StudyLogView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
+import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
   seedQuestionBankToFirestore,
   subscribeApprovedUsers,
@@ -76,6 +80,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: LayoutDashboard,
     group: 'core',
     iconColor: 'emerald',
+  },
+  {
+    id: 'recent',
+    label: 'Recent Affairs',
+    shortLabel: 'Recent',
+    icon: Globe,
+    group: 'core',
+    iconColor: 'amber',
   },
   {
     id: 'question-bank',
@@ -206,6 +218,7 @@ function WorkspaceContent() {
   const [approvedUsers, setApprovedUsers] = useState<ApprovedUserRecord[]>([]);
 
   const seededForUidRef = useRef<string | null>(null);
+  const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Load the full 10th–50th BCS static archive lazily so Firestore Spark reads stay minimal
@@ -338,6 +351,20 @@ function WorkspaceContent() {
       void seedQuestionBankToFirestore(user.uid, CURATED_MCQ_BANK, existingIds);
     }
   }, [user, profileReady, accessStatus, bankLoaded, bankQuestions]);
+
+  // Trigger daily current affairs collection once per day on approved session load
+  useEffect(() => {
+    if (!user || !profileReady || accessStatus !== 'approved') {
+      dailyCheckUidRef.current = null;
+      return;
+    }
+    if (dailyCheckUidRef.current === user.uid) return;
+    dailyCheckUidRef.current = user.uid;
+
+    void ensureDailyDigestForToday(user.uid, () => user.getIdToken()).catch(() => {
+      // Surfacing configuration/network errors inside RecentView if opened
+    });
+  }, [user, profileReady, accessStatus]);
 
   const syllabusMap = useMemo(() => {
     const map: Record<string, SyllabusProgressRecord> = {};
@@ -695,6 +722,8 @@ function WorkspaceContent() {
             </button>
           )}
 
+          <PWAInstallButton variant="compact" />
+
           <button
             type="button"
             onClick={() => handleNavigate('model-test')}
@@ -764,6 +793,8 @@ function WorkspaceContent() {
                 </div>
               </div>
             </button>
+
+            <PWAInstallButton variant="sidebar" collapsed={sidebarCollapsed} />
 
             <button
               type="button"
@@ -891,14 +922,18 @@ function WorkspaceContent() {
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={signOutUser}
-                  className="w-full h-11 flex items-center justify-center gap-2 px-4 text-xs font-semibold text-rose-700 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/80 rounded-2xl transition-colors active:scale-[0.99] cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign out of workspace</span>
-                </button>
+                <div className="space-y-2.5">
+                  <PWAInstallButton variant="sheet" />
+
+                  <button
+                    type="button"
+                    onClick={signOutUser}
+                    className="w-full h-11 flex items-center justify-center gap-2 px-4 text-xs font-semibold text-rose-700 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/80 rounded-2xl transition-colors active:scale-[0.99] cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign out of workspace</span>
+                  </button>
+                </div>
               </nav>
             </motion.aside>
           </div>
@@ -931,6 +966,12 @@ function WorkspaceContent() {
                 tasks={tasks}
                 sessions={sessions}
                 onNavigate={handleNavigate}
+                onLaunchPracticeSet={handleLaunchPracticeSet}
+                onLaunchModelTest={handleLaunchModelTest}
+              />
+            )}
+            {activeView === 'recent' && (
+              <RecentView
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
               />
@@ -1010,7 +1051,7 @@ function WorkspaceContent() {
         className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur-2xl border-t border-slate-200/90 shadow-[0_-6px_24px_-10px_rgba(15,23,42,0.12)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5">
-          {(['overview', 'question-bank', 'practice', 'model-test'] as AppView[]).map((id) => {
+          {(['overview', 'recent', 'question-bank', 'practice'] as AppView[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
             const active = activeView === id && !mobileNavOpen;
@@ -1040,9 +1081,9 @@ function WorkspaceContent() {
           })}
 
           {(() => {
-            const isMoreView = (['syllabus', 'notes', 'study-log', 'admin'] as AppView[]).includes(
-              activeView
-            );
+            const isMoreView = (
+              ['syllabus', 'model-test', 'notes', 'study-log', 'admin'] as AppView[]
+            ).includes(activeView);
             const active = mobileNavOpen || isMoreView;
             const hasAttentionDot = mistakeCount > 0 || (isAdmin && pendingRequestCount > 0);
             return (

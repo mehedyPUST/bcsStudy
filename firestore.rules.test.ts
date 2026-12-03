@@ -141,4 +141,20 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isVerifiedOwner requires isAuthorizedUser() (isAdmin() || isApprovedUser())',
   },
+  {
+    id: 17,
+    name: 'Unsafe javascript: URL injection in daily digest item',
+    targetPath: '/dailyDigests/2026-12-03/items/item_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: "isValidDailyDigestItem requires sourceUrl == '' || sourceUrl.matches('^https?://.*')",
+  },
+  {
+    id: 18,
+    name: 'Non-admin overwriting an already-collected daily digest',
+    targetPath: '/dailyDigests/2026-12-03',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'allow update on dailyDigests requires isAdmin()',
+  },
 ];

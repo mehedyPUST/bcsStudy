@@ -1,0 +1,84 @@
+export interface NewsHeadlineItem {
+  title: string;
+  source: string;
+  link: string;
+  pubDate: string;
+}
+
+const TRUSTED_RSS_FEEDS: Array<{ source: string; url: string }> = [
+  {
+    source: 'Google News (Bangladesh)',
+    url: 'https://news.google.com/rss/search?q=Bangladesh+government+OR+economy+OR+Bangladesh+Bank+OR+treaty&hl=en-US&gl=BD&ceid=BD:en',
+  },
+  {
+    source: 'The Daily Star',
+    url: 'https://www.thedailystar.net/frontpage/rss.xml',
+  },
+  {
+    source: 'BBC World News',
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+  },
+  {
+    source: 'Google News (World)',
+    url: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en',
+  },
+];
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractTag(block: string, tag: string): string {
+  const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i');
+  const match = block.match(regex);
+  return match ? decodeXmlEntities(match[1]) : '';
+}
+
+export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
+  const results = await Promise.allSettled(
+    TRUSTED_RSS_FEEDS.map(async (feed) => {
+      const res = await fetch(feed.url, {
+        headers: {
+          'User-Agent': 'BCSPrepDesk/1.0 (+news-digest)',
+          Accept: 'application/rss+xml, application/xml, text/xml',
+        },
+        signal: AbortSignal.timeout(4500),
+        cache: 'no-store',
+      });
+      if (!res.ok) return [] as NewsHeadlineItem[];
+      const xml = await res.text();
+      const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
+      return itemBlocks.slice(0, 6).map((block) => ({
+        title: extractTag(block, 'title').slice(0, 220),
+        source: feed.source,
+        link: extractTag(block, 'link'),
+        pubDate: extractTag(block, 'pubDate').slice(0, 60),
+      }));
+    })
+  );
+
+  const combined: NewsHeadlineItem[] = [];
+  const seenTitles = new Set<string>();
+  for (const r of results) {
+    if (r.status !== 'fulfilled') continue;
+    for (const item of r.value) {
+      if (!item.title || seenTitles.has(item.title)) continue;
+      if (item.link && !/^https?:\/\//i.test(item.link)) {
+        item.link = '';
+      }
+      seenTitles.add(item.title);
+      combined.push(item);
+    }
+  }
+
+  return combined.slice(0, 20);
+}

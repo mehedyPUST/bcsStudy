@@ -3,6 +3,8 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -20,6 +22,7 @@ import {
   clampInt,
   emailToDocId,
   FIELD_LIMITS,
+  isValidDateKey,
   isValidDocumentId,
   truncateUtf8,
 } from '@/src/lib/validation';
@@ -28,6 +31,8 @@ import type {
   BankQuestionRecord,
   BcsBatchGroup,
   CustomQuestionRecord,
+  DailyDigestItemRecord,
+  DailyDigestRecord,
   McqQuestion,
   ModelTestMode,
   ModelTestResultRecord,
@@ -978,10 +983,181 @@ export async function deleteSignupRequest(requestId: string): Promise<void> {
   }
 }
 
+export async function fetchDailyDigestByDate(dateKey: string): Promise<{
+  digest: DailyDigestRecord | null;
+  items: DailyDigestItemRecord[];
+}> {
+  if (!isValidDateKey(dateKey)) {
+    throw new Error('Invalid date key.');
+  }
+  const digestPath = `dailyDigests/${dateKey}`;
+  const itemsPath = `dailyDigests/${dateKey}/items`;
+
+  try {
+    const digestSnap = await getDoc(doc(db, 'dailyDigests', dateKey));
+    if (!digestSnap.exists()) {
+      return { digest: null, items: [] };
+    }
+    const itemsSnap = await getDocs(
+      query(collection(db, 'dailyDigests', dateKey, 'items'), where('digestDate', '==', dateKey))
+    );
+    const items = itemsSnap.docs
+      .map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<DailyDigestItemRecord, 'id'>),
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id));
+
+    return {
+      digest: {
+        id: digestSnap.id,
+        ...(digestSnap.data() as Omit<DailyDigestRecord, 'id'>),
+      },
+      items,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `${digestPath} / ${itemsPath}`);
+  }
+}
+
+export async function listRecentDailyDigests(maxDays = 14): Promise<DailyDigestRecord[]> {
+  const path = 'dailyDigests';
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'dailyDigests'),
+        where('dateKey', '>=', '2020-01-01'),
+        orderBy('dateKey', 'desc'),
+        limit(maxDays)
+      )
+    );
+    return snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<DailyDigestRecord, 'id'>),
+    }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveDailyDigestToFirestore(
+  userId: string,
+  input: {
+    dateKey: string;
+    title: string;
+    summary: string;
+    modelUsed: string;
+    items: Array<{
+      subjectId: SubjectId;
+      topicTag: string;
+      question: string;
+      options: [string, string, string, string];
+      correctIndex: number;
+      explanation: string;
+      sourceTitle: string;
+      sourceUrl: string;
+    }>;
+    overwriteAsAdmin?: boolean;
+  }
+): Promise<void> {
+  if (!isValidDateKey(input.dateKey)) {
+    throw new Error('Invalid date key for daily digest.');
+  }
+  const validItems = input.items
+    .filter(
+      (item) =>
+        item.question?.trim().length >= 5 &&
+        Array.isArray(item.options) &&
+        item.options.length === 4 &&
+        item.options.every((o) => typeof o === 'string' && o.trim().length >= 1)
+    )
+    .slice(0, 20);
+
+  if (validItems.length === 0) {
+    throw new Error('No valid MCQs returned to save for daily digest.');
+  }
+
+  const digestRef = doc(db, 'dailyDigests', input.dateKey);
+  const path = `dailyDigests/${input.dateKey}`;
+
+  try {
+    const existingSnap = await getDoc(digestRef);
+    if (existingSnap.exists() && !input.overwriteAsAdmin) {
+      return;
+    }
+
+    const batch = writeBatch(db);
+    if (existingSnap.exists() && input.overwriteAsAdmin) {
+      const oldItems = await getDocs(
+        query(
+          collection(db, 'dailyDigests', input.dateKey, 'items'),
+          where('digestDate', '==', input.dateKey)
+        )
+      );
+      oldItems.docs.forEach((d) => batch.delete(d.ref));
+      batch.update(digestRef, {
+        title:
+          truncateUtf8(input.title, FIELD_LIMITS.digestTitleMaxBytes) ||
+          `BCS Daily Current Affairs (${input.dateKey})`,
+        summary: truncateUtf8(input.summary, FIELD_LIMITS.digestSummaryMaxBytes),
+        itemCount: validItems.length,
+        modelUsed: truncateUtf8(input.modelUsed || 'groq/compound', 80),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(digestRef, {
+        dateKey: input.dateKey,
+        title:
+          truncateUtf8(input.title, FIELD_LIMITS.digestTitleMaxBytes) ||
+          `BCS Daily Current Affairs (${input.dateKey})`,
+        summary: truncateUtf8(input.summary, FIELD_LIMITS.digestSummaryMaxBytes),
+        itemCount: validItems.length,
+        collectedByUid: userId,
+        modelUsed: truncateUtf8(input.modelUsed || 'groq/compound', 80),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    validItems.forEach((item, index) => {
+      const itemId = `item_${String(index + 1).padStart(2, '0')}_${Date.now().toString(36)}`;
+      const itemRef = doc(db, 'dailyDigests', input.dateKey, 'items', itemId);
+      const safeUrl =
+        item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl.trim())
+          ? truncateUtf8(item.sourceUrl.trim(), FIELD_LIMITS.digestSourceUrlMaxBytes)
+          : '';
+      batch.set(itemRef, {
+        digestDate: input.dateKey,
+        subjectId: item.subjectId,
+        topicTag: truncateUtf8(item.topicTag || 'Current Affairs', FIELD_LIMITS.digestTopicTagMaxBytes),
+        question: truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes),
+        options: [
+          truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes) || 'Option A',
+          truncateUtf8(item.options[1], FIELD_LIMITS.optionMaxBytes) || 'Option B',
+          truncateUtf8(item.options[2], FIELD_LIMITS.optionMaxBytes) || 'Option C',
+          truncateUtf8(item.options[3], FIELD_LIMITS.optionMaxBytes) || 'Option D',
+        ],
+        correctIndex: clampInt(item.correctIndex, 0, 3),
+        explanation: truncateUtf8(item.explanation || '', FIELD_LIMITS.explanationMaxBytes),
+        sourceTitle: truncateUtf8(item.sourceTitle || 'Daily News Analysis', FIELD_LIMITS.sourceMaxBytes),
+        sourceUrl: safeUrl,
+        collectedByUid: userId,
+        createdAt: serverTimestamp(),
+      });
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export type {
   ApprovedUserRecord,
   BankQuestionRecord,
   CustomQuestionRecord,
+  DailyDigestItemRecord,
+  DailyDigestRecord,
   ModelTestResultRecord,
   SignupRequestRecord,
   StudyNoteRecord,

@@ -17,10 +17,12 @@ import {
   Printer,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
   XCircle,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   deleteBankQuestion,
@@ -31,8 +33,10 @@ import {
   seedQuestionBankToFirestore,
   toggleQuestionBookmark,
 } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type {
+  AnswerVerificationResult,
   AppView,
   BcsBatchGroup,
   McqQuestion,
@@ -91,6 +95,13 @@ export function QuestionBankPanel({
   const [syncBusy, setSyncBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Groq AI answer freshness verification
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
 
   // Add / Edit Question Form state
   const [editorOpen, setEditorOpen] = useState(false);
@@ -250,6 +261,73 @@ export function QuestionBankPanel({
       setActionMessage('Removed question from database.');
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to delete question.');
+    }
+  };
+
+  const handleCheckLatest = async (q: McqQuestion) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Could not verify answer.',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    setActionError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'BCS Archive',
+        batchGroup: q.batchGroup ?? '45th-50th',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source,
+        updatedNote: `[AI Verified ${getDhakaDateKey()}] ${verdict.latestFacts}`,
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setActionMessage('Updated answer & verification note saved to your Question Bank.');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update question in bank.');
+    } finally {
+      setApplyingVerifyId(null);
     }
   };
 
@@ -1061,7 +1139,17 @@ export function QuestionBankPanel({
                     )}
                   </div>
 
-                  <div className="no-print flex items-center gap-1.5 shrink-0">
+                  <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleCheckLatest(q)}
+                      disabled={Boolean(verifyLoading[q.id])}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 bg-emerald-50/75 hover:bg-emerald-100/80 border border-emerald-200/80 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                    </button>
+
                     {!showAllAnswers && (
                       <button
                         type="button"
@@ -1155,7 +1243,7 @@ export function QuestionBankPanel({
                           <span className="font-mono-tabular text-xs font-semibold text-slate-500 shrink-0">
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="leading-snug">{opt}</span>
+                          <span className="font-shonar-bangla text-[15px] leading-snug">{opt}</span>
                         </div>
                         {isRevealed && isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0">
@@ -1189,6 +1277,17 @@ export function QuestionBankPanel({
                     )}
                   </div>
                 )}
+
+                <AnswerFreshnessPanel
+                  question={q}
+                  result={verifyResults[q.id]}
+                  loading={Boolean(verifyLoading[q.id])}
+                  error={verifyErrors[q.id] ?? null}
+                  applying={applyingVerifyId === q.id}
+                  applied={Boolean(appliedVerifyIds[q.id])}
+                  onRetry={() => void handleCheckLatest(q)}
+                  onApplyUpdate={() => void handleApplyVerification(q)}
+                />
               </article>
             );
           })}

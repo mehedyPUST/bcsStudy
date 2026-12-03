@@ -258,6 +258,48 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidDateKey(dateKey) {
+      return dateKey is string
+        && dateKey.size() == 10
+        && dateKey.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidDailyDigest(data, dateKey) {
+      return data.keys().hasAll(['dateKey', 'title', 'summary', 'itemCount', 'collectedByUid', 'modelUsed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['dateKey', 'title', 'summary', 'itemCount', 'collectedByUid', 'modelUsed', 'createdAt', 'updatedAt'])
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() <= 2000
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 20
+        && isValidId(data.collectedByUid)
+        && data.modelUsed is string && data.modelUsed.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyDigestItem(data, dateKey) {
+      return data.keys().hasAll(['digestDate', 'subjectId', 'topicTag', 'question', 'options', 'correctIndex', 'explanation', 'sourceTitle', 'sourceUrl', 'collectedByUid', 'createdAt'])
+        && data.keys().hasOnly(['digestDate', 'subjectId', 'topicTag', 'question', 'options', 'correctIndex', 'explanation', 'sourceTitle', 'sourceUrl', 'collectedByUid', 'createdAt'])
+        && isValidDateKey(data.digestDate)
+        && data.digestDate == dateKey
+        && isValidId(data.subjectId) && data.subjectId.size() <= 40
+        && data.topicTag is string && data.topicTag.size() <= 100
+        && data.question is string && data.question.size() >= 5 && data.question.size() <= 2000
+        && data.options is list && data.options.size() == 4
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 800
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 800
+        && data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 800
+        && data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 800
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+        && data.explanation is string && data.explanation.size() <= 3000
+        && data.sourceTitle is string && data.sourceTitle.size() <= 300
+        && data.sourceUrl is string && data.sourceUrl.size() <= 600
+        && (data.sourceUrl == '' || data.sourceUrl.matches('^https?://.*'))
+        && isValidId(data.collectedByUid)
+        && data.createdAt is timestamp;
+    }
+
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
       allow get: if isValidId(requestId)
@@ -478,6 +520,48 @@ service cloud.firestore {
           && parentUserExists(userId);
         allow update: if false;
         allow delete: if isVerifiedOwner(userId) && isValidId(sessionId);
+      }
+    }
+
+    // Once-a-day AI-collected BCS Recent Current Affairs Digests
+    match /dailyDigests/{dateKey} {
+      allow get: if isAuthorizedUser() && isValidDateKey(dateKey);
+      allow list: if isAuthorizedUser()
+        && resource.data.dateKey is string
+        && resource.data.dateKey >= '2020-01-01';
+      allow create: if isAuthorizedUser()
+        && isValidDateKey(dateKey)
+        && isValidDailyDigest(incoming(), dateKey)
+        && incoming().collectedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidDateKey(dateKey)
+        && isValidDailyDigest(incoming(), dateKey)
+        && incoming().dateKey == existing().dateKey
+        && incoming().collectedByUid == existing().collectedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'itemCount', 'modelUsed', 'updatedAt']);
+      allow delete: if isAdmin() && isValidDateKey(dateKey);
+
+      match /items/{itemId} {
+        allow get: if isAuthorizedUser() && isValidDateKey(dateKey) && isValidId(itemId);
+        allow list: if isAuthorizedUser()
+          && isValidDateKey(dateKey)
+          && resource.data.digestDate == dateKey;
+        allow create: if isAuthorizedUser()
+          && isValidDateKey(dateKey)
+          && isValidId(itemId)
+          && isValidDailyDigestItem(incoming(), dateKey)
+          && incoming().collectedByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            exists(/databases/$(database)/documents/dailyDigests/$(dateKey))
+            || existsAfter(/databases/$(database)/documents/dailyDigests/$(dateKey))
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidDateKey(dateKey) && isValidId(itemId);
       }
     }
   }

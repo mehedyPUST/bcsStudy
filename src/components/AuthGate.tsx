@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { SurfaceCard, type CardHue } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
@@ -298,6 +299,8 @@ export function AuthGate() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
+              <PWAInstallButton variant="compact" />
+
               <Link
                 href="/signup"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-colors whitespace-nowrap shrink-0"
@@ -910,6 +913,7 @@ export function AuthGate() {
                     <span>New user? Request Gmail Access</span>
                     <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </Link>
+                  <PWAInstallButton variant="banner" />
                 </div>
                 <p className="mt-2.5 text-xs text-slate-500 leading-relaxed">
                   New aspirants submit a Gmail sign-up request for admin approval before connecting

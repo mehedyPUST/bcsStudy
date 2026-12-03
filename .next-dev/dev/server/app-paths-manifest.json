@@ -1,4 +1,7 @@
 {
+  "/api/groq/daily-recent/route": "app/api/groq/daily-recent/route.js",
+  "/api/groq/verify-answer/route": "app/api/groq/verify-answer/route.js",
+  "/manifest.webmanifest/route": "app/manifest.webmanifest/route.js",
   "/page": "app/page.js",
   "/signup/page": "app/signup/page.js"
 }

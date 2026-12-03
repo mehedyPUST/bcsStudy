@@ -68,7 +68,26 @@ export const FIELD_LIMITS = {
   signupNameMaxBytes: 120,
   signupNoteMaxBytes: 500,
   reviewNoteMaxBytes: 400,
+  digestTitleMaxBytes: 200,
+  digestSummaryMaxBytes: 2000,
+  digestTopicTagMaxBytes: 100,
+  digestSourceUrlMaxBytes: 600,
 } as const;
+
+export const VALID_DATE_KEY_REGEX = /^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
+
+export function isValidDateKey(value: string): boolean {
+  return VALID_DATE_KEY_REGEX.test(value);
+}
+
+export function getDhakaDateKey(date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
