@@ -516,7 +516,7 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+      className="bg-white border border-slate-200/85 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] overflow-hidden"
     >
       {/* Header & Enterprise Actions */}
       <div className="px-6 py-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">

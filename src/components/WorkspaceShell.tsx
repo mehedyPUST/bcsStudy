@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   BookOpen,
   CheckSquare,
   Clock,
@@ -11,9 +12,12 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Timer,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AuthGate } from '@/src/components/AuthGate';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
@@ -45,20 +49,108 @@ import type {
   SyllabusProgressRecord,
 } from '@/src/types/bcs';
 
-const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] =
-  [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'question-bank', label: 'Question Bank', icon: Database },
-    { id: 'syllabus', label: 'Syllabus Tracker', icon: CheckSquare },
-    { id: 'practice', label: 'MCQ Practice', icon: BookOpen },
-    { id: 'model-test', label: 'Model Test', icon: Timer },
-    { id: 'notes', label: 'Notes & Mistakes', icon: FileText },
-    { id: 'study-log', label: 'Focus & Study Log', icon: Clock },
-  ];
+type NavGroup = 'core' | 'exams' | 'revision';
+type NavIconColor = 'emerald' | 'teal' | 'sky' | 'violet' | 'amber' | 'rose';
+
+interface NavItemConfig {
+  id: AppView;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+  group: NavGroup;
+  iconColor: NavIconColor;
+}
+
+const NAV_ITEMS: NavItemConfig[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    shortLabel: 'Overview',
+    icon: LayoutDashboard,
+    group: 'core',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'question-bank',
+    label: 'Question Bank',
+    shortLabel: 'Bank',
+    icon: Database,
+    group: 'core',
+    iconColor: 'sky',
+  },
+  {
+    id: 'syllabus',
+    label: 'Syllabus Tracker',
+    shortLabel: 'Syllabus',
+    icon: CheckSquare,
+    group: 'core',
+    iconColor: 'teal',
+  },
+  {
+    id: 'practice',
+    label: 'MCQ Practice',
+    shortLabel: 'Practice',
+    icon: BookOpen,
+    group: 'exams',
+    iconColor: 'violet',
+  },
+  {
+    id: 'model-test',
+    label: 'Model Test',
+    shortLabel: 'Test',
+    icon: Timer,
+    group: 'exams',
+    iconColor: 'amber',
+  },
+  {
+    id: 'notes',
+    label: 'Notes & Mistakes',
+    shortLabel: 'Notes',
+    icon: FileText,
+    group: 'revision',
+    iconColor: 'rose',
+  },
+  {
+    id: 'study-log',
+    label: 'Focus & Study Log',
+    shortLabel: 'Focus',
+    icon: Clock,
+    group: 'revision',
+    iconColor: 'teal',
+  },
+];
+
+const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
+  emerald: {
+    box: 'bg-emerald-50/90 border-emerald-200/80 group-hover:bg-emerald-100/90 group-hover:border-emerald-300/90',
+    icon: 'text-emerald-700',
+  },
+  teal: {
+    box: 'bg-teal-50/90 border-teal-200/80 group-hover:bg-teal-100/90 group-hover:border-teal-300/90',
+    icon: 'text-teal-700',
+  },
+  amber: {
+    box: 'bg-amber-50/95 border-amber-200/85 group-hover:bg-amber-100/90 group-hover:border-amber-300/90',
+    icon: 'text-amber-700',
+  },
+  sky: {
+    box: 'bg-sky-50/95 border-sky-200/85 group-hover:bg-sky-100/90 group-hover:border-sky-300/90',
+    icon: 'text-sky-700',
+  },
+  violet: {
+    box: 'bg-violet-50/95 border-violet-200/85 group-hover:bg-violet-100/90 group-hover:border-violet-300/90',
+    icon: 'text-violet-700',
+  },
+  rose: {
+    box: 'bg-rose-50/95 border-rose-200/85 group-hover:bg-rose-100/90 group-hover:border-rose-300/90',
+    icon: 'text-rose-700',
+  },
+};
 
 function WorkspaceContent() {
   const { user, profile, authLoading, profileReady, signOutUser } = useAuth();
   const [activeView, setActiveView] = useState<AppView>('overview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [practiceSubject, setPracticeSubject] = useState<SubjectId | 'all'>('all');
   const [practiceMode, setPracticeMode] = useState<'all' | 'bookmarked' | 'mistakes' | 'custom'>(
     'all'
@@ -89,6 +181,7 @@ function WorkspaceContent() {
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
 
   const seededForUidRef = useRef<string | null>(null);
+  const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Load the full 10th–50th BCS static archive lazily so Firestore Spark reads stay minimal
   useEffect(() => {
@@ -192,7 +285,7 @@ function WorkspaceContent() {
     };
   }, [user, profileReady]);
 
-  // Automatically hydrate the user's Firestore questionBank with the 10th-50th BCS archive once
+  // Automatically hydrate the user's Firestore questionBank with curated updated MCQs once
   useEffect(() => {
     if (!user || !profileReady || !bankLoaded) return;
     if (seededForUidRef.current === user.uid) return;
@@ -220,6 +313,11 @@ function WorkspaceContent() {
     });
     return map;
   }, [questionProgItems]);
+
+  const mistakeCount = useMemo(
+    () => questionProgItems.filter((item) => item.lastWrong).length,
+    [questionProgItems]
+  );
 
   const allQuestions: McqQuestion[] = useMemo(() => {
     const dbById = new Map<string, McqQuestion>();
@@ -291,24 +389,29 @@ function WorkspaceContent() {
     setPracticeMode(mode);
     setActiveView(view);
     setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleLaunchPracticeSet = (questions: McqQuestion[], label: string) => {
     setPracticeLaunch({ questions, label });
     setActiveView('practice');
     setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleLaunchModelTest = (questions: McqQuestion[], label: string) => {
     setModelTestLaunch({ questions, label });
     setActiveView('model-test');
     setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="text-sm text-slate-600">Loading your BCS study workspace...</div>
+      <div className="min-h-screen bcs-ambient-canvas flex items-center justify-center p-6">
+        <div className="bg-white/95 border border-slate-200/85 rounded-2xl px-6 py-4 shadow-sm text-sm text-slate-600">
+          Loading your BCS study workspace...
+        </div>
       </div>
     );
   }
@@ -318,189 +421,488 @@ function WorkspaceContent() {
   }
 
   const activeNavLabel = NAV_ITEMS.find((n) => n.id === activeView)?.label ?? 'Overview';
+  const displayName = profile?.displayName ?? user.displayName ?? 'Aspirant';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || '')
+      .join('') || 'BP';
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex">
-      {mobileNavOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
-          onClick={() => setMobileNavOpen(false)}
-        />
-      )}
+  const navBadgeCount = (id: AppView): number | null => {
+    if (id === 'notes' && mistakeCount > 0) return mistakeCount;
+    if (id === 'question-bank' && allQuestions.length > 0) return allQuestions.length;
+    return null;
+  };
 
-      <aside
-        className={`no-print fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-150 lg:static lg:translate-x-0 ${
-          mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+  const renderNavButton = (item: NavItemConfig, isMobile = false) => {
+    const Icon = item.icon;
+    const isActive = activeView === item.id;
+    const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
+    const badge = navBadgeCount(item.id);
+    const collapsed = !isMobile && sidebarCollapsed;
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => handleNavigate(item.id)}
+        aria-current={isActive ? 'page' : undefined}
+        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
+        className={`relative group w-full rounded-xl flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
+          isMobile ? 'px-2.5 py-2 text-[14px]' : 'px-[11px] py-[7px] text-[13.5px]'
+        } ${
+          isActive
+            ? 'text-emerald-900 font-semibold'
+            : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/75'
         }`}
       >
-        <div>
-          <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <GraduationCap className="w-5 h-5 text-emerald-800 shrink-0" />
-              <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-                BCS Prep Desk
-              </span>
-            </div>
-            <button
-              type="button"
-              aria-label="Close navigation"
-              onClick={() => setMobileNavOpen(false)}
-              className="lg:hidden p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+        {isActive && (
+          <motion.span
+            layoutId={isMobile ? 'bcs-sidebar-active-mobile' : 'bcs-sidebar-active-desktop'}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="absolute inset-0 rounded-xl bg-emerald-500/12 border border-emerald-500/25"
+            aria-hidden="true"
+          />
+        )}
 
-          <nav className="p-3 space-y-1" aria-label="Primary Workspace Navigation">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavigate(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-emerald-50 text-emerald-900'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+        <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+          <span
+            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
+              isActive
+                ? 'bg-emerald-500/15 border-emerald-500/30'
+                : `${chip.box} shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]`
+            }`}
+          >
+            <Icon
+              className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-700' : chip.icon}`}
+              aria-hidden="true"
+            />
+          </span>
+
+          {isMobile ? (
+            <span className="truncate">{item.label}</span>
+          ) : (
+            <span
+              aria-hidden={collapsed || undefined}
+              className={`truncate transition-[opacity,transform] duration-200 ${
+                collapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+              }`}
+            >
+              {item.label}
+            </span>
+          )}
+        </span>
+
+        {badge !== null && !collapsed && (
+          <span
+            className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
+              item.id === 'notes' ? 'text-amber-700' : 'text-slate-400'
+            }`}
+          >
+            {badge}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  const renderGroupedNav = (isMobile = false) => {
+    const groups: Array<{ id: NavGroup; label: string }> = [
+      { id: 'core', label: 'Study Core' },
+      { id: 'exams', label: 'Practice & Exams' },
+      { id: 'revision', label: 'Revision & Focus' },
+    ];
+    const collapsed = !isMobile && sidebarCollapsed;
+
+    return (
+      <div className="space-y-3">
+        {groups.map((grp, idx) => {
+          const items = NAV_ITEMS.filter((i) => i.group === grp.id);
+          return (
+            <div
+              key={grp.id}
+              className={idx > 0 ? 'pt-2.5 border-t border-slate-200/75' : ''}
+            >
+              {isMobile ? (
+                <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+                  {grp.label}
+                </div>
+              ) : (
+                <div
+                  aria-hidden={collapsed || undefined}
+                  className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ${
+                    collapsed
+                      ? 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
+                      : 'grid-rows-[1fr] opacity-100 mb-1'
                   }`}
                 >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? 'text-emerald-800' : 'text-slate-400'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+                  <div className="overflow-hidden">
+                    <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 truncate whitespace-nowrap">
+                      {grp.label}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className="space-y-0.5">{items.map((item) => renderNavButton(item, isMobile))}</div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
-        <div className="p-4 border-t border-slate-200 space-y-3">
-          <div className="px-2">
-            <div className="text-sm font-medium text-slate-900 truncate">
-              {profile?.displayName ?? user.displayName ?? 'Aspirant'}
-            </div>
-            <div className="text-xs text-slate-500 truncate">
-              {profile?.targetBcs ?? '47th BCS'}
-            </div>
+  return (
+    <div
+      className={`h-dvh overflow-hidden w-full bcs-ambient-canvas text-slate-900 p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
+        sidebarCollapsed
+          ? 'lg:grid-cols-[80px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[252px_minmax(0,1fr)]'
+      } lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[240ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+    >
+      {/* GRID 1: Top-Left Brand Tile (Desktop) */}
+      <div className="no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[60px] shrink-0 items-center justify-start gap-2.5 px-[18px] overflow-hidden bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 ring-1 ring-inset ring-white/75 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] z-30">
+        <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+          <GraduationCap className="w-4 h-4" aria-hidden="true" />
+        </span>
+        <div
+          aria-hidden={sidebarCollapsed || undefined}
+          className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
+            sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+          }`}
+        >
+          <div className="font-display font-bold text-sm tracking-tight text-slate-900 truncate whitespace-nowrap">
+            BCS Prep Desk
           </div>
+          <div className="text-[11px] text-emerald-700 font-medium truncate whitespace-nowrap">
+            Study Workspace
+          </div>
+        </div>
+      </div>
+
+      {/* GRID 2: Top-Right Workspace Header */}
+      <header className="no-print lg:col-start-2 lg:row-start-1 h-[56px] lg:h-[60px] shrink-0 bg-white/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 ring-1 ring-inset ring-white/75 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] px-3 sm:px-5 flex items-center justify-between gap-3 z-30">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <button
             type="button"
-            onClick={signOutUser}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+            aria-label="Open navigation"
+            onClick={() => setMobileNavOpen(true)}
+            className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 bg-white text-slate-700 flex items-center justify-center cursor-pointer shrink-0"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign out</span>
+            <Menu className="w-4 h-4" />
           </button>
-        </div>
-      </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="no-print bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200/85 bg-slate-50/75 hover:bg-slate-100 text-slate-600 items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+
+          <span className="hidden lg:block h-4 w-px bg-slate-200" aria-hidden="true" />
+
+          <div className="min-w-0 flex items-baseline gap-2.5">
+            <AnimatePresence mode="wait">
+              <motion.h1
+                key={activeView}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14 }}
+                className="font-display font-bold lg:font-semibold text-slate-900 truncate text-[15px] sm:text-base lg:text-sm tracking-tight"
+              >
+                {activeNavLabel}
+              </motion.h1>
+            </AnimatePresence>
+            <span className="hidden sm:inline text-xs text-slate-400 font-mono-tabular whitespace-nowrap">
+              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {mistakeCount > 0 && (
             <button
               type="button"
-              aria-label="Open navigation"
-              onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 cursor-pointer"
+              onClick={() => handleNavigate('practice', 'all', 'mistakes')}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-amber-200/90 bg-amber-50/85 hover:bg-amber-100/80 text-xs font-medium text-amber-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Menu className="w-5 h-5" />
+              <AlertCircle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+              <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
             </button>
-            <div className="text-sm text-slate-500 truncate">
-              <span>Workspace</span>
-              <span className="mx-2" aria-hidden="true">/</span>
-              <span className="font-semibold text-slate-900">{activeNavLabel}</span>
-            </div>
-          </div>
+          )}
 
           <button
             type="button"
             onClick={() => handleNavigate('model-test')}
-            className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 px-3.5 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             Start Model Test
           </button>
-        </header>
+        </div>
+      </header>
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
-          {activeView === 'overview' && (
-            <OverviewView
-              allQuestions={allQuestions}
-              dbSyncedCount={bankQuestions.length}
-              syllabusProgress={syllabusMap}
-              questionProgress={questionProgressMap}
-              modelTests={modelTests}
-              tasks={tasks}
-              sessions={sessions}
-              onNavigate={handleNavigate}
-              onLaunchPracticeSet={handleLaunchPracticeSet}
-              onLaunchModelTest={handleLaunchModelTest}
-            />
-          )}
-          {activeView === 'question-bank' && (
-            <div className="space-y-6">
-              <div className="no-print">
-                <h2 className="font-display text-2xl font-bold text-slate-900">
-                  Real BCS Question Bank &amp; Archive
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  Search 10th–50th BCS questions, review updated statutory answers, edit records,
-                  or import and export JSON backups from your Firestore database.
-                </p>
+      {/* GRID 3: Floating Left Sidebar (Desktop) */}
+      <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
+        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 ring-1 ring-inset ring-white/75 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)]">
+          <nav
+            className="flex-1 min-h-0 px-2.5 py-3.5 overflow-y-auto overflow-x-hidden scrollbar-subtle"
+            aria-label="Primary Workspace Navigation"
+          >
+            {renderGroupedNav(false)}
+          </nav>
+
+          <div className="border-t border-slate-200/75 p-2.5 space-y-2">
+            <button
+              type="button"
+              onClick={() => handleNavigate('overview')}
+              title={sidebarCollapsed ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'}` : undefined}
+              className={`w-full text-left min-w-0 rounded-xl border px-[10px] py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
+                sidebarCollapsed
+                  ? 'border-transparent bg-transparent hover:bg-slate-100/80'
+                  : 'border-slate-200/75 bg-slate-50/80 hover:bg-slate-100/80'
+              }`}
+            >
+              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white text-[11px] font-bold flex items-center justify-center shadow-2xs shrink-0">
+                {initials}
+              </span>
+              <div
+                aria-hidden={sidebarCollapsed || undefined}
+                className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
+                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+                }`}
+              >
+                <div className="text-[13px] font-semibold text-slate-900 truncate whitespace-nowrap">
+                  {displayName}
+                </div>
+                <div className="text-[11px] text-slate-500 truncate whitespace-nowrap">
+                  {profile?.targetBcs ?? '47th BCS'}
+                </div>
               </div>
-              <QuestionBankPanel
+            </button>
+
+            <button
+              type="button"
+              onClick={signOutUser}
+              title={sidebarCollapsed ? 'Sign out' : undefined}
+              aria-label={sidebarCollapsed ? 'Sign out' : undefined}
+              className="w-full h-9 px-3 rounded-xl border border-slate-200/80 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-medium text-slate-600 flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span
+                aria-hidden={sidebarCollapsed || undefined}
+                className={`truncate transition-[opacity,transform] duration-200 ${
+                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+                }`}
+              >
+                Sign out
+              </span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+              onClick={() => setMobileNavOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+              className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 flex flex-col justify-between shadow-xl"
+            >
+              <div>
+                <div className="px-4 py-4 border-b border-slate-200/80 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="font-display text-sm font-bold text-slate-900">
+                        BCS Prep Desk
+                      </div>
+                      <div className="text-[11px] text-emerald-700 font-medium">
+                        {profile?.targetBcs ?? '47th BCS'}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close navigation"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <nav className="p-3 overflow-y-auto" aria-label="Mobile Navigation">
+                  {renderGroupedNav(true)}
+                </nav>
+              </div>
+
+              <div className="p-3 border-t border-slate-200/80 space-y-2">
+                <div className="px-2">
+                  <div className="text-sm font-semibold text-slate-900 truncate">{displayName}</div>
+                  <div className="text-xs text-slate-500 truncate">
+                    {profile?.targetBcs ?? '47th BCS'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={signOutUser}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* GRID 4: Scrollable Main Workspace Container */}
+      <main
+        data-surface="app"
+        className="lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col lg:px-5 lg:bg-white/95 lg:backdrop-blur-xl lg:rounded-2xl lg:border lg:border-slate-200/85 lg:ring-1 lg:ring-inset lg:ring-white/75 lg:shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] overflow-hidden print:block print:overflow-visible print:border-0 print:shadow-none print:p-0"
+      >
+        <div
+          ref={mainScrollRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-4 sm:px-5 sm:py-5 lg:px-1 lg:py-5 pb-20 lg:pb-5 print:overflow-visible print:p-0"
+        >
+          <div className="max-w-6xl mx-auto w-full">
+            {activeView === 'overview' && (
+              <OverviewView
                 allQuestions={allQuestions}
-                questionProgress={questionProgressMap}
                 dbSyncedCount={bankQuestions.length}
+                syllabusProgress={syllabusMap}
+                questionProgress={questionProgressMap}
+                modelTests={modelTests}
+                tasks={tasks}
+                sessions={sessions}
                 onNavigate={handleNavigate}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
               />
-            </div>
-          )}
-          {activeView === 'syllabus' && (
-            <SyllabusView
-              syllabusProgress={syllabusMap}
-              initialSubject={practiceSubject}
-              allQuestions={allQuestions}
-              onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
-            />
-          )}
-          {activeView === 'practice' && (
-            <PracticeView
-              allQuestions={allQuestions}
-              questionProgress={questionProgressMap}
-              initialSubject={practiceSubject}
-              initialMode={practiceMode}
-              launchQuestions={practiceLaunch?.questions ?? null}
-              launchLabel={practiceLaunch?.label ?? null}
-              onClearLaunch={() => setPracticeLaunch(null)}
-            />
-          )}
-          {activeView === 'model-test' && (
-            <ModelTestView
-              allQuestions={allQuestions}
-              questionProgress={questionProgressMap}
-              modelTests={modelTests}
-              launchQuestions={modelTestLaunch?.questions ?? null}
-              launchLabel={modelTestLaunch?.label ?? null}
-              onClearLaunch={() => setModelTestLaunch(null)}
-            />
-          )}
-          {activeView === 'notes' && (
-            <NotesView
-              notes={notes}
-              allQuestions={allQuestions}
-              questionProgress={questionProgressMap}
-              onNavigatePractice={handleNavigate}
-            />
-          )}
-          {activeView === 'study-log' && <StudyLogView sessions={sessions} />}
-        </main>
-      </div>
+            )}
+            {activeView === 'question-bank' && (
+              <div className="space-y-5">
+                <div className="no-print">
+                  <h2 className="font-display text-2xl font-bold text-slate-900">
+                    Real BCS Question Bank &amp; Archive
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Search 10th–50th BCS questions, review updated statutory answers, edit records,
+                    or import and export JSON backups from your Firestore database.
+                  </p>
+                </div>
+                <QuestionBankPanel
+                  allQuestions={allQuestions}
+                  questionProgress={questionProgressMap}
+                  dbSyncedCount={bankQuestions.length}
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              </div>
+            )}
+            {activeView === 'syllabus' && (
+              <SyllabusView
+                syllabusProgress={syllabusMap}
+                initialSubject={practiceSubject}
+                allQuestions={allQuestions}
+                onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
+              />
+            )}
+            {activeView === 'practice' && (
+              <PracticeView
+                allQuestions={allQuestions}
+                questionProgress={questionProgressMap}
+                initialSubject={practiceSubject}
+                initialMode={practiceMode}
+                launchQuestions={practiceLaunch?.questions ?? null}
+                launchLabel={practiceLaunch?.label ?? null}
+                onClearLaunch={() => setPracticeLaunch(null)}
+              />
+            )}
+            {activeView === 'model-test' && (
+              <ModelTestView
+                allQuestions={allQuestions}
+                questionProgress={questionProgressMap}
+                modelTests={modelTests}
+                launchQuestions={modelTestLaunch?.questions ?? null}
+                launchLabel={modelTestLaunch?.label ?? null}
+                onClearLaunch={() => setModelTestLaunch(null)}
+              />
+            )}
+            {activeView === 'notes' && (
+              <NotesView
+                notes={notes}
+                allQuestions={allQuestions}
+                questionProgress={questionProgressMap}
+                onNavigatePractice={handleNavigate}
+              />
+            )}
+            {activeView === 'study-log' && <StudyLogView sessions={sessions} />}
+          </div>
+        </div>
+      </main>
+
+      {/* Mobile Fixed Bottom Quick-Nav */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.12)]"
+      >
+        <div className="grid grid-cols-4">
+          {(['overview', 'question-bank', 'practice', 'model-test'] as AppView[]).map((id) => {
+            const item = NAV_ITEMS.find((n) => n.id === id)!;
+            const Icon = item.icon;
+            const active = activeView === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleNavigate(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 transition-colors cursor-pointer ${
+                  active ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="bcs-mobile-tab-line"
+                    className="absolute top-0 left-4 right-4 h-[2.5px] bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                  {item.shortLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

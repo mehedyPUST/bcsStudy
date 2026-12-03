@@ -2,18 +2,26 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  AlertCircle,
   ArrowUpRight,
+  Award,
+  CheckCircle2,
   CheckSquare,
+  Clock,
+  Database,
   Download,
+  FileCheck2,
   Plus,
   Settings,
   Square,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
+import { SurfaceCard } from '@/src/components/SurfaceCard';
+import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
-import { useAuth } from '@/src/contexts/AuthContext';
 import type {
   AppView,
   McqQuestion,
@@ -121,7 +129,6 @@ export function OverviewView({
     const accuracyPct =
       totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
-    // 200-mark weighted readiness score based strictly on recorded syllabus + accuracy data
     let projectedScore200 = 0;
     let prioritySubject = BCS_SUBJECTS[0];
     let highestMarkGap = -1;
@@ -270,61 +277,79 @@ export function OverviewView({
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
 
   return (
-    <div className="space-y-8">
-      {/* Greeting & Executive Actions */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs text-slate-500">
-            <span>{profile?.targetBcs ?? '47th BCS'}</span>
-            {stats.daysRemaining !== null && (
-              <>
-                <span className="mx-2" aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  {stats.daysRemaining >= 0
-                    ? `${stats.daysRemaining} days to target exam`
-                    : 'Exam date passed'}
-                </span>
-              </>
-            )}
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span className="font-mono-tabular">{dbSyncedCount} Qs in Firestore</span>
-          </p>
-          <h2 className="font-display text-2xl font-bold text-slate-900 mt-1">
-            Welcome back, {profile?.displayName ?? 'Aspirant'}
-          </h2>
-        </div>
+    <div className="space-y-4">
+      {/* Top Target Cycle & Aspirant Readiness Banner */}
+      <SurfaceCard
+        as="section"
+        hue="emerald"
+        className="no-print border ring-1 ring-inset ring-white/75 rounded-xl sm:rounded-2xl p-4 sm:p-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+              <span className="font-semibold text-emerald-700">
+                {profile?.targetBcs ?? '47th BCS'}
+              </span>
+              {stats.daysRemaining !== null && (
+                <>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                  <span className="font-mono-tabular font-medium text-amber-700">
+                    {stats.daysRemaining >= 0
+                      ? `${stats.daysRemaining} days to target exam`
+                      : 'Target exam date passed'}
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="font-mono-tabular text-slate-600">
+                {allQuestions.length.toLocaleString()} Archive MCQs
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="font-mono-tabular text-slate-600">
+                {dbSyncedCount} Synced in Firestore
+              </span>
+            </div>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              Welcome back, {profile?.displayName ?? 'Aspirant'}
+            </h2>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={handleExportReport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export Readiness Report
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportReport}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white/90 border border-slate-200/90 hover:bg-slate-50 rounded-xl shadow-2xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Export Readiness Report</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={openGoalEditor}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            Edit Target &amp; Goal
-          </button>
+            <button
+              type="button"
+              onClick={openGoalEditor}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white/90 border border-slate-200/90 hover:bg-slate-50 rounded-xl shadow-2xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Edit Target &amp; Goal</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </SurfaceCard>
 
       {/* Inline Goal Editor */}
       {editingGoal && (
         <form
           onSubmit={handleSaveGoals}
-          className="no-print bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="no-print bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Personal BCS Target Settings
-            </h3>
+            <h3 className="text-sm font-semibold text-slate-900">Personal BCS Target Settings</h3>
             <button
               type="button"
               onClick={() => setEditingGoal(false)}
@@ -341,7 +366,7 @@ export function OverviewView({
                 required
                 value={goalDisplayName}
                 onChange={(e) => setGoalDisplayName(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </label>
             <label className="block">
@@ -352,7 +377,7 @@ export function OverviewView({
                 value={goalTargetBcs}
                 onChange={(e) => setGoalTargetBcs(e.target.value)}
                 placeholder="e.g. 47th BCS"
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </label>
             <label className="block">
@@ -364,7 +389,7 @@ export function OverviewView({
                 required
                 value={goalMinutes}
                 onChange={(e) => setGoalMinutes(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </label>
             <label className="block">
@@ -373,7 +398,7 @@ export function OverviewView({
                 type="date"
                 value={goalExamDate}
                 onChange={(e) => setGoalExamDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </label>
           </div>
@@ -382,7 +407,7 @@ export function OverviewView({
             <button
               type="submit"
               disabled={savingGoal}
-              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer"
             >
               {savingGoal ? 'Saving...' : 'Save Settings'}
             </button>
@@ -390,144 +415,231 @@ export function OverviewView({
         </form>
       )}
 
-      {/* 4-Column Executive KPI Strip */}
-      <div className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Weighted 200-Mark Readiness</div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {stats.projectedScore200} / 200
-            </span>
-            <span className="font-mono-tabular text-xs text-slate-500">
-              {stats.masteredTopics}/{stats.totalTopics} topics
+      {/* 4-Column Headline KPI Strip (Tinted Cards + Gradient Icon Tiles) */}
+      <section className="no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <SurfaceCard
+          hue="deep-emerald"
+          delay={0.02}
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+            <span>Weighted 200-Mark Readiness</span>
+            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-emerald-500/20 bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-700">
+            {stats.projectedScore200} <span className="text-sm font-medium text-slate-500">/ 200</span>
+          </div>
+          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+            {stats.masteredTopics}/{stats.totalTopics} syllabus units mastered ({stats.syllabusPct}%)
+          </div>
+        </SurfaceCard>
+
+        <SurfaceCard
+          hue="sky"
+          delay={0.05}
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+            <span>Practice Accuracy</span>
+            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-blue-500/20 bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4 text-white" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-700">
+            {stats.accuracyPct}%
+          </div>
+          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+            {stats.totalAttempts} attempts · {stats.bookmarkedCount} bookmarked
+          </div>
+        </SurfaceCard>
+
+        <SurfaceCard
+          hue="amber"
+          delay={0.08}
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+            <span>Today&apos;s Focus Study</span>
+            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-amber-500/20 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4 text-white" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700">
+            {stats.todayMinutes}m
+          </div>
+          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+            {stats.activeWeekDays}/7d active streak · Goal {dailyGoal}m
+          </div>
+        </SurfaceCard>
+
+        <SurfaceCard
+          hue="violet"
+          delay={0.11}
+          className="border ring-1 ring-inset ring-white/70 rounded-xl sm:rounded-2xl p-4"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600">
+            <span>Question Bank &amp; Tests</span>
+            <span className="w-8 h-8 rounded-[10px] shadow-sm shadow-purple-500/20 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4 text-white" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-700">
+            {allQuestions.length.toLocaleString()}
+          </div>
+          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+            {modelTests.length} mock tests
+            {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ' · Ready to simulate'}
+          </div>
+        </SurfaceCard>
+      </section>
+
+      {/* Unified 4-Column Study Pulse Strip */}
+      <section className="no-print rounded-xl sm:rounded-2xl border border-slate-200/85 bg-white/95 backdrop-blur-xl ring-1 ring-inset ring-white/75 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/75 overflow-hidden">
+        <div className="p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs text-slate-600 font-medium">Syllabus Mastery</div>
+            <div className="mt-1.5 text-base font-bold font-mono-tabular text-slate-900">
+              {stats.masteredTopics}{' '}
+              <span className="text-xs font-normal text-slate-500">/ {stats.totalTopics} units</span>
+            </div>
+          </div>
+          <div className="mt-2.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-emerald-700 transition-all"
-              style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
+              className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all"
+              style={{ width: `${stats.syllabusPct}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Practice Accuracy</div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {stats.accuracyPct}%
-            </span>
-            <span className="font-mono-tabular text-xs text-slate-500">
-              {stats.totalAttempts} attempts
-            </span>
+        <div className="p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs text-slate-600 font-medium">Daily Study Target Pace</div>
+            <div className="mt-1.5 text-base font-bold font-mono-tabular text-slate-900">
+              {stats.todayMinutes}m{' '}
+              <span className="text-xs font-normal text-slate-500">/ {dailyGoal}m</span>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('practice', 'all', 'mistakes')}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-emerald-800 tabular-nums cursor-pointer"
-          >
-            <span>{stats.mistakeCount} mistakes · {stats.bookmarkedCount} saved</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Today&apos;s Focus Study</div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {stats.todayMinutes}m
-            </span>
-            <span className="font-mono-tabular text-xs text-slate-500">
-              {stats.activeWeekDays}/7d active · Goal {dailyGoal}m
-            </span>
-          </div>
-          <div className="mt-3 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-2.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-emerald-700 transition-all"
+              className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all"
               style={{ width: `${dailyProgressPct}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500">Question Bank &amp; Tests</div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="font-mono-tabular text-2xl font-semibold text-slate-900">
-              {allQuestions.length} Qs
+        <div className="p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs text-slate-600 font-medium">Mistake Vault Pending</div>
+            <div
+              className={`mt-1.5 text-base font-bold font-mono-tabular ${
+                stats.mistakeCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+              }`}
+            >
+              {stats.mistakeCount} MCQs
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice', 'all', 'mistakes')}
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-emerald-700 cursor-pointer w-fit"
+          >
+            <span>{stats.mistakeCount > 0 ? 'Drill missed items' : 'Review practice desk'}</span>
+            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs text-slate-600 font-medium">Statutory Key Updates</div>
+            <div className="mt-1.5 text-base font-bold font-mono-tabular text-slate-900">
+              {stats.updatedAnswerCount}{' '}
+              <span className="text-xs font-normal text-slate-500">revised keys</span>
+            </div>
+          </div>
+          <div className="mt-2 text-[11px] text-slate-500 font-mono-tabular">
+            {stats.lowConfidenceCount} low-confidence units flagged
+          </div>
+        </div>
+      </section>
+
+      {/* Priority Revision Operations Cards */}
+      <section className="no-print grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onClick={() => onNavigate('practice', stats.prioritySubject.id)}
+          className="group bcs-card-amber rounded-xl border text-left p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs text-amber-800 font-medium">
+            <span>Priority Subject Gap</span>
+            <span className="w-8 h-8 rounded-[10px] bg-amber-100/85 border border-amber-200/80 flex items-center justify-center shrink-0">
+              <FileCheck2 className="w-4 h-4 text-amber-700" aria-hidden="true" />
             </span>
-            <span className="font-mono-tabular text-xs text-slate-500">
-              {modelTests.length} tests{stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
+          </div>
+          <div className="text-base font-bold text-slate-900 truncate">
+            {stats.prioritySubject.nameBn}
+          </div>
+          <div className="text-xs text-slate-600 font-medium group-hover:text-amber-800 transition-colors font-mono-tabular">
+            {stats.prioritySubject.marks} marks weight · Practice subject →
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('practice', 'all', stats.mistakeCount > 0 ? 'mistakes' : 'all')}
+          className={`group ${
+            stats.mistakeCount > 0 ? 'bcs-card-rose' : 'bcs-card-teal'
+          } rounded-xl border text-left p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2 hover:-translate-y-0.5`}
+        >
+          <div
+            className={`flex items-center justify-between gap-2 text-xs font-medium ${
+              stats.mistakeCount > 0 ? 'text-rose-700' : 'text-teal-700'
+            }`}
+          >
+            <span>Mistake Vault Drill</span>
+            <span
+              className={`w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 ${
+                stats.mistakeCount > 0
+                  ? 'bg-rose-100/85 border-rose-200/80'
+                  : 'bg-teal-100/85 border-teal-200/80'
+              }`}
+            >
+              <AlertCircle
+                className={`w-4 h-4 ${stats.mistakeCount > 0 ? 'text-rose-600' : 'text-teal-600'}`}
+                aria-hidden="true"
+              />
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('model-test')}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-900 cursor-pointer"
-          >
-            <span>Launch timed test</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Actionable Daily Revision Priorities */}
-      <div className="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-xs text-slate-500">Priority Subject Gap</div>
-            <div className="text-sm font-semibold text-slate-900 truncate mt-0.5">
-              {stats.prioritySubject.nameBn}
-            </div>
-            <div className="text-xs text-slate-500 font-mono-tabular mt-0.5">
-              {stats.prioritySubject.marks} marks weight
-            </div>
+          <div className="text-base font-bold font-mono-tabular text-slate-900">
+            {stats.mistakeCount} missed MCQs
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('practice', stats.prioritySubject.id)}
-            className="px-3 py-1.5 text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Practice
-          </button>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-xs text-slate-500">Mistake Vault Drill</div>
-            <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono-tabular">
-              {stats.mistakeCount} missed MCQs
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">
-              {stats.mistakeCount > 0 ? 'Turn wrong answers into marks' : 'Zero pending mistakes'}
-            </div>
+          <div className="text-xs text-slate-600 font-medium transition-colors">
+            {stats.mistakeCount > 0
+              ? 'Convert mistakes into marks →'
+              : 'Zero pending mistakes · Open drill →'}
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('practice', 'all', stats.mistakeCount > 0 ? 'mistakes' : 'all')}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {stats.mistakeCount > 0 ? 'Drill Now' : 'Practice'}
-          </button>
-        </div>
+        </button>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-xs text-slate-500">Statutory Updates &amp; Topics</div>
-            <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono-tabular">
-              {stats.updatedAnswerCount} updated answers
-            </div>
-            <div className="text-xs text-slate-500 font-mono-tabular mt-0.5">
-              {stats.lowConfidenceCount} low-confidence syllabus units
-            </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('model-test')}
+          className="group bcs-card-sky rounded-xl border text-left p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between gap-2 text-xs text-blue-700 font-medium">
+            <span>Negative-Marked Exam Desk</span>
+            <span className="w-8 h-8 rounded-[10px] bg-blue-100/85 border border-blue-200/80 flex items-center justify-center shrink-0">
+              <Timer className="w-4 h-4 text-blue-600" aria-hidden="true" />
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('syllabus')}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Syllabus
-          </button>
-        </div>
-      </div>
+          <div className="text-base font-bold font-mono-tabular text-slate-900">
+            200 Qs · 120 Min
+          </div>
+          <div className="text-xs text-slate-600 font-medium group-hover:text-blue-700 transition-colors">
+            Launch full or past BCS simulation →
+          </div>
+        </button>
+      </section>
 
       {/* Real BCS Question Bank Directly in Dashboard */}
       <QuestionBankPanel
@@ -540,44 +652,42 @@ export function OverviewView({
         onLaunchModelTest={onLaunchModelTest}
       />
 
-      {/* Main Split: 10-Subject Readiness Matrix + Daily Checklist */}
-      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      {/* Main Bento Split: 10-Subject Readiness Matrix + Daily Checklist */}
+      <div className="no-print grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div className="xl:col-span-7 bg-white border border-slate-200/85 rounded-2xl overflow-hidden shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] flex flex-col">
+          <div className="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
                 Subject Readiness (200 Marks)
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Official mark weight, syllabus coverage, bank size, and subject accuracy.
+                Official mark weight, bank volume, syllabus mastery, and subject accuracy.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('syllabus')}
-              className="text-xs font-medium text-emerald-800 hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap cursor-pointer"
             >
               Full Syllabus
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
-                  <th className="py-2.5 px-6 font-medium">Subject</th>
+                <tr className="border-b border-slate-200/80 text-xs text-slate-500 bg-slate-50/80">
+                  <th className="py-2.5 px-5 font-medium">Subject</th>
                   <th className="py-2.5 px-3 font-medium text-right">Marks</th>
                   <th className="py-2.5 px-3 font-medium text-right">Bank Qs</th>
                   <th className="py-2.5 px-3 font-medium text-right">Topics</th>
                   <th className="py-2.5 px-3 font-medium text-right">Accuracy</th>
-                  <th className="py-2.5 px-6 font-medium text-right">Action</th>
+                  <th className="py-2.5 px-5 font-medium text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-200/75 text-sm">
                 {BCS_SUBJECTS.map((sub) => {
-                  const subTopics = BCS_SYLLABUS_TOPICS.filter(
-                    (t) => t.subjectId === sub.id
-                  );
+                  const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
                   const subDone = subTopics.filter((t) => {
                     const st = syllabusProgress[t.id]?.status;
                     return st === 'mastered' || st === 'revised';
@@ -592,8 +702,8 @@ export function OverviewView({
                     subAttempts > 0 ? `${Math.round((subCorrect / subAttempts) * 100)}%` : '—';
 
                   return (
-                    <tr key={sub.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-6">
+                    <tr key={sub.id} className="hover:bg-slate-50/75 transition-colors">
+                      <td className="py-3 px-5">
                         <div className="font-medium text-slate-900">{sub.nameBn}</div>
                         <div className="text-xs text-slate-500">{sub.nameEn}</div>
                       </td>
@@ -609,11 +719,11 @@ export function OverviewView({
                       <td className="py-3 px-3 text-right font-mono-tabular text-slate-700">
                         {subAcc}
                       </td>
-                      <td className="py-3 px-6 text-right">
+                      <td className="py-3 px-5 text-right">
                         <button
                           type="button"
                           onClick={() => onNavigate('practice', sub.id)}
-                          className="text-xs font-medium text-emerald-800 hover:text-emerald-950 whitespace-nowrap cursor-pointer"
+                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 whitespace-nowrap cursor-pointer"
                         >
                           Practice
                         </button>
@@ -627,27 +737,27 @@ export function OverviewView({
         </div>
 
         {/* Daily Study Checklist */}
-        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl flex flex-col">
-          <div className="px-6 py-4 border-b border-slate-200">
+        <div className="xl:col-span-5 bg-white border border-slate-200/85 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] flex flex-col overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200/80">
             <h3 className="text-sm font-semibold text-slate-900">Daily Study Checklist</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Plan today&apos;s chapters and revisions.
+              Plan today&apos;s chapters, constitutional articles, and revisions.
             </p>
           </div>
 
-          <form onSubmit={handleAddTask} className="p-4 border-b border-slate-200 space-y-2.5">
+          <form onSubmit={handleAddTask} className="p-4 border-b border-slate-200/80 space-y-2.5">
             <input
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               placeholder="e.g. Revise Articles 26–47 of Constitution"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
             />
             <div className="flex items-center gap-2">
               <select
                 value={newTaskSubject}
                 onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
-                className="flex-1 px-2.5 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                className="flex-1 px-2.5 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -658,19 +768,20 @@ export function OverviewView({
               <button
                 type="submit"
                 disabled={taskBusy || !newTaskTitle.trim()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                Add
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Add</span>
               </button>
             </div>
             {taskError && <p className="text-xs text-rose-700">{taskError}</p>}
           </form>
 
-          <div className="flex-1 divide-y divide-slate-200 max-h-[420px] overflow-y-auto">
+          <div className="flex-1 divide-y divide-slate-200/75 max-h-[440px] overflow-y-auto scrollbar-subtle">
             {tasks.length === 0 ? (
               <div className="p-6 text-center text-xs text-slate-500">
-                No study tasks yet. Add your first target above to organize today&apos;s study block.
+                No study tasks yet. Add your first target above to organize today&apos;s study
+                block.
               </div>
             ) : (
               tasks.map((task) => {
@@ -678,7 +789,7 @@ export function OverviewView({
                 return (
                   <div
                     key={task.id}
-                    className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-slate-50"
+                    className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-slate-50/75 transition-colors"
                   >
                     <button
                       type="button"
@@ -710,7 +821,7 @@ export function OverviewView({
                       onClick={() => user && deleteStudyTask(user.uid, task.id)}
                       className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 );
