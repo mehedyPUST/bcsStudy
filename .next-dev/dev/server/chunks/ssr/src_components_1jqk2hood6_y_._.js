@@ -3889,16 +3889,19 @@ function toMcqQuestion(item) {
 function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
     const { user, isAdmin } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$contexts$2f$AuthContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAuth"])();
     const todayKey = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getDhakaDateKey"])();
+    const initialCachedToday = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$dailyDigestSync$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getCachedDailyDigestSync"])(todayKey), [
+        todayKey
+    ]);
     const [selectedDate, setSelectedDate] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(todayKey);
     const [recentDigests, setRecentDigests] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
-    const [digest, setDigest] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
-    const [items, setItems] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    const [digest, setDigest] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(initialCachedToday?.digest ?? null);
+    const [items, setItems] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(initialCachedToday?.items ?? []);
     const [subjectFilter, setSubjectFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('all');
-    const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
+    const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(!initialCachedToday);
     const [collecting, setCollecting] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [statusNotice, setStatusNotice] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
-    const [rulesNotice, setRulesNotice] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [rulesNotice, setRulesNotice] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(Boolean(initialCachedToday?.rulesPendingDeploy));
     const [selectedOptions, setSelectedOptions] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [revealedIds, setRevealedIds] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [savedBankIds, setSavedBankIds] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
@@ -3908,25 +3911,47 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
             const list = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["listRecentDailyDigests"])(14);
             setRecentDigests(list);
         } catch  {
-        // Non-fatal if history list is empty or still hydrating
+        // Non-fatal if history list is empty or rules not yet published
         }
     }, []);
-    const loadForDate = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(async (dateKey, forceRefreshAdmin = false)=>{
+    const loadForDate = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(async (dateKey, manualReload = false)=>{
         if (!user) return;
         setError(null);
         setStatusNotice(null);
         if (dateKey === todayKey) {
-            setLoading(true);
+            if (!manualReload) {
+                const cachedSync = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$dailyDigestSync$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getCachedDailyDigestSync"])(dateKey);
+                if (cachedSync) {
+                    setDigest(cachedSync.digest);
+                    setItems(cachedSync.items);
+                    setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
+                    setLoading(false);
+                    setCollecting(false);
+                    if (cachedSync.firestoreSynced) {
+                        void loadHistory();
+                    }
+                    return;
+                }
+            }
+            if (manualReload) {
+                setSelectedOptions({});
+                setRevealedIds({});
+            } else {
+                setLoading(true);
+            }
             setCollecting(true);
             try {
                 const result = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$dailyDigestSync$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["ensureDailyDigestForToday"])(user.uid, ()=>user.getIdToken(), {
-                    forceRefreshAdmin
+                    forceReload: manualReload,
+                    isAdmin
                 });
                 setDigest(result.digest);
                 setItems(result.items);
                 setRulesNotice(Boolean(result.rulesPendingDeploy));
-                if (result.collectedNow) {
-                    setStatusNotice(forceRefreshAdmin ? `Refreshed today's (${dateKey}) BCS current affairs MCQs.` : result.firestoreSynced ? `Collected today's (${dateKey}) BCS current affairs MCQs — saved to Firestore for the rest of today.` : `Collected today's (${dateKey}) BCS current affairs MCQs — cached on server for the rest of today.`);
+                if (manualReload) {
+                    setStatusNotice(`Reloaded fresh BCS current affairs questions for ${dateKey}.`);
+                } else if (result.collectedNow) {
+                    setStatusNotice(`Collected today's (${dateKey}) BCS current affairs MCQs — saved for the rest of today.`);
                 }
                 if (result.firestoreSynced) {
                     await loadHistory();
@@ -4067,20 +4092,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 229,
+                                                        lineNumber: 255,
                                                         columnNumber: 17
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Daily Internet Analysis · Once Per Day"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 230,
+                                                        lineNumber: 256,
                                                         columnNumber: 17
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 228,
+                                                lineNumber: 254,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4091,13 +4116,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 232,
+                                                lineNumber: 258,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 227,
+                                        lineNumber: 253,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
@@ -4105,7 +4130,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                         children: digest?.title || `Recent BCS Current Affairs (${selectedDate})`
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 236,
+                                        lineNumber: 262,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4113,13 +4138,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                         children: digest?.summary || 'High-yield Bangladesh and international news analyzed once daily into BCS Preliminary MCQ format.'
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 239,
+                                        lineNumber: 265,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 226,
+                                lineNumber: 252,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4136,20 +4161,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-3.5 h-3.5 text-emerald-700"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 255,
+                                                        lineNumber: 281,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Practice Set"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 256,
+                                                        lineNumber: 282,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 248,
+                                                lineNumber: 274,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -4161,29 +4186,29 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-3.5 h-3.5"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 265,
+                                                        lineNumber: 291,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Mock Test"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 266,
+                                                        lineNumber: 292,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 258,
+                                                lineNumber: 284,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 247,
+                                        lineNumber: 273,
                                         columnNumber: 15
                                     }, this),
-                                    isAdmin && selectedDate === todayKey && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    selectedDate === todayKey && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         disabled: collecting,
                                         onClick: ()=>void loadForDate(todayKey, true),
@@ -4193,32 +4218,32 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 className: `w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 278,
+                                                lineNumber: 304,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                children: "Refresh Digest"
+                                                children: collecting ? 'Reloading...' : 'Reload Questions'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 279,
+                                                lineNumber: 305,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 272,
+                                        lineNumber: 298,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 245,
+                                lineNumber: 271,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 225,
+                        lineNumber: 251,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4234,20 +4259,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 289,
+                                                lineNumber: 315,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Archive:"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 290,
+                                                lineNumber: 316,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 288,
+                                        lineNumber: 314,
                                         columnNumber: 13
                                     }, this),
                                     dateChoices.map((dateKey)=>{
@@ -4264,14 +4289,14 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                             children: dateKey === todayKey ? `Today (${dateKey})` : dateKey
                                         }, dateKey, false, {
                                             fileName: "[project]/src/components/RecentView.tsx",
-                                            lineNumber: 295,
+                                            lineNumber: 321,
                                             columnNumber: 17
                                         }, this);
                                     })
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 287,
+                                lineNumber: 313,
                                 columnNumber: 11
                             }, this),
                             items.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4286,7 +4311,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 318,
+                                        lineNumber: 344,
                                         columnNumber: 26
                                     }, this),
                                     " · Right:",
@@ -4296,19 +4321,19 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                         children: correctCount
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 319,
+                                        lineNumber: 345,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 317,
+                                lineNumber: 343,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 286,
+                        lineNumber: 312,
                         columnNumber: 9
                     }, this),
                     availableSubjects.length > 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4325,7 +4350,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 327,
+                                lineNumber: 353,
                                 columnNumber: 13
                             }, this),
                             availableSubjects.map((subId)=>{
@@ -4342,20 +4367,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                     ]
                                 }, subId, true, {
                                     fileName: "[project]/src/components/RecentView.tsx",
-                                    lineNumber: 341,
+                                    lineNumber: 367,
                                     columnNumber: 17
                                 }, this);
                             })
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 326,
+                        lineNumber: 352,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 224,
+                lineNumber: 250,
                 columnNumber: 7
             }, this),
             rulesNotice && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4369,14 +4394,14 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 children: "/dailyDigests"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 363,
+                                lineNumber: 389,
                                 columnNumber: 48
                             }, this),
                             " rules not published yet)"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 362,
+                        lineNumber: 388,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4387,20 +4412,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 children: "firestore.rules"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 367,
+                                lineNumber: 393,
                                 columnNumber: 44
                             }, this),
                             " file in Firebase Console → Firestore Database → Rules."
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 365,
+                        lineNumber: 391,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 361,
+                lineNumber: 387,
                 columnNumber: 9
             }, this),
             statusNotice && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4410,20 +4435,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         className: "w-4 h-4 text-emerald-700 shrink-0"
                     }, void 0, false, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 375,
+                        lineNumber: 401,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         children: statusNotice
                     }, void 0, false, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 376,
+                        lineNumber: 402,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 374,
+                lineNumber: 400,
                 columnNumber: 9
             }, this),
             error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4437,7 +4462,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 children: "Unable to load daily current affairs"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 383,
+                                lineNumber: 409,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4445,13 +4470,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 children: error
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 384,
+                                lineNumber: 410,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 382,
+                        lineNumber: 408,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -4463,20 +4488,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 className: "w-3.5 h-3.5"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 391,
+                                lineNumber: 417,
                                 columnNumber: 13
                             }, this),
                             "Try Again"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 386,
+                        lineNumber: 412,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 381,
+                lineNumber: 407,
                 columnNumber: 9
             }, this),
             loading ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4486,7 +4511,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         className: "w-7 h-7 animate-spin text-emerald-700 mx-auto"
                     }, void 0, false, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 400,
+                        lineNumber: 426,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4494,7 +4519,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         children: collecting ? 'Analyzing today’s live Bangladesh & Global news for BCS...' : 'Loading daily BCS current affairs digest...'
                     }, void 0, false, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 401,
+                        lineNumber: 427,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4502,13 +4527,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         children: collecting ? 'This runs once per day and saves the generated MCQs to Firestore for instant access throughout the day.' : 'Fetching cached daily MCQs.'
                     }, void 0, false, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 406,
+                        lineNumber: 432,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 399,
+                lineNumber: 425,
                 columnNumber: 9
             }, this) : filteredItems.length === 0 && !error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2",
@@ -4521,7 +4546,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 414,
+                        lineNumber: 440,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -4533,13 +4558,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 417,
+                        lineNumber: 443,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 413,
+                lineNumber: 439,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "space-y-4",
@@ -4565,7 +4590,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 438,
+                                                lineNumber: 464,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4574,7 +4599,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 441,
+                                                lineNumber: 467,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4582,7 +4607,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 children: subject?.nameBn ?? item.subjectId
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 442,
+                                                lineNumber: 468,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4591,7 +4616,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 445,
+                                                lineNumber: 471,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4599,7 +4624,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 children: item.topicTag
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 446,
+                                                lineNumber: 472,
                                                 columnNumber: 21
                                             }, this),
                                             safeUrl ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -4610,7 +4635,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         children: "·"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 449,
+                                                        lineNumber: 475,
                                                         columnNumber: 25
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("a", {
@@ -4623,26 +4648,26 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                                 children: item.sourceTitle || 'Source'
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                                lineNumber: 456,
+                                                                lineNumber: 482,
                                                                 columnNumber: 27
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$external$2d$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ExternalLink$3e$__["ExternalLink"], {
                                                                 className: "w-3 h-3"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                                lineNumber: 457,
+                                                                lineNumber: 483,
                                                                 columnNumber: 27
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 450,
+                                                        lineNumber: 476,
                                                         columnNumber: 25
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 448,
+                                                lineNumber: 474,
                                                 columnNumber: 23
                                             }, this) : item.sourceTitle && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                                                 children: [
@@ -4652,26 +4677,26 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         children: "·"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 463,
+                                                        lineNumber: 489,
                                                         columnNumber: 27
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: item.sourceTitle
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 464,
+                                                        lineNumber: 490,
                                                         columnNumber: 27
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 462,
+                                                lineNumber: 488,
                                                 columnNumber: 25
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 437,
+                                        lineNumber: 463,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4687,7 +4712,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                 children: isRevealed ? 'Hide' : 'Answer'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 471,
+                                                lineNumber: 497,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -4699,20 +4724,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 486,
+                                                        lineNumber: 512,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: savedNoteIds[item.id] ? 'Noted' : 'Note'
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 487,
+                                                        lineNumber: 513,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 481,
+                                                lineNumber: 507,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -4724,32 +4749,32 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 499,
+                                                        lineNumber: 525,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: savedBankIds[item.id] ? 'In Bank' : 'Save to Bank'
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 500,
+                                                        lineNumber: 526,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 490,
+                                                lineNumber: 516,
                                                 columnNumber: 21
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 470,
+                                        lineNumber: 496,
                                         columnNumber: 19
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 436,
+                                lineNumber: 462,
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -4757,7 +4782,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                 children: item.question
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 506,
+                                lineNumber: 532,
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4795,7 +4820,7 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 538,
+                                                        lineNumber: 564,
                                                         columnNumber: 27
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4803,13 +4828,13 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         children: opt
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 541,
+                                                        lineNumber: 567,
                                                         columnNumber: 27
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 537,
+                                                lineNumber: 563,
                                                 columnNumber: 25
                                             }, this),
                                             isRevealed && isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4819,20 +4844,20 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 547,
+                                                        lineNumber: 573,
                                                         columnNumber: 29
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Correct"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 548,
+                                                        lineNumber: 574,
                                                         columnNumber: 29
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 546,
+                                                lineNumber: 572,
                                                 columnNumber: 27
                                             }, this),
                                             isRevealed && isPicked && !isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4842,32 +4867,32 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 553,
+                                                        lineNumber: 579,
                                                         columnNumber: 29
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Wrong"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/RecentView.tsx",
-                                                        lineNumber: 554,
+                                                        lineNumber: 580,
                                                         columnNumber: 29
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/RecentView.tsx",
-                                                lineNumber: 552,
+                                                lineNumber: 578,
                                                 columnNumber: 27
                                             }, this)
                                         ]
                                     }, optIdx, true, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 529,
+                                        lineNumber: 555,
                                         columnNumber: 23
                                     }, this);
                                 })
                             }, void 0, false, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 511,
+                                lineNumber: 537,
                                 columnNumber: 17
                             }, this),
                             isRevealed && item.explanation && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4878,38 +4903,38 @@ function RecentView({ onLaunchPracticeSet, onLaunchModelTest }) {
                                         children: "BCS Context: "
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 565,
+                                        lineNumber: 591,
                                         columnNumber: 21
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: item.explanation
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/RecentView.tsx",
-                                        lineNumber: 566,
+                                        lineNumber: 592,
                                         columnNumber: 21
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/RecentView.tsx",
-                                lineNumber: 564,
+                                lineNumber: 590,
                                 columnNumber: 19
                             }, this)
                         ]
                     }, item.id, true, {
                         fileName: "[project]/src/components/RecentView.tsx",
-                        lineNumber: 431,
+                        lineNumber: 457,
                         columnNumber: 15
                     }, this);
                 })
             }, void 0, false, {
                 fileName: "[project]/src/components/RecentView.tsx",
-                lineNumber: 422,
+                lineNumber: 448,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/RecentView.tsx",
-        lineNumber: 222,
+        lineNumber: 248,
         columnNumber: 5
     }, this);
 }

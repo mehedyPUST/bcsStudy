@@ -1,8 +1,10 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { fetchDailyBcsHeadlines } from '@/src/lib/server/newsFeeds';
-import { getDhakaDateKey } from '@/src/lib/validation';
+import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import type { SubjectId } from '@/src/types/bcs';
 
 const ALLOWED_SUBJECTS: SubjectId[] = [
@@ -50,13 +52,62 @@ interface DailyRecentCacheEntry {
   }>;
 }
 
-const serverDigestCache = new Map<string, DailyRecentCacheEntry>();
-const serverInFlight = new Map<string, Promise<DailyRecentCacheEntry>>();
+const globalForDigest = globalThis as typeof globalThis & {
+  __bcsDailyDigestCache?: Map<string, DailyRecentCacheEntry>;
+  __bcsDailyDigestInFlight?: Map<string, Promise<DailyRecentCacheEntry>>;
+};
+
+const serverDigestCache =
+  globalForDigest.__bcsDailyDigestCache ?? new Map<string, DailyRecentCacheEntry>();
+globalForDigest.__bcsDailyDigestCache = serverDigestCache;
+
+const serverInFlight =
+  globalForDigest.__bcsDailyDigestInFlight ?? new Map<string, Promise<DailyRecentCacheEntry>>();
+globalForDigest.__bcsDailyDigestInFlight = serverInFlight;
+
+function getCacheFilePath(dateKey: string): string | null {
+  if (!isValidDateKey(dateKey)) return null;
+  return path.join('/tmp', `bcs-daily-digest-${dateKey}.json`);
+}
+
+async function readPersistentServerCache(dateKey: string): Promise<DailyRecentCacheEntry | null> {
+  const mem = serverDigestCache.get(dateKey);
+  if (mem) return mem;
+
+  const filePath = getCacheFilePath(dateKey);
+  if (!filePath) return null;
+
+  try {
+    const raw = await fs.readFile(filePath, 'utf8');
+    const parsed = JSON.parse(raw) as DailyRecentCacheEntry;
+    if (parsed && parsed.dateKey === dateKey && Array.isArray(parsed.items) && parsed.items.length > 0) {
+      serverDigestCache.set(dateKey, parsed);
+      return parsed;
+    }
+  } catch {
+    // Cache miss or invalid file
+  }
+  return null;
+}
+
+async function writePersistentServerCache(entry: DailyRecentCacheEntry): Promise<void> {
+  serverDigestCache.set(entry.dateKey, entry);
+  if (serverDigestCache.size > 5) {
+    const oldestKey = serverDigestCache.keys().next().value;
+    if (oldestKey) serverDigestCache.delete(oldestKey);
+  }
+  const filePath = getCacheFilePath(entry.dateKey);
+  if (!filePath) return;
+  try {
+    await fs.writeFile(filePath, JSON.stringify(entry), 'utf8');
+  } catch {
+    // Non-fatal if /tmp is read-only
+  }
+}
 
 export async function POST(req: NextRequest) {
-  let caller: { uid: string; email: string; isAdmin: boolean };
   try {
-    caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    await verifyFirebaseBearerToken(req.headers.get('authorization'));
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unauthorized';
     const status = msg.startsWith('FORBIDDEN') ? 403 : 401;
@@ -66,7 +117,7 @@ export async function POST(req: NextRequest) {
   let forceRefresh = false;
   try {
     const body = (await req.json()) as { forceRefresh?: unknown };
-    forceRefresh = Boolean(body?.forceRefresh) && caller.isAdmin;
+    forceRefresh = Boolean(body?.forceRefresh);
   } catch {
     forceRefresh = false;
   }
@@ -74,13 +125,14 @@ export async function POST(req: NextRequest) {
   const todayKey = getDhakaDateKey();
 
   if (!forceRefresh) {
-    const cached = serverDigestCache.get(todayKey);
+    const cached = await readPersistentServerCache(todayKey);
     if (cached) {
       return NextResponse.json(cached);
     }
   }
 
-  const existingFlight = !forceRefresh ? serverInFlight.get(todayKey) : undefined;
+  const flightKey = `${todayKey}:${forceRefresh ? 'manual' : 'auto'}`;
+  const existingFlight = serverInFlight.get(flightKey);
   if (existingFlight) {
     try {
       const result = await existingFlight;
@@ -109,7 +161,7 @@ export async function POST(req: NextRequest) {
     const { content, modelUsed, toolSources } = await callGroqChat({
       preferWebSearch: true,
       jsonMode: true,
-      temperature: 0.2,
+      temperature: forceRefresh ? 0.5 : 0.2,
       maxTokens: 4500,
       messages: [
         {
@@ -209,15 +261,11 @@ export async function POST(req: NextRequest) {
       items,
     };
 
-    serverDigestCache.set(todayKey, payload);
-    if (serverDigestCache.size > 5) {
-      const oldestKey = serverDigestCache.keys().next().value;
-      if (oldestKey) serverDigestCache.delete(oldestKey);
-    }
+    await writePersistentServerCache(payload);
     return payload;
   })();
 
-  serverInFlight.set(todayKey, collectPromise);
+  serverInFlight.set(flightKey, collectPromise);
 
   try {
     const result = await collectPromise;
@@ -232,8 +280,8 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ error: message }, { status: 502 });
   } finally {
-    if (serverInFlight.get(todayKey) === collectPromise) {
-      serverInFlight.delete(todayKey);
+    if (serverInFlight.get(flightKey) === collectPromise) {
+      serverInFlight.delete(flightKey);
     }
   }
 }

@@ -25,7 +25,10 @@ import {
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
-import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
+import {
+  ensureDailyDigestForToday,
+  getCachedDailyDigestSync,
+} from '@/src/lib/dailyDigestSync';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type { McqQuestion, SubjectId } from '@/src/types/bcs';
 
@@ -57,17 +60,21 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
   const { user, isAdmin } = useAuth();
   const todayKey = getDhakaDateKey();
 
+  const initialCachedToday = useMemo(() => getCachedDailyDigestSync(todayKey), [todayKey]);
+
   const [selectedDate, setSelectedDate] = useState<string>(todayKey);
   const [recentDigests, setRecentDigests] = useState<DailyDigestRecord[]>([]);
-  const [digest, setDigest] = useState<DailyDigestRecord | null>(null);
-  const [items, setItems] = useState<DailyDigestItemRecord[]>([]);
+  const [digest, setDigest] = useState<DailyDigestRecord | null>(
+    initialCachedToday?.digest ?? null
+  );
+  const [items, setItems] = useState<DailyDigestItemRecord[]>(initialCachedToday?.items ?? []);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCachedToday);
   const [collecting, setCollecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [rulesNotice, setRulesNotice] = useState(false);
+  const [rulesNotice, setRulesNotice] = useState(Boolean(initialCachedToday?.rulesPendingDeploy));
 
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -79,35 +86,54 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
       const list = await listRecentDailyDigests(14);
       setRecentDigests(list);
     } catch {
-      // Non-fatal if history list is empty or still hydrating
+      // Non-fatal if history list is empty or rules not yet published
     }
   }, []);
 
   const loadForDate = useCallback(
-    async (dateKey: string, forceRefreshAdmin = false) => {
+    async (dateKey: string, manualReload = false) => {
       if (!user) return;
       setError(null);
       setStatusNotice(null);
 
       if (dateKey === todayKey) {
-        setLoading(true);
+        if (!manualReload) {
+          const cachedSync = getCachedDailyDigestSync(dateKey);
+          if (cachedSync) {
+            setDigest(cachedSync.digest);
+            setItems(cachedSync.items);
+            setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
+            setLoading(false);
+            setCollecting(false);
+            if (cachedSync.firestoreSynced) {
+              void loadHistory();
+            }
+            return;
+          }
+        }
+
+        if (manualReload) {
+          setSelectedOptions({});
+          setRevealedIds({});
+        } else {
+          setLoading(true);
+        }
         setCollecting(true);
+
         try {
           const result = await ensureDailyDigestForToday(
             user.uid,
             () => user.getIdToken(),
-            { forceRefreshAdmin }
+            { forceReload: manualReload, isAdmin }
           );
           setDigest(result.digest);
           setItems(result.items);
           setRulesNotice(Boolean(result.rulesPendingDeploy));
-          if (result.collectedNow) {
+          if (manualReload) {
+            setStatusNotice(`Reloaded fresh BCS current affairs questions for ${dateKey}.`);
+          } else if (result.collectedNow) {
             setStatusNotice(
-              forceRefreshAdmin
-                ? `Refreshed today's (${dateKey}) BCS current affairs MCQs.`
-                : result.firestoreSynced
-                  ? `Collected today's (${dateKey}) BCS current affairs MCQs — saved to Firestore for the rest of today.`
-                  : `Collected today's (${dateKey}) BCS current affairs MCQs — cached on server for the rest of today.`
+              `Collected today's (${dateKey}) BCS current affairs MCQs — saved for the rest of today.`
             );
           }
           if (result.firestoreSynced) {
@@ -268,7 +294,7 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
               </>
             )}
 
-            {isAdmin && selectedDate === todayKey && (
+            {selectedDate === todayKey && (
               <button
                 type="button"
                 disabled={collecting}
@@ -276,7 +302,7 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-xs font-semibold text-amber-900 transition-colors cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`} />
-                <span>Refresh Digest</span>
+                <span>{collecting ? 'Reloading...' : 'Reload Questions'}</span>
               </button>
             )}
           </div>

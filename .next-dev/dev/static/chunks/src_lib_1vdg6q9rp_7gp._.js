@@ -813,6 +813,8 @@ if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelper
 __turbopack_context__.s([
     "ensureDailyDigestForToday",
     ()=>ensureDailyDigestForToday,
+    "getCachedDailyDigestSync",
+    ()=>getCachedDailyDigestSync,
     "isFirestorePermissionDenied",
     ()=>isFirestorePermissionDenied
 ]);
@@ -820,32 +822,139 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/validation.ts [app-client] (ecmascript)");
 ;
 ;
+const STORAGE_PREFIX = 'bcs_recent_digest_';
+const clientMemoryCache = new Map();
 const inFlightRequests = new Map();
 function isFirestorePermissionDenied(error) {
     if (!(error instanceof Error)) return false;
     const msg = error.message.toLowerCase();
     return msg.includes('missing or insufficient permissions') || msg.includes('permission-denied') || msg.includes('permission denied');
 }
+function toPayload(data, options) {
+    const digest = {
+        id: data.dateKey,
+        dateKey: data.dateKey,
+        title: data.title,
+        summary: data.summary,
+        itemCount: data.items.length,
+        collectedByUid: 'shared',
+        modelUsed: data.modelUsed,
+        createdAt: null,
+        updatedAt: null
+    };
+    const items = data.items.map((item, idx)=>({
+            id: `item_${String(idx + 1).padStart(2, '0')}`,
+            digestDate: data.dateKey,
+            subjectId: item.subjectId,
+            topicTag: item.topicTag,
+            question: item.question,
+            options: item.options,
+            correctIndex: item.correctIndex,
+            explanation: item.explanation,
+            sourceTitle: item.sourceTitle,
+            sourceUrl: item.sourceUrl,
+            collectedByUid: 'shared',
+            createdAt: null
+        }));
+    return {
+        digest,
+        items,
+        collectedNow: options.collectedNow,
+        firestoreSynced: options.firestoreSynced,
+        rulesPendingDeploy: options.rulesPendingDeploy
+    };
+}
+function readLocalDigestCache(dateKey) {
+    if (("TURBOPACK compile-time value", "object") === 'undefined' || !(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isValidDateKey"])(dateKey)) return null;
+    try {
+        const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${dateKey}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.dateKey !== dateKey || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+            return null;
+        }
+        return toPayload(parsed, {
+            collectedNow: false,
+            firestoreSynced: Boolean(parsed.firestoreSynced),
+            rulesPendingDeploy: parsed.rulesPendingDeploy
+        });
+    } catch  {
+        return null;
+    }
+}
+function writeLocalDigestCache(dateKey, payload) {
+    clientMemoryCache.set(dateKey, payload);
+    if (("TURBOPACK compile-time value", "object") === 'undefined' || !(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isValidDateKey"])(dateKey) || !payload.digest) return;
+    try {
+        // Prune older cached days beyond last 7 keys so storage stays compact
+        const keys = [];
+        for(let i = 0; i < window.localStorage.length; i++){
+            const k = window.localStorage.key(i);
+            if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+        }
+        keys.sort().slice(0, Math.max(0, keys.length - 6)).forEach((oldKey)=>window.localStorage.removeItem(oldKey));
+        const toStore = {
+            dateKey,
+            title: payload.digest.title,
+            summary: payload.digest.summary,
+            modelUsed: payload.digest.modelUsed,
+            firestoreSynced: payload.firestoreSynced,
+            rulesPendingDeploy: payload.rulesPendingDeploy,
+            items: payload.items.map((item)=>({
+                    subjectId: item.subjectId,
+                    topicTag: item.topicTag,
+                    question: item.question,
+                    options: item.options,
+                    correctIndex: item.correctIndex,
+                    explanation: item.explanation,
+                    sourceTitle: item.sourceTitle,
+                    sourceUrl: item.sourceUrl
+                }))
+        };
+        window.localStorage.setItem(`${STORAGE_PREFIX}${dateKey}`, JSON.stringify(toStore));
+    } catch  {
+    // Ignore storage quota errors
+    }
+}
+function getCachedDailyDigestSync(dateKey) {
+    const mem = clientMemoryCache.get(dateKey);
+    if (mem && mem.digest && mem.items.length > 0) {
+        return mem;
+    }
+    const local = readLocalDigestCache(dateKey);
+    if (local) {
+        clientMemoryCache.set(dateKey, local);
+    }
+    return local;
+}
 async function ensureDailyDigestForToday(userId, getIdToken, options = {}) {
     const dateKey = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["getDhakaDateKey"])();
-    const forceRefreshAdmin = Boolean(options.forceRefreshAdmin);
-    const lockKey = `${dateKey}:${forceRefreshAdmin ? 'refresh' : 'auto'}`;
+    const forceReload = Boolean(options.forceReload);
+    const lockKey = `${dateKey}:${forceReload ? 'manual' : 'auto'}`;
+    if (!forceReload) {
+        const syncCached = getCachedDailyDigestSync(dateKey);
+        if (syncCached) {
+            return syncCached;
+        }
+    }
     const existingPromise = inFlightRequests.get(lockKey);
     if (existingPromise) {
         return existingPromise;
     }
     const task = (async ()=>{
         let canWriteFirestore = true;
-        if (!forceRefreshAdmin) {
+        if (!forceReload) {
             try {
                 const cached = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["fetchDailyDigestByDate"])(dateKey);
                 if (cached.digest && cached.items.length > 0) {
-                    return {
+                    const payload = {
                         digest: cached.digest,
                         items: cached.items,
                         collectedNow: false,
                         firestoreSynced: true
                     };
+                    writeLocalDigestCache(dateKey, payload);
+                    return payload;
                 }
             } catch (err) {
                 if (isFirestorePermissionDenied(err)) {
@@ -864,7 +973,7 @@ async function ensureDailyDigestForToday(userId, getIdToken, options = {}) {
             },
             body: JSON.stringify({
                 dateKey,
-                forceRefresh: forceRefreshAdmin
+                forceRefresh: forceReload
             })
         });
         const data = await res.json();
@@ -880,15 +989,21 @@ async function ensureDailyDigestForToday(userId, getIdToken, options = {}) {
                     summary: data.summary,
                     modelUsed: data.modelUsed,
                     items: data.items,
-                    overwriteAsAdmin: forceRefreshAdmin
+                    overwriteAsAdmin: Boolean(forceReload && options.isAdmin)
                 });
                 const refreshed = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["fetchDailyDigestByDate"])(resolvedDateKey);
-                return {
-                    digest: refreshed.digest,
-                    items: refreshed.items,
-                    collectedNow: true,
-                    firestoreSynced: true
-                };
+                if (refreshed.digest && refreshed.items.length > 0) {
+                    const firestorePayload = {
+                        digest: refreshed.digest,
+                        items: refreshed.items,
+                        collectedNow: true,
+                        firestoreSynced: true
+                    };
+                    if (!forceReload || options.isAdmin) {
+                        writeLocalDigestCache(resolvedDateKey, firestorePayload);
+                        return firestorePayload;
+                    }
+                }
             } catch (err) {
                 if (!isFirestorePermissionDenied(err)) {
                     throw err;
@@ -896,38 +1011,19 @@ async function ensureDailyDigestForToday(userId, getIdToken, options = {}) {
                 canWriteFirestore = false;
             }
         }
-        const fallbackDigest = {
-            id: resolvedDateKey,
+        const fallbackPayload = toPayload({
             dateKey: resolvedDateKey,
             title: data.title,
             summary: data.summary,
-            itemCount: data.items.length,
-            collectedByUid: userId,
             modelUsed: data.modelUsed,
-            createdAt: null,
-            updatedAt: null
-        };
-        const fallbackItems = data.items.map((item, idx)=>({
-                id: `live_${String(idx + 1).padStart(2, '0')}`,
-                digestDate: resolvedDateKey,
-                subjectId: item.subjectId,
-                topicTag: item.topicTag,
-                question: item.question,
-                options: item.options,
-                correctIndex: item.correctIndex,
-                explanation: item.explanation,
-                sourceTitle: item.sourceTitle,
-                sourceUrl: item.sourceUrl,
-                collectedByUid: userId,
-                createdAt: null
-            }));
-        return {
-            digest: fallbackDigest,
-            items: fallbackItems,
+            items: data.items
+        }, {
             collectedNow: true,
-            firestoreSynced: false,
+            firestoreSynced: canWriteFirestore,
             rulesPendingDeploy: !canWriteFirestore
-        };
+        });
+        writeLocalDigestCache(resolvedDateKey, fallbackPayload);
+        return fallbackPayload;
     })().finally(()=>{
         inFlightRequests.delete(lockKey);
     });

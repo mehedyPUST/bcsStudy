@@ -1,3 +1,4 @@
 {
+  "/api/groq/daily-recent/route": "app/api/groq/daily-recent/route.js",
   "/page": "app/page.js"
 }
