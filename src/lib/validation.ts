@@ -31,6 +31,9 @@ export function isValidDocumentId(id: string, maxBytes = 128): boolean {
   return id.length >= 1 && utf8ByteLength(id) <= maxBytes && VALID_ID_REGEX.test(id);
 }
 
+export const ADMIN_EMAIL = 'mehedy.pust@gmail.com';
+export const GMAIL_REGEX = /^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\.com$/;
+
 export const FIELD_LIMITS = {
   uidMaxBytes: 128,
   topicIdMaxBytes: 80,
@@ -60,7 +63,42 @@ export const FIELD_LIMITS = {
   sessionMinutesMin: 1,
   sessionMinutesMax: 360,
   sessionNoteMaxBytes: 600,
+  emailMaxBytes: 120,
+  signupNameMinBytes: 2,
+  signupNameMaxBytes: 120,
+  signupNoteMaxBytes: 500,
+  reviewNoteMaxBytes: 400,
 } as const;
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export function isValidGmailAddress(email: string): boolean {
+  const clean = normalizeEmail(email);
+  return clean.length >= 11 && utf8ByteLength(clean) <= FIELD_LIMITS.emailMaxBytes && GMAIL_REGEX.test(clean);
+}
+
+export function assertValidGmail(email: string): string {
+  const clean = normalizeEmail(email);
+  if (!clean) {
+    throw new Error('Gmail address is required.');
+  }
+  if (!clean.endsWith('@gmail.com')) {
+    throw new Error('Only @gmail.com email addresses are allowed.');
+  }
+  if (!isValidGmailAddress(clean)) {
+    throw new Error('Please enter a valid @gmail.com email address.');
+  }
+  return clean;
+}
+
+export function emailToDocId(email: string): string {
+  return normalizeEmail(email)
+    .replace(/@/g, '__at__')
+    .replace(/\./g, '__dot__')
+    .replace(/\+/g, '__plus__');
+}
 
 export function assertValidString(
   value: string,

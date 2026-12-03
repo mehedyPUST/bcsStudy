@@ -14,11 +14,14 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
   Timer,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { AccessStatusGate } from '@/src/components/AccessStatusGate';
+import { AdminPanelView } from '@/src/components/AdminPanelView';
 import { AuthGate } from '@/src/components/AuthGate';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
 import { ModelTestView } from '@/src/components/ModelTestView';
@@ -32,10 +35,14 @@ import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import {
   seedQuestionBankToFirestore,
+  subscribeApprovedUsers,
+  subscribeSignupRequests,
   subscribeUserCollection,
+  type ApprovedUserRecord,
   type BankQuestionRecord,
   type CustomQuestionRecord,
   type ModelTestResultRecord,
+  type SignupRequestRecord,
   type StudyNoteRecord,
   type StudySessionRecord,
   type StudyTaskRecord,
@@ -49,7 +56,7 @@ import type {
   SyllabusProgressRecord,
 } from '@/src/types/bcs';
 
-type NavGroup = 'core' | 'exams' | 'revision';
+type NavGroup = 'core' | 'exams' | 'revision' | 'admin';
 type NavIconColor = 'emerald' | 'teal' | 'sky' | 'violet' | 'amber' | 'rose';
 
 interface NavItemConfig {
@@ -118,6 +125,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     group: 'revision',
     iconColor: 'teal',
   },
+  {
+    id: 'admin',
+    label: 'Admin Panel',
+    shortLabel: 'Admin',
+    icon: ShieldCheck,
+    group: 'admin',
+    iconColor: 'emerald',
+  },
 ];
 
 const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
@@ -148,7 +163,15 @@ const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> 
 };
 
 function WorkspaceContent() {
-  const { user, profile, authLoading, profileReady, signOutUser } = useAuth();
+  const {
+    user,
+    profile,
+    isAdmin,
+    accessStatus,
+    authLoading,
+    profileReady,
+    signOutUser,
+  } = useAuth();
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [practiceSubject, setPracticeSubject] = useState<SubjectId | 'all'>('all');
@@ -179,6 +202,8 @@ function WorkspaceContent() {
   const [notes, setNotes] = useState<StudyNoteRecord[]>([]);
   const [tasks, setTasks] = useState<StudyTaskRecord[]>([]);
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
+  const [signupRequests, setSignupRequests] = useState<SignupRequestRecord[]>([]);
+  const [approvedUsers, setApprovedUsers] = useState<ApprovedUserRecord[]>([]);
 
   const seededForUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
@@ -202,7 +227,7 @@ function WorkspaceContent() {
   }, []);
 
   useEffect(() => {
-    if (!user || !profileReady) {
+    if (!user || !profileReady || accessStatus !== 'approved') {
       setSyllabusItems([]);
       setQuestionProgItems([]);
       setBankQuestions([]);
@@ -283,11 +308,27 @@ function WorkspaceContent() {
     return () => {
       unsubs.forEach((u) => u());
     };
-  }, [user, profileReady]);
+  }, [user, profileReady, accessStatus]);
+
+  useEffect(() => {
+    if (!user || !isAdmin || accessStatus !== 'approved') {
+      setSignupRequests([]);
+      setApprovedUsers([]);
+      return;
+    }
+
+    const unsubReqs = subscribeSignupRequests(setSignupRequests);
+    const unsubApproved = subscribeApprovedUsers(setApprovedUsers);
+
+    return () => {
+      unsubReqs();
+      unsubApproved();
+    };
+  }, [user, isAdmin, accessStatus]);
 
   // Automatically hydrate the user's Firestore questionBank with curated updated MCQs once
   useEffect(() => {
-    if (!user || !profileReady || !bankLoaded) return;
+    if (!user || !profileReady || accessStatus !== 'approved' || !bankLoaded) return;
     if (seededForUidRef.current === user.uid) return;
     seededForUidRef.current = user.uid;
 
@@ -296,7 +337,7 @@ function WorkspaceContent() {
     if (missingCount > 0) {
       void seedQuestionBankToFirestore(user.uid, CURATED_MCQ_BANK, existingIds);
     }
-  }, [user, profileReady, bankLoaded, bankQuestions]);
+  }, [user, profileReady, accessStatus, bankLoaded, bankQuestions]);
 
   const syllabusMap = useMemo(() => {
     const map: Record<string, SyllabusProgressRecord> = {};
@@ -317,6 +358,11 @@ function WorkspaceContent() {
   const mistakeCount = useMemo(
     () => questionProgItems.filter((item) => item.lastWrong).length,
     [questionProgItems]
+  );
+
+  const pendingRequestCount = useMemo(
+    () => signupRequests.filter((r) => r.status === 'pending').length,
+    [signupRequests]
   );
 
   const allQuestions: McqQuestion[] = useMemo(() => {
@@ -420,6 +466,10 @@ function WorkspaceContent() {
     return <AuthGate />;
   }
 
+  if (accessStatus !== 'approved') {
+    return <AccessStatusGate />;
+  }
+
   const activeNavLabel = NAV_ITEMS.find((n) => n.id === activeView)?.label ?? 'Overview';
   const displayName = profile?.displayName ?? user.displayName ?? 'Aspirant';
   const initials =
@@ -433,6 +483,7 @@ function WorkspaceContent() {
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
     if (id === 'question-bank' && allQuestions.length > 0) return allQuestions.length;
+    if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
 
@@ -514,6 +565,7 @@ function WorkspaceContent() {
       { id: 'core', label: 'Study Core' },
       { id: 'exams', label: 'Practice & Exams' },
       { id: 'revision', label: 'Revision & Focus' },
+      ...(isAdmin ? [{ id: 'admin' as const, label: 'Administration' }] : []),
     ];
     const collapsed = !isMobile && sidebarCollapsed;
 
@@ -681,8 +733,13 @@ function WorkspaceContent() {
                   sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
                 }`}
               >
-                <div className="text-[13px] font-semibold text-slate-900 truncate whitespace-nowrap">
-                  {displayName}
+                <div className="text-[13px] font-semibold text-slate-900 truncate whitespace-nowrap flex items-center gap-1.5">
+                  <span className="truncate">{displayName}</span>
+                  {isAdmin && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">
+                      Admin
+                    </span>
+                  )}
                 </div>
                 <div className="text-[11px] text-slate-500 truncate whitespace-nowrap">
                   {profile?.targetBcs ?? '47th BCS'}
@@ -863,6 +920,12 @@ function WorkspaceContent() {
               />
             )}
             {activeView === 'study-log' && <StudyLogView sessions={sessions} />}
+            {activeView === 'admin' && isAdmin && (
+              <AdminPanelView
+                signupRequests={signupRequests}
+                approvedUsers={approvedUsers}
+              />
+            )}
           </div>
         </div>
       </main>

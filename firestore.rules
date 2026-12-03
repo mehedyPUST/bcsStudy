@@ -17,16 +17,45 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidGmail(email) {
+      return email is string
+        && email.size() >= 11
+        && email.size() <= 120
+        && email.matches('^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\\.com$');
+    }
+
+    function emailDocId(email) {
+      return email.lower().replace('@', '__at__').replace('\\.', '__dot__').replace('\\+', '__plus__');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'mehedy.pust@gmail.com';
+    }
+
+    function isApprovedUser() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && isValidGmail(request.auth.token.email.lower())
+        && exists(/databases/$(database)/documents/approvedUsers/$(emailDocId(request.auth.token.email)))
+        && get(/databases/$(database)/documents/approvedUsers/$(emailDocId(request.auth.token.email))).data.status == 'approved';
+    }
+
+    function isAuthorizedUser() {
+      return isAdmin() || isApprovedUser();
+    }
+
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     function isVerifiedOwner(userId) {
-      return isVerifiedUser() && request.auth.uid == userId;
-    }
-
-    function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return isVerifiedUser() && request.auth.uid == userId && isAuthorizedUser();
     }
 
     function incoming() {
@@ -201,9 +230,84 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidSignupRequest(data, requestId) {
+      return data.keys().hasAll(['email', 'displayName', 'targetBcs', 'note', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'targetBcs', 'note', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'])
+        && isValidGmail(data.email)
+        && requestId == emailDocId(data.email)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+        && data.targetBcs is string && data.targetBcs.size() >= 2 && data.targetBcs.size() <= 80
+        && data.note is string && data.note.size() <= 500
+        && data.status in ['pending', 'approved', 'declined']
+        && data.reviewedBy is string && data.reviewedBy.size() <= 120
+        && data.reviewNote is string && data.reviewNote.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApprovedUser(data, emailId) {
+      return data.keys().hasAll(['email', 'displayName', 'targetBcs', 'status', 'approvedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'targetBcs', 'status', 'approvedBy', 'createdAt', 'updatedAt'])
+        && isValidGmail(data.email)
+        && emailId == emailDocId(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.targetBcs is string && data.targetBcs.size() >= 2 && data.targetBcs.size() <= 80
+        && data.status == 'approved'
+        && isValidGmail(data.approvedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Gmail-only sign-up access requests
+    match /signupRequests/{requestId} {
+      allow get: if isValidId(requestId)
+        && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && requestId == emailDocId(request.auth.token.email)));
+      allow list: if isAdmin() && resource.data.email is string;
+      allow create: if isValidId(requestId)
+        && isValidSignupRequest(incoming(), requestId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().status == 'pending'
+            && incoming().reviewedBy == ''
+            && incoming().reviewNote == ''
+          )
+        );
+      allow update: if isAdmin()
+        && isValidId(requestId)
+        && isValidSignupRequest(incoming(), requestId)
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // Admin-approved Gmail whitelist
+    match /approvedUsers/{emailId} {
+      allow get: if isValidId(emailId)
+        && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && emailId == emailDocId(request.auth.token.email)));
+      allow list: if isAdmin() && resource.data.status == 'approved';
+      allow create: if isAdmin()
+        && isValidId(emailId)
+        && isValidApprovedUser(incoming(), emailId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(emailId)
+        && isValidApprovedUser(incoming(), emailId)
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'status', 'approvedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(emailId);
+    }
+
     // User profile document
     match /users/{userId} {
-      allow get: if isOwner(userId) && isValidId(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isAuthorizedUser();
       allow list: if false;
       allow create: if isVerifiedOwner(userId)
         && isValidId(userId)
@@ -221,7 +325,7 @@ service cloud.firestore {
 
       // Subcollection: Syllabus topic progress
       match /syllabusProgress/{topicId} {
-        allow get: if isOwner(userId) && isValidId(topicId);
+        allow get: if isOwner(userId) && isValidId(topicId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(topicId)
@@ -241,7 +345,7 @@ service cloud.firestore {
 
       // Subcollection: MCQ practice progress & bookmarks
       match /questionProgress/{questionId} {
-        allow get: if isOwner(userId) && isValidId(questionId);
+        allow get: if isOwner(userId) && isValidId(questionId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(questionId)
@@ -265,7 +369,7 @@ service cloud.firestore {
 
       // Subcollection: User custom MCQs (legacy/personal bank)
       match /customQuestions/{questionId} {
-        allow get: if isOwner(userId) && isValidId(questionId);
+        allow get: if isOwner(userId) && isValidId(questionId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(questionId)
@@ -285,7 +389,7 @@ service cloud.firestore {
 
       // Subcollection: Database-persisted BCS Question Bank (10th-50th BCS + custom/edited items)
       match /questionBank/{questionId} {
-        allow get: if isOwner(userId) && isValidId(questionId);
+        allow get: if isOwner(userId) && isValidId(questionId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(questionId)
@@ -306,7 +410,7 @@ service cloud.firestore {
 
       // Subcollection: Immutable Model Test Results
       match /modelTestResults/{resultId} {
-        allow get: if isOwner(userId) && isValidId(resultId);
+        allow get: if isOwner(userId) && isValidId(resultId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(resultId)
@@ -319,7 +423,7 @@ service cloud.firestore {
 
       // Subcollection: Personal Revision Notes
       match /studyNotes/{noteId} {
-        allow get: if isOwner(userId) && isValidId(noteId);
+        allow get: if isOwner(userId) && isValidId(noteId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(noteId)
@@ -342,7 +446,7 @@ service cloud.firestore {
 
       // Subcollection: Daily Study Tasks
       match /studyTasks/{taskId} {
-        allow get: if isOwner(userId) && isValidId(taskId);
+        allow get: if isOwner(userId) && isValidId(taskId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(taskId)
@@ -365,7 +469,7 @@ service cloud.firestore {
 
       // Subcollection: Immutable Study Sessions
       match /studySessions/{sessionId} {
-        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow get: if isOwner(userId) && isValidId(sessionId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(sessionId)

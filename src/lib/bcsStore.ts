@@ -15,13 +15,16 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
+  assertValidGmail,
   assertValidString,
   clampInt,
+  emailToDocId,
   FIELD_LIMITS,
   isValidDocumentId,
   truncateUtf8,
 } from '@/src/lib/validation';
 import type {
+  ApprovedUserRecord,
   BankQuestionRecord,
   BcsBatchGroup,
   CustomQuestionRecord,
@@ -29,6 +32,7 @@ import type {
   ModelTestMode,
   ModelTestResultRecord,
   QuestionProgressRecord,
+  SignupRequestRecord,
   StudyNoteRecord,
   StudySessionRecord,
   StudyTaskRecord,
@@ -702,10 +706,284 @@ export async function deleteStudySession(
   }
 }
 
+export async function submitSignupRequest(input: {
+  email: string;
+  displayName: string;
+  targetBcs: string;
+  note?: string;
+}): Promise<void> {
+  const cleanEmail = assertValidGmail(input.email);
+  const cleanName = assertValidString(
+    input.displayName,
+    'Full name',
+    FIELD_LIMITS.signupNameMinBytes,
+    FIELD_LIMITS.signupNameMaxBytes
+  );
+  const cleanTargetBcs = assertValidString(
+    input.targetBcs || '47th BCS',
+    'Target BCS',
+    2,
+    FIELD_LIMITS.targetBcsMaxBytes
+  );
+  const cleanNote = truncateUtf8(input.note || '', FIELD_LIMITS.signupNoteMaxBytes);
+  const docId = emailToDocId(cleanEmail);
+  const path = `signupRequests/${docId}`;
+
+  try {
+    await setDoc(doc(db, 'signupRequests', docId), {
+      email: cleanEmail,
+      displayName: cleanName,
+      targetBcs: cleanTargetBcs,
+      note: cleanNote,
+      status: 'pending',
+      reviewedBy: '',
+      reviewNote: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeSignupRequests(
+  onData: (items: SignupRequestRecord[]) => void
+): Unsubscribe {
+  const path = 'signupRequests';
+  const q = query(collection(db, 'signupRequests'));
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<SignupRequestRecord, 'id'>),
+      }));
+      items.sort((a, b) => {
+        const ta = a.createdAt?.toMillis?.() ?? Date.now();
+        const tb = b.createdAt?.toMillis?.() ?? Date.now();
+        return tb - ta;
+      });
+      onData(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export function subscribeApprovedUsers(
+  onData: (items: ApprovedUserRecord[]) => void
+): Unsubscribe {
+  const path = 'approvedUsers';
+  const q = query(
+    collection(db, 'approvedUsers'),
+    where('status', '==', 'approved')
+  );
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<ApprovedUserRecord, 'id'>),
+      }));
+      items.sort((a, b) => {
+        const ta = a.updatedAt?.toMillis?.() ?? Date.now();
+        const tb = b.updatedAt?.toMillis?.() ?? Date.now();
+        return tb - ta;
+      });
+      onData(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function approveSignupRequest(
+  adminEmail: string,
+  request: {
+    id: string;
+    email: string;
+    displayName: string;
+    targetBcs: string;
+  },
+  reviewNote = ''
+): Promise<void> {
+  const cleanAdmin = assertValidGmail(adminEmail);
+  const cleanEmail = assertValidGmail(request.email);
+  const docId = emailToDocId(cleanEmail);
+  const cleanReviewNote = truncateUtf8(reviewNote, FIELD_LIMITS.reviewNoteMaxBytes);
+  const cleanName =
+    truncateUtf8(request.displayName, FIELD_LIMITS.signupNameMaxBytes) || 'BCS Aspirant';
+  const cleanTarget =
+    truncateUtf8(request.targetBcs || '47th BCS', FIELD_LIMITS.targetBcsMaxBytes) || '47th BCS';
+
+  const reqRef = doc(db, 'signupRequests', docId);
+  const approvedRef = doc(db, 'approvedUsers', docId);
+  const path = `signupRequests/${docId}`;
+
+  try {
+    const [reqSnap, approvedSnap] = await Promise.all([
+      getDoc(reqRef),
+      getDoc(approvedRef),
+    ]);
+
+    const batch = writeBatch(db);
+    if (reqSnap.exists()) {
+      batch.update(reqRef, {
+        status: 'approved',
+        reviewedBy: cleanAdmin,
+        reviewNote: cleanReviewNote,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(reqRef, {
+        email: cleanEmail,
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        note: '',
+        status: 'approved',
+        reviewedBy: cleanAdmin,
+        reviewNote: cleanReviewNote,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    if (approvedSnap.exists()) {
+      batch.update(approvedRef, {
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        status: 'approved',
+        approvedBy: cleanAdmin,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(approvedRef, {
+        email: cleanEmail,
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        status: 'approved',
+        approvedBy: cleanAdmin,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function declineSignupRequest(
+  adminEmail: string,
+  requestId: string,
+  reviewNote = ''
+): Promise<void> {
+  const cleanAdmin = assertValidGmail(adminEmail);
+  const cleanReviewNote = truncateUtf8(reviewNote, FIELD_LIMITS.reviewNoteMaxBytes);
+  const reqRef = doc(db, 'signupRequests', requestId);
+  const approvedRef = doc(db, 'approvedUsers', requestId);
+  const path = `signupRequests/${requestId}`;
+
+  try {
+    const approvedSnap = await getDoc(approvedRef);
+    const batch = writeBatch(db);
+    batch.update(reqRef, {
+      status: 'declined',
+      reviewedBy: cleanAdmin,
+      reviewNote: cleanReviewNote,
+      updatedAt: serverTimestamp(),
+    });
+    if (approvedSnap.exists()) {
+      batch.delete(approvedRef);
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function preApproveGmailUser(
+  adminEmail: string,
+  input: {
+    email: string;
+    displayName: string;
+    targetBcs: string;
+  }
+): Promise<void> {
+  const cleanEmail = assertValidGmail(input.email);
+  const cleanName = assertValidString(
+    input.displayName,
+    'Full name',
+    1,
+    FIELD_LIMITS.signupNameMaxBytes
+  );
+  const cleanTarget = assertValidString(
+    input.targetBcs || '47th BCS',
+    'Target BCS',
+    2,
+    FIELD_LIMITS.targetBcsMaxBytes
+  );
+  const docId = emailToDocId(cleanEmail);
+
+  await approveSignupRequest(
+    adminEmail,
+    {
+      id: docId,
+      email: cleanEmail,
+      displayName: cleanName,
+      targetBcs: cleanTarget,
+    },
+    'Approved by admin'
+  );
+}
+
+export async function revokeApprovedUser(
+  adminEmail: string,
+  emailId: string
+): Promise<void> {
+  const cleanAdmin = assertValidGmail(adminEmail);
+  const approvedRef = doc(db, 'approvedUsers', emailId);
+  const reqRef = doc(db, 'signupRequests', emailId);
+  const path = `approvedUsers/${emailId}`;
+
+  try {
+    const reqSnap = await getDoc(reqRef);
+    const batch = writeBatch(db);
+    batch.delete(approvedRef);
+    if (reqSnap.exists()) {
+      batch.update(reqRef, {
+        status: 'declined',
+        reviewedBy: cleanAdmin,
+        reviewNote: 'Access revoked by admin',
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deleteSignupRequest(requestId: string): Promise<void> {
+  const path = `signupRequests/${requestId}`;
+  try {
+    await deleteDoc(doc(db, 'signupRequests', requestId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 export type {
+  ApprovedUserRecord,
   BankQuestionRecord,
   CustomQuestionRecord,
   ModelTestResultRecord,
+  SignupRequestRecord,
   StudyNoteRecord,
   StudySessionRecord,
   StudyTaskRecord,

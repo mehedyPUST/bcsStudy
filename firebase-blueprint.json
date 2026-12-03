@@ -551,6 +551,129 @@
         "note",
         "createdAt"
       ]
+    },
+    "SignupRequest": {
+      "title": "SignupRequest",
+      "description": "Gmail-only sign-up access request awaiting or reviewed by the workspace administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\\.com$",
+          "description": "Lowercase Gmail address requesting workspace access."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Applicant full name."
+        },
+        "targetBcs": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Target BCS cycle such as 47th BCS or 48th BCS."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional note from the applicant."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"],
+          "description": "Moderation state controlled by the administrator."
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Admin email that approved or declined the request."
+        },
+        "reviewNote": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional feedback or reason recorded by the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "targetBcs",
+        "note",
+        "status",
+        "reviewedBy",
+        "reviewNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovedUser": {
+      "title": "ApprovedUser",
+      "description": "Whitelist entry granting a verified Gmail account access to the BCS Prep Desk workspace.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\\.com$",
+          "description": "Lowercase approved Gmail address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Approved user display name."
+        },
+        "targetBcs": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Target BCS examination cycle."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved"],
+          "description": "Active approval state."
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Admin email that granted approval."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when approved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "targetBcs",
+        "status",
+        "approvedBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -607,6 +730,18 @@
         "$ref": "#/entities/StudySession"
       },
       "description": "Immutable log of completed focus timer study sessions."
+    },
+    "/signupRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/SignupRequest"
+      },
+      "description": "Pending, approved, and declined Gmail sign-up requests moderated by admin."
+    },
+    "/approvedUsers/{emailId}": {
+      "schema": {
+        "$ref": "#/entities/ApprovedUser"
+      },
+      "description": "Whitelist of Gmail addresses approved by admin to sign in with Google and access the workspace."
     }
   }
 }

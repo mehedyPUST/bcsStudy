@@ -157,6 +157,41 @@ export interface UserProfileRecord {
   updatedAt?: Timestamp | null;
 }
 
+export type SignupRequestStatus = 'pending' | 'approved' | 'declined';
+
+export interface SignupRequestRecord {
+  id: string;
+  email: string;
+  displayName: string;
+  targetBcs: string;
+  note: string;
+  status: SignupRequestStatus;
+  reviewedBy: string;
+  reviewNote: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface ApprovedUserRecord {
+  id: string;
+  email: string;
+  displayName: string;
+  targetBcs: string;
+  status: 'approved';
+  approvedBy: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export type AccessCheckStatus =
+  | 'loading'
+  | 'signed_out'
+  | 'approved'
+  | 'pending'
+  | 'declined'
+  | 'unregistered'
+  | 'not_gmail';
+
 export type AppView =
   | 'overview'
   | 'question-bank'
@@ -164,4 +199,5 @@ export type AppView =
   | 'practice'
   | 'model-test'
   | 'notes'
-  | 'study-log';
+  | 'study-log'
+  | 'admin';

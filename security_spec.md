@@ -7,6 +7,7 @@
 4. **Temporal Integrity & Immortality**: `createdAt` and `updatedAt` fields must equal `request.time` on creation; `createdAt`, `uid`/`userId`, and identifier fields remain immutable across updates.
 5. **Strict Key & Size Enforcement**: Every create enforces `keys().hasAll(...) && keys().hasOnly(...)`; every update uses `affectedKeys().hasOnly(...)` combined with `isValid[Entity](incoming())`. Every string and array is bounded by explicit `.size()` checks.
 6. **Secure List Queries**: `allow list` rules explicitly verify `request.auth.uid == userId && resource.data.userId == request.auth.uid` without `get()` or `exists()` calls inside `list`.
+7. **Admin-Gated Onboarding & Gmail-Only Sign-Up**: Only `@gmail.com` addresses matching `^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\.com$` may submit `/signupRequests/{requestId}` with `status == 'pending'`. Only the verified administrator (`mehedy.pust@gmail.com` with `email_verified == true`) can list, approve, decline, or delete requests and manage `/approvedUsers/{emailId}`. Unapproved Google accounts are blocked from creating or accessing `/users/{userId}`.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Cross-User Profile Read (`GET /users/otherUid`)**: Authenticated user attempts to read another user's profile -> `PERMISSION_DENIED`.
@@ -21,3 +22,6 @@
 10. **Invalid Enum Status on `syllabusProgress`**: `status: "hacked_status"` -> `PERMISSION_DENIED`.
 11. **Out-of-Bounds Numeric Values**: `dailyGoalMinutes: 5000` or `correctIndex: 9` -> `PERMISSION_DENIED`.
 12. **Blanket List Query on Another User's Subcollection**: `LIST /users/otherUid/studyNotes` -> `PERMISSION_DENIED`.
+13. **Non-Gmail Sign-Up Request (`email: "user@yahoo.com"`)**: Rejected by `isValidGmail()` regex on `/signupRequests/{requestId}` -> `PERMISSION_DENIED`.
+14. **Self-Approval Escalation (`POST /signupRequests/{id}` with `status: "approved"` or `POST /approvedUsers/{id}`)**: Non-admin user attempts self-approval -> `PERMISSION_DENIED`.
+15. **Unapproved Google Account Workspace Access (`POST /users/{uid}`)**: Verified Gmail account not present in `/approvedUsers` attempts to create profile -> `PERMISSION_DENIED`.

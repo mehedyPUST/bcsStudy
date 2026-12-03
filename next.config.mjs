@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = (phase) => ({
+  output: 'standalone',
   distDir: phase === 'phase-development-server' ? '.next-dev' : '.next',
   allowedDevOrigins: [
     '*.run.app',
     '*.asia-east1.run.app',
+    '*.asia-northeast1.run.app',
     'ais-dev-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',
     'ais-pre-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',
   ],

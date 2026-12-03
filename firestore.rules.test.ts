@@ -117,4 +117,28 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isValidBankQuestion enforces batchGroup enum and immutable questionId/createdAt',
   },
+  {
+    id: 14,
+    name: 'Non-Gmail email sign-up request rejected',
+    targetPath: '/signupRequests/user__at__yahoo__dot__com',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidGmail requires ^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\\.com$',
+  },
+  {
+    id: 15,
+    name: 'Non-admin self-approval on signupRequests or approvedUsers',
+    targetPath: '/approvedUsers/attacker__at__gmail__dot__com',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'allow create on approvedUsers requires isAdmin()',
+  },
+  {
+    id: 16,
+    name: 'Unapproved Gmail account attempting workspace profile creation',
+    targetPath: '/users/unapproved_uid',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isVerifiedOwner requires isAuthorizedUser() (isAdmin() || isApprovedUser())',
+  },
 ];
