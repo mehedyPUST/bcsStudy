@@ -27,9 +27,12 @@ const ALLOWED_SUBJECTS = [
     'mental',
     'ethics'
 ];
+const serverDigestCache = new Map();
+const serverInFlight = new Map();
 async function POST(req) {
+    let caller;
     try {
-        await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$server$2f$firebaseTokenVerify$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["verifyFirebaseBearerToken"])(req.headers.get('authorization'));
+        caller = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$server$2f$firebaseTokenVerify$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["verifyFirebaseBearerToken"])(req.headers.get('authorization'));
     } catch (error) {
         const msg = error instanceof Error ? error.message : 'Unauthorized';
         const status = msg.startsWith('FORBIDDEN') ? 403 : 401;
@@ -39,8 +42,35 @@ async function POST(req) {
             status
         });
     }
-    const todayKey = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["getDhakaDateKey"])();
+    let forceRefresh = false;
     try {
+        const body = await req.json();
+        forceRefresh = Boolean(body?.forceRefresh) && caller.isAdmin;
+    } catch  {
+        forceRefresh = false;
+    }
+    const todayKey = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$validation$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["getDhakaDateKey"])();
+    if (!forceRefresh) {
+        const cached = serverDigestCache.get(todayKey);
+        if (cached) {
+            return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json(cached);
+        }
+    }
+    const existingFlight = !forceRefresh ? serverInFlight.get(todayKey) : undefined;
+    if (existingFlight) {
+        try {
+            const result = await existingFlight;
+            return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json(result);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Daily collection failed.';
+            return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
+                error: message === 'GROQ_MISSING_KEY' ? 'GROQ_API_KEY is not configured on the server yet.' : message
+            }, {
+                status: message === 'GROQ_MISSING_KEY' ? 503 : 502
+            });
+        }
+    }
+    const collectPromise = (async ()=>{
         const headlines = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$server$2f$newsFeeds$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["fetchDailyBcsHeadlines"])();
         const headlineContext = headlines.length > 0 ? headlines.map((h, i)=>`${i + 1}. [${h.source}] ${h.title}${h.pubDate ? ` (${h.pubDate})` : ''}${h.link ? ` — ${h.link}` : ''}`).join('\n') : 'No RSS headlines fetched; rely directly on live web search for today.';
         const { content, modelUsed, toolSources } = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$server$2f$groqClient$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["callGroqChat"])({
@@ -85,19 +115,26 @@ async function POST(req) {
             };
         }).filter((x)=>x !== null).slice(0, 12);
         if (items.length === 0) {
-            return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
-                error: 'AI returned no valid MCQs for today. Please try again.'
-            }, {
-                status: 502
-            });
+            throw new Error('AI returned no valid MCQs for today. Please try again.');
         }
-        return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json({
+        const payload = {
             dateKey: todayKey,
             title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim().slice(0, 180) : `BCS Daily Current Affairs Digest (${todayKey})`,
             summary: typeof parsed.summary === 'string' && parsed.summary.trim() ? parsed.summary.trim().slice(0, 1500) : 'Curated daily national and international current affairs MCQs for BCS preparation.',
             modelUsed,
             items
-        });
+        };
+        serverDigestCache.set(todayKey, payload);
+        if (serverDigestCache.size > 5) {
+            const oldestKey = serverDigestCache.keys().next().value;
+            if (oldestKey) serverDigestCache.delete(oldestKey);
+        }
+        return payload;
+    })();
+    serverInFlight.set(todayKey, collectPromise);
+    try {
+        const result = await collectPromise;
+        return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$server$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["NextResponse"].json(result);
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Daily collection failed.';
         if (message === 'GROQ_MISSING_KEY') {
@@ -112,6 +149,10 @@ async function POST(req) {
         }, {
             status: 502
         });
+    } finally{
+        if (serverInFlight.get(todayKey) === collectPromise) {
+            serverInFlight.delete(todayKey);
+        }
     }
 }
 }),"[project]/src/lib/server/firebaseTokenVerify.ts [app-route] (ecmascript)",((__turbopack_context__) => {

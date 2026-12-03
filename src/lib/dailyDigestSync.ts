@@ -11,6 +11,8 @@ export interface DailyDigestPayload {
   digest: DailyDigestRecord | null;
   items: DailyDigestItemRecord[];
   collectedNow: boolean;
+  firestoreSynced: boolean;
+  rulesPendingDeploy?: boolean;
 }
 
 interface DailyRecentApiResponse {
@@ -33,6 +35,16 @@ interface DailyRecentApiResponse {
 
 const inFlightRequests = new Map<string, Promise<DailyDigestPayload>>();
 
+export function isFirestorePermissionDenied(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const msg = error.message.toLowerCase();
+  return (
+    msg.includes('missing or insufficient permissions') ||
+    msg.includes('permission-denied') ||
+    msg.includes('permission denied')
+  );
+}
+
 export async function ensureDailyDigestForToday(
   userId: string,
   getIdToken: () => Promise<string>,
@@ -48,14 +60,25 @@ export async function ensureDailyDigestForToday(
   }
 
   const task = (async (): Promise<DailyDigestPayload> => {
+    let canWriteFirestore = true;
+
     if (!forceRefreshAdmin) {
-      const cached = await fetchDailyDigestByDate(dateKey);
-      if (cached.digest && cached.items.length > 0) {
-        return {
-          digest: cached.digest,
-          items: cached.items,
-          collectedNow: false,
-        };
+      try {
+        const cached = await fetchDailyDigestByDate(dateKey);
+        if (cached.digest && cached.items.length > 0) {
+          return {
+            digest: cached.digest,
+            items: cached.items,
+            collectedNow: false,
+            firestoreSynced: true,
+          };
+        }
+      } catch (err) {
+        if (isFirestorePermissionDenied(err)) {
+          canWriteFirestore = false;
+        } else {
+          throw err;
+        }
       }
     }
 
@@ -66,7 +89,7 @@ export async function ensureDailyDigestForToday(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ dateKey }),
+      body: JSON.stringify({ dateKey, forceRefresh: forceRefreshAdmin }),
     });
 
     const data = (await res.json()) as DailyRecentApiResponse;
@@ -74,20 +97,67 @@ export async function ensureDailyDigestForToday(
       throw new Error(data.error || `Failed to collect daily digest (HTTP ${res.status}).`);
     }
 
-    await saveDailyDigestToFirestore(userId, {
-      dateKey: data.dateKey || dateKey,
+    const resolvedDateKey = data.dateKey || dateKey;
+
+    if (canWriteFirestore) {
+      try {
+        await saveDailyDigestToFirestore(userId, {
+          dateKey: resolvedDateKey,
+          title: data.title,
+          summary: data.summary,
+          modelUsed: data.modelUsed,
+          items: data.items,
+          overwriteAsAdmin: forceRefreshAdmin,
+        });
+
+        const refreshed = await fetchDailyDigestByDate(resolvedDateKey);
+        return {
+          digest: refreshed.digest,
+          items: refreshed.items,
+          collectedNow: true,
+          firestoreSynced: true,
+        };
+      } catch (err) {
+        if (!isFirestorePermissionDenied(err)) {
+          throw err;
+        }
+        canWriteFirestore = false;
+      }
+    }
+
+    const fallbackDigest: DailyDigestRecord = {
+      id: resolvedDateKey,
+      dateKey: resolvedDateKey,
       title: data.title,
       summary: data.summary,
+      itemCount: data.items.length,
+      collectedByUid: userId,
       modelUsed: data.modelUsed,
-      items: data.items,
-      overwriteAsAdmin: forceRefreshAdmin,
-    });
+      createdAt: null,
+      updatedAt: null,
+    };
 
-    const refreshed = await fetchDailyDigestByDate(dateKey);
+    const fallbackItems: DailyDigestItemRecord[] = data.items.map((item, idx) => ({
+      id: `live_${String(idx + 1).padStart(2, '0')}`,
+      digestDate: resolvedDateKey,
+      subjectId: item.subjectId,
+      topicTag: item.topicTag,
+      question: item.question,
+      options: item.options,
+      correctIndex: item.correctIndex,
+      explanation: item.explanation,
+      sourceTitle: item.sourceTitle,
+      sourceUrl: item.sourceUrl,
+      collectedByUid: userId,
+      createdAt: null,
+    }));
+
     return {
-      digest: refreshed.digest,
-      items: refreshed.items,
+      digest: fallbackDigest,
+      items: fallbackItems,
       collectedNow: true,
+      firestoreSynced: false,
+      rulesPendingDeploy: !canWriteFirestore,
     };
   })().finally(() => {
     inFlightRequests.delete(lockKey);

@@ -67,6 +67,7 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
   const [collecting, setCollecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [rulesNotice, setRulesNotice] = useState(false);
 
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -90,18 +91,8 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
 
       if (dateKey === todayKey) {
         setLoading(true);
-        setCollecting(forceRefreshAdmin);
+        setCollecting(true);
         try {
-          const cached = !forceRefreshAdmin ? await fetchDailyDigestByDate(dateKey) : null;
-          if (cached?.digest && cached.items.length > 0) {
-            setDigest(cached.digest);
-            setItems(cached.items);
-            setLoading(false);
-            await loadHistory();
-            return;
-          }
-
-          setCollecting(true);
           const result = await ensureDailyDigestForToday(
             user.uid,
             () => user.getIdToken(),
@@ -109,14 +100,19 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
           );
           setDigest(result.digest);
           setItems(result.items);
+          setRulesNotice(Boolean(result.rulesPendingDeploy));
           if (result.collectedNow) {
             setStatusNotice(
               forceRefreshAdmin
                 ? `Refreshed today's (${dateKey}) BCS current affairs MCQs.`
-                : `Collected today's (${dateKey}) BCS current affairs MCQs — cached for the rest of today.`
+                : result.firestoreSynced
+                  ? `Collected today's (${dateKey}) BCS current affairs MCQs — saved to Firestore for the rest of today.`
+                  : `Collected today's (${dateKey}) BCS current affairs MCQs — cached on server for the rest of today.`
             );
           }
-          await loadHistory();
+          if (result.firestoreSynced) {
+            await loadHistory();
+          }
         } catch (err) {
           setError(
             err instanceof Error ? err.message : 'Could not collect today’s BCS current affairs.'
@@ -361,6 +357,19 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
       </section>
 
       {/* Notices & Errors */}
+      {rulesNotice && (
+        <div className="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+          <div className="font-semibold">
+            Showing live daily MCQs (Firestore <code>/dailyDigests</code> rules not published yet)
+          </div>
+          <p className="text-amber-900 leading-relaxed">
+            Today&apos;s MCQs are cached on the server once per day. To persist multi-day digests in
+            Firestore, publish the updated <code>firestore.rules</code> file in Firebase Console →
+            Firestore Database → Rules.
+          </p>
+        </div>
+      )}
+
       {statusNotice && (
         <div className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />

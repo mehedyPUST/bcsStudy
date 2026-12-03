@@ -33,18 +33,68 @@ interface RawDigestResponse {
   }>;
 }
 
+interface DailyRecentCacheEntry {
+  dateKey: string;
+  title: string;
+  summary: string;
+  modelUsed: string;
+  items: Array<{
+    subjectId: SubjectId;
+    topicTag: string;
+    question: string;
+    options: [string, string, string, string];
+    correctIndex: number;
+    explanation: string;
+    sourceTitle: string;
+    sourceUrl: string;
+  }>;
+}
+
+const serverDigestCache = new Map<string, DailyRecentCacheEntry>();
+const serverInFlight = new Map<string, Promise<DailyRecentCacheEntry>>();
+
 export async function POST(req: NextRequest) {
+  let caller: { uid: string; email: string; isAdmin: boolean };
   try {
-    await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unauthorized';
     const status = msg.startsWith('FORBIDDEN') ? 403 : 401;
     return NextResponse.json({ error: msg }, { status });
   }
 
+  let forceRefresh = false;
+  try {
+    const body = (await req.json()) as { forceRefresh?: unknown };
+    forceRefresh = Boolean(body?.forceRefresh) && caller.isAdmin;
+  } catch {
+    forceRefresh = false;
+  }
+
   const todayKey = getDhakaDateKey();
 
-  try {
+  if (!forceRefresh) {
+    const cached = serverDigestCache.get(todayKey);
+    if (cached) {
+      return NextResponse.json(cached);
+    }
+  }
+
+  const existingFlight = !forceRefresh ? serverInFlight.get(todayKey) : undefined;
+  if (existingFlight) {
+    try {
+      const result = await existingFlight;
+      return NextResponse.json(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Daily collection failed.';
+      return NextResponse.json(
+        { error: message === 'GROQ_MISSING_KEY' ? 'GROQ_API_KEY is not configured on the server yet.' : message },
+        { status: message === 'GROQ_MISSING_KEY' ? 503 : 502 }
+      );
+    }
+  }
+
+  const collectPromise = (async (): Promise<DailyRecentCacheEntry> => {
     const headlines = await fetchDailyBcsHeadlines();
     const headlineContext =
       headlines.length > 0
@@ -141,13 +191,10 @@ export async function POST(req: NextRequest) {
       .slice(0, 12);
 
     if (items.length === 0) {
-      return NextResponse.json(
-        { error: 'AI returned no valid MCQs for today. Please try again.' },
-        { status: 502 }
-      );
+      throw new Error('AI returned no valid MCQs for today. Please try again.');
     }
 
-    return NextResponse.json({
+    const payload: DailyRecentCacheEntry = {
       dateKey: todayKey,
       title:
         typeof parsed.title === 'string' && parsed.title.trim()
@@ -159,7 +206,21 @@ export async function POST(req: NextRequest) {
           : 'Curated daily national and international current affairs MCQs for BCS preparation.',
       modelUsed,
       items,
-    });
+    };
+
+    serverDigestCache.set(todayKey, payload);
+    if (serverDigestCache.size > 5) {
+      const oldestKey = serverDigestCache.keys().next().value;
+      if (oldestKey) serverDigestCache.delete(oldestKey);
+    }
+    return payload;
+  })();
+
+  serverInFlight.set(todayKey, collectPromise);
+
+  try {
+    const result = await collectPromise;
+    return NextResponse.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Daily collection failed.';
     if (message === 'GROQ_MISSING_KEY') {
@@ -169,5 +230,9 @@ export async function POST(req: NextRequest) {
       );
     }
     return NextResponse.json({ error: message }, { status: 502 });
+  } finally {
+    if (serverInFlight.get(todayKey) === collectPromise) {
+      serverInFlight.delete(todayKey);
+    }
   }
 }
