@@ -9,11 +9,13 @@ import {
   CheckSquare,
   Clock,
   Database,
+  ExternalLink,
   FileSpreadsheet,
   FileText,
   Globe,
   GraduationCap,
   Landmark,
+  Layers,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -62,6 +64,8 @@ import {
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
+  LIVE_MCQ_18_NOV_2022_JSON_PATH,
+  LIVE_MCQ_18_NOV_2022_PDF_PATH,
   normalizeExtractedLiveMcqJson,
 } from '@/src/lib/liveMcqAttachment';
 import {
@@ -147,6 +151,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Landmark,
     group: 'core',
     iconColor: 'violet',
+  },
+  {
+    id: 'live-mcq-bank',
+    label: 'Live MCQ Bank',
+    shortLabel: 'Live MCQ',
+    icon: Layers,
+    group: 'core',
+    iconColor: 'rose',
   },
   {
     id: 'syllabus',
@@ -306,8 +318,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         .then((res) => (res.ok ? res.json() : null))
         .then((payload) => normalizeExtractedLiveMcqJson(payload))
         .catch(() => []),
+      fetch(LIVE_MCQ_18_NOV_2022_JSON_PATH)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_18nov2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (18 Nov 2022)',
+          })
+        )
+        .catch(() => []),
     ])
-      .then(([bcsData, pscData, otherData, liveMcqOct07Data]) => {
+      .then(([bcsData, pscData, otherData, liveMcqOct07Data, liveMcqNov18Data]) => {
         if (cancelled) return;
         const mergedMap = new Map<string, McqQuestion>();
         if (Array.isArray(bcsData)) {
@@ -317,6 +339,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         }
         if (Array.isArray(liveMcqOct07Data)) {
           (liveMcqOct07Data as McqQuestion[]).forEach((item) => {
+            if (item?.id && !mergedMap.has(item.id)) {
+              mergedMap.set(item.id, item);
+            }
+          });
+        }
+        if (Array.isArray(liveMcqNov18Data)) {
+          (liveMcqNov18Data as McqQuestion[]).forEach((item) => {
             if (item?.id && !mergedMap.has(item.id)) {
               mergedMap.set(item.id, item);
             }
@@ -729,7 +758,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const syncBankRoute = React.useCallback(
     (
-      bankView: 'question-bank' | 'psc-question-bank' | 'other-question-bank',
+      bankView: 'question-bank' | 'psc-question-bank' | 'other-question-bank' | 'live-mcq-bank',
       nextBank: BankRouteState,
       options?: { replace?: boolean }
     ) => {
@@ -835,7 +864,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (
       view === 'question-bank' ||
       view === 'psc-question-bank' ||
-      view === 'other-question-bank'
+      view === 'other-question-bank' ||
+      view === 'live-mcq-bank'
     ) {
       next.bank = {
         subject: subjectFilter,
@@ -1006,16 +1036,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .join('') || 'BP';
 
   const bcsQuestionCount = allQuestions.filter(
-    (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+    (q) =>
+      q.batchGroup !== 'psc-non-cadre' &&
+      q.batchGroup !== 'other-exams' &&
+      q.batchGroup !== 'live-mcq'
   ).length;
   const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
   const otherQuestionCount = allQuestions.filter((q) => q.batchGroup === 'other-exams').length;
+  const liveMcqQuestionCount = allQuestions.filter((q) => q.batchGroup === 'live-mcq').length;
 
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
     if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
+    if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
     if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
@@ -1673,6 +1708,45 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 />
               </div>
             )}
+            {activeView === 'live-mcq-bank' && (
+              <div className="space-y-4 sm:space-y-5">
+                <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                  <div className="hidden lg:block">
+                    <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                      Live MCQ Question Bank
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+                      Separate dedicated bank for the Live MCQ Free Weekly Model Test (18 November 2022)
+                      with 200 BCS Preliminary MCQs, full explanations, and visual PDF reference.
+                    </p>
+                  </div>
+                  <a
+                    href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-black hover:bg-rose-100 dark:hover:bg-white/10 text-xs font-semibold text-rose-900 dark:text-white transition-colors self-start sm:self-auto shrink-0"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Open Original PDF (18 Nov 2022)</span>
+                  </a>
+                </div>
+                <QuestionBankPanel
+                  key="live-mcq"
+                  bankScope="live-mcq"
+                  allQuestions={allQuestions}
+                  trashedQuestions={trashedQuestions}
+                  questionProgress={questionProgressMap}
+                  dbSyncedCount={bankQuestions.length}
+                  routeState={routeState.bank}
+                  onUrlSync={(nextBank, opts) =>
+                    syncBankRoute('live-mcq-bank', nextBank, opts)
+                  }
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              </div>
+            )}
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
@@ -1796,6 +1870,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             const isMoreView = (
               [
                 'other-question-bank',
+                'live-mcq-bank',
                 'recent',
                 'syllabus',
                 'model-test',

@@ -46,6 +46,7 @@ export type BcsBatchGroup =
   | '45th-50th'
   | 'psc-non-cadre'
   | 'other-exams'
+  | 'live-mcq'
   | 'custom';
 
 export interface McqQuestion {
@@ -245,6 +246,7 @@ export type AppView =
   | 'question-bank'
   | 'psc-question-bank'
   | 'other-question-bank'
+  | 'live-mcq-bank'
   | 'syllabus'
   | 'practice'
   | 'model-test'

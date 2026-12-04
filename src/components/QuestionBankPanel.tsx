@@ -60,7 +60,7 @@ interface QuestionBankPanelProps {
   trashedQuestions?: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   dbSyncedCount: number;
-  bankScope?: 'all' | 'bcs' | 'psc' | 'other';
+  bankScope?: 'all' | 'bcs' | 'psc' | 'other' | 'live-mcq';
   compact?: boolean;
   routeState?: BankRouteState;
   onUrlSync?: (next: BankRouteState, options?: { replace?: boolean }) => void;
@@ -91,6 +91,7 @@ type BankTab =
   | 'other-judicial'
   | 'other-ministry'
   | 'other-gk'
+  | 'live-mcq'
   | 'updated'
   | 'bookmarked'
   | 'custom'
@@ -246,7 +247,9 @@ export function QuestionBankPanel({
       ? 'PSC Non-Cadre Prep'
       : bankScope === 'other'
         ? 'Other Exams Prep'
-        : '51st BCS Prep'
+        : bankScope === 'live-mcq'
+          ? 'Live MCQ (18 Nov 2022)'
+          : '51st BCS Prep'
   );
   const [pasteRaw, setPasteRaw] = useState('');
 
@@ -256,7 +259,9 @@ export function QuestionBankPanel({
         ? 'PSC Non-Cadre Prep'
         : bankScope === 'other'
           ? 'Other Exams Prep'
-          : '51st BCS Prep'
+          : bankScope === 'live-mcq'
+            ? 'Live MCQ (18 Nov 2022)'
+            : '51st BCS Prep'
     );
     if (compact || !routeState) {
       setActiveTab('all');
@@ -328,7 +333,10 @@ export function QuestionBankPanel({
   const scopedQuestions = useMemo(() => {
     if (bankScope === 'bcs') {
       return allQuestions.filter(
-        (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+        (q) =>
+          q.batchGroup !== 'psc-non-cadre' &&
+          q.batchGroup !== 'other-exams' &&
+          q.batchGroup !== 'live-mcq'
       );
     }
     if (bankScope === 'psc') {
@@ -337,13 +345,19 @@ export function QuestionBankPanel({
     if (bankScope === 'other') {
       return allQuestions.filter((q) => q.batchGroup === 'other-exams');
     }
+    if (bankScope === 'live-mcq') {
+      return allQuestions.filter((q) => q.batchGroup === 'live-mcq');
+    }
     return allQuestions;
   }, [allQuestions, bankScope]);
 
   const scopedTrashedQuestions = useMemo(() => {
     if (bankScope === 'bcs') {
       return trashedQuestions.filter(
-        (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+        (q) =>
+          q.batchGroup !== 'psc-non-cadre' &&
+          q.batchGroup !== 'other-exams' &&
+          q.batchGroup !== 'live-mcq'
       );
     }
     if (bankScope === 'psc') {
@@ -352,58 +366,71 @@ export function QuestionBankPanel({
     if (bankScope === 'other') {
       return trashedQuestions.filter((q) => q.batchGroup === 'other-exams');
     }
+    if (bankScope === 'live-mcq') {
+      return trashedQuestions.filter((q) => q.batchGroup === 'live-mcq');
+    }
     return trashedQuestions;
   }, [trashedQuestions, bankScope]);
 
-  const { uniqueBatches, batchCounts, totalPaperCount, pscNonCadreCount, otherExamsCount } =
-    useMemo(() => {
-      const allPaperSet = new Set<string>();
-      const counts: Record<string, number> = {};
-      let pscCount = 0;
-      let otherCount = 0;
+  const {
+    uniqueBatches,
+    batchCounts,
+    totalPaperCount,
+    pscNonCadreCount,
+    otherExamsCount,
+    liveMcqCount,
+  } = useMemo(() => {
+    const allPaperSet = new Set<string>();
+    const counts: Record<string, number> = {};
+    let pscCount = 0;
+    let otherCount = 0;
+    let liveCount = 0;
 
-      const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
+    const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
 
-      scopedQuestions.forEach((q) => {
-        if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
-        if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
-        if (q.batchGroup === 'other-exams') otherCount += 1;
-      });
+    scopedQuestions.forEach((q) => {
+      if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
+      if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
+      if (q.batchGroup === 'other-exams') otherCount += 1;
+      if (q.batchGroup === 'live-mcq') liveCount += 1;
+    });
 
-      batchPool.forEach((q) => {
-        const matchesTab =
-          activeTab === 'trash'
-            ? true
-            : activeTab === '45th-50th' ||
-                activeTab === '35th-44th' ||
-                activeTab === '10th-34th' ||
-                activeTab === 'psc-non-cadre' ||
-                activeTab === 'other-exams'
-              ? q.batchGroup === activeTab
-              : activeTab.startsWith('psc-')
-                ? matchesPscTrack(q, activeTab)
-                : activeTab.startsWith('other-')
-                  ? matchesOtherTrack(q, activeTab)
-                  : activeTab === 'custom'
-                    ? Boolean(q.isCustom)
-                    : true;
+    batchPool.forEach((q) => {
+      const matchesTab =
+        activeTab === 'trash'
+          ? true
+          : activeTab === '45th-50th' ||
+              activeTab === '35th-44th' ||
+              activeTab === '10th-34th' ||
+              activeTab === 'psc-non-cadre' ||
+              activeTab === 'other-exams' ||
+              activeTab === 'live-mcq'
+            ? q.batchGroup === activeTab
+            : activeTab.startsWith('psc-')
+              ? matchesPscTrack(q, activeTab)
+              : activeTab.startsWith('other-')
+                ? matchesOtherTrack(q, activeTab)
+                : activeTab === 'custom'
+                  ? Boolean(q.isCustom)
+                  : true;
 
-        if (matchesTab && q.bcsBatch) {
-          counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
-        }
-      });
+      if (matchesTab && q.bcsBatch) {
+        counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
+      }
+    });
 
-      const list = Object.keys(counts).sort(
-        (a, b) => extractBatchNumber(b) - extractBatchNumber(a) || a.localeCompare(b)
-      );
-      return {
-        uniqueBatches: list,
-        batchCounts: counts,
-        totalPaperCount: allPaperSet.size,
-        pscNonCadreCount: pscCount,
-        otherExamsCount: otherCount,
-      };
-    }, [scopedQuestions, scopedTrashedQuestions, activeTab]);
+    const list = Object.keys(counts).sort(
+      (a, b) => extractBatchNumber(b) - extractBatchNumber(a) || a.localeCompare(b)
+    );
+    return {
+      uniqueBatches: list,
+      batchCounts: counts,
+      totalPaperCount: allPaperSet.size,
+      pscNonCadreCount: pscCount,
+      otherExamsCount: otherCount,
+      liveMcqCount: liveCount,
+    };
+  }, [scopedQuestions, scopedTrashedQuestions, activeTab]);
 
   const updatedCount = useMemo(
     () => scopedQuestions.filter((q) => Boolean(q.updatedNote)).length,
@@ -425,7 +452,8 @@ export function QuestionBankPanel({
           activeTab === '35th-44th' ||
           activeTab === '10th-34th' ||
           activeTab === 'psc-non-cadre' ||
-          activeTab === 'other-exams'
+          activeTab === 'other-exams' ||
+          activeTab === 'live-mcq'
         ) {
           if (q.batchGroup !== activeTab) return false;
         } else if (activeTab.startsWith('psc-')) {
@@ -509,6 +537,10 @@ export function QuestionBankPanel({
       setFBatch('Other Competitive Exams');
       setFGroup('other-exams');
       setFSource('Other Exams Digest');
+    } else if (bankScope === 'live-mcq') {
+      setFBatch('Live MCQ (18 Nov 2022)');
+      setFGroup('live-mcq');
+      setFSource('Live MCQ / CrackTech · 18 November 2022');
     } else {
       setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal Bank');
       setFGroup('custom');
@@ -808,7 +840,7 @@ export function QuestionBankPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${bankScope === 'psc' ? 'psc' : bankScope === 'other' ? 'other-exams' : 'bcs'}-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `${bankScope === 'psc' ? 'psc' : bankScope === 'other' ? 'other-exams' : bankScope === 'live-mcq' ? 'live-mcq' : 'bcs'}-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -850,12 +882,16 @@ export function QuestionBankPanel({
                 ? 'PSC Imported Bank'
                 : bankScope === 'other'
                   ? 'Other Exams Imported Bank'
-                  : 'Imported Bank',
+                  : bankScope === 'live-mcq'
+                    ? 'Live MCQ Imported Bank'
+                    : 'Imported Bank',
             batchGroup: (bankScope === 'psc'
               ? 'psc-non-cadre'
               : bankScope === 'other'
                 ? 'other-exams'
-                : 'custom') as BcsBatchGroup,
+                : bankScope === 'live-mcq'
+                  ? 'live-mcq'
+                  : 'custom') as BcsBatchGroup,
             question: String(item.question || ''),
             options: [rawOpts[0], rawOpts[1], rawOpts[2], rawOpts[3]] as [
               string,
@@ -949,13 +985,17 @@ export function QuestionBankPanel({
                 ? 'PSC Non-Cadre Paste'
                 : bankScope === 'other'
                   ? 'Other Exams Paste'
-                  : 'Custom Paste'),
+                  : bankScope === 'live-mcq'
+                    ? 'Live MCQ Paste'
+                    : 'Custom Paste'),
             batchGroup:
               bankScope === 'psc'
                 ? 'psc-non-cadre'
                 : bankScope === 'other'
                   ? 'other-exams'
-                  : 'custom',
+                  : bankScope === 'live-mcq'
+                    ? 'live-mcq'
+                    : 'custom',
             question: qLine,
             options: [opts[0], opts[1], opts[2], opts[3]],
             correctIndex: correctIdx,
@@ -1050,6 +1090,8 @@ export function QuestionBankPanel({
       parts.push(activeTab !== 'all' ? activeTab.replace('psc-', 'PSC ') : 'PSC Non-BCS');
     } else if (activeTab === 'other-exams' || bankScope === 'other') {
       parts.push(activeTab !== 'all' ? activeTab.replace('other-', 'Other ') : 'Other Exams');
+    } else if (activeTab === 'live-mcq' || bankScope === 'live-mcq') {
+      parts.push('Live MCQ Bank');
     } else if (activeTab !== 'all') {
       parts.push(activeTab);
     }
@@ -1065,7 +1107,9 @@ export function QuestionBankPanel({
         ? 'Filtered PSC Non-BCS Set'
         : bankScope === 'other'
           ? 'Filtered Other Exams Set'
-          : 'Filtered BCS Set';
+          : bankScope === 'live-mcq'
+            ? 'Filtered Live MCQ Set'
+            : 'Filtered BCS Set';
   };
 
   const bankHeadingTitle =
@@ -1075,7 +1119,9 @@ export function QuestionBankPanel({
         ? 'PSC Non-Cadre Question Bank'
         : bankScope === 'other'
           ? 'Other Competitive Exams Question Bank'
-          : 'BCS, PSC & Other Exams Bank';
+          : bankScope === 'live-mcq'
+            ? 'Live MCQ Weekly Model Test Bank'
+            : 'BCS, PSC, Other Exams & Live MCQ Bank';
 
   const trashCountLabel = `Trash (${scopedTrashedQuestions.length})`;
 
@@ -1116,18 +1162,27 @@ export function QuestionBankPanel({
               { id: 'custom', label: 'Custom Other' },
               { id: 'trash', label: trashCountLabel },
             ]
-          : [
-              { id: 'all', label: 'All Bank' },
-              { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount.toLocaleString()})` },
-              { id: 'other-exams', label: `Other Exams (${otherExamsCount.toLocaleString()})` },
-              { id: '45th-50th', label: '45th–50th BCS' },
-              { id: '35th-44th', label: '35th–44th BCS' },
-              { id: '10th-34th', label: '10th–34th BCS' },
-              { id: 'updated', label: 'Updated Answers' },
-              { id: 'bookmarked', label: 'Saved' },
-              { id: 'custom', label: 'Custom' },
-              { id: 'trash', label: trashCountLabel },
-            ];
+          : bankScope === 'live-mcq'
+            ? [
+                { id: 'all', label: `All Live MCQ (${scopedQuestions.length.toLocaleString()})` },
+                { id: 'updated', label: 'Updated Answers' },
+                { id: 'bookmarked', label: 'Saved' },
+                { id: 'custom', label: 'Custom Live MCQ' },
+                { id: 'trash', label: trashCountLabel },
+              ]
+            : [
+                { id: 'all', label: 'All Bank' },
+                { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount.toLocaleString()})` },
+                { id: 'other-exams', label: `Other Exams (${otherExamsCount.toLocaleString()})` },
+                { id: 'live-mcq', label: `Live MCQ (${liveMcqCount.toLocaleString()})` },
+                { id: '45th-50th', label: '45th–50th BCS' },
+                { id: '35th-44th', label: '35th–44th BCS' },
+                { id: '10th-34th', label: '10th–34th BCS' },
+                { id: 'updated', label: 'Updated Answers' },
+                { id: 'bookmarked', label: 'Saved' },
+                { id: 'custom', label: 'Custom' },
+                { id: 'trash', label: trashCountLabel },
+              ];
 
   return (
     <section
@@ -1148,6 +1203,8 @@ export function QuestionBankPanel({
                 {pscNonCadreCount.toLocaleString()} PSC Non-BCS
                 <span className="mx-1.5" aria-hidden="true">·</span>
                 {otherExamsCount.toLocaleString()} Other Exams
+                <span className="mx-1.5" aria-hidden="true">·</span>
+                {liveMcqCount.toLocaleString()} Live MCQ
               </>
             )}
             <span className="mx-2" aria-hidden="true">·</span>
@@ -1285,6 +1342,14 @@ export function QuestionBankPanel({
                 <span>Other Exams Bank</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('live-mcq-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Live MCQ Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             </>
           )}
 
@@ -1306,6 +1371,14 @@ export function QuestionBankPanel({
                 <span>Other Exams Bank</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('live-mcq-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Live MCQ Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
             </>
           )}
 
@@ -1325,6 +1398,43 @@ export function QuestionBankPanel({
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>PSC Question Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('live-mcq-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Live MCQ Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
+
+          {!compact && onNavigate && bankScope === 'live-mcq' && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate('question-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>BCS Question Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('psc-question-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>PSC Question Bank</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('other-question-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Other Exams Bank</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </>
@@ -1354,6 +1464,14 @@ export function QuestionBankPanel({
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-white bg-violet-50 hover:bg-violet-100 dark:bg-black border border-violet-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('live-mcq-bank')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-white bg-rose-50 hover:bg-rose-100 dark:bg-black border border-rose-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Live MCQ ({liveMcqCount.toLocaleString()})</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </>
@@ -1477,9 +1595,11 @@ export function QuestionBankPanel({
                     ? 'Search PSC Non-Cadre MCQs (ATEO, Nurse, SAE, Officer)...'
                     : bankScope === 'other'
                       ? 'Search Bank, Primary (DPE), NTRCA, BJS, Bar Council & GK MCQs...'
-                      : bankScope === 'bcs'
-                        ? 'Search 10th–50th BCS MCQs...'
-                        : 'Search BCS, PSC & Other Exams MCQs...'
+                      : bankScope === 'live-mcq'
+                        ? 'Search Live MCQ (18 Nov 2022) questions & explanations...'
+                        : bankScope === 'bcs'
+                          ? 'Search 10th–50th BCS MCQs...'
+                          : 'Search BCS, PSC, Other Exams & Live MCQ...'
                 }
                 aria-label="Search question bank"
                 className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
@@ -1542,9 +1662,11 @@ export function QuestionBankPanel({
                   ? `All PSC Recruitment Papers (${pscNonCadreCount.toLocaleString()})`
                   : bankScope === 'other' || activeTab === 'other-exams'
                     ? `All Non-BCS/Non-PSC Papers & Topics (${otherExamsCount.toLocaleString()})`
-                    : bankScope === 'bcs'
-                      ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
-                      : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
+                    : bankScope === 'live-mcq' || activeTab === 'live-mcq'
+                      ? `All Live MCQ Sets (${liveMcqCount.toLocaleString()})`
+                      : bankScope === 'bcs'
+                        ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
+                        : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
               </option>
               {uniqueBatches.map((batch) => (
                 <option key={batch} value={batch}>
@@ -2234,6 +2356,7 @@ export function QuestionBankPanel({
                   <option value="10th-34th">10th–34th BCS</option>
                   <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
                   <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
+                  <option value="live-mcq">Live MCQ Bank</option>
                   <option value="custom">Personal Bank</option>
                 </select>
               </label>

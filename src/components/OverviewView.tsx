@@ -17,6 +17,7 @@ import {
   FileText,
   Globe,
   Landmark,
+  Layers,
   Plus,
   Settings,
   Square,
@@ -231,7 +232,10 @@ export function OverviewView({
   const bcsBankCount = useMemo(
     () =>
       allQuestions.filter(
-        (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+        (q) =>
+          q.batchGroup !== 'psc-non-cadre' &&
+          q.batchGroup !== 'other-exams' &&
+          q.batchGroup !== 'live-mcq'
       ).length,
     [allQuestions]
   );
@@ -241,6 +245,10 @@ export function OverviewView({
   );
   const otherBankCount = useMemo(
     () => allQuestions.filter((q) => q.batchGroup === 'other-exams').length,
+    [allQuestions]
+  );
+  const liveMcqBankCount = useMemo(
+    () => allQuestions.filter((q) => q.batchGroup === 'live-mcq').length,
     [allQuestions]
   );
 
@@ -424,6 +432,15 @@ export function OverviewView({
               badge: otherBankCount > 999 ? `${Math.floor(otherBankCount / 1000)}k+` : otherBankCount,
               badgeTone: 'bg-violet-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('other-question-bank'),
+            },
+            {
+              key: 'live-mcq-bank',
+              label: 'Live MCQ',
+              icon: Layers,
+              box: 'bg-rose-50 border-rose-200/90 text-rose-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: liveMcqBankCount > 999 ? `${Math.floor(liveMcqBankCount / 1000)}k+` : liveMcqBankCount > 0 ? liveMcqBankCount : null,
+              badgeTone: 'bg-rose-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('live-mcq-bank'),
             },
             {
               key: 'recent',
@@ -697,6 +714,14 @@ export function OverviewView({
               className="font-semibold text-violet-700 dark:text-white hover:underline cursor-pointer"
             >
               {otherBankCount.toLocaleString()} Other
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('live-mcq-bank')}
+              className="font-semibold text-rose-700 dark:text-white hover:underline cursor-pointer"
+            >
+              {liveMcqBankCount.toLocaleString()} Live MCQ
             </button>
             <span aria-hidden="true">·</span>
             <span>

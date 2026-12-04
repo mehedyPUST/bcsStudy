@@ -1,7 +1,11 @@
-import type { McqQuestion, SubjectId } from '@/src/types/bcs';
+import type { BcsBatchGroup, McqQuestion, SubjectId } from '@/src/types/bcs';
 
 export const LIVE_MCQ_07_OCT_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_07Oct2022_MCQs_4f8a3ab0.json';
+export const LIVE_MCQ_18_NOV_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_18Nov2022_MCQs.json';
+export const LIVE_MCQ_18_NOV_2022_PDF_PATH =
+  '/assets/aistudio/kk_87204c36.pdf';
 
 interface RawExtractedQuestion {
   id: number | string;
@@ -72,16 +76,28 @@ function resolveCorrectIndex(rawOptions: string[], rawCorrect?: string): number 
   return 0;
 }
 
-export function normalizeExtractedLiveMcqJson(payload: unknown): McqQuestion[] {
+export interface NormalizeLiveMcqOptions {
+  idPrefix?: string;
+  batchGroup?: BcsBatchGroup;
+  shortBatch?: string;
+}
+
+export function normalizeExtractedLiveMcqJson(
+  payload: unknown,
+  options: NormalizeLiveMcqOptions = {}
+): McqQuestion[] {
   if (!payload || typeof payload !== 'object') return [];
   const data = payload as RawExtractedPayload;
   if (!Array.isArray(data.questions)) return [];
 
   const dateTag = (data.date || '07 October 2022').trim();
+  const idPrefix = options.idPrefix || 'livemcq_07oct2022';
+  const batchGroup: BcsBatchGroup = options.batchGroup ?? '45th-50th';
   const shortBatch =
-    dateTag === '07 October 2022'
+    options.shortBatch ??
+    (dateTag === '07 October 2022'
       ? 'Live MCQ (07 Oct 2022)'
-      : `Live MCQ (${dateTag})`;
+      : `Live MCQ (${dateTag})`);
   const sourceLabel = `${data.source || 'Live MCQ / CrackTech'} · ${dateTag}`;
 
   const out: McqQuestion[] = [];
@@ -99,7 +115,7 @@ export function normalizeExtractedLiveMcqJson(payload: unknown): McqQuestion[] {
     const correctIndex = resolveCorrectIndex(rawOpts, item.correct);
 
     out.push({
-      id: `livemcq_07oct2022_${String(item.id)}`,
+      id: `${idPrefix}_${String(item.id)}`,
       subjectId: mapSectionToSubjectId(item.section),
       question: prompt,
       options: cleanOpts,
@@ -107,7 +123,7 @@ export function normalizeExtractedLiveMcqJson(payload: unknown): McqQuestion[] {
       explanation: typeof item.explanation === 'string' ? item.explanation.trim() : '',
       source: sourceLabel,
       bcsBatch: shortBatch,
-      batchGroup: '45th-50th',
+      batchGroup,
     });
   }
   return out;

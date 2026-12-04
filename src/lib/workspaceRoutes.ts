@@ -21,6 +21,7 @@ export type QuestionBankTab =
   | 'other-judicial'
   | 'other-ministry'
   | 'other-gk'
+  | 'live-mcq'
   | 'updated'
   | 'bookmarked'
   | 'custom'
@@ -103,6 +104,7 @@ const VALID_BATCH_GROUPS = new Set<string>([
   '10th-34th',
   'psc-non-cadre',
   'other-exams',
+  'live-mcq',
 ]);
 const VALID_SYLLABUS_STATUSES = new Set<string>([
   'not_started',
@@ -136,6 +138,7 @@ const VALID_BANK_TABS = new Set<string>([
   'other-judicial',
   'other-ministry',
   'other-gk',
+  'live-mcq',
   'updated',
   'bookmarked',
   'custom',
@@ -260,14 +263,18 @@ export function parseWorkspaceUrl(
     first === 'question-bank' ||
     first === 'psc-question-bank' ||
     first === 'other-exams-bank' ||
-    first === 'other-question-bank'
+    first === 'other-question-bank' ||
+    first === 'live-mcq-bank' ||
+    first === 'live-mcq-question-bank'
   ) {
     const view: AppView =
       first === 'psc-question-bank'
         ? 'psc-question-bank'
         : first === 'other-exams-bank' || first === 'other-question-bank'
           ? 'other-question-bank'
-          : 'question-bank';
+          : first === 'live-mcq-bank' || first === 'live-mcq-question-bank'
+            ? 'live-mcq-bank'
+            : 'question-bank';
     const route = createDefaultWorkspaceRoute(view);
 
     if (isSubjectId(second)) {
@@ -470,19 +477,24 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
 
     case 'question-bank':
     case 'psc-question-bank':
-    case 'other-question-bank': {
+    case 'other-question-bank':
+    case 'live-mcq-bank': {
       const baseSlug =
         route.view === 'psc-question-bank'
           ? 'psc-question-bank'
           : route.view === 'other-question-bank'
             ? 'other-exams-bank'
-            : 'bcs-question-bank';
+            : route.view === 'live-mcq-bank'
+              ? 'live-mcq-bank'
+              : 'bcs-question-bank';
       const baseLabel =
         route.view === 'psc-question-bank'
           ? 'PSC Question Bank'
           : route.view === 'other-question-bank'
             ? 'Other Exams Bank'
-            : 'BCS Question Bank';
+            : route.view === 'live-mcq-bank'
+              ? 'Live MCQ Bank'
+              : 'BCS Question Bank';
 
       path =
         route.bank.subject !== 'all' ? `/${baseSlug}/${route.bank.subject}` : `/${baseSlug}`;

@@ -104,12 +104,20 @@ export function WeeklyTestsView({
     [allQuestions]
   );
 
+  const extractedNov18Questions = useMemo(
+    () => allQuestions.filter((q) => q.id.startsWith('livemcq_18nov2022_')),
+    [allQuestions]
+  );
+
   const activeExtractedQuestions = useMemo(() => {
     if (activePaper.id === '07-oct-2022') {
       return extractedOct07Questions;
     }
+    if (activePaper.id === '18-nov-2022') {
+      return extractedNov18Questions;
+    }
     return [];
-  }, [activePaper.id, extractedOct07Questions]);
+  }, [activePaper.id, extractedOct07Questions, extractedNov18Questions]);
 
   const currentSubjectId = useMemo(
     () => resolveSectionForPage(activePaper, activePage),
@@ -294,7 +302,9 @@ export function WeeklyTestsView({
                   {paper.provider} · {paper.totalPages} pages · {paper.fileSizeLabel}
                   {paper.id === '07-oct-2022' && extractedOct07Questions.length > 0
                     ? ` · ${extractedOct07Questions.length} interactive MCQs`
-                    : ''}
+                    : paper.id === '18-nov-2022' && extractedNov18Questions.length > 0
+                      ? ` · ${extractedNov18Questions.length} interactive MCQs`
+                      : ''}
                 </span>
                 <span className="font-semibold text-sky-700 dark:text-white">
                   {isSelected ? `Viewing p.${activePage}` : 'Open paper →'}
@@ -312,7 +322,9 @@ export function WeeklyTestsView({
               {activeExtractedQuestions.length} Extracted Interactive MCQs Ready ({activePaper.shortLabel})
             </h3>
             <p className="text-xs text-emerald-900/85 dark:text-white/75">
-              These questions are synced into your BCS Question Bank with explanations and can be launched right away.
+              {activePaper.id === '18-nov-2022'
+                ? 'These questions are synced into your Live MCQ Bank with explanations and can be launched right away.'
+                : 'These questions are synced into your BCS Question Bank with explanations and can be launched right away.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">

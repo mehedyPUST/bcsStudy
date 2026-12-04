@@ -1103,6 +1103,7 @@ export function ModelTestView({
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
+                <option value="live-mcq">Live MCQ Bank (18 Nov 2022)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>
                 <option value="10th-34th">10th–34th BCS</option>
@@ -1134,7 +1135,9 @@ export function ModelTestView({
                     ? 'All PSC Non-BCS Papers Combined'
                     : batchFilter === 'other-exams'
                       ? 'All Other Competitive Exams & Topics Combined'
-                      : 'All Papers Combined'}
+                      : batchFilter === 'live-mcq'
+                        ? 'All Live MCQ Sets Combined'
+                        : 'All Papers Combined'}
                 </option>
                 {uniqueBatches.map(({ batch, count }) => (
                   <option key={batch} value={batch}>
