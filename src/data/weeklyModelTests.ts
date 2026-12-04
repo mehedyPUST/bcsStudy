@@ -15,7 +15,6 @@ export interface WeeklyModelTestPaper {
   totalPages: number;
   totalQuestions: number;
   fileSizeLabel: string;
-  localPdfUrl: string;
   sourceUrl: string;
   highlights: string;
   sections: WeeklyModelTestSection[];
@@ -31,7 +30,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 45,
     totalQuestions: 200,
     fileSizeLabel: '1.0 MB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-11-nov-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_11_November_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and textbook references.',
@@ -57,7 +55,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 46,
     totalQuestions: 200,
     fileSizeLabel: '979 KB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-18-nov-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_18_November_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and authentic references.',
@@ -83,7 +80,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 46,
     totalQuestions: 200,
     fileSizeLabel: '1.0 MB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-25-nov-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_25_November_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with complete answer explanations and notes.',
@@ -109,7 +105,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 47,
     totalQuestions: 200,
     fileSizeLabel: '1.1 MB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-28-oct-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_28_October_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and textbook references.',
@@ -135,7 +130,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 45,
     totalQuestions: 200,
     fileSizeLabel: '952 KB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-21-oct-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_21_October_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with complete answer explanations and notes.',
@@ -161,7 +155,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 45,
     totalQuestions: 200,
     fileSizeLabel: '945 KB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-14-oct-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_14_October_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and authentic references.',
@@ -187,7 +180,6 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 46,
     totalQuestions: 200,
     fileSizeLabel: '972 KB',
-    localPdfUrl: '/pdfs/bcs-weekly-model-test-07-oct-2022.pdf',
     sourceUrl:
       'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_07_October_2022.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and textbook references.',

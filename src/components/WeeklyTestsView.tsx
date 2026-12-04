@@ -12,7 +12,9 @@ import {
   FileSpreadsheet,
   FileText,
   NotebookPen,
+  Play,
   RotateCcw,
+  Timer,
 } from 'lucide-react';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -24,13 +26,16 @@ import {
 } from '@/src/data/weeklyModelTests';
 import { saveStudyNote } from '@/src/lib/bcsStore';
 import type { WeeklyTestsRouteState } from '@/src/lib/workspaceRoutes';
-import type { SubjectId } from '@/src/types/bcs';
+import type { McqQuestion, SubjectId } from '@/src/types/bcs';
 
 interface WeeklyTestsViewProps {
   initialPaperId?: string;
   initialPage?: number;
+  allQuestions?: McqQuestion[];
   onUrlSync?: (state: WeeklyTestsRouteState, options?: { replace?: boolean }) => void;
   onOpenNotes?: () => void;
+  onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
+  onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
 function resolveSectionForPage(paper: WeeklyModelTestPaper, page: number): SubjectId {
@@ -48,8 +53,11 @@ function resolveSectionForPage(paper: WeeklyModelTestPaper, page: number): Subje
 export function WeeklyTestsView({
   initialPaperId,
   initialPage = 1,
+  allQuestions = [],
   onUrlSync,
   onOpenNotes,
+  onLaunchPracticeSet,
+  onLaunchModelTest,
 }: WeeklyTestsViewProps) {
   const { user } = useAuth();
 
@@ -90,6 +98,18 @@ export function WeeklyTestsView({
     () => WEEKLY_MODEL_TEST_MAP[selectedPaperId] ?? WEEKLY_MODEL_TESTS[0],
     [selectedPaperId]
   );
+
+  const extractedOct07Questions = useMemo(
+    () => allQuestions.filter((q) => q.id.startsWith('livemcq_07oct2022_')),
+    [allQuestions]
+  );
+
+  const activeExtractedQuestions = useMemo(() => {
+    if (activePaper.id === '07-oct-2022') {
+      return extractedOct07Questions;
+    }
+    return [];
+  }, [activePaper.id, extractedOct07Questions]);
 
   const currentSubjectId = useMemo(
     () => resolveSectionForPage(activePaper, activePage),
@@ -169,7 +189,7 @@ export function WeeklyTestsView({
     }
   };
 
-  const pdfEmbedUrl = `${activePaper.localPdfUrl}#page=${activePage}&view=FitH`;
+  const pdfEmbedUrl = `${activePaper.sourceUrl}#page=${activePage}&view=FitH`;
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -205,7 +225,7 @@ export function WeeklyTestsView({
             </button>
 
             <a
-              href={activePaper.localPdfUrl}
+              href={`${activePaper.sourceUrl}#page=${activePage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-white/10 text-xs font-semibold text-slate-800 dark:text-white transition-colors"
@@ -215,8 +235,10 @@ export function WeeklyTestsView({
             </a>
 
             <a
-              href={activePaper.localPdfUrl}
+              href={activePaper.sourceUrl}
               download={`BCS-Weekly-Model-Test-${activePaper.id}.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold transition-colors"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -270,6 +292,9 @@ export function WeeklyTestsView({
               <div className="flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-white/15 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
                 <span>
                   {paper.provider} · {paper.totalPages} pages · {paper.fileSizeLabel}
+                  {paper.id === '07-oct-2022' && extractedOct07Questions.length > 0
+                    ? ` · ${extractedOct07Questions.length} interactive MCQs`
+                    : ''}
                 </span>
                 <span className="font-semibold text-sky-700 dark:text-white">
                   {isSelected ? `Viewing p.${activePage}` : 'Open paper →'}
@@ -279,6 +304,51 @@ export function WeeklyTestsView({
           );
         })}
       </section>
+
+      {activeExtractedQuestions.length > 0 && (
+        <section className="rounded-2xl border border-emerald-300/90 dark:border-white/35 bg-emerald-50/75 dark:bg-black p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h3 className="text-sm font-bold text-emerald-950 dark:text-white">
+              {activeExtractedQuestions.length} Extracted Interactive MCQs Ready ({activePaper.shortLabel})
+            </h3>
+            <p className="text-xs text-emerald-900/85 dark:text-white/75">
+              These questions are synced into your BCS Question Bank with explanations and can be launched right away.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onLaunchPracticeSet && (
+              <button
+                type="button"
+                onClick={() =>
+                  onLaunchPracticeSet(
+                    activeExtractedQuestions,
+                    `${activePaper.shortLabel} (${activeExtractedQuestions.length} Qs)`
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Practice {activeExtractedQuestions.length} MCQs</span>
+              </button>
+            )}
+            {onLaunchModelTest && (
+              <button
+                type="button"
+                onClick={() =>
+                  onLaunchModelTest(
+                    activeExtractedQuestions,
+                    `Live MCQ · ${activePaper.shortLabel}`
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-700 dark:border-white/40 bg-white dark:bg-black hover:bg-emerald-100/70 dark:hover:bg-white/10 text-emerald-950 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Start Timed Test</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Collapsible Quick Revision Note Composer */}
       {noteOpen && (
@@ -511,7 +581,7 @@ export function WeeklyTestsView({
             On mobile browsers, open or download the PDF directly if the inline preview does not scroll.
           </p>
           <a
-            href={`${activePaper.localPdfUrl}#page=${activePage}`}
+            href={`${activePaper.sourceUrl}#page=${activePage}`}
             target="_blank"
             rel="noopener noreferrer"
             className="shrink-0 px-3 py-1.5 rounded-lg bg-sky-700 dark:bg-white text-white dark:text-black text-[11px] font-semibold"

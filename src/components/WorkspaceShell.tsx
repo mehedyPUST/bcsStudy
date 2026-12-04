@@ -61,6 +61,10 @@ import {
 } from '@/src/lib/bcsStore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
+  LIVE_MCQ_07_OCT_2022_JSON_PATH,
+  normalizeExtractedLiveMcqJson,
+} from '@/src/lib/liveMcqAttachment';
+import {
   readLocalWorkspaceFallback,
   subscribeLocalWorkspaceFallback,
   type LocalWorkspaceFallbackState,
@@ -298,13 +302,24 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       fetch('/data/other_exams_archive.json')
         .then((res) => (res.ok ? res.json() : []))
         .catch(() => []),
+      fetch(LIVE_MCQ_07_OCT_2022_JSON_PATH)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload) => normalizeExtractedLiveMcqJson(payload))
+        .catch(() => []),
     ])
-      .then(([bcsData, pscData, otherData]) => {
+      .then(([bcsData, pscData, otherData, liveMcqOct07Data]) => {
         if (cancelled) return;
         const mergedMap = new Map<string, McqQuestion>();
         if (Array.isArray(bcsData)) {
           (bcsData as McqQuestion[]).forEach((item) => {
             if (item?.id) mergedMap.set(item.id, item);
+          });
+        }
+        if (Array.isArray(liveMcqOct07Data)) {
+          (liveMcqOct07Data as McqQuestion[]).forEach((item) => {
+            if (item?.id && !mergedMap.has(item.id)) {
+              mergedMap.set(item.id, item);
+            }
           });
         }
         if (Array.isArray(pscData)) {
@@ -1704,8 +1719,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <WeeklyTestsView
                 initialPaperId={routeState.weeklyTests.paperId}
                 initialPage={routeState.weeklyTests.page}
+                allQuestions={allQuestions}
                 onUrlSync={syncWeeklyTestsRoute}
                 onOpenNotes={() => handleNavigate('notes')}
+                onLaunchPracticeSet={handleLaunchPracticeSet}
+                onLaunchModelTest={handleLaunchModelTest}
               />
             )}
             {activeView === 'notes' && (

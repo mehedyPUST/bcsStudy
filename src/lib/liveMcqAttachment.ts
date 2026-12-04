@@ -1,0 +1,114 @@
+import type { McqQuestion, SubjectId } from '@/src/types/bcs';
+
+export const LIVE_MCQ_07_OCT_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_07Oct2022_MCQs_4f8a3ab0.json';
+
+interface RawExtractedQuestion {
+  id: number | string;
+  section?: string;
+  question?: string;
+  options?: string[];
+  correct?: string;
+  explanation?: string;
+}
+
+interface RawExtractedPayload {
+  title?: string;
+  source?: string;
+  date?: string;
+  questions?: RawExtractedQuestion[];
+}
+
+function mapSectionToSubjectId(section?: string): SubjectId {
+  const s = (section || '').toLowerCase();
+  if (s.includes('বাংলা') || s.includes('bangla')) return 'bangla';
+  if (s.includes('english') || s.includes('ইংরেজি')) return 'english';
+  if (s.includes('বাংলাদেশ') || s.includes('bangladesh')) return 'bangladesh';
+  if (s.includes('আন্তর্জাতিক') || s.includes('international')) return 'international';
+  if (s.includes('ভূগোল') || s.includes('geography')) return 'geography';
+  if (s.includes('বিজ্ঞান') || s.includes('science')) return 'science';
+  if (s.includes('কম্পিউটার') || s.includes('ict') || s.includes('information technology')) {
+    return 'ict';
+  }
+  if (s.includes('গাণিতিক') || s.includes('math')) return 'math';
+  if (s.includes('মানসিক') || s.includes('mental')) return 'mental';
+  if (s.includes('নৈতিকতা') || s.includes('সুশাসন') || s.includes('ethics')) return 'ethics';
+  return 'bangla';
+}
+
+function stripOptionPrefix(text: string): string {
+  return text.replace(/^[ক-ঘA-Da-d]\s*[\)\.]\s*/, '').trim();
+}
+
+function resolveCorrectIndex(rawOptions: string[], rawCorrect?: string): number {
+  const trimmedCorrect = (rawCorrect || '').trim();
+  if (!trimmedCorrect) return 0;
+
+  const exactIdx = rawOptions.findIndex((opt) => opt.trim() === trimmedCorrect);
+  if (exactIdx >= 0) return exactIdx;
+
+  const strippedCorrect = stripOptionPrefix(trimmedCorrect);
+  const strippedIdx = rawOptions.findIndex(
+    (opt) => stripOptionPrefix(opt) === strippedCorrect
+  );
+  if (strippedIdx >= 0) return strippedIdx;
+
+  const prefixMatch = trimmedCorrect.match(/^([ক-ঘA-Da-d])\s*[\)\.]/);
+  if (prefixMatch) {
+    const ch = prefixMatch[1].toLowerCase();
+    const map: Record<string, number> = {
+      ক: 0,
+      a: 0,
+      খ: 1,
+      b: 1,
+      গ: 2,
+      c: 2,
+      ঘ: 3,
+      d: 3,
+    };
+    if (map[ch] !== undefined) return map[ch];
+  }
+
+  return 0;
+}
+
+export function normalizeExtractedLiveMcqJson(payload: unknown): McqQuestion[] {
+  if (!payload || typeof payload !== 'object') return [];
+  const data = payload as RawExtractedPayload;
+  if (!Array.isArray(data.questions)) return [];
+
+  const dateTag = (data.date || '07 October 2022').trim();
+  const shortBatch =
+    dateTag === '07 October 2022'
+      ? 'Live MCQ (07 Oct 2022)'
+      : `Live MCQ (${dateTag})`;
+  const sourceLabel = `${data.source || 'Live MCQ / CrackTech'} · ${dateTag}`;
+
+  const out: McqQuestion[] = [];
+  for (const item of data.questions) {
+    const rawOpts = Array.isArray(item.options) ? item.options.slice(0, 4) : [];
+    const prompt = typeof item.question === 'string' ? item.question.trim() : '';
+    if (!prompt || rawOpts.length !== 4) continue;
+
+    const cleanOpts = rawOpts.map((opt) => stripOptionPrefix(String(opt))) as [
+      string,
+      string,
+      string,
+      string,
+    ];
+    const correctIndex = resolveCorrectIndex(rawOpts, item.correct);
+
+    out.push({
+      id: `livemcq_07oct2022_${String(item.id)}`,
+      subjectId: mapSectionToSubjectId(item.section),
+      question: prompt,
+      options: cleanOpts,
+      correctIndex,
+      explanation: typeof item.explanation === 'string' ? item.explanation.trim() : '',
+      source: sourceLabel,
+      bcsBatch: shortBatch,
+      batchGroup: '45th-50th',
+    });
+  }
+  return out;
+}

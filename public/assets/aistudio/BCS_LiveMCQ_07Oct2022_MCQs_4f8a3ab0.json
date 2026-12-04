@@ -1,0 +1,373 @@
+{
+  "title": "BCS Weekly Full Model Test by Live MCQ - 07 October 2022",
+  "source": "Live MCQ / CrackTech",
+  "date": "07 October 2022",
+  "note": "This JSON contains MCQs extracted from the provided pages of the PDF (mainly questions 1-53). The full PDF has 46 pages with additional questions in other subjects (Bangladesh Affairs, International Affairs, General Science, etc.). Full extraction of remaining pages requires complete OCR which may have accuracy issues for Bengali text.",
+  "total_extracted": 28,
+  "questions": [
+    {
+      "id": 1,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "বাংলা সাহিত্যের আদি নিদর্শন চর্যাপদ প্রকাশিত হয় কত খ্রিষ্টাব্দে?",
+      "options": [
+        "ক) ১৯০৭",
+        "খ) ১৯০৯",
+        "গ) ১৯১৬",
+        "ঘ) ১৯১৭"
+      ],
+      "correct": "গ) ১৯১৬",
+      "explanation": "চর্যাপদ বাংলা ভাষা ও সাহিত্যের আদি নিদর্শন। ১৯০৭ খ্রিষ্টাব্দে মহামহোপাধ্যায় হরপ্রসাদ শাস্ত্রী নেপাল রাজদরবারের গ্রন্থাগার থেকে এর পুঁথি আবিষ্কার করেন। তাঁরই সম্পাদনায় সাড়ে ৪৬টি পদের সম্বলিত হাজার বছরের পুরান বাঙ্গালা ভাষায় বৌদ্ধগান ও দোহা (১৯১৬) নামে বঙ্গীয় সাহিত্য পরিষৎ কর্তৃক প্রকাশিত হয়।"
+    },
+    {
+      "id": 2,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "'কাকচাঁপা' কোন প্রকার সমাসের উদাহরণ?",
+      "options": [
+        "ক) দ্বন্দ্ব",
+        "খ) কর্মধারয়",
+        "গ) তৎপুরুষ",
+        "ঘ) বহুব্রীহি"
+      ],
+      "correct": "খ) কর্মধারয়",
+      "explanation": "যে সমাসে পরপদের অর্থ প্রাধান্য পায়, তাকে কর্মধারয় সমাস বলে। যেমন – গোলাপ নামের ফুল = গোলাপফুল, কাঁচা তাই মিঠা = কাঁচা-মিঠা।"
+    },
+    {
+      "id": 3,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "মুক্তিযুদ্ধভিত্তিক গল্প 'জন্ম যদি তব বঙ্গ' এর রচয়িতা কে?",
+      "options": [
+        "ক) শওকত আলী",
+        "খ) আবু ইসহাক",
+        "গ) আখতারুজ্জামান ইলিয়াস",
+        "ঘ) শওকত ওসমান"
+      ],
+      "correct": "ঘ) শওকত ওসমান",
+      "explanation": "'জন্ম যদি তব বঙ্গ' শওকত ওসমান রচিত মুক্তিযুদ্ধভিত্তিক গল্প। শওকত ওসমান রচিত অন্যান্য গল্পগ্রন্থ - জুমু আপা ও অন্যান্য গল্প, প্রস্তর ফলক, উভসঙ্গ, ঈশ্বরের প্রতিদ্বন্দ্বী, পঞ্জরপোল ইত্যাদি।"
+    },
+    {
+      "id": 4,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "'বৃহস্পতি' কোন প্রকার সন্ধির উদাহরণ?",
+      "options": [
+        "ক) স্বরসন্ধি",
+        "খ) বিশেষসন্ধি",
+        "গ) ব্যঞ্জনসন্ধি",
+        "ঘ) নিপাতনে সিদ্ধ স্বরসন্ধি"
+      ],
+      "correct": "গ) ব্যঞ্জনসন্ধি",
+      "explanation": "বৃহৎ+পতি = বৃহস্পতি নিপাতনে সিদ্ধ ব্যঞ্জনসন্ধির উদাহরণ।"
+    },
+    {
+      "id": 5,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "বাংলা সাহিত্যের প্রথম ঔপন্যাসিক কে?",
+      "options": [
+        "ক) বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "খ) রবীন্দ্রনাথ ঠাকুর",
+        "গ) প্যারীচাঁদ মিত্র",
+        "ঘ) মাইকেল মধুসূদন দত্ত"
+      ],
+      "correct": "গ) প্যারীচাঁদ মিত্র",
+      "explanation": "প্যারীচাঁদ মিত্রকে বাংলা উপন্যাস রচনার পথিকৃৎ বলা হয়। তিনি টেকচাঁদ ঠাকুর ছদ্মনামে লিখেছিলেন। তাঁর রচিত কথিত প্রথম উপন্যাসের নাম 'আলালের ঘরের দুলাল' (১৮৫৮)।"
+    },
+    {
+      "id": 6,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "'ধপ + ধপ > ধপাধপ' রূপে কোন প্রকার ধ্বনি পরিবর্তন ঘটেছে?",
+      "options": [
+        "ক) অসমীকরণ",
+        "খ) অভিশ্রুতি",
+        "গ) ব্যঞ্জন বিকৃতি",
+        "ঘ) ব্যঞ্জনলুপ্তি"
+      ],
+      "correct": "ক) অসমীকরণ",
+      "explanation": "অসমীকরণ (Dissimilation) : একই ঘরের পুনরাবৃত্তি দূর করার জন্য মাঝখানে যখন স্বরধ্বনি যুক্ত হয় তখন তাকে বলে অসমীকরণ। যেমন – ধপ + ধপ > ধপাধপ, তপ + তপ > তপাতপ ইত্যাদি।"
+    },
+    {
+      "id": 7,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "রবীন্দ্রনাথ ঠাকুরের চলিত ভাষায় লেখা প্রথম উপন্যাস কোনটি?",
+      "options": [
+        "ক) ঘরে-বাইরে",
+        "খ) বীরবলের হালখাতা",
+        "গ) যোগাযোগ",
+        "ঘ) নৌকাডুবি"
+      ],
+      "correct": "ক) ঘরে-বাইরে",
+      "explanation": "'ঘরে-বাইরে' (১৯১৬) চলিত ভাষায় লেখা রবীন্দ্রনাথ ঠাকুরের প্রথম উপন্যাস। উপন্যাসটি 'সবুজপত্রে' প্রকাশিত হয় ১৯১৫ সালে।"
+    },
+    {
+      "id": 8,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "কাজী নজরুল ইসলাম রচিত প্রথম প্রবন্ধগ্রন্থ কোনটি?",
+      "options": [
+        "ক) বিচিত্রপ্রবন্ধ",
+        "খ) বাঁধন হারা",
+        "গ) যুগবাণী",
+        "ঘ) দুঃখমতির ঘোমটা খোলা"
+      ],
+      "correct": "গ) যুগবাণী",
+      "explanation": "'যুগবাণী' কাজী নজরুল ইসলাম রচিত প্রথম প্রবন্ধের বই। প্রবন্ধ গ্রন্থটি ১৯২২ খ্রিষ্টাব্দে প্রকাশিত হয়।"
+    },
+    {
+      "id": 9,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "যতই রাজশক্তি বাড়ে না - বাক্যে কোন প্রকার যোজক ব্যবহৃত হয়েছে?",
+      "options": [
+        "ক) বিকল্প যোজক",
+        "খ) বিরোধ যোজক",
+        "গ) কারণ যোজক",
+        "ঘ) সাপেক্ষ যোজক"
+      ],
+      "correct": "ঘ) সাপেক্ষ যোজক",
+      "explanation": "যতই রাজশক্তি বাড়ে না - বাক্যে সাপেক্ষ যোজক ব্যবহৃত হয়েছে।"
+    },
+    {
+      "id": 10,
+      "section": "বাংলা ভাষা ও সাহিত্য",
+      "question": "চর্যাপদের ভাষা নিয়ে সর্বপ্রথম আলোচনা করেন কে?",
+      "options": [
+        "ক) ড. মুহম্মদ শহীদুল্লাহ্",
+        "খ) ড. সুনীতিকুমার চট্টোপাধ্যায়",
+        "গ) বিজয়চন্দ্র মজুমদার",
+        "ঘ) ড. প্রবোধচন্দ্র বাগচী"
+      ],
+      "correct": "গ) বিজয়চন্দ্র মজুমদার",
+      "explanation": "১৯০৭ সালে চর্যাপদ আবিষ্কারের পর থেকে অনেক পণ্ডিত এ বিষয়ে আলোচনা করে এর বিভিন্ন বৈশিষ্ট্য সম্পর্কে আলোকপাত করেছেন। বিজয়চন্দ্র মজুমদার ১৯২০ সালে সর্বপ্রথম চর্যাপদের ভাষা নিয়ে আলোচনা করেন।"
+    },
+    {
+      "id": 36,
+      "section": "English Language and Literature",
+      "question": "\"Adonais\" is an elegy on the death of John Keats is written by _________ ",
+      "options": [
+        "ক) P.B. Shelley",
+        "খ) Alfred Lord Tennyson",
+        "গ) S.T. Coleridge",
+        "ঘ) Lord Byron"
+      ],
+      "correct": "ক) P.B. Shelley",
+      "explanation": "Adonais is a pastoral elegy written by P.B. Shelley on the death of his friend John Keats."
+    },
+    {
+      "id": 37,
+      "section": "English Language and Literature",
+      "question": "Heathcliff is the central character of which novel:",
+      "options": [
+        "ক) Sense & Sensibility",
+        "খ) Jane Eyre",
+        "গ) Wuthering Heights",
+        "ঘ) Wives and Daughters"
+      ],
+      "correct": "গ) Wuthering Heights",
+      "explanation": "Wuthering Heights by Emily Bronte, published in 1847. Heathcliff is the central character."
+    },
+    {
+      "id": 38,
+      "section": "English Language and Literature",
+      "question": "\"All the perfumes of Arabia will not sweeten this little hand\" is a line taken from Shakespeare's:",
+      "options": [
+        "ক) Macbeth",
+        "খ) Othello",
+        "গ) Hamlet",
+        "ঘ) King Arabia"
+      ],
+      "correct": "ক) Macbeth",
+      "explanation": "This is a line from Lady Macbeth in Shakespeare's tragedy Macbeth."
+    },
+    {
+      "id": 39,
+      "section": "English Language and Literature",
+      "question": "Who wrote the mock-heroic poem, \"The Rape of the Lock\"?",
+      "options": [
+        "ক) William Congreve",
+        "খ) John Locke",
+        "গ) Alexander Pope",
+        "ঘ) John Milton"
+      ],
+      "correct": "গ) Alexander Pope",
+      "explanation": "The Rape of the Lock is a mock-heroic poem by Alexander Pope."
+    },
+    {
+      "id": 40,
+      "section": "English Language and Literature",
+      "question": "The dramatic poem, \"The Spanish Gypsy\" is written by______.",
+      "options": [
+        "ক) Thomas Kyd",
+        "খ) George Eliot",
+        "গ) Christopher Marlowe",
+        "ঘ) Ben Jonson"
+      ],
+      "correct": "খ) George Eliot",
+      "explanation": "The Spanish Gypsy is a dramatic poem written by George Eliot, published in 1868."
+    },
+    {
+      "id": 41,
+      "section": "English Language and Literature",
+      "question": "Which literary work below ushered the romantic age of English Literature?",
+      "options": [
+        "ক) Preface to Ancient Mariner",
+        "খ) The Daffodils by William Wordsworth",
+        "গ) Preface to Biographia Literaria",
+        "ঘ) Preface to Lyrical Ballads"
+      ],
+      "correct": "ঘ) Preface to Lyrical Ballads",
+      "explanation": "Lyrical Ballads (1798) by William Wordsworth and S.T. Coleridge helped launch the English Romantic movement. The Preface was written by Wordsworth."
+    },
+    {
+      "id": 42,
+      "section": "English Language and Literature",
+      "question": "The literary term \"Euphemism\" means:",
+      "options": [
+        "ক) The use of a word or phrase to replace another with one that is considered less offensive.",
+        "খ) The use of a derogatory, offensive or vulgar word or phrase.",
+        "গ) The state or quality of being straightforward.",
+        "ঘ) To be outspoken and call a spade a spade."
+      ],
+      "correct": "ক) The use of a word or phrase to replace another with one that is considered less offensive.",
+      "explanation": "Euphemism is a mild or pleasant word or group of words that is used instead of one that is unpleasant or offensive."
+    },
+    {
+      "id": 43,
+      "section": "English Language and Literature",
+      "question": "Which of the following plays is not written by G.B Shaw?",
+      "options": [
+        "ক) Man and Superman",
+        "খ) Arms and the Man",
+        "গ) Antony and Cleopatra",
+        "ঘ) Pygmalion"
+      ],
+      "correct": "গ) Antony and Cleopatra",
+      "explanation": "Antony and Cleopatra is written by William Shakespeare. The others are by George Bernard Shaw."
+    },
+    {
+      "id": 44,
+      "section": "English Language and Literature",
+      "question": "Of the following authors, who do not belong to the Romantic age?",
+      "options": [
+        "ক) Lord Byron",
+        "খ) John Keats",
+        "গ) Robert Southey",
+        "ঘ) Robert Browning"
+      ],
+      "correct": "ঘ) Robert Browning",
+      "explanation": "Robert Browning belongs to the Victorian age. The others are Romantic poets."
+    },
+    {
+      "id": 45,
+      "section": "English Language and Literature",
+      "question": "William Shakespeare was born in",
+      "options": [
+        "ক) 1562",
+        "খ) 1564",
+        "গ) 1654",
+        "ঘ) 1546"
+      ],
+      "correct": "খ) 1564",
+      "explanation": "William Shakespeare was born on 23rd April, 1564 in Stratford-upon-Avon, England."
+    },
+    {
+      "id": 46,
+      "section": "English Language and Literature",
+      "question": "The Victorian period of English Literature began in:",
+      "options": [
+        "ক) 1801",
+        "খ) 1812",
+        "গ) 1823",
+        "ঘ) 1832"
+      ],
+      "correct": "ঘ) 1832",
+      "explanation": "The Victorian Period began in 1832 and ended in 1901."
+    },
+    {
+      "id": 47,
+      "section": "English Language and Literature",
+      "question": "\"As you like it\", is a great ________ play written by Shakespeare.",
+      "options": [
+        "ক) comedy",
+        "খ) tragedy",
+        "গ) historical",
+        "ঘ) None"
+      ],
+      "correct": "ক) comedy",
+      "explanation": "As You Like It is a five-act comedy by Shakespeare."
+    },
+    {
+      "id": 48,
+      "section": "English Language and Literature",
+      "question": "Ernest Hemingway is a/an:",
+      "options": [
+        "ক) Irish Writer",
+        "খ) British Writer",
+        "গ) American Writer",
+        "ঘ) Scottish Writer"
+      ],
+      "correct": "গ) American Writer",
+      "explanation": "Ernest Hemingway is an American Writer, born in 1899 in Illinois, USA."
+    },
+    {
+      "id": 49,
+      "section": "English Language and Literature",
+      "question": "A Limerick is a funny poem of_____",
+      "options": [
+        "ক) 55 lines",
+        "খ) 05 lines",
+        "গ) 15 lines",
+        "ঘ) 50 lines"
+      ],
+      "correct": "খ) 05 lines",
+      "explanation": "A limerick is a form of verse, usually humorous, in five lines with rhyme scheme AABBA."
+    },
+    {
+      "id": 50,
+      "section": "English Language and Literature",
+      "question": "A Christmas Carol is a novel written by________",
+      "options": [
+        "ক) Charles Dickens",
+        "খ) George Meredith",
+        "গ) Charlotte Bronte",
+        "ঘ) George Eliot"
+      ],
+      "correct": "ক) Charles Dickens",
+      "explanation": "A Christmas Carol is a short novel by Charles Dickens."
+    },
+    {
+      "id": 51,
+      "section": "English Language and Literature",
+      "question": "The emotion of encouragement is expressed by which interjection from the list below:",
+      "options": [
+        "ক) Alas!",
+        "খ) Attaboy!",
+        "গ) Damn it!",
+        "ঘ) Oops!"
+      ],
+      "correct": "খ) Attaboy!",
+      "explanation": "Attaboy is an interjection used for encouragement or to express approval (to a man or boy)."
+    },
+    {
+      "id": 52,
+      "section": "English Language and Literature",
+      "question": "Which one is the correct antonym for the word \"Economical\"?",
+      "options": [
+        "ক) Frugal",
+        "খ) Sparing",
+        "গ) Extravagant",
+        "ঘ) Stinting"
+      ],
+      "correct": "গ) Extravagant",
+      "explanation": "Economical means thrifty or careful with money. Extravagant is the opposite (wasteful)."
+    },
+    {
+      "id": 53,
+      "section": "English Language and Literature",
+      "question": "Fill in the gaps with appropriate preposition: Arifa was born _____ 2018, ______ 12 July , _________ 6 o'clock.",
+      "options": [
+        "ক) in, of, at",
+        "খ) in, at, on",
+        "গ) at, in, on",
+        "ঘ) in, on, at"
+      ],
+      "correct": "ঘ) in, on, at",
+      "explanation": "Use in before months and years, on before days and dates, and at before times."
+    }
+  ]
+}
