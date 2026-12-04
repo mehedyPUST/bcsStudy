@@ -17,6 +17,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$re
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$rotate$2d$ccw$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__RotateCcw$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/rotate-ccw.js [app-client] (ecmascript) <export default as RotateCcw>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$search$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Search$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/search.js [app-client] (ecmascript) <export default as Search>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$shuffle$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Shuffle$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/shuffle.js [app-client] (ecmascript) <export default as Shuffle>");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sliders$2d$horizontal$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__SlidersHorizontal$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.js [app-client] (ecmascript) <export default as SlidersHorizontal>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/sparkles.js [app-client] (ecmascript) <export default as Sparkles>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/trash-2.js [app-client] (ecmascript) <export default as Trash2>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/circle-x.js [app-client] (ecmascript) <export default as XCircle>");
@@ -73,6 +74,8 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
     const [verifyErrors, setVerifyErrors] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])({});
     const [applyingVerifyId, setApplyingVerifyId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [appliedVerifyIds, setAppliedVerifyIds] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])({});
+    const [mobileFiltersOpen, setMobileFiltersOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const touchStartRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
     // Add Custom Question Modal state
     const [showAddForm, setShowAddForm] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [cSubject, setCSubject] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('bangla');
@@ -423,126 +426,209 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
             setApplyingVerifyId(null);
         }
     };
+    const activeFilterCount = (subjectFilter !== 'all' ? 1 : 0) + (batchFilter !== 'all' ? 1 : 0) + (bankFilter !== 'all' ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "space-y-6",
+        className: "space-y-4 sm:space-y-6",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
+                className: "flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "hidden lg:block",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
-                                className: "font-display text-2xl font-bold text-slate-900",
+                                className: "font-display text-2xl font-bold text-slate-900 dark:text-white",
                                 children: "BCS MCQ Practice & Rapid Flashcards"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 417,
+                                lineNumber: 426,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                className: "text-sm text-slate-600 mt-1",
+                                className: "text-sm text-slate-600 dark:text-white/75 mt-1",
                                 children: "Practice subject-wise questions, flip rapid recall flashcards, and save key explanations to your revision notes."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 420,
+                                lineNumber: 429,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 416,
+                        lineNumber: 425,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex flex-wrap items-center gap-2 self-start sm:self-auto",
+                        className: "flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg",
+                                className: "flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-xl sm:rounded-lg",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>setStudyStyle('mcq'),
-                                        className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${studyStyle === 'mcq' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`,
-                                        children: "MCQ Mode"
+                                        className: `min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${studyStyle === 'mcq' ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none' : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'}`,
+                                        children: "MCQ"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 428,
+                                        lineNumber: 437,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>setStudyStyle('flashcard'),
-                                        className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${studyStyle === 'flashcard' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`,
+                                        className: `min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${studyStyle === 'flashcard' ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none' : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'}`,
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$layers$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Layers$3e$__["Layers"], {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 448,
+                                                lineNumber: 457,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                children: "Flashcards"
+                                                children: "Cards"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 449,
+                                                lineNumber: 458,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 439,
+                                        lineNumber: 448,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 427,
+                                lineNumber: 436,
                                 columnNumber: 11
                             }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                type: "button",
-                                onClick: ()=>setShowAddForm((prev)=>!prev),
-                                className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex items-center gap-1.5 sm:gap-2",
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$plus$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Plus$3e$__["Plus"], {
-                                        className: "w-4 h-4"
+                                    !(launchQuestions && launchQuestions.length > 0) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>setMobileFiltersOpen((prev)=>!prev),
+                                        "aria-expanded": mobileFiltersOpen,
+                                        className: `lg:hidden relative inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${mobileFiltersOpen || activeFilterCount > 0 ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'}`,
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sliders$2d$horizontal$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__SlidersHorizontal$3e$__["SlidersHorizontal"], {
+                                                className: "w-3.5 h-3.5"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 474,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: "Filter"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 475,
+                                                columnNumber: 17
+                                            }, this),
+                                            activeFilterCount > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "font-mono-tabular text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-700 text-white dark:bg-black dark:text-white",
+                                                children: activeFilterCount
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 477,
+                                                columnNumber: 19
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/PracticeView.tsx",
+                                        lineNumber: 464,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>{
+                                            setShuffledSeed((s)=>s + 1);
+                                            setCurrentIndex(0);
+                                            setSelectedOption(null);
+                                            setFlashcardRevealed(false);
+                                        },
+                                        "aria-label": "Shuffle questions",
+                                        title: "Shuffle questions",
+                                        className: "lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl active:scale-95 transition-transform shrink-0 cursor-pointer",
+                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$shuffle$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Shuffle$3e$__["Shuffle"], {
+                                            className: "w-4 h-4"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/PracticeView.tsx",
+                                            lineNumber: 496,
+                                            columnNumber: 15
+                                        }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 458,
+                                        lineNumber: 484,
                                         columnNumber: 13
                                     }, this),
-                                    showAddForm ? 'Close Form' : 'Add Custom MCQ'
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>setShowAddForm((prev)=>!prev),
+                                        className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$plus$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Plus$3e$__["Plus"], {
+                                                className: "w-4 h-4"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 504,
+                                                columnNumber: 15
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "sm:hidden",
+                                                children: showAddForm ? 'Close' : 'Add'
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 505,
+                                                columnNumber: 15
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "hidden sm:inline",
+                                                children: showAddForm ? 'Close Form' : 'Add Custom MCQ'
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/PracticeView.tsx",
+                                                lineNumber: 506,
+                                                columnNumber: 15
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/PracticeView.tsx",
+                                        lineNumber: 499,
+                                        columnNumber: 13
+                                    }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 453,
+                                lineNumber: 462,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 426,
+                        lineNumber: 435,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 415,
+                lineNumber: 424,
                 columnNumber: 7
             }, this),
             launchQuestions && launchQuestions.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3",
+                className: "bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/30 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "text-xs text-emerald-950",
+                        className: "text-xs text-emerald-950 dark:text-white",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 className: "font-semibold",
                                 children: "Focused Question Set:"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 468,
+                                lineNumber: 516,
                                 columnNumber: 13
                             }, this),
                             ' ',
@@ -550,7 +636,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 children: launchLabel ?? 'Filtered Question Bank'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 469,
+                                lineNumber: 517,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -559,7 +645,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 children: "·"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 470,
+                                lineNumber: 518,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -570,41 +656,41 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 471,
+                                lineNumber: 519,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 467,
+                        lineNumber: 515,
                         columnNumber: 11
                     }, this),
                     onClearLaunch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                         type: "button",
                         onClick: onClearLaunch,
-                        className: "text-xs font-medium text-emerald-900 hover:underline whitespace-nowrap cursor-pointer",
+                        className: "text-xs font-medium text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer",
                         children: "Return to Full Bank"
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 474,
+                        lineNumber: 522,
                         columnNumber: 13
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 466,
+                lineNumber: 514,
                 columnNumber: 9
             }, this),
             showAddForm && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
                 onSubmit: handleCreateQuestion,
-                className: "bg-white border border-slate-200 rounded-xl p-6 space-y-4",
+                className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 space-y-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                        className: "text-base font-semibold text-slate-900",
+                        className: "text-base font-semibold text-slate-900 dark:text-white",
                         children: "Save Personal MCQ to Your Bank"
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 491,
+                        lineNumber: 539,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -614,17 +700,17 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Subject"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 496,
+                                        lineNumber: 544,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: cSubject,
                                         onChange: (e)=>setCSubject(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: s.id,
                                                 children: [
@@ -635,29 +721,29 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 ]
                                             }, s.id, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 503,
+                                                lineNumber: 551,
                                                 columnNumber: 19
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 497,
+                                        lineNumber: 545,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 495,
+                                lineNumber: 543,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Source Reference"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 511,
+                                        lineNumber: 559,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -665,33 +751,33 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         value: cSource,
                                         onChange: (e)=>setCSource(e.target.value),
                                         placeholder: "e.g. 44th BCS / MP3 Digest",
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 512,
+                                        lineNumber: 560,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 510,
+                                lineNumber: 558,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 494,
+                        lineNumber: 542,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                         className: "block",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs font-medium text-slate-600",
+                                className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                 children: "Question Text"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 523,
+                                lineNumber: 571,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -700,16 +786,16 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 value: cQuestion,
                                 onChange: (e)=>setCQuestion(e.target.value),
                                 placeholder: "Write the MCQ question in Bangla or English...",
-                                className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 524,
+                                lineNumber: 572,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 522,
+                        lineNumber: 570,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -739,11 +825,11 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: opt.label
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 542,
+                                        lineNumber: 590,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -751,10 +837,10 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         required: true,
                                         value: opt.val,
                                         onChange: (e)=>opt.set(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 543,
+                                        lineNumber: 591,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -765,18 +851,18 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 550,
+                                        lineNumber: 598,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, opt.label, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 541,
+                                lineNumber: 589,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 534,
+                        lineNumber: 582,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -786,24 +872,24 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Correct Answer"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 557,
+                                        lineNumber: 605,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: cCorrect,
                                         onChange: (e)=>setCCorrect(Number(e.target.value)),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: 0,
                                                 children: "Option ক (A)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 563,
+                                                lineNumber: 611,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -811,7 +897,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 children: "Option খ (B)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 564,
+                                                lineNumber: 612,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -819,7 +905,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 children: "Option গ (C)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 565,
+                                                lineNumber: 613,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -827,30 +913,30 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 children: "Option ঘ (D)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 566,
+                                                lineNumber: 614,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 558,
+                                        lineNumber: 606,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 556,
+                                lineNumber: 604,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block sm:col-span-2",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Explanation / Short Note"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 571,
+                                        lineNumber: 619,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -858,30 +944,30 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         value: cExplanation,
                                         onChange: (e)=>setCExplanation(e.target.value),
                                         placeholder: "Key fact or mnemonic to remember...",
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 574,
+                                        lineNumber: 622,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 570,
+                                lineNumber: 618,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 555,
+                        lineNumber: 603,
                         columnNumber: 11
                     }, this),
                     formError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-xs text-rose-700",
+                        className: "text-xs text-rose-700 dark:text-white",
                         children: formError
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 584,
+                        lineNumber: 632,
                         columnNumber: 25
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -890,37 +976,37 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setShowAddForm(false),
-                                className: "px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer",
+                                className: "px-4 py-2 text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer",
                                 children: "Cancel"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 587,
+                                lineNumber: 635,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "submit",
                                 disabled: formBusy,
-                                className: "px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer",
+                                className: "px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer",
                                 children: formBusy ? 'Saving...' : 'Save Question'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 594,
+                                lineNumber: 642,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 586,
+                        lineNumber: 634,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 487,
+                lineNumber: 535,
                 columnNumber: 9
             }, this),
             !(launchQuestions && launchQuestions.length > 0) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-white border border-slate-200 rounded-xl p-4 space-y-3",
+                className: `${mobileFiltersOpen ? 'block' : 'hidden lg:block'} bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-3.5 sm:p-4 space-y-3`,
                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "flex flex-col lg:flex-row lg:items-center justify-between gap-3",
                     children: [
@@ -931,14 +1017,14 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                     value: subjectFilter,
                                     onChange: (e)=>setSubjectFilter(e.target.value),
                                     "aria-label": "Filter questions by subject",
-                                    className: "px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                    className: "px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                             value: "all",
                                             children: "All Subjects"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 616,
+                                            lineNumber: 668,
                                             columnNumber: 17
                                         }, this),
                                         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -951,27 +1037,35 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 ]
                                             }, s.id, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 618,
+                                                lineNumber: 670,
                                                 columnNumber: 19
                                             }, this))
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 610,
+                                    lineNumber: 662,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                     value: batchFilter,
                                     onChange: (e)=>setBatchFilter(e.target.value),
                                     "aria-label": "Filter questions by BCS cycle",
-                                    className: "px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                    className: "px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                             value: "all",
-                                            children: "All Cycles (10th–50th BCS)"
+                                            children: "All Streams (BCS & PSC Non-BCS)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 630,
+                                            lineNumber: 682,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                            value: "psc-non-cadre",
+                                            children: "PSC Non-BCS Exams (Out of BCS)"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/PracticeView.tsx",
+                                            lineNumber: 683,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -979,7 +1073,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             children: "45th–50th BCS (Latest & Updated)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 631,
+                                            lineNumber: 684,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -987,7 +1081,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             children: "35th–44th BCS (New Syllabus)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 632,
+                                            lineNumber: 685,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -995,17 +1089,17 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             children: "10th–34th BCS (Classic Archive)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 633,
+                                            lineNumber: 686,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 624,
+                                    lineNumber: 676,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto no-scrollbar",
+                                    className: "flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar",
                                     children: [
                                         {
                                             id: 'all',
@@ -1026,22 +1120,22 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                     ].map((tab)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "button",
                                             onClick: ()=>setBankFilter(tab.id),
-                                            className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${bankFilter === tab.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`,
+                                            className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${bankFilter === tab.id ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none' : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'}`,
                                             children: tab.label
                                         }, tab.id, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 645,
+                                            lineNumber: 698,
                                             columnNumber: 19
                                         }, this))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 636,
+                                    lineNumber: 689,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/PracticeView.tsx",
-                            lineNumber: 609,
+                            lineNumber: 661,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1051,10 +1145,10 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                     className: "relative flex-1 sm:w-56",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$search$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Search$3e$__["Search"], {
-                                            className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                            className: "w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 663,
+                                            lineNumber: 716,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1063,16 +1157,16 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             onChange: (e)=>setSearchQuery(e.target.value),
                                             placeholder: "Search question...",
                                             "aria-label": "Search practice questions",
-                                            className: "w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                            className: "w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 664,
+                                            lineNumber: 717,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 662,
+                                    lineNumber: 715,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1084,50 +1178,50 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         setFlashcardRevealed(false);
                                     },
                                     title: "Shuffle question order",
-                                    className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                    className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$shuffle$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Shuffle$3e$__["Shuffle"], {
                                             className: "w-3.5 h-3.5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 685,
+                                            lineNumber: 738,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             children: "Shuffle"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 686,
+                                            lineNumber: 739,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 674,
+                                    lineNumber: 727,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/PracticeView.tsx",
-                            lineNumber: 661,
+                            lineNumber: 714,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/PracticeView.tsx",
-                    lineNumber: 608,
+                    lineNumber: 660,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 607,
+                lineNumber: 655,
                 columnNumber: 9
             }, this),
             filteredQuestions.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "flex flex-wrap items-center justify-between gap-3 px-1",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "text-xs font-mono-tabular text-slate-500",
+                        className: "text-xs font-mono-tabular text-slate-500 dark:text-white/60",
                         children: [
                             "Question ",
                             safeIndex + 1,
@@ -1141,39 +1235,39 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         children: "·"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 700,
+                                        lineNumber: 753,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>setShuffledSeed(0),
-                                        className: "text-emerald-800 hover:underline cursor-pointer",
+                                        className: "text-emerald-800 dark:text-white hover:underline cursor-pointer",
                                         children: "Restore ordered list"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 701,
+                                        lineNumber: 754,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 699,
+                                lineNumber: 752,
                                 columnNumber: 15
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 696,
+                        lineNumber: 749,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex items-center gap-2 text-xs text-slate-500",
+                        className: "flex items-center gap-2 text-xs text-slate-500 dark:text-white/60",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Jump to #"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 713,
+                                lineNumber: 766,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1190,62 +1284,86 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                     }
                                 },
                                 "aria-label": "Jump to question number",
-                                className: "w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                className: "w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-200 dark:border-white/25 rounded-md bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 714,
+                                lineNumber: 767,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 712,
+                        lineNumber: 765,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 695,
+                lineNumber: 748,
                 columnNumber: 9
             }, this),
             !activeQuestion ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-white border border-slate-200 rounded-xl p-10 text-center",
+                className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-10 text-center",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-sm font-medium text-slate-900",
+                        className: "text-sm font-medium text-slate-900 dark:text-white",
                         children: "No questions found in this filter"
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 737,
+                        lineNumber: 790,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-xs text-slate-500 mt-1",
+                        className: "text-xs text-slate-500 dark:text-white/60 mt-1",
                         children: "Switch to All Questions, clear your search, or add your own custom MCQ above."
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 740,
+                        lineNumber: 793,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 736,
+                lineNumber: 789,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6",
+                onTouchStart: (e)=>{
+                    const touch = e.changedTouches[0];
+                    if (touch) {
+                        touchStartRef.current = {
+                            x: touch.clientX,
+                            y: touch.clientY
+                        };
+                    }
+                },
+                onTouchEnd: (e)=>{
+                    const start = touchStartRef.current;
+                    touchStartRef.current = null;
+                    const touch = e.changedTouches[0];
+                    if (!start || !touch) return;
+                    const dx = touch.clientX - start.x;
+                    const dy = touch.clientY - start.y;
+                    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                        if (dx < 0) {
+                            handleNext();
+                        } else {
+                            handlePrev();
+                        }
+                    }
+                },
+                className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex flex-wrap items-start justify-between gap-4",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "text-xs text-slate-500",
+                                className: "text-xs text-slate-500 dark:text-white/60",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["SUBJECT_MAP"][activeQuestion.subjectId]?.nameBn
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 749,
+                                        lineNumber: 825,
                                         columnNumber: 15
                                     }, this),
                                     activeQuestion.bcsBatch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1256,21 +1374,21 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 752,
+                                                lineNumber: 828,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "font-medium text-slate-700",
+                                                className: "font-medium text-slate-700 dark:text-white",
                                                 children: activeQuestion.bcsBatch
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 753,
+                                                lineNumber: 829,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 751,
+                                        lineNumber: 827,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1279,14 +1397,14 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         children: "·"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 756,
+                                        lineNumber: 832,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: activeQuestion.source
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 757,
+                                        lineNumber: 833,
                                         columnNumber: 15
                                     }, this),
                                     activeProgress && activeProgress.attempts > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1297,7 +1415,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 760,
+                                                lineNumber: 836,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1310,19 +1428,19 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 761,
+                                                lineNumber: 837,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 759,
+                                        lineNumber: 835,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 748,
+                                lineNumber: 824,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1332,116 +1450,116 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                         type: "button",
                                         onClick: ()=>void handleCheckLatest(activeQuestion),
                                         disabled: Boolean(verifyLoading[activeQuestion.id]),
-                                        className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50/75 border border-emerald-200 hover:bg-emerald-100/80 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black border border-emerald-200 dark:border-white/35 hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__["Sparkles"], {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 775,
+                                                lineNumber: 851,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: verifyLoading[activeQuestion.id] ? 'Checking...' : 'Check Latest'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 776,
+                                                lineNumber: 852,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 769,
+                                        lineNumber: 845,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: handleSaveToNotes,
-                                        className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-emerald-900 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-white/80 bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] hover:text-emerald-900 dark:hover:text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$file$2d$plus$2d$2$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__FilePlus2$3e$__["FilePlus2"], {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 784,
+                                                lineNumber: 860,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Save to Notes"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 785,
+                                                lineNumber: 861,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 779,
+                                        lineNumber: 855,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: handleBookmark,
                                         "aria-label": "Bookmark question",
-                                        className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${activeProgress?.bookmarked ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`,
+                                        className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${activeProgress?.bookmarked ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'}`,
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$bookmark$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Bookmark$3e$__["Bookmark"], {
                                                 className: "w-3.5 h-3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 798,
+                                                lineNumber: 874,
                                                 columnNumber: 17
                                             }, this),
                                             activeProgress?.bookmarked ? 'Saved' : 'Save'
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 788,
+                                        lineNumber: 864,
                                         columnNumber: 15
                                     }, this),
                                     activeQuestion.isCustom && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>handleDeleteCustom(activeQuestion),
                                         "aria-label": "Delete custom question",
-                                        className: "p-1.5 text-slate-400 hover:text-rose-600 border border-slate-200 rounded-lg cursor-pointer",
+                                        className: "p-1.5 text-slate-400 dark:text-white/60 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg cursor-pointer",
                                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__["Trash2"], {
                                             className: "w-3.5 h-3.5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 809,
+                                            lineNumber: 885,
                                             columnNumber: 19
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 803,
+                                        lineNumber: 879,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 768,
+                                lineNumber: 844,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 747,
+                        lineNumber: 823,
                         columnNumber: 11
                     }, this),
                     noteStatus && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "px-3.5 py-2 text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg",
+                        className: "px-3.5 py-2 text-xs text-emerald-900 dark:text-white bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/35 rounded-lg",
                         children: noteStatus
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 816,
+                        lineNumber: 892,
                         columnNumber: 13
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                        className: "text-[18px] sm:text-[21px] font-semibold text-slate-900 leading-[1.65]",
+                        className: "text-[18px] sm:text-[21px] font-semibold text-slate-900 dark:text-white leading-[1.65]",
                         children: activeQuestion.question
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 822,
+                        lineNumber: 898,
                         columnNumber: 11
                     }, this),
                     studyStyle === 'flashcard' ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1449,44 +1567,44 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                         children: !flashcardRevealed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                             type: "button",
                             onClick: ()=>setFlashcardRevealed(true),
-                            className: "w-full py-10 px-6 border border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100/80 text-center transition-colors cursor-pointer",
+                            className: "w-full py-10 px-6 border border-dashed border-slate-300 dark:border-white/35 rounded-xl bg-slate-50 dark:bg-black hover:bg-slate-100/80 dark:hover:bg-white/[0.06] text-center transition-colors cursor-pointer",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                    className: "block text-sm font-semibold text-slate-800",
+                                    className: "block text-sm font-semibold text-slate-800 dark:text-white",
                                     children: "Recall answer mentally, then click or press Space to reveal"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 834,
+                                    lineNumber: 910,
                                     columnNumber: 19
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                    className: "block text-xs text-slate-500 mt-1",
+                                    className: "block text-xs text-slate-500 dark:text-white/65 mt-1",
                                     children: "Active recall strengthens retention for BCS factual MCQs"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 837,
+                                    lineNumber: 913,
                                     columnNumber: 19
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/PracticeView.tsx",
-                            lineNumber: 829,
+                            lineNumber: 905,
                             columnNumber: 17
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "p-5 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-4",
+                            className: "p-5 bg-emerald-50/60 dark:bg-black border border-emerald-200 dark:border-white/40 rounded-xl space-y-4",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs font-semibold text-emerald-800",
+                                            className: "text-xs font-semibold text-emerald-800 dark:text-white/75",
                                             children: "Correct Answer"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 844,
+                                            lineNumber: 920,
                                             columnNumber: 21
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-900 leading-[1.6] mt-1.5",
+                                            className: "font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white leading-[1.6] mt-1.5",
                                             children: [
                                                 "(",
                                                 OPTION_LABELS[activeQuestion.correctIndex],
@@ -1496,39 +1614,39 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 845,
+                                            lineNumber: 921,
                                             columnNumber: 21
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 843,
+                                    lineNumber: 919,
                                     columnNumber: 19
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "text-[14px] sm:text-[15px] text-slate-700 leading-[1.7] border-t border-emerald-200/80 pt-3",
+                                    className: "text-[14px] sm:text-[15px] text-slate-700 dark:text-white/85 leading-[1.7] border-t border-emerald-200/80 dark:border-white/15 pt-3",
                                     children: activeQuestion.explanation || 'No explanation provided.'
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 850,
+                                    lineNumber: 926,
                                     columnNumber: 19
                                 }, this),
                                 activeQuestion.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "text-xs text-emerald-950 border-t border-emerald-200/80 pt-3",
+                                    className: "text-xs text-emerald-950 dark:text-white/85 border-t border-emerald-200/80 dark:border-white/15 pt-3",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             className: "font-semibold",
                                             children: "Updated Answer Note: "
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 855,
+                                            lineNumber: 931,
                                             columnNumber: 23
                                         }, this),
                                         activeQuestion.updatedNote
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 854,
+                                    lineNumber: 930,
                                     columnNumber: 21
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1538,57 +1656,57 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                             type: "button",
                                             disabled: savingAttempt,
                                             onClick: ()=>handleFlashcardGrade(false),
-                                            className: "inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-rose-800 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg cursor-pointer",
+                                            className: "inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-rose-800 dark:text-white bg-white dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-50 dark:hover:bg-white/[0.06] rounded-lg cursor-pointer",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$rotate$2d$ccw$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__RotateCcw$3e$__["RotateCcw"], {
                                                     className: "w-3.5 h-3.5"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                                    lineNumber: 866,
+                                                    lineNumber: 942,
                                                     columnNumber: 23
                                                 }, this),
                                                 "Needs Review (Mistake Vault)"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 860,
+                                            lineNumber: 936,
                                             columnNumber: 21
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "button",
                                             disabled: savingAttempt,
                                             onClick: ()=>handleFlashcardGrade(true),
-                                            className: "inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg cursor-pointer",
+                                            className: "inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg cursor-pointer",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
                                                     className: "w-3.5 h-3.5"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                                    lineNumber: 875,
+                                                    lineNumber: 951,
                                                     columnNumber: 23
                                                 }, this),
                                                 "Got It (+1)"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/PracticeView.tsx",
-                                            lineNumber: 869,
+                                            lineNumber: 945,
                                             columnNumber: 21
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/PracticeView.tsx",
-                                    lineNumber: 859,
+                                    lineNumber: 935,
                                     columnNumber: 19
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/PracticeView.tsx",
-                            lineNumber: 842,
+                            lineNumber: 918,
                             columnNumber: 17
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 827,
+                        lineNumber: 903,
                         columnNumber: 13
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
                         children: [
@@ -1598,14 +1716,14 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                     const isSelected = selectedOption === idx;
                                     const isCorrect = activeQuestion.correctIndex === idx;
                                     const revealed = selectedOption !== null;
-                                    let styleClass = 'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
+                                    let styleClass = 'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40 dark:bg-black dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.06]';
                                     if (revealed) {
                                         if (isCorrect) {
-                                            styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950';
+                                            styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-white dark:border-white dark:text-black';
                                         } else if (isSelected && !isCorrect) {
-                                            styleClass = 'bg-rose-50 border-rose-500 text-rose-950';
+                                            styleClass = 'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
                                         } else {
-                                            styleClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                                            styleClass = 'bg-slate-50 border-slate-200 text-slate-500 dark:bg-black dark:border-white/15 dark:text-white/50';
                                         }
                                     }
                                     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1618,7 +1736,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                 className: "flex items-baseline gap-3.5",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-mono-tabular text-sm font-semibold text-slate-500 shrink-0",
+                                                        className: `font-mono-tabular text-sm font-semibold shrink-0 ${revealed && isCorrect ? 'text-slate-500 dark:text-black/75' : 'text-slate-500 dark:text-white/60'}`,
                                                         children: [
                                                             "(",
                                                             OPTION_LABELS[idx],
@@ -1626,7 +1744,7 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                                        lineNumber: 912,
+                                                        lineNumber: 991,
                                                         columnNumber: 25
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1634,123 +1752,123 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                                                         children: opt
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                                        lineNumber: 915,
+                                                        lineNumber: 1000,
                                                         columnNumber: 25
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 911,
+                                                lineNumber: 990,
                                                 columnNumber: 23
                                             }, this),
                                             revealed && isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0",
+                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                                        lineNumber: 921,
+                                                        lineNumber: 1006,
                                                         columnNumber: 27
                                                     }, this),
                                                     "Correct (+1)"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 920,
+                                                lineNumber: 1005,
                                                 columnNumber: 25
                                             }, this),
                                             revealed && isSelected && !isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0",
+                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__["XCircle"], {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                                        lineNumber: 927,
+                                                        lineNumber: 1012,
                                                         columnNumber: 27
                                                     }, this),
                                                     "Wrong (-0.50)"
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 926,
+                                                lineNumber: 1011,
                                                 columnNumber: 25
                                             }, this)
                                         ]
                                     }, idx, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 904,
+                                        lineNumber: 983,
                                         columnNumber: 21
                                     }, this);
                                 })
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 885,
+                                lineNumber: 961,
                                 columnNumber: 15
                             }, this),
                             selectedOption !== null && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5",
+                                className: "p-4 sm:p-5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2.5",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "text-xs font-semibold text-slate-700 mb-1",
+                                                className: "text-xs font-semibold text-slate-700 dark:text-white mb-1",
                                                 children: "Explanation & Context"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 940,
+                                                lineNumber: 1025,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                className: "text-[14px] sm:text-[15px] text-slate-700 leading-[1.7]",
+                                                className: "text-[14px] sm:text-[15px] text-slate-700 dark:text-white/80 leading-[1.7]",
                                                 children: activeQuestion.explanation || 'No explanation provided for this custom question.'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 943,
+                                                lineNumber: 1028,
                                                 columnNumber: 21
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 939,
+                                        lineNumber: 1024,
                                         columnNumber: 19
                                     }, this),
                                     activeQuestion.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "pt-2.5 border-t border-slate-200",
+                                        className: "pt-2.5 border-t border-slate-200 dark:border-white/15",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "text-xs font-semibold text-emerald-800 mb-0.5",
+                                                className: "text-xs font-semibold text-emerald-800 dark:text-white mb-0.5",
                                                 children: "Updated Answer Note"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 950,
+                                                lineNumber: 1035,
                                                 columnNumber: 23
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                className: "text-xs sm:text-sm text-slate-700 leading-relaxed",
+                                                className: "text-xs sm:text-sm text-slate-700 dark:text-white/80 leading-relaxed",
                                                 children: activeQuestion.updatedNote
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                                lineNumber: 953,
+                                                lineNumber: 1038,
                                                 columnNumber: 23
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 949,
+                                        lineNumber: 1034,
                                         columnNumber: 21
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 938,
+                                lineNumber: 1023,
                                 columnNumber: 17
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 883,
+                        lineNumber: 959,
                         columnNumber: 13
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AnswerFreshnessPanel$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AnswerFreshnessPanel"], {
@@ -1764,80 +1882,88 @@ function PracticeView({ allQuestions, questionProgress, initialSubject = 'all', 
                         onApplyUpdate: ()=>void handleApplyVerification(activeQuestion)
                     }, void 0, false, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 963,
+                        lineNumber: 1048,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3",
+                        className: "pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: handlePrev,
                                 disabled: safeIndex === 0,
-                                className: "min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
+                                className: "flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$chevron$2d$left$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__ChevronLeft$3e$__["ChevronLeft"], {
                                         className: "w-4 h-4"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 982,
+                                        lineNumber: 1067,
                                         columnNumber: 15
                                     }, this),
                                     "Previous"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 976,
+                                lineNumber: 1061,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "hidden md:inline text-xs text-slate-400",
+                                className: "hidden md:inline text-xs text-slate-400 dark:text-white/50",
                                 children: studyStyle === 'mcq' ? 'Shortcuts: 1–4 Answer · ←/→ Navigate · S Save' : 'Shortcuts: Space Reveal · ←/→ Navigate · S Save'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 986,
+                                lineNumber: 1071,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: handleNext,
                                 disabled: safeIndex >= filteredQuestions.length - 1,
-                                className: "min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
+                                className: "flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
                                 children: [
                                     "Next Question",
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$chevron$2d$right$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__ChevronRight$3e$__["ChevronRight"], {
                                         className: "w-4 h-4"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/PracticeView.tsx",
-                                        lineNumber: 999,
+                                        lineNumber: 1084,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/PracticeView.tsx",
-                                lineNumber: 992,
+                                lineNumber: 1077,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/PracticeView.tsx",
-                        lineNumber: 975,
+                        lineNumber: 1060,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45",
+                        children: "Tip: Swipe left or right to switch questions"
+                    }, void 0, false, {
+                        fileName: "[project]/src/components/PracticeView.tsx",
+                        lineNumber: 1087,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/PracticeView.tsx",
-                lineNumber: 745,
+                lineNumber: 798,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/PracticeView.tsx",
-        lineNumber: 414,
+        lineNumber: 423,
         columnNumber: 5
     }, this);
 }
-_s(PracticeView, "Hj+jB8VNPgzlJA85aISvvGdU/Sw=", false, function() {
+_s(PracticeView, "6GGPRv2XBep68x4RiJQRZSnvGC8=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$contexts$2f$AuthContext$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useAuth"]
     ];

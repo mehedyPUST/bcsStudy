@@ -11,9 +11,11 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$re
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$clock$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Clock$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/clock.js [app-ssr] (ecmascript) <export default as Clock>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$file$2d$plus$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__FilePlus2$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/file-plus-2.js [app-ssr] (ecmascript) <export default as FilePlus2>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$flag$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Flag$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/flag.js [app-ssr] (ecmascript) <export default as Flag>");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$layout$2d$grid$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__LayoutGrid$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/layout-grid.js [app-ssr] (ecmascript) <export default as LayoutGrid>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$play$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Play$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/play.js [app-ssr] (ecmascript) <export default as Play>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$rotate$2d$ccw$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__RotateCcw$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/rotate-ccw.js [app-ssr] (ecmascript) <export default as RotateCcw>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/trash-2.js [app-ssr] (ecmascript) <export default as Trash2>");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$x$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__X$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/x.js [app-ssr] (ecmascript) <export default as X>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/circle-x.js [app-ssr] (ecmascript) <export default as XCircle>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__ = __turbopack_context__.i("[project]/src/data/bcsData.ts [app-ssr] (ecmascript) <locals>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/bcsStore.ts [app-ssr] (ecmascript)");
@@ -68,23 +70,27 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
     const [secondsLeft, setSecondsLeft] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
     const [elapsedSeconds, setElapsedSeconds] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
     const [submitting, setSubmitting] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [mobileOmrOpen, setMobileOmrOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const submitRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(async ()=>{});
+    const touchStartRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
     const uniqueBatches = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
         const counts = {};
         allQuestions.forEach((q)=>{
+            if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return;
             if (q.bcsBatch) counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
         });
         return Object.keys(counts).sort((a, b)=>{
             const na = Number(a.match(/\d+/)?.[0] ?? 0);
             const nb = Number(b.match(/\d+/)?.[0] ?? 0);
-            return nb - na;
+            return nb - na || a.localeCompare(b);
         }).map((batch)=>({
                 batch,
                 count: counts[batch]
             }));
     }, [
-        allQuestions
+        allQuestions,
+        batchFilter
     ]);
     const availablePool = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
         if (usingCustomLaunch && launchQuestions) {
@@ -242,103 +248,270 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
             className: "space-y-4 sm:space-y-6",
             children: [
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "sticky top-0 z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-3 sm:px-6 sm:py-4 shadow-xs flex flex-wrap items-center justify-between gap-3 sm:gap-4",
+                    className: "sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-2.5 sm:gap-4",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "min-w-0",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "text-xs text-slate-500",
+                                    className: "hidden sm:block text-xs text-slate-500 dark:text-white/65",
                                     children: "BCS Negative Marking: +1.00 right · -0.50 wrong"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 284,
+                                    lineNumber: 289,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
-                                    className: "font-display text-lg font-bold text-slate-900",
+                                    className: "font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight",
                                     children: [
-                                        "Question ",
+                                        "Q",
                                         activeIdx + 1,
-                                        " of ",
-                                        examQuestions.length
+                                        " ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "text-slate-400 dark:text-white/50 font-normal",
+                                            children: [
+                                                "/ ",
+                                                examQuestions.length
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 293,
+                                            columnNumber: 32
+                                        }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 287,
+                                    lineNumber: 292,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "sm:hidden text-[11px] font-mono-tabular text-slate-500 dark:text-white/60",
+                                    children: [
+                                        "+1 / -0.50 · ",
+                                        answeredTotal,
+                                        " done"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 295,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 283,
+                            lineNumber: 288,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "flex items-center gap-3",
+                            className: "flex items-center gap-2 sm:gap-3",
                             children: [
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: `inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tabular text-sm font-semibold ${secondsLeft < 60 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-900'}`,
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    type: "button",
+                                    onClick: ()=>setMobileOmrOpen((prev)=>!prev),
+                                    "aria-label": "Toggle OMR Question Palette",
+                                    "aria-expanded": mobileOmrOpen,
+                                    className: `lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${mobileOmrOpen ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black' : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'}`,
                                     children: [
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$clock$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Clock$3e$__["Clock"], {
-                                            className: "w-4 h-4"
+                                        mobileOmrOpen ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$x$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__X$3e$__["X"], {
+                                            className: "w-3.5 h-3.5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 300,
+                                            lineNumber: 312,
+                                            columnNumber: 32
+                                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$layout$2d$grid$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__LayoutGrid$3e$__["LayoutGrid"], {
+                                            className: "w-3.5 h-3.5"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 312,
+                                            columnNumber: 64
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            children: "OMR"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 313,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 301,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: `inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${secondsLeft < 60 ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-white dark:border-white dark:text-black' : 'bg-slate-50 border-slate-200 text-slate-900 dark:bg-black dark:border-white/25 dark:text-white'}`,
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$clock$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Clock$3e$__["Clock"], {
+                                            className: "w-3.5 h-3.5 sm:w-4 sm:h-4"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 323,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             children: formatTimer(secondsLeft)
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 301,
+                                            lineNumber: 324,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 293,
+                                    lineNumber: 316,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                     type: "button",
                                     disabled: submitting,
                                     onClick: handleSubmitExam,
-                                    className: "px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
-                                    children: submitting ? 'Submitting...' : `Submit Test (${answeredTotal}/${examQuestions.length})`
+                                    className: "h-9 px-3 sm:px-4 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap cursor-pointer",
+                                    children: submitting ? 'Saving...' : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "sm:hidden",
+                                                children: "Submit"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                lineNumber: 335,
+                                                columnNumber: 19
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "hidden sm:inline",
+                                                children: `Submit Test (${answeredTotal}/${examQuestions.length})`
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                lineNumber: 336,
+                                                columnNumber: 19
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                        lineNumber: 334,
+                                        columnNumber: 17
+                                    }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 304,
+                                    lineNumber: 327,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 292,
+                            lineNumber: 300,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/ModelTestView.tsx",
-                    lineNumber: 282,
+                    lineNumber: 287,
                     columnNumber: 9
+                }, this),
+                mobileOmrOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "lg:hidden bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-4 shadow-lg dark:shadow-none space-y-3",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex items-center justify-between",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
+                                    className: "text-xs font-semibold text-slate-700 dark:text-white/80",
+                                    children: "Jump to Question (OMR Palette)"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 347,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                    className: "text-[11px] font-mono-tabular text-slate-500 dark:text-white/60",
+                                    children: [
+                                        answeredTotal,
+                                        " answered · ",
+                                        flaggedTotal,
+                                        " flagged"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 350,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/components/ModelTestView.tsx",
+                            lineNumber: 346,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "grid grid-cols-6 gap-2 max-h-[240px] overflow-y-auto pr-1",
+                            children: examQuestions.map((q, idx)=>{
+                                const isAnswered = answers[q.id] !== undefined;
+                                const isQFlagged = Boolean(flaggedIds[q.id]);
+                                const isCurrent = idx === activeIdx;
+                                return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    type: "button",
+                                    onClick: ()=>{
+                                        setActiveIdx(idx);
+                                        setMobileOmrOpen(false);
+                                    },
+                                    className: `h-10 text-xs font-mono-tabular font-medium rounded-xl border transition-colors cursor-pointer ${isCurrent ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black' : isQFlagged ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white' : isAnswered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white' : 'border-slate-200 bg-white text-slate-600 dark:border-white/20 dark:bg-black dark:text-white/70'}`,
+                                    children: idx + 1
+                                }, q.id, false, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 360,
+                                    columnNumber: 19
+                                }, this);
+                            })
+                        }, void 0, false, {
+                            fileName: "[project]/src/components/ModelTestView.tsx",
+                            lineNumber: 354,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/src/components/ModelTestView.tsx",
+                    lineNumber: 345,
+                    columnNumber: 11
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "lg:col-span-8 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6",
+                            onTouchStart: (e)=>{
+                                const touch = e.changedTouches[0];
+                                if (touch) {
+                                    touchStartRef.current = {
+                                        x: touch.clientX,
+                                        y: touch.clientY
+                                    };
+                                }
+                            },
+                            onTouchEnd: (e)=>{
+                                const start = touchStartRef.current;
+                                touchStartRef.current = null;
+                                const touch = e.changedTouches[0];
+                                if (!start || !touch) return;
+                                const dx = touch.clientX - start.x;
+                                const dy = touch.clientY - start.y;
+                                if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                                    if (dx < 0) {
+                                        setActiveIdx((i)=>Math.min(examQuestions.length - 1, i + 1));
+                                    } else {
+                                        setActiveIdx((i)=>Math.max(0, i - 1));
+                                    }
+                                }
+                            },
+                            className: "lg:col-span-8 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "flex items-center justify-between gap-3",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["SUBJECT_MAP"][activeQ.subjectId]?.nameBn
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 320,
+                                                    lineNumber: 413,
                                                     columnNumber: 17
                                                 }, this),
                                                 activeQ.bcsBatch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -349,20 +522,20 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                             children: "·"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 323,
+                                                            lineNumber: 416,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             children: activeQ.bcsBatch
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 324,
+                                                            lineNumber: 417,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 322,
+                                                    lineNumber: 415,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -371,20 +544,20 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: "·"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 327,
+                                                    lineNumber: 420,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: activeQ.source
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 328,
+                                                    lineNumber: 421,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 319,
+                                            lineNumber: 412,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -393,40 +566,40 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                         ...prev,
                                                         [activeQ.id]: !prev[activeQ.id]
                                                     })),
-                                            className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${isFlagged ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`,
+                                            className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${isFlagged ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'}`,
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$flag$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Flag$3e$__["Flag"], {
                                                     className: "w-3.5 h-3.5"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 342,
+                                                    lineNumber: 435,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                     children: isFlagged ? 'Flagged' : 'Flag for Review'
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 343,
+                                                    lineNumber: 436,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 331,
+                                            lineNumber: 424,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 318,
+                                    lineNumber: 411,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                    className: "text-[18px] sm:text-[21px] font-semibold text-slate-900 leading-[1.65]",
+                                    className: "text-[18px] sm:text-[21px] font-semibold text-slate-900 dark:text-white leading-[1.65]",
                                     children: activeQ.question
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 347,
+                                    lineNumber: 440,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -439,10 +612,10 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                         ...prev,
                                                         [activeQ.id]: idx
                                                     })),
-                                            className: `min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium' : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'}`,
+                                            className: `min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white dark:hover:bg-white/[0.06]'}`,
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                    className: "font-mono-tabular text-sm font-semibold text-slate-500 shrink-0",
+                                                    className: `font-mono-tabular text-sm font-semibold shrink-0 ${selected ? 'text-slate-500 dark:text-black/75' : 'text-slate-500 dark:text-white/60'}`,
                                                     children: [
                                                         "(",
                                                         OPTION_LABELS[idx],
@@ -450,7 +623,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 370,
+                                                    lineNumber: 463,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -458,92 +631,91 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: opt
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 373,
+                                                    lineNumber: 472,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, idx, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 355,
+                                            lineNumber: 448,
                                             columnNumber: 19
                                         }, this);
                                     })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 351,
+                                    lineNumber: 444,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "pt-4 border-t border-slate-200 flex items-center justify-between gap-3",
+                                    className: "pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3",
                                     children: [
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "flex items-center gap-2",
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                    type: "button",
-                                                    disabled: activeIdx === 0,
-                                                    onClick: ()=>setActiveIdx((i)=>Math.max(0, i - 1)),
-                                                    className: "min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-xl sm:rounded-lg hover:bg-slate-50 disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer",
-                                                    children: "Previous"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 383,
-                                                    columnNumber: 17
-                                                }, this),
-                                                answers[activeQ.id] !== undefined && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                    type: "button",
-                                                    onClick: ()=>setAnswers((prev)=>{
-                                                            const next = {
-                                                                ...prev
-                                                            };
-                                                            delete next[activeQ.id];
-                                                            return next;
-                                                        }),
-                                                    className: "min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer",
-                                                    children: "Clear choice"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 392,
-                                                    columnNumber: 19
-                                                }, this)
-                                            ]
-                                        }, void 0, true, {
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "button",
+                                            disabled: activeIdx === 0,
+                                            onClick: ()=>setActiveIdx((i)=>Math.max(0, i - 1)),
+                                            className: "flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 dark:text-white border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer",
+                                            children: "Previous"
+                                        }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 382,
+                                            lineNumber: 481,
                                             columnNumber: 15
+                                        }, this),
+                                        answers[activeQ.id] !== undefined && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "button",
+                                            onClick: ()=>setAnswers((prev)=>{
+                                                    const next = {
+                                                        ...prev
+                                                    };
+                                                    delete next[activeQ.id];
+                                                    return next;
+                                                }),
+                                            className: "min-h-[48px] sm:min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer shrink-0",
+                                            children: "Clear"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 491,
+                                            columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "button",
                                             disabled: activeIdx >= examQuestions.length - 1,
                                             onClick: ()=>setActiveIdx((i)=>Math.min(examQuestions.length - 1, i + 1)),
-                                            className: "min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
+                                            className: "flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer",
                                             children: "Next"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 408,
+                                            lineNumber: 506,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 381,
+                                    lineNumber: 480,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45",
+                                    children: "Tip: Swipe left or right to switch questions"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 517,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 317,
+                            lineNumber: 387,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "lg:col-span-4 bg-white border border-slate-200 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start",
+                            className: "lg:col-span-4 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                    className: "text-xs font-semibold text-slate-700 mb-3",
+                                    className: "text-xs font-semibold text-slate-700 dark:text-white/80 mb-3",
                                     children: "OMR Question Palette"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 423,
+                                    lineNumber: 524,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -555,21 +727,21 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "button",
                                             onClick: ()=>setActiveIdx(idx),
-                                            className: `h-9 text-xs font-mono-tabular font-medium rounded-lg border transition-colors cursor-pointer ${isCurrent ? 'border-slate-900 bg-slate-900 text-white' : isQFlagged ? 'border-amber-300 bg-amber-50 text-amber-900' : isAnswered ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`,
+                                            className: `h-9 text-xs font-mono-tabular font-medium rounded-lg border transition-colors cursor-pointer ${isCurrent ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black' : isQFlagged ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white' : isAnswered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/20 dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06]'}`,
                                             children: idx + 1
                                         }, q.id, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 432,
+                                            lineNumber: 533,
                                             columnNumber: 19
                                         }, this);
                                     })
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 426,
+                                    lineNumber: 527,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "mt-4 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-mono-tabular",
+                                    className: "mt-4 pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between text-xs text-slate-500 dark:text-white/65 font-mono-tabular",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             children: [
@@ -578,7 +750,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 452,
+                                            lineNumber: 553,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -588,7 +760,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 453,
+                                            lineNumber: 554,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -598,31 +770,31 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 454,
+                                            lineNumber: 555,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 451,
+                                    lineNumber: 552,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 422,
+                            lineNumber: 523,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/ModelTestView.tsx",
-                    lineNumber: 315,
+                    lineNumber: 385,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/ModelTestView.tsx",
-            lineNumber: 280,
+            lineNumber: 285,
             columnNumber: 7
         }, this);
     }
@@ -667,78 +839,79 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
             className: "space-y-6",
             children: [
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "bg-white border border-slate-200 rounded-xl p-6 sm:p-8",
+                    className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 sm:p-8",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200",
+                            className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/15",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                            className: "text-xs text-emerald-800 font-medium",
+                                            className: "text-xs text-emerald-800 dark:text-white/75 font-medium",
                                             children: [
                                                 "Model Test Submitted · Time ",
                                                 formatTimer(elapsedSeconds)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 500,
+                                            lineNumber: 601,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
-                                            className: "font-display text-2xl font-bold text-slate-900 mt-1",
+                                            className: "font-display text-2xl font-bold text-slate-900 dark:text-white mt-1",
                                             children: "Exam Scorecard & Subject Breakdown"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 503,
+                                            lineNumber: 604,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 499,
+                                    lineNumber: 600,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                     type: "button",
                                     onClick: ()=>setPhase('setup'),
-                                    className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors self-start sm:self-auto cursor-pointer",
+                                    className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors self-start sm:self-auto cursor-pointer",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$rotate$2d$ccw$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__RotateCcw$3e$__["RotateCcw"], {
                                             className: "w-3.5 h-3.5"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 512,
+                                            lineNumber: 613,
                                             columnNumber: 15
                                         }, this),
                                         "New Model Test"
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 507,
+                                    lineNumber: 608,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 498,
+                            lineNumber: 599,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "col-span-2 sm:col-span-1",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: "Net BCS Score"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 519,
+                                            lineNumber: 620,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-mono-tabular text-2xl font-bold text-emerald-800 mt-1",
+                                            className: "font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-white mt-1",
                                             children: [
                                                 score,
                                                 " / ",
@@ -746,51 +919,51 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 520,
+                                            lineNumber: 621,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 518,
+                                    lineNumber: 619,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: "Correct (+1)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 525,
+                                            lineNumber: 626,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-mono-tabular text-2xl font-semibold text-slate-900 mt-1",
+                                            className: "font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1",
                                             children: correctCount
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 526,
+                                            lineNumber: 627,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 524,
+                                    lineNumber: 625,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: "Penalty Lost (-0.50)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 531,
+                                            lineNumber: 632,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-mono-tabular text-2xl font-semibold text-rose-700 mt-1",
+                                            className: "font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-white/90 mt-1",
                                             children: [
                                                 "-",
                                                 penalty,
@@ -800,111 +973,172 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 532,
+                                            lineNumber: 633,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 530,
+                                    lineNumber: 631,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: "Skipped (0)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 537,
+                                            lineNumber: 638,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-mono-tabular text-2xl font-semibold text-slate-600 mt-1",
+                                            className: "font-mono-tabular text-2xl font-semibold text-slate-600 dark:text-white/75 mt-1",
                                             children: skippedCount
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 538,
+                                            lineNumber: 639,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 536,
+                                    lineNumber: 637,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "text-xs text-slate-500",
+                                            className: "text-xs text-slate-500 dark:text-white/60",
                                             children: "Accuracy"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 543,
+                                            lineNumber: 644,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "font-mono-tabular text-2xl font-semibold text-slate-900 mt-1",
+                                            className: "font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1",
                                             children: [
                                                 accuracy,
                                                 "%"
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 544,
+                                            lineNumber: 645,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 542,
+                                    lineNumber: 643,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 517,
+                            lineNumber: 618,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/ModelTestView.tsx",
-                    lineNumber: 497,
+                    lineNumber: 598,
                     columnNumber: 9
                 }, this),
                 subjectStats.length > 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "bg-white border border-slate-200 rounded-xl overflow-hidden",
+                    className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "px-6 py-4 border-b border-slate-200",
+                            className: "px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15",
                             children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                className: "text-sm font-semibold text-slate-900",
+                                className: "text-sm font-semibold text-slate-900 dark:text-white",
                                 children: "Subject-Wise Score Breakdown"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 555,
+                                lineNumber: 656,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 554,
+                            lineNumber: 655,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "overflow-x-auto",
+                            className: "sm:hidden divide-y divide-slate-200 dark:divide-white/15",
+                            children: subjectStats.map((row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "p-4 flex items-center justify-between gap-3",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "min-w-0",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-medium text-sm text-slate-900 dark:text-white truncate",
+                                                    children: row.sub.nameBn
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                    lineNumber: 664,
+                                                    columnNumber: 21
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-xs font-mono-tabular text-slate-500 dark:text-white/65 mt-0.5",
+                                                    children: [
+                                                        "+",
+                                                        row.right,
+                                                        " · -",
+                                                        row.wrong,
+                                                        " · ",
+                                                        row.skipped,
+                                                        " skip"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                    lineNumber: 667,
+                                                    columnNumber: 21
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 663,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white shrink-0",
+                                            children: [
+                                                row.net,
+                                                " / ",
+                                                row.total
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 671,
+                                            columnNumber: 19
+                                        }, this)
+                                    ]
+                                }, row.sub.id, true, {
+                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                    lineNumber: 662,
+                                    columnNumber: 17
+                                }, this))
+                        }, void 0, false, {
+                            fileName: "[project]/src/components/ModelTestView.tsx",
+                            lineNumber: 660,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "hidden sm:block overflow-x-auto",
                             children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
                                 className: "w-full text-left border-collapse",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("thead", {
                                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
-                                            className: "border-b border-slate-200 text-xs text-slate-500 bg-slate-50",
+                                            className: "border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                                     className: "py-2.5 px-6 font-medium",
                                                     children: "Subject"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 563,
+                                                    lineNumber: 681,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -912,7 +1146,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: "Right"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 564,
+                                                    lineNumber: 682,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -920,7 +1154,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: "Wrong"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 565,
+                                                    lineNumber: 683,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -928,7 +1162,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: "Skipped"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 566,
+                                                    lineNumber: 684,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -936,58 +1170,58 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     children: "Net Score"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 567,
+                                                    lineNumber: 685,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 562,
+                                            lineNumber: 680,
                                             columnNumber: 19
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 561,
+                                        lineNumber: 679,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
-                                        className: "divide-y divide-slate-200 text-sm",
+                                        className: "divide-y divide-slate-200 dark:divide-white/15 text-sm",
                                         children: subjectStats.map((row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3 px-6 font-medium text-slate-900",
+                                                        className: "py-3 px-6 font-medium text-slate-900 dark:text-white",
                                                         children: row.sub.nameBn
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 573,
+                                                        lineNumber: 691,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3 px-4 text-right font-mono-tabular text-emerald-800",
+                                                        className: "py-3 px-4 text-right font-mono-tabular text-emerald-800 dark:text-white",
                                                         children: row.right
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 574,
+                                                        lineNumber: 692,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3 px-4 text-right font-mono-tabular text-rose-700",
+                                                        className: "py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-white/85",
                                                         children: row.wrong
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 577,
+                                                        lineNumber: 695,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3 px-4 text-right font-mono-tabular text-slate-500",
+                                                        className: "py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60",
                                                         children: row.skipped
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 580,
+                                                        lineNumber: 698,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900",
+                                                        className: "py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900 dark:text-white",
                                                         children: [
                                                             row.net,
                                                             " / ",
@@ -995,53 +1229,53 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 583,
+                                                        lineNumber: 701,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, row.sub.id, true, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 572,
+                                                lineNumber: 690,
                                                 columnNumber: 21
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 570,
+                                        lineNumber: 688,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 560,
+                                lineNumber: 678,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 559,
+                            lineNumber: 677,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/ModelTestView.tsx",
-                    lineNumber: 553,
+                    lineNumber: 654,
                     columnNumber: 11
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "bg-white border border-slate-200 rounded-xl overflow-hidden",
+                    className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3",
+                            className: "px-6 py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-3",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                    className: "text-sm font-semibold text-slate-900",
+                                    className: "text-sm font-semibold text-slate-900 dark:text-white",
                                     children: "Solution Review"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 597,
+                                    lineNumber: 715,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto",
+                                    className: "flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto",
                                     children: [
                                         {
                                             id: 'all',
@@ -1062,33 +1296,33 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                     ].map((tab)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "button",
                                             onClick: ()=>setReviewFilter(tab.id),
-                                            className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${reviewFilter === tab.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`,
+                                            className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${reviewFilter === tab.id ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none' : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'}`,
                                             children: tab.label
                                         }, tab.id, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 610,
+                                            lineNumber: 728,
                                             columnNumber: 17
                                         }, this))
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 598,
+                                    lineNumber: 716,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 596,
+                            lineNumber: 714,
                             columnNumber: 11
                         }, this),
                         reviewedItems.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "p-8 text-center text-xs text-slate-500",
+                            className: "p-8 text-center text-xs text-slate-500 dark:text-white/60",
                             children: "No questions in this review category."
                         }, void 0, false, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 627,
+                            lineNumber: 745,
                             columnNumber: 13
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "divide-y divide-slate-200",
+                            className: "divide-y divide-slate-200 dark:divide-white/15",
                             children: reviewedItems.map(({ q, idx })=>{
                                 const chosen = answers[q.id];
                                 const isCorrect = chosen === q.correctIndex;
@@ -1100,7 +1334,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             className: "flex flex-wrap items-center justify-between gap-3",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "text-xs text-slate-500",
+                                                    className: "text-xs text-slate-500 dark:text-white/60",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             className: "font-mono-tabular",
@@ -1110,7 +1344,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 640,
+                                                            lineNumber: 758,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1119,14 +1353,14 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                             children: "·"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 641,
+                                                            lineNumber: 759,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["SUBJECT_MAP"][q.subjectId]?.nameBn
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 642,
+                                                            lineNumber: 760,
                                                             columnNumber: 25
                                                         }, this),
                                                         flaggedIds[q.id] && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1137,27 +1371,27 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                                     children: "·"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 645,
+                                                                    lineNumber: 763,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                    className: "text-amber-800 font-medium",
+                                                                    className: "text-amber-800 dark:text-white font-medium",
                                                                     children: "Flagged"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 646,
+                                                                    lineNumber: 764,
                                                                     columnNumber: 29
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 644,
+                                                            lineNumber: 762,
                                                             columnNumber: 27
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 639,
+                                                    lineNumber: 757,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1166,100 +1400,100 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                             type: "button",
                                                             onClick: ()=>handleSaveQuestionNote(q),
-                                                            className: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md cursor-pointer",
+                                                            className: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer",
                                                             children: [
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$file$2d$plus$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__FilePlus2$3e$__["FilePlus2"], {
                                                                     className: "w-3 h-3"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 657,
+                                                                    lineNumber: 775,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                     children: savedNoteIds[q.id] ? 'Saved to Notes' : 'Save to Notes'
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 658,
+                                                                    lineNumber: 776,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 652,
+                                                            lineNumber: 770,
                                                             columnNumber: 25
                                                         }, this),
                                                         isSkipped ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "text-xs font-medium text-slate-500",
+                                                            className: "text-xs font-medium text-slate-500 dark:text-white/60",
                                                             children: "Skipped (0.00)"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 662,
+                                                            lineNumber: 780,
                                                             columnNumber: 27
                                                         }, this) : isCorrect ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800",
+                                                            className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-white",
                                                             children: [
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
                                                                     className: "w-3.5 h-3.5"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 665,
+                                                                    lineNumber: 783,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 "Correct (+1.00)"
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 664,
+                                                            lineNumber: 782,
                                                             columnNumber: 27
                                                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700",
+                                                            className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white/85",
                                                             children: [
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__["XCircle"], {
                                                                     className: "w-3.5 h-3.5"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                                    lineNumber: 670,
+                                                                    lineNumber: 788,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 "Wrong (-0.50)"
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 669,
+                                                            lineNumber: 787,
                                                             columnNumber: 27
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 651,
+                                                    lineNumber: 769,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 638,
+                                            lineNumber: 756,
                                             columnNumber: 21
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                            className: "text-base sm:text-[17px] font-semibold text-slate-900 leading-[1.6]",
+                                            className: "text-base sm:text-[17px] font-semibold text-slate-900 dark:text-white leading-[1.6]",
                                             children: q.question
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 677,
+                                            lineNumber: 795,
                                             columnNumber: 21
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             className: "text-[13.5px] sm:text-sm space-y-1.5",
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                    className: "text-emerald-900",
+                                                    className: "text-emerald-900 dark:text-white",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             className: "font-semibold",
                                                             children: "Correct Answer:"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 683,
+                                                            lineNumber: 801,
                                                             columnNumber: 25
                                                         }, this),
                                                         " (",
@@ -1271,24 +1505,24 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                             children: q.options[q.correctIndex]
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 684,
+                                                            lineNumber: 802,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 682,
+                                                    lineNumber: 800,
                                                     columnNumber: 23
                                                 }, this),
                                                 !isSkipped && !isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                    className: "text-rose-800",
+                                                    className: "text-rose-800 dark:text-white/80",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             className: "font-semibold",
                                                             children: "Your Answer:"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 690,
+                                                            lineNumber: 808,
                                                             columnNumber: 27
                                                         }, this),
                                                         " (",
@@ -1300,32 +1534,32 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                             children: q.options[chosen]
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 691,
+                                                            lineNumber: 809,
                                                             columnNumber: 27
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 689,
+                                                    lineNumber: 807,
                                                     columnNumber: 25
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                    className: "text-slate-600 pt-1 leading-[1.7]",
+                                                    className: "text-slate-600 dark:text-white/75 pt-1 leading-[1.7]",
                                                     children: q.explanation
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 696,
+                                                    lineNumber: 814,
                                                     columnNumber: 23
                                                 }, this),
                                                 q.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                    className: "text-emerald-900 pt-1 leading-relaxed text-xs sm:text-[13.5px]",
+                                                    className: "text-emerald-900 dark:text-white/85 pt-1 leading-relaxed text-xs sm:text-[13.5px]",
                                                     children: [
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                             className: "font-semibold",
                                                             children: "Updated Answer Note:"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 699,
+                                                            lineNumber: 817,
                                                             columnNumber: 27
                                                         }, this),
                                                         ' ',
@@ -1333,79 +1567,80 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 698,
+                                                    lineNumber: 816,
                                                     columnNumber: 25
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 681,
+                                            lineNumber: 799,
                                             columnNumber: 21
                                         }, this)
                                     ]
                                 }, q.id, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 637,
+                                    lineNumber: 755,
                                     columnNumber: 19
                                 }, this);
                             })
                         }, void 0, false, {
                             fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 631,
+                            lineNumber: 749,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/ModelTestView.tsx",
-                    lineNumber: 595,
+                    lineNumber: 713,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/ModelTestView.tsx",
-            lineNumber: 496,
+            lineNumber: 597,
             columnNumber: 7
         }, this);
     }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "space-y-8",
+        className: "space-y-4 sm:space-y-8",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "hidden lg:block",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
-                        className: "font-display text-2xl font-bold text-slate-900",
-                        children: "Timed BCS Model Test Simulator"
+                        className: "font-display text-2xl font-bold text-slate-900 dark:text-white",
+                        children: "Timed BCS & PSC Model Test Simulator"
                     }, void 0, false, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 717,
+                        lineNumber: 835,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-sm text-slate-600 mt-1",
-                        children: "Configure a timed exam with authentic PSC negative marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring."
+                        className: "text-sm text-slate-600 dark:text-white/75 mt-1",
+                        children: "Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring."
                     }, void 0, false, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 720,
+                        lineNumber: 838,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/ModelTestView.tsx",
-                lineNumber: 716,
+                lineNumber: 834,
                 columnNumber: 7
             }, this),
             usingCustomLaunch && launchQuestions && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3",
+                className: "bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/30 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "text-xs text-emerald-950",
+                        className: "text-xs text-emerald-950 dark:text-white",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 className: "font-semibold",
                                 children: "Question Bank Test Pool Ready:"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 730,
+                                lineNumber: 848,
                                 columnNumber: 13
                             }, this),
                             ' ',
@@ -1413,7 +1648,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                 children: launchLabel ?? 'Filtered Question Set'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 731,
+                                lineNumber: 849,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1422,7 +1657,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                 children: "·"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 732,
+                                lineNumber: 850,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1433,41 +1668,41 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 733,
+                                lineNumber: 851,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 729,
+                        lineNumber: 847,
                         columnNumber: 11
                     }, this),
                     onClearLaunch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                         type: "button",
                         onClick: onClearLaunch,
-                        className: "text-xs font-medium text-emerald-900 hover:underline whitespace-nowrap cursor-pointer",
+                        className: "text-xs font-medium text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer",
                         children: "Switch to Standard Configurator"
                     }, void 0, false, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 736,
+                        lineNumber: 854,
                         columnNumber: 13
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/ModelTestView.tsx",
-                lineNumber: 728,
+                lineNumber: 846,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-white border border-slate-200 rounded-xl p-6 space-y-6",
+                className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 space-y-6",
                 children: [
                     !usingCustomLaunch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "grid grid-cols-1 md:grid-cols-3 gap-4",
                         children: [
                             {
                                 id: 'full_mock',
-                                title: 'Mixed BCS Mock',
-                                desc: 'Randomized across all 10 BCS subjects'
+                                title: 'Mixed PSC Mock',
+                                desc: 'Randomized across all 10 BCS & PSC subjects'
                             },
                             {
                                 id: 'subject_test',
@@ -1482,81 +1717,88 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                         ].map((item)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setMode(item.id),
-                                className: `p-4 text-left border rounded-xl transition-colors cursor-pointer ${mode === item.id ? 'border-emerald-700 bg-emerald-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}`,
+                                className: `p-4 text-left border rounded-xl transition-colors cursor-pointer ${mode === item.id ? 'border-emerald-700 bg-emerald-50/50 text-slate-900 dark:border-white dark:bg-white dark:text-black' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 dark:border-white/25 dark:bg-black dark:hover:bg-white/[0.06] dark:text-white'}`,
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "text-sm font-semibold text-slate-900",
+                                        className: "text-sm font-semibold",
                                         children: item.title
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 780,
+                                        lineNumber: 898,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "text-xs text-slate-500 mt-1",
+                                        className: `text-xs mt-1 ${mode === item.id ? 'text-slate-500 dark:text-black/75' : 'text-slate-500 dark:text-white/65'}`,
                                         children: item.desc
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 781,
+                                        lineNumber: 899,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, item.id, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 770,
+                                lineNumber: 888,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 750,
+                        lineNumber: 868,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex flex-wrap items-center gap-2",
+                        className: "space-y-2",
                         children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs font-medium text-slate-500 mr-1",
-                                children: "Quick Presets:"
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "text-xs font-medium text-slate-500 dark:text-white/65",
+                                children: "Quick Presets"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 789,
+                                lineNumber: 915,
                                 columnNumber: 11
                             }, this),
-                            [
-                                {
-                                    label: 'Sprint 15 Qs · 12m',
-                                    q: 15,
-                                    m: 12
-                                },
-                                {
-                                    label: 'Standard 30 Qs · 22m',
-                                    q: 30,
-                                    m: 22
-                                },
-                                {
-                                    label: 'Half Mock 100 Qs · 60m',
-                                    q: 100,
-                                    m: 60
-                                },
-                                {
-                                    label: 'Full BCS 200 Qs · 120m',
-                                    q: 200,
-                                    m: 120
-                                }
-                            ].map((preset)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                    type: "button",
-                                    onClick: ()=>applyPreset(preset.q, preset.m),
-                                    className: "px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
-                                    children: preset.label
-                                }, preset.label, false, {
-                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 796,
-                                    columnNumber: 13
-                                }, this))
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "grid grid-cols-2 sm:flex sm:flex-wrap gap-2",
+                                children: [
+                                    {
+                                        label: 'Sprint 15 Qs · 12m',
+                                        q: 15,
+                                        m: 12
+                                    },
+                                    {
+                                        label: 'Standard 30 Qs · 22m',
+                                        q: 30,
+                                        m: 22
+                                    },
+                                    {
+                                        label: 'Half 100 Qs · 60m',
+                                        q: 100,
+                                        m: 60
+                                    },
+                                    {
+                                        label: 'Full 200 Qs · 120m',
+                                        q: 200,
+                                        m: 120
+                                    }
+                                ].map((preset)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>applyPreset(preset.q, preset.m),
+                                        className: "min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap cursor-pointer",
+                                        children: preset.label
+                                    }, preset.label, false, {
+                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                        lineNumber: 923,
+                                        columnNumber: 15
+                                    }, this))
+                            }, void 0, false, {
+                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                lineNumber: 916,
+                                columnNumber: 11
+                            }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 788,
+                        lineNumber: 914,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1566,11 +1808,11 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
-                                        children: "BCS Archive Cycle"
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
+                                        children: "Exam Cycle / Stream"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 810,
+                                        lineNumber: 938,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -1579,14 +1821,22 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                             setBatchFilter(e.target.value);
                                             setSpecificBatch('all');
                                         },
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: "all",
-                                                children: "All Cycles (10th–50th BCS)"
+                                                children: "All Streams (BCS & PSC Non-BCS)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 819,
+                                                lineNumber: 947,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                value: "psc-non-cadre",
+                                                children: "PSC Non-BCS Exams (Out of BCS)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                lineNumber: 948,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1594,7 +1844,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                 children: "45th–50th BCS (Latest & Updated)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 820,
+                                                lineNumber: 949,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1602,7 +1852,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                 children: "35th–44th BCS"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 821,
+                                                lineNumber: 950,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1610,30 +1860,30 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                 children: "10th–34th BCS"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 822,
+                                                lineNumber: 951,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 811,
+                                        lineNumber: 939,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 809,
+                                lineNumber: 937,
                                 columnNumber: 13
                             }, this),
                             !usingCustomLaunch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Exact Past Paper"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 829,
+                                        lineNumber: 958,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -1649,14 +1899,14 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                 }
                                             }
                                         },
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: "all",
-                                                children: "All Papers Combined"
+                                                children: batchFilter === 'psc-non-cadre' ? 'All PSC Non-BCS Papers Combined' : 'All Papers Combined'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 845,
+                                                lineNumber: 974,
                                                 columnNumber: 17
                                             }, this),
                                             uniqueBatches.map(({ batch, count })=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1669,43 +1919,43 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     ]
                                                 }, batch, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 847,
+                                                    lineNumber: 980,
                                                     columnNumber: 19
                                                 }, this))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 830,
+                                        lineNumber: 959,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 828,
+                                lineNumber: 957,
                                 columnNumber: 13
                             }, this),
                             !usingCustomLaunch && mode === 'subject_test' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Select Subject"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 857,
+                                        lineNumber: 990,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: subjectFilter,
                                         onChange: (e)=>setSubjectFilter(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: "all",
                                                 children: "All Subjects"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 863,
+                                                lineNumber: 996,
                                                 columnNumber: 17
                                             }, this),
                                             __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1718,26 +1968,26 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                                     ]
                                                 }, s.id, true, {
                                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 865,
+                                                    lineNumber: 998,
                                                     columnNumber: 19
                                                 }, this))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 858,
+                                        lineNumber: 991,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 856,
+                                lineNumber: 989,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: [
                                             "Questions (Available: ",
                                             availablePool.length,
@@ -1745,7 +1995,7 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 874,
+                                        lineNumber: 1007,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1754,27 +2004,27 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                         max: Math.max(1, availablePool.length),
                                         value: questionCount,
                                         onChange: (e)=>setQuestionCount(Number(e.target.value) || 10),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 877,
+                                        lineNumber: 1010,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 873,
+                                lineNumber: 1006,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Time Limit (Minutes)"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 888,
+                                        lineNumber: 1021,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1783,283 +2033,395 @@ function ModelTestView({ allQuestions, questionProgress, modelTests, launchQuest
                                         max: 180,
                                         value: durationMinutes,
                                         onChange: (e)=>setDurationMinutes(Number(e.target.value) || 10),
-                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 889,
+                                        lineNumber: 1022,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 887,
+                                lineNumber: 1020,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 807,
+                        lineNumber: 935,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200",
+                        className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-200 dark:border-white/15",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "text-xs text-slate-500",
+                                className: "text-xs text-slate-500 dark:text-white/65",
                                 children: availablePool.length === 0 ? 'No questions in this selection yet. Practice questions or switch mode.' : `Ready with ${Math.min(questionCount, availablePool.length)} questions · ${durationMinutes} min timer`
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 901,
+                                lineNumber: 1034,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 disabled: availablePool.length === 0,
                                 onClick: handleStartTest,
-                                className: "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer",
+                                className: "w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$play$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Play$3e$__["Play"], {
                                         className: "w-4 h-4"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 912,
+                                        lineNumber: 1045,
                                         columnNumber: 13
                                     }, this),
                                     "Start Model Test"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 906,
+                                lineNumber: 1039,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 900,
+                        lineNumber: 1033,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/ModelTestView.tsx",
-                lineNumber: 748,
+                lineNumber: 866,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "bg-white border border-slate-200 rounded-xl overflow-hidden",
+                className: "bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl overflow-hidden",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "px-6 py-4 border-b border-slate-200 flex items-center justify-between",
+                        className: "px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15 flex items-center justify-between",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                className: "text-sm font-semibold text-slate-900",
+                                className: "text-sm font-semibold text-slate-900 dark:text-white",
                                 children: "Past Model Test History"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 921,
+                                lineNumber: 1054,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs font-mono-tabular text-slate-500",
+                                className: "text-xs font-mono-tabular text-slate-500 dark:text-white/60",
                                 children: [
                                     modelTests.length,
                                     " attempts"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                lineNumber: 922,
+                                lineNumber: 1055,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 920,
+                        lineNumber: 1053,
                         columnNumber: 9
                     }, this),
                     modelTests.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "p-8 text-center text-xs text-slate-500",
+                        className: "p-8 text-center text-xs text-slate-500 dark:text-white/60",
                         children: "Completed model test scores and accuracy logs will appear here."
                     }, void 0, false, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 928,
+                        lineNumber: 1061,
                         columnNumber: 11
-                    }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "overflow-x-auto",
-                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
-                            className: "w-full text-left border-collapse",
-                            children: [
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("thead", {
-                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
-                                        className: "border-b border-slate-200 text-xs text-slate-500 bg-slate-50",
+                    }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "sm:hidden divide-y divide-slate-200 dark:divide-white/15",
+                                children: modelTests.map((mt)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "p-3.5 flex items-center justify-between gap-3",
                                         children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                className: "py-2.5 px-6 font-medium",
-                                                children: "Test Session"
-                                            }, void 0, false, {
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "min-w-0 flex-1 space-y-1",
+                                                children: [
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "font-medium text-sm text-slate-900 dark:text-white truncate",
+                                                        children: mt.title
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1071,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                        className: "text-[11px] font-mono-tabular text-slate-500 dark:text-white/65 flex flex-wrap items-center gap-x-2",
+                                                        children: [
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                className: "font-semibold text-emerald-800 dark:text-white",
+                                                                children: [
+                                                                    mt.score,
+                                                                    "/",
+                                                                    mt.totalQuestions
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1075,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                children: "·"
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1078,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                children: [
+                                                                    "+",
+                                                                    mt.correctCount,
+                                                                    " / -",
+                                                                    mt.wrongCount
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1079,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                children: "·"
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1080,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                children: formatTimer(mt.durationSeconds)
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1081,
+                                                                columnNumber: 23
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1074,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 936,
+                                                lineNumber: 1070,
                                                 columnNumber: 19
                                             }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                className: "py-2.5 px-4 font-medium text-right",
-                                                children: "Right / Wrong"
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                type: "button",
+                                                "aria-label": "Delete model test record",
+                                                onClick: ()=>user && (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["deleteModelTestResult"])(user.uid, mt.id),
+                                                className: "w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white cursor-pointer shrink-0",
+                                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__["Trash2"], {
+                                                    className: "w-4 h-4"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                    lineNumber: 1090,
+                                                    columnNumber: 21
+                                                }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 937,
-                                                columnNumber: 19
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                className: "py-2.5 px-4 font-medium text-right",
-                                                children: "Net Score"
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 938,
-                                                columnNumber: 19
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                className: "py-2.5 px-4 font-medium text-right",
-                                                children: "Time"
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 939,
-                                                columnNumber: 19
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                className: "py-2.5 px-6 font-medium text-right",
-                                                children: "Remove"
-                                            }, void 0, false, {
-                                                fileName: "[project]/src/components/ModelTestView.tsx",
-                                                lineNumber: 940,
+                                                lineNumber: 1084,
                                                 columnNumber: 19
                                             }, this)
                                         ]
-                                    }, void 0, true, {
+                                    }, mt.id, true, {
                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                        lineNumber: 935,
+                                        lineNumber: 1069,
                                         columnNumber: 17
-                                    }, this)
-                                }, void 0, false, {
-                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 934,
-                                    columnNumber: 15
-                                }, this),
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
-                                    className: "divide-y divide-slate-200 text-sm",
-                                    children: modelTests.map((mt)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
-                                            className: "hover:bg-slate-50",
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                    className: "py-3 px-6",
-                                                    children: [
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "font-medium text-slate-900",
-                                                            children: mt.title
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 947,
-                                                            columnNumber: 23
-                                                        }, this),
-                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                            className: "text-xs text-slate-500",
-                                                            children: mt.createdAt ? mt.createdAt.toDate().toLocaleDateString() : 'Just now'
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 948,
-                                                            columnNumber: 23
-                                                        }, this)
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 946,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                    className: "py-3 px-4 text-right font-mono-tabular text-slate-700",
-                                                    children: [
-                                                        mt.correctCount,
-                                                        " / ",
-                                                        mt.wrongCount
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 954,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                    className: "py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800",
-                                                    children: [
-                                                        mt.score,
-                                                        " / ",
-                                                        mt.totalQuestions
-                                                    ]
-                                                }, void 0, true, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 957,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                    className: "py-3 px-4 text-right font-mono-tabular text-slate-500",
-                                                    children: formatTimer(mt.durationSeconds)
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 960,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                    className: "py-3 px-6 text-right",
-                                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                        type: "button",
-                                                        "aria-label": "Delete model test record",
-                                                        onClick: ()=>user && (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["deleteModelTestResult"])(user.uid, mt.id),
-                                                        className: "text-slate-400 hover:text-rose-600 p-1 cursor-pointer",
-                                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__["Trash2"], {
-                                                            className: "w-3.5 h-3.5"
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/components/ModelTestView.tsx",
-                                                            lineNumber: 970,
-                                                            columnNumber: 25
-                                                        }, this)
+                                    }, this))
+                            }, void 0, false, {
+                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                lineNumber: 1067,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "hidden sm:block overflow-x-auto",
+                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
+                                    className: "w-full text-left border-collapse",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("thead", {
+                                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
+                                                className: "border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black",
+                                                children: [
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                        className: "py-2.5 px-6 font-medium",
+                                                        children: "Test Session"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/ModelTestView.tsx",
-                                                        lineNumber: 964,
-                                                        columnNumber: 23
+                                                        lineNumber: 1100,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                        className: "py-2.5 px-4 font-medium text-right",
+                                                        children: "Right / Wrong"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1101,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                        className: "py-2.5 px-4 font-medium text-right",
+                                                        children: "Net Score"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1102,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                        className: "py-2.5 px-4 font-medium text-right",
+                                                        children: "Time"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1103,
+                                                        columnNumber: 21
+                                                    }, this),
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                        className: "py-2.5 px-6 font-medium text-right",
+                                                        children: "Remove"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/ModelTestView.tsx",
+                                                        lineNumber: 1104,
+                                                        columnNumber: 21
                                                     }, this)
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/ModelTestView.tsx",
-                                                    lineNumber: 963,
-                                                    columnNumber: 21
-                                                }, this)
-                                            ]
-                                        }, mt.id, true, {
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                lineNumber: 1099,
+                                                columnNumber: 19
+                                            }, this)
+                                        }, void 0, false, {
                                             fileName: "[project]/src/components/ModelTestView.tsx",
-                                            lineNumber: 945,
-                                            columnNumber: 19
-                                        }, this))
-                                }, void 0, false, {
+                                            lineNumber: 1098,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
+                                            className: "divide-y divide-slate-200 dark:divide-white/15 text-sm",
+                                            children: modelTests.map((mt)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
+                                                    className: "hover:bg-slate-50 dark:hover:bg-white/[0.05]",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                            className: "py-3 px-6",
+                                                            children: [
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "font-medium text-slate-900 dark:text-white",
+                                                                    children: mt.title
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                    lineNumber: 1111,
+                                                                    columnNumber: 25
+                                                                }, this),
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                    className: "text-xs text-slate-500 dark:text-white/60",
+                                                                    children: mt.createdAt ? mt.createdAt.toDate().toLocaleDateString() : 'Just now'
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                    lineNumber: 1112,
+                                                                    columnNumber: 25
+                                                                }, this)
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                                            lineNumber: 1110,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                            className: "py-3 px-4 text-right font-mono-tabular text-slate-700 dark:text-white/80",
+                                                            children: [
+                                                                mt.correctCount,
+                                                                " / ",
+                                                                mt.wrongCount
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                                            lineNumber: 1118,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                            className: "py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-white",
+                                                            children: [
+                                                                mt.score,
+                                                                " / ",
+                                                                mt.totalQuestions
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                                            lineNumber: 1121,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                            className: "py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60",
+                                                            children: formatTimer(mt.durationSeconds)
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                                            lineNumber: 1124,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                            className: "py-3 px-6 text-right",
+                                                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                type: "button",
+                                                                "aria-label": "Delete model test record",
+                                                                onClick: ()=>user && (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$bcsStore$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["deleteModelTestResult"])(user.uid, mt.id),
+                                                                className: "text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white p-1 cursor-pointer",
+                                                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__["Trash2"], {
+                                                                    className: "w-3.5 h-3.5"
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                    lineNumber: 1134,
+                                                                    columnNumber: 27
+                                                                }, this)
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                                                lineNumber: 1128,
+                                                                columnNumber: 25
+                                                            }, this)
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                                            lineNumber: 1127,
+                                                            columnNumber: 23
+                                                        }, this)
+                                                    ]
+                                                }, mt.id, true, {
+                                                    fileName: "[project]/src/components/ModelTestView.tsx",
+                                                    lineNumber: 1109,
+                                                    columnNumber: 21
+                                                }, this))
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/ModelTestView.tsx",
+                                            lineNumber: 1107,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
                                     fileName: "[project]/src/components/ModelTestView.tsx",
-                                    lineNumber: 943,
+                                    lineNumber: 1097,
                                     columnNumber: 15
                                 }, this)
-                            ]
-                        }, void 0, true, {
-                            fileName: "[project]/src/components/ModelTestView.tsx",
-                            lineNumber: 933,
-                            columnNumber: 13
-                        }, this)
-                    }, void 0, false, {
+                            }, void 0, false, {
+                                fileName: "[project]/src/components/ModelTestView.tsx",
+                                lineNumber: 1096,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, void 0, true, {
                         fileName: "[project]/src/components/ModelTestView.tsx",
-                        lineNumber: 932,
+                        lineNumber: 1065,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/ModelTestView.tsx",
-                lineNumber: 919,
+                lineNumber: 1052,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/ModelTestView.tsx",
-        lineNumber: 715,
+        lineNumber: 833,
         columnNumber: 5
     }, this);
 }

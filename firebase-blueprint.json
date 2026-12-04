@@ -146,6 +146,18 @@
           "type": "boolean",
           "description": "Whether the question is saved for revision."
         },
+        "isRead": {
+          "type": "boolean",
+          "description": "Whether the aspirant has marked this question as read."
+        },
+        "trashed": {
+          "type": "boolean",
+          "description": "Whether the aspirant moved this question to Trash."
+        },
+        "purged": {
+          "type": "boolean",
+          "description": "Whether an archived question was permanently removed from Trash."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time",

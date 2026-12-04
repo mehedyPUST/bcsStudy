@@ -456,7 +456,11 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
             return (
               <article
                 key={item.id}
-                className="bg-white dark:bg-black border border-slate-200/90 dark:border-white/25 rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.05)] dark:shadow-none"
+                className={`${
+                  idx % 2 === 0
+                    ? 'bg-white dark:bg-black'
+                    : 'bg-slate-50 dark:bg-white/[0.06]'
+                } border border-slate-200/90 dark:border-white/25 rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.05)] dark:shadow-none`}
               >
                 {/* Metadata & Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">

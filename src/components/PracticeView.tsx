@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Bookmark,
+  BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -15,17 +17,18 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  X,
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
-  deleteBankQuestion,
-  deleteCustomQuestion,
+  moveQuestionToTrash,
   recordQuestionAttempt,
   saveBankQuestion,
   saveStudyNote,
   toggleQuestionBookmark,
+  toggleQuestionRead,
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -71,9 +74,9 @@ export function PracticeView({
   const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>('mcq');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>('all');
-  const [bankFilter, setBankFilter] = useState<'all' | 'bookmarked' | 'mistakes' | 'custom'>(
-    initialMode
-  );
+  const [bankFilter, setBankFilter] = useState<
+    'all' | 'unread' | 'read' | 'bookmarked' | 'mistakes' | 'custom'
+  >(initialMode);
   const [searchQuery, setSearchQuery] = useState('');
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -81,6 +84,9 @@ export function PracticeView({
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
+  const [pendingTrashQuestion, setPendingTrashQuestion] = useState<McqQuestion | null>(null);
+  const [trashBusy, setTrashBusy] = useState(false);
+  const [readBusyId, setReadBusyId] = useState<string | null>(null);
   const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
   const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
@@ -120,6 +126,8 @@ export function PracticeView({
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return false;
       const prog = questionProgress[q.id];
+      if (bankFilter === 'unread' && prog?.isRead) return false;
+      if (bankFilter === 'read' && !prog?.isRead) return false;
       if (bankFilter === 'bookmarked' && !prog?.bookmarked) return false;
       if (bankFilter === 'mistakes' && !prog?.lastWrong) return false;
       if (bankFilter === 'custom' && !q.isCustom) return false;
@@ -195,6 +203,22 @@ export function PracticeView({
       activeProgress
     );
   }, [user, activeQuestion, activeProgress]);
+
+  const handleToggleRead = useCallback(async () => {
+    if (!user || !activeQuestion || readBusyId === activeQuestion.id) return;
+    setReadBusyId(activeQuestion.id);
+    try {
+      await toggleQuestionRead(
+        user.uid,
+        activeQuestion.id,
+        activeQuestion.subjectId,
+        !(activeProgress?.isRead ?? false),
+        activeProgress
+      );
+    } finally {
+      setReadBusyId(null);
+    }
+  }, [user, activeQuestion, activeProgress, readBusyId]);
 
   const handleNext = useCallback(() => {
     if (safeIndex < filteredQuestions.length - 1) {
@@ -334,14 +358,35 @@ export function PracticeView({
     }
   };
 
-  const handleDeleteCustom = async (q: McqQuestion) => {
-    if (!user) return;
-    if (q.id.startsWith('cq_')) {
-      await deleteCustomQuestion(user.uid, q.id);
-    } else {
-      await deleteBankQuestion(user.uid, q.id);
+  useEffect(() => {
+    if (!pendingTrashQuestion) return;
+    const onEsc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && !trashBusy) {
+        setPendingTrashQuestion(null);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [pendingTrashQuestion, trashBusy]);
+
+  const handleConfirmMoveToTrash = async () => {
+    if (!user || !pendingTrashQuestion || trashBusy) return;
+    setTrashBusy(true);
+    try {
+      const prog = questionProgress[pendingTrashQuestion.id];
+      await moveQuestionToTrash(
+        user.uid,
+        pendingTrashQuestion.id,
+        pendingTrashQuestion.subjectId,
+        prog
+      );
+      setPendingTrashQuestion(null);
+      setSelectedOption(null);
+      setFlashcardRevealed(false);
+      setNoteStatus('Moved question to Trash. You can restore it anytime from Question Bank → Trash.');
+    } finally {
+      setTrashBusy(false);
     }
-    setSelectedOption(null);
   };
 
   const handleCheckLatest = async (q: McqQuestion) => {
@@ -689,7 +734,9 @@ export function PracticeView({
               <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
                 {(
                   [
-                    { id: 'all', label: 'All Questions' },
+                    { id: 'all', label: 'All' },
+                    { id: 'unread', label: 'Unread' },
+                    { id: 'read', label: 'Read' },
                     { id: 'bookmarked', label: 'Bookmarked' },
                     { id: 'mistakes', label: 'Mistakes' },
                     { id: 'custom', label: 'My Bank' },
@@ -839,6 +886,12 @@ export function PracticeView({
                   </span>
                 </>
               )}
+              {activeProgress?.isRead && (
+                <>
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-700 dark:text-white">Read</span>
+                </>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -863,6 +916,22 @@ export function PracticeView({
 
               <button
                 type="button"
+                onClick={() => void handleToggleRead()}
+                disabled={readBusyId === activeQuestion.id}
+                aria-pressed={Boolean(activeProgress?.isRead)}
+                aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                  activeProgress?.isRead
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                <BookOpenCheck className="w-3.5 h-3.5" />
+                <span>{activeProgress?.isRead ? 'Read' : 'Mark as Read'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleBookmark}
                 aria-label="Bookmark question"
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
@@ -875,16 +944,15 @@ export function PracticeView({
                 {activeProgress?.bookmarked ? 'Saved' : 'Save'}
               </button>
 
-              {activeQuestion.isCustom && (
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCustom(activeQuestion)}
-                  aria-label="Delete custom question"
-                  className="p-1.5 text-slate-400 dark:text-white/60 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setPendingTrashQuestion(activeQuestion)}
+                aria-label="Delete question to trash"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-white/75 hover:text-rose-700 dark:hover:text-white border border-slate-200 dark:border-white/25 hover:border-rose-200 dark:hover:border-white/60 rounded-lg cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
             </div>
           </div>
 
@@ -1087,6 +1155,79 @@ export function PracticeView({
           <p className="sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45">
             Tip: Swipe left or right to switch questions
           </p>
+        </div>
+      )}
+
+      {/* Delete Confirmation Alert Modal */}
+      {pendingTrashQuestion && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/80 backdrop-blur-[2px]"
+          onClick={() => !trashBusy && setPendingTrashQuestion(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="practice-delete-title"
+            aria-describedby="practice-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-white/30 shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="w-10 h-10 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-white/10 text-rose-700 dark:text-white flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="space-y-1">
+                  <h3
+                    id="practice-delete-title"
+                    className="text-base font-bold text-slate-900 dark:text-white"
+                  >
+                    Move Question to Trash?
+                  </h3>
+                  <p
+                    id="practice-delete-desc"
+                    className="text-xs sm:text-sm text-slate-600 dark:text-white/75 leading-relaxed"
+                  >
+                    This removes the question from active Practice, Model Tests, and Question Bank.
+                    You can restore it anytime from Question Bank → Trash.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={trashBusy}
+                aria-label="Close confirmation dialog"
+                onClick={() => setPendingTrashQuestion(null)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/60 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/20 text-xs sm:text-sm text-slate-800 dark:text-white/90 line-clamp-3">
+              {pendingTrashQuestion.question}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={trashBusy}
+                onClick={() => setPendingTrashQuestion(null)}
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={trashBusy}
+                onClick={() => void handleConfirmMoveToTrash()}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-rose-700 hover:bg-rose-800 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 rounded-xl cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{trashBusy ? 'Moving...' : 'Move to Trash'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

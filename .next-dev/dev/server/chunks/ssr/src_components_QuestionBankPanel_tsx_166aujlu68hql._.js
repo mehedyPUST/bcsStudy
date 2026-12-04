@@ -22,6 +22,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$re
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$printer$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Printer$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/printer.js [app-ssr] (ecmascript) <export default as Printer>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$refresh$2d$cw$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__RefreshCw$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/refresh-cw.js [app-ssr] (ecmascript) <export default as RefreshCw>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$search$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Search$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/search.js [app-ssr] (ecmascript) <export default as Search>");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sliders$2d$horizontal$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__SlidersHorizontal$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.js [app-ssr] (ecmascript) <export default as SlidersHorizontal>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/sparkles.js [app-ssr] (ecmascript) <export default as Sparkles>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/trash-2.js [app-ssr] (ecmascript) <export default as Trash2>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$upload$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Upload$3e$__ = __turbopack_context__.i("[project]/node_modules/lucide-react/dist/esm/icons/upload.js [app-ssr] (ecmascript) <export default as Upload>");
@@ -52,8 +53,19 @@ function extractBatchNumber(batch) {
     const match = batch.match(/\d+/);
     return match ? Number(match[0]) : 0;
 }
+function matchesPscTrack(q, tab) {
+    const batch = q.bcsBatch ?? '';
+    if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer|ntrca|pti/i.test(batch);
+    if (tab === 'psc-officer') {
+        return /officer|director|passport|sub-registrar|auditor|inspector|narcotics|supt|admin|staff|manager|editor|economist|custodian|roshayanbid/i.test(batch);
+    }
+    if (tab === 'psc-medical') return /nurse/i.test(batch);
+    if (tab === 'psc-technical') return /sae|engineer|estimator|draftsman|supervisor|tech|operator/i.test(batch);
+    if (tab === 'psc-combined') return /combined/i.test(batch);
+    return true;
+}
 const VALID_SUBJECTS = new Set(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>s.id));
-function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, compact = false, onNavigate, onLaunchPracticeSet, onLaunchModelTest }) {
+function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, bankScope = 'all', compact = false, onNavigate, onLaunchPracticeSet, onLaunchModelTest }) {
     const { user } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$contexts$2f$AuthContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAuth"])();
     const fileInputRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const [searchQuery, setSearchQuery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('');
@@ -64,6 +76,8 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
     const [revealedIds, setRevealedIds] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [selectedOptions, setSelectedOptions] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [page, setPage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const activeFilterCount = (subjectFilter !== 'all' ? 1 : 0) + (specificBatch !== 'all' ? 1 : 0) + (activeTab !== 'all' ? 1 : 0);
     // Sync / Import feedback
     const [syncBusy, setSyncBusy] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [actionMessage, setActionMessage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
@@ -92,34 +106,66 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
     const [savingForm, setSavingForm] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [pasteOpen, setPasteOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [pasteSubject, setPasteSubject] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('bangladesh');
-    const [pasteBatch, setPasteBatch] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('51st BCS Prep');
+    const [pasteBatch, setPasteBatch] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(bankScope === 'psc' ? 'PSC Non-Cadre Prep' : '51st BCS Prep');
     const [pasteRaw, setPasteRaw] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('');
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        setActiveTab('all');
+        setSpecificBatch('all');
+        setSubjectFilter('all');
+        setSearchQuery('');
+        setPage(0);
+        setPasteBatch(bankScope === 'psc' ? 'PSC Non-Cadre Prep' : '51st BCS Prep');
+    }, [
+        bankScope
+    ]);
     const pageSize = compact ? 6 : 15;
-    const { uniqueBatches, batchCounts } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
+    const scopedQuestions = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
+        if (bankScope === 'bcs') {
+            return allQuestions.filter((q)=>q.batchGroup !== 'psc-non-cadre');
+        }
+        if (bankScope === 'psc') {
+            return allQuestions.filter((q)=>q.batchGroup === 'psc-non-cadre');
+        }
+        return allQuestions;
+    }, [
+        allQuestions,
+        bankScope
+    ]);
+    const { uniqueBatches, batchCounts, totalPaperCount, pscNonCadreCount } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
+        const allPaperSet = new Set();
         const counts = {};
-        allQuestions.forEach((q)=>{
-            if (q.bcsBatch) {
+        let pscCount = 0;
+        scopedQuestions.forEach((q)=>{
+            if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
+            if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
+            const matchesTab = activeTab === '45th-50th' || activeTab === '35th-44th' || activeTab === '10th-34th' || activeTab === 'psc-non-cadre' ? q.batchGroup === activeTab : activeTab.startsWith('psc-') ? matchesPscTrack(q, activeTab) : activeTab === 'custom' ? Boolean(q.isCustom) : true;
+            if (matchesTab && q.bcsBatch) {
                 counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
             }
         });
-        const list = Object.keys(counts).sort((a, b)=>extractBatchNumber(b) - extractBatchNumber(a));
+        const list = Object.keys(counts).sort((a, b)=>extractBatchNumber(b) - extractBatchNumber(a) || a.localeCompare(b));
         return {
             uniqueBatches: list,
-            batchCounts: counts
+            batchCounts: counts,
+            totalPaperCount: allPaperSet.size,
+            pscNonCadreCount: pscCount
         };
     }, [
-        allQuestions
+        scopedQuestions,
+        activeTab
     ]);
-    const updatedCount = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>allQuestions.filter((q)=>Boolean(q.updatedNote)).length, [
-        allQuestions
+    const updatedCount = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>scopedQuestions.filter((q)=>Boolean(q.updatedNote)).length, [
+        scopedQuestions
     ]);
     const filteredQuestions = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>{
         const needle = searchQuery.trim().toLowerCase();
-        return allQuestions.filter((q)=>{
+        return scopedQuestions.filter((q)=>{
             if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
             if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
-            if (activeTab === '45th-50th' || activeTab === '35th-44th' || activeTab === '10th-34th') {
+            if (activeTab === '45th-50th' || activeTab === '35th-44th' || activeTab === '10th-34th' || activeTab === 'psc-non-cadre') {
                 if (q.batchGroup !== activeTab) return false;
+            } else if (activeTab.startsWith('psc-')) {
+                if (!matchesPscTrack(q, activeTab)) return false;
             } else if (activeTab === 'updated') {
                 if (!q.updatedNote) return false;
             } else if (activeTab === 'bookmarked') {
@@ -144,7 +190,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
             return true;
         });
     }, [
-        allQuestions,
+        scopedQuestions,
         subjectFilter,
         specificBatch,
         activeTab,
@@ -157,8 +203,15 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
     const openCreateForm = ()=>{
         setEditingQuestion(null);
         setFSubject(subjectFilter === 'all' ? 'bangladesh' : subjectFilter);
-        setFBatch('Personal Bank');
-        setFGroup('custom');
+        if (bankScope === 'psc') {
+            setFBatch('PSC Combined Non-Cadre');
+            setFGroup('psc-non-cadre');
+            setFSource('PSC Non-Cadre Digest');
+        } else {
+            setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal Bank');
+            setFGroup('custom');
+            setFSource('Personal Digest / Textbook');
+        }
         setFQuestion('');
         setFOpt0('');
         setFOpt1('');
@@ -166,7 +219,6 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
         setFOpt3('');
         setFCorrect(0);
         setFExplanation('');
-        setFSource('Personal Digest / Textbook');
         setFUpdatedNote('');
         setActionError(null);
         setEditorOpen(true);
@@ -356,7 +408,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `bcs-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
+        link.download = `${bankScope === 'psc' ? 'psc' : 'bcs'}-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -384,8 +436,8 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                 if (rawOpts.length !== 4) return null;
                 return {
                     subjectId,
-                    bcsBatch: item.bcsBatch ? String(item.bcsBatch) : 'Imported Bank',
-                    batchGroup: 'custom',
+                    bcsBatch: item.bcsBatch ? String(item.bcsBatch) : bankScope === 'psc' ? 'PSC Imported Bank' : 'Imported Bank',
+                    batchGroup: bankScope === 'psc' ? 'psc-non-cadre' : 'custom',
                     question: String(item.question || ''),
                     options: [
                         rawOpts[0],
@@ -456,8 +508,8 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                 if (qLine.length >= 3 && opts.length === 4) {
                     parsedItems.push({
                         subjectId: pasteSubject,
-                        bcsBatch: pasteBatch || 'Custom Paste',
-                        batchGroup: 'custom',
+                        bcsBatch: pasteBatch || (bankScope === 'psc' ? 'PSC Non-Cadre Paste' : 'Custom Paste'),
+                        batchGroup: bankScope === 'psc' ? 'psc-non-cadre' : 'custom',
                         question: qLine,
                         options: [
                             opts[0],
@@ -531,46 +583,164 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
         }
         if (specificBatch !== 'all') {
             parts.push(specificBatch);
+        } else if (activeTab === 'psc-non-cadre' || bankScope === 'psc') {
+            parts.push(activeTab !== 'all' ? activeTab.replace('psc-', 'PSC ') : 'PSC Non-BCS');
         } else if (activeTab !== 'all') {
             parts.push(activeTab);
         }
         if (searchQuery.trim()) {
             parts.push(`"${searchQuery.trim()}"`);
         }
-        return parts.length > 0 ? parts.join(' · ') : 'Filtered BCS Set';
+        return parts.length > 0 ? parts.join(' · ') : bankScope === 'psc' ? 'Filtered PSC Non-BCS Set' : 'Filtered BCS Set';
     };
+    const bankHeadingTitle = bankScope === 'bcs' ? 'BCS Preliminary Question Bank' : bankScope === 'psc' ? 'PSC Non-Cadre Question Bank' : 'BCS & PSC Non-BCS Question Bank';
+    const bankTabs = bankScope === 'bcs' ? [
+        {
+            id: 'all',
+            label: `All BCS (${scopedQuestions.length.toLocaleString()})`
+        },
+        {
+            id: '45th-50th',
+            label: '45th–50th BCS'
+        },
+        {
+            id: '35th-44th',
+            label: '35th–44th BCS'
+        },
+        {
+            id: '10th-34th',
+            label: '10th–34th BCS'
+        },
+        {
+            id: 'updated',
+            label: 'Updated Answers'
+        },
+        {
+            id: 'bookmarked',
+            label: 'Saved'
+        },
+        {
+            id: 'custom',
+            label: 'Custom'
+        }
+    ] : bankScope === 'psc' ? [
+        {
+            id: 'all',
+            label: `All PSC (${scopedQuestions.length.toLocaleString()})`
+        },
+        {
+            id: 'psc-combined',
+            label: 'Combined Non-Cadre'
+        },
+        {
+            id: 'psc-teacher',
+            label: 'Teacher & Lecturer'
+        },
+        {
+            id: 'psc-officer',
+            label: 'Officer & Admin'
+        },
+        {
+            id: 'psc-medical',
+            label: 'Nurse & Medical'
+        },
+        {
+            id: 'psc-technical',
+            label: 'SAE & Tech'
+        },
+        {
+            id: 'bookmarked',
+            label: 'Saved'
+        },
+        {
+            id: 'custom',
+            label: 'Custom PSC'
+        }
+    ] : [
+        {
+            id: 'all',
+            label: 'All Bank'
+        },
+        {
+            id: 'psc-non-cadre',
+            label: `PSC Non-BCS (${pscNonCadreCount})`
+        },
+        {
+            id: '45th-50th',
+            label: '45th–50th BCS'
+        },
+        {
+            id: '35th-44th',
+            label: '35th–44th BCS'
+        },
+        {
+            id: '10th-34th',
+            label: '10th–34th BCS'
+        },
+        {
+            id: 'updated',
+            label: 'Updated Answers'
+        },
+        {
+            id: 'bookmarked',
+            label: 'Saved'
+        },
+        {
+            id: 'custom',
+            label: 'Custom'
+        }
+    ];
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
         "aria-labelledby": "question-bank-heading",
-        className: "bg-white border border-slate-200/85 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] overflow-hidden",
+        className: "bg-white dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4",
+                className: "px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
                                 id: "question-bank-heading",
-                                className: "font-display text-base font-bold text-slate-900",
-                                children: "BCS Real Question Bank (10th–50th BCS)"
+                                className: "font-display text-base font-bold text-slate-900 dark:text-white",
+                                children: bankHeadingTitle
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 602,
+                                lineNumber: 742,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                className: "text-xs text-slate-500 mt-1 font-mono-tabular",
+                                className: "text-xs text-slate-500 dark:text-white/60 mt-1 font-mono-tabular",
                                 children: [
-                                    allQuestions.length.toLocaleString(),
+                                    scopedQuestions.length.toLocaleString(),
                                     " verified questions (",
-                                    uniqueBatches.length,
-                                    " BCS papers)",
+                                    totalPaperCount,
+                                    " exam papers)",
+                                    bankScope === 'all' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "mx-1.5",
+                                                "aria-hidden": "true",
+                                                children: "·"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 749,
+                                                columnNumber: 17
+                                            }, this),
+                                            pscNonCadreCount.toLocaleString(),
+                                            " PSC Non-BCS"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 748,
+                                        columnNumber: 15
+                                    }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         className: "mx-2",
                                         "aria-hidden": "true",
                                         children: "·"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 607,
+                                        lineNumber: 753,
                                         columnNumber: 13
                                     }, this),
                                     dbSyncedCount,
@@ -581,7 +751,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         children: "·"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 609,
+                                        lineNumber: 755,
                                         columnNumber: 13
                                     }, this),
                                     updatedCount,
@@ -589,13 +759,13 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 605,
+                                lineNumber: 745,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 601,
+                        lineNumber: 741,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -604,65 +774,65 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setShowAllAnswers((prev)=>!prev),
-                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: showAllAnswers ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$eye$2d$off$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__EyeOff$3e$__["EyeOff"], {
-                                            className: "w-3.5 h-3.5 text-slate-500"
+                                            className: "w-3.5 h-3.5 text-slate-500 dark:text-white/65"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 622,
+                                            lineNumber: 768,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             children: "Quiz Mode"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 623,
+                                            lineNumber: 769,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                    lineNumber: 621,
+                                    lineNumber: 767,
                                     columnNumber: 15
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$eye$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Eye$3e$__["Eye"], {
-                                            className: "w-3.5 h-3.5 text-emerald-700"
+                                            className: "w-3.5 h-3.5 text-emerald-700 dark:text-white"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 627,
+                                            lineNumber: 773,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             children: "Show Answers"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 628,
+                                            lineNumber: 774,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                    lineNumber: 626,
+                                    lineNumber: 772,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 615,
+                                lineNumber: 761,
                                 columnNumber: 11
                             }, this),
                             onLaunchPracticeSet && filteredQuestions.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>onLaunchPracticeSet(filteredQuestions, buildFilterLabel()),
-                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$play$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Play$3e$__["Play"], {
                                         className: "w-3.5 h-3.5"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 639,
+                                        lineNumber: 785,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -673,88 +843,88 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 640,
+                                        lineNumber: 786,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 634,
+                                lineNumber: 780,
                                 columnNumber: 13
                             }, this),
                             onLaunchModelTest && filteredQuestions.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>onLaunchModelTest(filteredQuestions, buildFilterLabel()),
-                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$play$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Play$3e$__["Play"], {
-                                        className: "w-3.5 h-3.5 text-emerald-800"
+                                        className: "w-3.5 h-3.5 text-emerald-800 dark:text-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 650,
+                                        lineNumber: 796,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "Test Filtered"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 651,
+                                        lineNumber: 797,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 645,
+                                lineNumber: 791,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: openCreateForm,
-                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$plus$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Plus$3e$__["Plus"], {
-                                        className: "w-3.5 h-3.5 text-emerald-800"
+                                        className: "w-3.5 h-3.5 text-emerald-800 dark:text-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 660,
+                                        lineNumber: 806,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "Add Question"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 661,
+                                        lineNumber: 807,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 655,
+                                lineNumber: 801,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: handleExportJson,
-                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$download$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Download$3e$__["Download"], {
-                                        className: "w-3.5 h-3.5 text-slate-500"
+                                        className: "w-3.5 h-3.5 text-slate-500 dark:text-white/65"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 669,
+                                        lineNumber: 815,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "Export JSON"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 670,
+                                        lineNumber: 816,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 664,
+                                lineNumber: 810,
                                 columnNumber: 11
                             }, this),
                             !compact && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -767,183 +937,270 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         className: "hidden"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 675,
+                                        lineNumber: 821,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         disabled: syncBusy,
                                         onClick: ()=>fileInputRef.current?.click(),
-                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$upload$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Upload$3e$__["Upload"], {
-                                                className: "w-3.5 h-3.5 text-slate-500"
+                                                className: "w-3.5 h-3.5 text-slate-500 dark:text-white/65"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 688,
+                                                lineNumber: 834,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Import JSON"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 689,
+                                                lineNumber: 835,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 682,
+                                        lineNumber: 828,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>setPasteOpen((p)=>!p),
-                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$plus$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Plus$3e$__["Plus"], {
-                                                className: "w-3.5 h-3.5 text-slate-500"
+                                                className: "w-3.5 h-3.5 text-slate-500 dark:text-white/65"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 697,
+                                                lineNumber: 843,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Paste MCQs"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 698,
+                                                lineNumber: 844,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 692,
+                                        lineNumber: 838,
                                         columnNumber: 15
                                     }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    bankScope !== 'psc' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         disabled: syncBusy,
                                         onClick: handleSyncOfficialBank,
-                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$refresh$2d$cw$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__RefreshCw$3e$__["RefreshCw"], {
-                                                className: `w-3.5 h-3.5 text-slate-500 ${syncBusy ? 'animate-spin' : ''}`
+                                                className: `w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 707,
-                                                columnNumber: 17
+                                                lineNumber: 854,
+                                                columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Sync Core DB"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 708,
-                                                columnNumber: 17
+                                                lineNumber: 855,
+                                                columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 701,
-                                        columnNumber: 15
+                                        lineNumber: 848,
+                                        columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>window.print(),
-                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$printer$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Printer$3e$__["Printer"], {
-                                                className: "w-3.5 h-3.5 text-slate-500"
+                                                className: "w-3.5 h-3.5 text-slate-500 dark:text-white/65"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 716,
+                                                lineNumber: 864,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: "Print Sheet"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 717,
+                                                lineNumber: 865,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 711,
+                                        lineNumber: 859,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 674,
+                                lineNumber: 820,
                                 columnNumber: 13
                             }, this),
-                            compact && onNavigate && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                            !compact && onNavigate && bankScope === 'bcs' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
-                                onClick: ()=>onNavigate('question-bank'),
-                                className: "inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                onClick: ()=>onNavigate('psc-question-bank'),
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        children: "Full Question Bank"
+                                        children: "PSC Question Bank"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 728,
+                                        lineNumber: 876,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$up$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowUpRight$3e$__["ArrowUpRight"], {
                                         className: "w-3.5 h-3.5"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 729,
+                                        lineNumber: 877,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 723,
+                                lineNumber: 871,
+                                columnNumber: 13
+                            }, this),
+                            !compact && onNavigate && bankScope === 'psc' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                type: "button",
+                                onClick: ()=>onNavigate('question-bank'),
+                                className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        children: "BCS Question Bank"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 887,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$up$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowUpRight$3e$__["ArrowUpRight"], {
+                                        className: "w-3.5 h-3.5"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 888,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                lineNumber: 882,
+                                columnNumber: 13
+                            }, this),
+                            compact && onNavigate && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>onNavigate('question-bank'),
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: "BCS Question Bank"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 899,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$up$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowUpRight$3e$__["ArrowUpRight"], {
+                                                className: "w-3.5 h-3.5"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 900,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 894,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>onNavigate('psc-question-bank'),
+                                        className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-white bg-teal-50 hover:bg-teal-100 dark:bg-black border border-teal-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: [
+                                                    "PSC Question Bank (",
+                                                    pscNonCadreCount,
+                                                    ")"
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 907,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$arrow$2d$up$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ArrowUpRight$3e$__["ArrowUpRight"], {
+                                                className: "w-3.5 h-3.5"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 908,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 902,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                lineNumber: 893,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 614,
+                        lineNumber: 760,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 600,
+                lineNumber: 740,
                 columnNumber: 7
             }, this),
             editorOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
                 onSubmit: handleSaveQuestion,
-                className: "px-6 py-5 bg-slate-50 border-b border-slate-200 space-y-4",
+                className: "px-6 py-5 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex items-center justify-between",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                className: "text-sm font-semibold text-slate-900",
+                                className: "text-sm font-semibold text-slate-900 dark:text-white",
                                 children: editingQuestion ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})` : 'Add New Question to Firestore Database'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 742,
+                                lineNumber: 922,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setEditorOpen(false),
-                                className: "text-xs text-slate-500 hover:text-slate-800 cursor-pointer",
+                                className: "text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer",
                                 children: "Cancel"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 747,
+                                lineNumber: 927,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 741,
+                        lineNumber: 921,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -953,17 +1210,17 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Subject"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 758,
+                                        lineNumber: 938,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: fSubject,
                                         onChange: (e)=>setFSubject(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: s.id,
                                                 children: [
@@ -974,29 +1231,29 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 ]
                                             }, s.id, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 765,
+                                                lineNumber: 945,
                                                 columnNumber: 19
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 759,
+                                        lineNumber: 939,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 757,
+                                lineNumber: 937,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "BCS Batch Label"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 773,
+                                        lineNumber: 953,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1005,40 +1262,40 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         value: fBatch,
                                         onChange: (e)=>setFBatch(e.target.value),
                                         placeholder: "e.g. 46th BCS / 47th–50th Updated",
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 774,
+                                        lineNumber: 954,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 772,
+                                lineNumber: 952,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Cycle Group"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 785,
+                                        lineNumber: 965,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: fGroup,
                                         onChange: (e)=>setFGroup(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: "45th-50th",
                                                 children: "45th–50th BCS"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 791,
+                                                lineNumber: 971,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1046,7 +1303,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "35th–44th BCS"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 792,
+                                                lineNumber: 972,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1054,7 +1311,15 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "10th–34th BCS"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 793,
+                                                lineNumber: 973,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                value: "psc-non-cadre",
+                                                children: "PSC Non-BCS (Non-Cadre)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 974,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1062,63 +1327,63 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "Personal Bank"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 794,
+                                                lineNumber: 975,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 786,
+                                        lineNumber: 966,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 784,
+                                lineNumber: 964,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Source Reference"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 799,
+                                        lineNumber: 980,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
                                         type: "text",
                                         value: fSource,
                                         onChange: (e)=>setFSource(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 800,
+                                        lineNumber: 981,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 798,
+                                lineNumber: 979,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 756,
+                        lineNumber: 936,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                         className: "block",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs font-medium text-slate-600",
+                                className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                 children: "Question Text"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 810,
+                                lineNumber: 991,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1127,16 +1392,16 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 value: fQuestion,
                                 onChange: (e)=>setFQuestion(e.target.value),
                                 placeholder: "Write question prompt in Bangla or English...",
-                                className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 811,
+                                lineNumber: 992,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 809,
+                        lineNumber: 990,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1166,11 +1431,11 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: item.label
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 829,
+                                        lineNumber: 1010,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1178,21 +1443,21 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         required: true,
                                         value: item.val,
                                         onChange: (e)=>item.set(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 830,
+                                        lineNumber: 1011,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, item.label, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 828,
+                                lineNumber: 1009,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 821,
+                        lineNumber: 1002,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1202,24 +1467,24 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Correct Answer"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 843,
+                                        lineNumber: 1024,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: fCorrect,
                                         onChange: (e)=>setFCorrect(Number(e.target.value)),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: 0,
                                                 children: "Option ক (A)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 849,
+                                                lineNumber: 1030,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1227,7 +1492,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "Option খ (B)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 850,
+                                                lineNumber: 1031,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1235,7 +1500,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "Option গ (C)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 851,
+                                                lineNumber: 1032,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1243,30 +1508,30 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "Option ঘ (D)"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 852,
+                                                lineNumber: 1033,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 844,
+                                        lineNumber: 1025,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 842,
+                                lineNumber: 1023,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Explanation"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 857,
+                                        lineNumber: 1038,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1274,27 +1539,27 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         value: fExplanation,
                                         onChange: (e)=>setFExplanation(e.target.value),
                                         placeholder: "Core rule or historical explanation...",
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 858,
+                                        lineNumber: 1039,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 856,
+                                lineNumber: 1037,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Updated Answer Note (Optional)"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 868,
+                                        lineNumber: 1049,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1302,22 +1567,22 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         value: fUpdatedNote,
                                         onChange: (e)=>setFUpdatedNote(e.target.value),
                                         placeholder: "Updated fact if previous BCS answer changed...",
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 871,
+                                        lineNumber: 1052,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 867,
+                                lineNumber: 1048,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 841,
+                        lineNumber: 1022,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1326,38 +1591,38 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setEditorOpen(false),
-                                className: "px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer",
+                                className: "px-4 py-2 text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer",
                                 children: "Cancel"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 882,
+                                lineNumber: 1063,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "submit",
                                 disabled: savingForm,
-                                className: "px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors cursor-pointer",
+                                className: "px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer",
                                 children: savingForm ? 'Saving to DB...' : editingQuestion ? 'Save Changes' : 'Save to Database'
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 889,
+                                lineNumber: 1070,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 881,
+                        lineNumber: 1062,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 737,
+                lineNumber: 917,
                 columnNumber: 9
             }, this),
             pasteOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
                 onSubmit: handleBulkTextImport,
-                className: "no-print px-6 py-5 bg-slate-50 border-b border-slate-200 space-y-4",
+                className: "no-print px-6 py-5 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex items-center justify-between",
@@ -1365,41 +1630,41 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                        className: "text-sm font-semibold text-slate-900",
+                                        className: "text-sm font-semibold text-slate-900 dark:text-white",
                                         children: "Bulk Paste MCQs from Web or Notes"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 908,
+                                        lineNumber: 1089,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-slate-500 mt-0.5",
+                                        className: "text-xs text-slate-500 dark:text-white/60 mt-0.5",
                                         children: "Separate each question block with a blank line (Question, 4 options ক–ঘ or A–D, and Answer: ক or Ans: A)."
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 911,
+                                        lineNumber: 1092,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 907,
+                                lineNumber: 1088,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setPasteOpen(false),
-                                className: "text-xs text-slate-500 hover:text-slate-800 cursor-pointer",
+                                className: "text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer",
                                 children: "Cancel"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 915,
+                                lineNumber: 1096,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 906,
+                        lineNumber: 1087,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1409,17 +1674,17 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Target Subject"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 926,
+                                        lineNumber: 1107,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
                                         value: pasteSubject,
                                         onChange: (e)=>setPasteSubject(e.target.value),
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
                                                 value: s.id,
                                                 children: [
@@ -1430,29 +1695,29 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 ]
                                             }, s.id, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 933,
+                                                lineNumber: 1114,
                                                 columnNumber: 19
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 927,
+                                        lineNumber: 1108,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 925,
+                                lineNumber: 1106,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                 className: "block",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                        className: "text-xs font-medium text-slate-600",
+                                        className: "text-xs font-medium text-slate-600 dark:text-white/75",
                                         children: "Batch Label"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 940,
+                                        lineNumber: 1121,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1460,22 +1725,22 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                         value: pasteBatch,
                                         onChange: (e)=>setPasteBatch(e.target.value),
                                         placeholder: "e.g. 51st BCS Prep / Digest",
-                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                                        className: "mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 941,
+                                        lineNumber: 1122,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 939,
+                                lineNumber: 1120,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 924,
+                        lineNumber: 1105,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1484,10 +1749,10 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                         value: pasteRaw,
                         onChange: (e)=>setPasteRaw(e.target.value),
                         placeholder: `১. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে শিক্ষার কথা বলা হয়েছে?\nক) ১৫ অনুচ্ছেদ\nখ) ১৭ অনুচ্ছেদ\nগ) ১৯ অনুচ্ছেদ\nঘ) ২১ অনুচ্ছেদ\nউত্তর: খ\nব্যাখ্যা: সংবিধানের ১৭ নং অনুচ্ছেদে অবৈতনিক ও বাধ্যতামূলক শিক্ষার কথা বলা হয়েছে।`,
-                        className: "w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 leading-relaxed"
+                        className: "w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white leading-relaxed"
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 951,
+                        lineNumber: 1132,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1495,32 +1760,32 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                             type: "submit",
                             disabled: syncBusy || !pasteRaw.trim(),
-                            className: "px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 rounded-lg transition-colors cursor-pointer",
+                            className: "px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 rounded-lg transition-colors cursor-pointer",
                             children: syncBusy ? 'Importing...' : 'Parse & Save to Firestore'
                         }, void 0, false, {
                             fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                            lineNumber: 961,
+                            lineNumber: 1142,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 960,
+                        lineNumber: 1141,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 902,
+                lineNumber: 1083,
                 columnNumber: 9
             }, this),
             (actionMessage || actionError) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: `px-6 py-2.5 text-xs border-b border-slate-200 flex items-center justify-between ${actionError ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-900'}`,
+                className: `px-6 py-2.5 text-xs border-b border-slate-200 dark:border-white/15 flex items-center justify-between ${actionError ? 'bg-rose-50 text-rose-800 dark:bg-black dark:text-white' : 'bg-emerald-50 text-emerald-900 dark:bg-black dark:text-white'}`,
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                         children: actionError ?? actionMessage
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 978,
+                        lineNumber: 1161,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1533,226 +1798,273 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                         children: "Dismiss"
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 979,
+                        lineNumber: 1162,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 973,
+                lineNumber: 1154,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 border-b border-slate-200 space-y-3",
+                className: "no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-3",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex flex-col md:flex-row gap-3",
+                        className: "flex flex-col md:flex-row gap-2.5 sm:gap-3",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "relative flex-1",
+                                className: "flex items-center gap-2 flex-1",
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$search$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Search$3e$__["Search"], {
-                                        className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                                    }, void 0, false, {
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "relative flex-1 min-w-0",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$search$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Search$3e$__["Search"], {
+                                                className: "w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1180,
+                                                columnNumber: 15
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
+                                                type: "search",
+                                                value: searchQuery,
+                                                onChange: (e)=>{
+                                                    setSearchQuery(e.target.value);
+                                                    setPage(0);
+                                                },
+                                                placeholder: bankScope === 'psc' ? 'Search PSC Non-Cadre MCQs (ATEO, Nurse, SAE, Officer)...' : bankScope === 'bcs' ? 'Search 10th–50th BCS MCQs...' : 'Search BCS & PSC MCQs...',
+                                                "aria-label": "Search question bank",
+                                                className: "w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1181,
+                                                columnNumber: 15
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 996,
+                                        lineNumber: 1179,
                                         columnNumber: 13
                                     }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
-                                        type: "search",
-                                        value: searchQuery,
-                                        onChange: (e)=>{
-                                            setSearchQuery(e.target.value);
-                                            setPage(0);
-                                        },
-                                        placeholder: "Search real BCS questions in Bangla or English (e.g. চর্যাপদ, সংবিধান, 45th, UN, Padma)...",
-                                        "aria-label": "Search question bank",
-                                        className: "w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700"
-                                    }, void 0, false, {
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>setMobileFiltersOpen((prev)=>!prev),
+                                        "aria-label": "Toggle bank filters",
+                                        className: `md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${mobileFiltersOpen || activeFilterCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'}`,
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sliders$2d$horizontal$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__SlidersHorizontal$3e$__["SlidersHorizontal"], {
+                                                className: "w-4 h-4"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1210,
+                                                columnNumber: 15
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: "Filter"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1211,
+                                                columnNumber: 15
+                                            }, this),
+                                            activeFilterCount > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                className: "inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-800 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular",
+                                                children: activeFilterCount
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1213,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 997,
+                                        lineNumber: 1200,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 995,
+                                lineNumber: 1178,
                                 columnNumber: 11
                             }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
-                                value: subjectFilter,
-                                onChange: (e)=>{
-                                    setSubjectFilter(e.target.value);
-                                    setPage(0);
-                                },
-                                "aria-label": "Filter question bank by subject",
-                                className: "px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: `${mobileFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden md:flex'} gap-2.5 sm:gap-3`,
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
-                                        value: "all",
-                                        children: "All 10 Subjects"
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1019,
-                                        columnNumber: 13
-                                    }, this),
-                                    __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
-                                            value: s.id,
-                                            children: [
-                                                s.nameBn,
-                                                " (",
-                                                s.marks,
-                                                ")"
-                                            ]
-                                        }, s.id, true, {
-                                            fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 1021,
-                                            columnNumber: 15
-                                        }, this))
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1010,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
-                                value: specificBatch,
-                                onChange: (e)=>{
-                                    setSpecificBatch(e.target.value);
-                                    setPage(0);
-                                },
-                                "aria-label": "Filter question bank by BCS exam batch",
-                                className: "px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700",
-                                children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
-                                        value: "all",
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                                        value: subjectFilter,
+                                        onChange: (e)=>{
+                                            setSubjectFilter(e.target.value);
+                                            setPage(0);
+                                        },
+                                        "aria-label": "Filter question bank by subject",
+                                        className: "px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
                                         children: [
-                                            "All BCS Papers (",
-                                            allQuestions.length.toLocaleString(),
-                                            ")"
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                value: "all",
+                                                children: "All 10 Subjects"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1230,
+                                                columnNumber: 15
+                                            }, this),
+                                            __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["BCS_SUBJECTS"].map((s)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                    value: s.id,
+                                                    children: [
+                                                        s.nameBn,
+                                                        " (",
+                                                        s.marks,
+                                                        ")"
+                                                    ]
+                                                }, s.id, true, {
+                                                    fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                    lineNumber: 1232,
+                                                    columnNumber: 17
+                                                }, this))
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1036,
+                                        lineNumber: 1221,
                                         columnNumber: 13
                                     }, this),
-                                    uniqueBatches.map((batch)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
-                                            value: batch,
-                                            children: [
-                                                batch,
-                                                " (",
-                                                batchCounts[batch] ?? 0,
-                                                ")"
-                                            ]
-                                        }, batch, true, {
-                                            fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                            lineNumber: 1040,
-                                            columnNumber: 15
-                                        }, this))
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                                        value: specificBatch,
+                                        onChange: (e)=>{
+                                            setSpecificBatch(e.target.value);
+                                            setPage(0);
+                                        },
+                                        "aria-label": "Filter question bank by exam batch",
+                                        className: "px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                value: "all",
+                                                children: bankScope === 'psc' || activeTab === 'psc-non-cadre' ? `All PSC Recruitment Papers (${pscNonCadreCount.toLocaleString()})` : bankScope === 'bcs' ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})` : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                lineNumber: 1247,
+                                                columnNumber: 15
+                                            }, this),
+                                            uniqueBatches.map((batch)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                    value: batch,
+                                                    children: [
+                                                        batch,
+                                                        " (",
+                                                        batchCounts[batch] ?? 0,
+                                                        ")"
+                                                    ]
+                                                }, batch, true, {
+                                                    fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                                    lineNumber: 1255,
+                                                    columnNumber: 17
+                                                }, this))
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 1238,
+                                        columnNumber: 13
+                                    }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1027,
+                                lineNumber: 1220,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 994,
+                        lineNumber: 1177,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+                        className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto no-scrollbar",
-                                children: [
-                                    {
-                                        id: 'all',
-                                        label: 'All (10th–50th)'
-                                    },
-                                    {
-                                        id: '45th-50th',
-                                        label: '45th–50th Latest'
-                                    },
-                                    {
-                                        id: '35th-44th',
-                                        label: '35th–44th'
-                                    },
-                                    {
-                                        id: '10th-34th',
-                                        label: '10th–34th Classic'
-                                    },
-                                    {
-                                        id: 'updated',
-                                        label: 'Updated Answers'
-                                    },
-                                    {
-                                        id: 'bookmarked',
-                                        label: 'Saved'
-                                    },
-                                    {
-                                        id: 'custom',
-                                        label: 'Custom'
-                                    }
-                                ].map((tab)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                className: `${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar`,
+                                children: bankTabs.map((tab)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                         type: "button",
                                         onClick: ()=>{
                                             setActiveTab(tab.id);
+                                            setSpecificBatch('all');
                                             setPage(0);
                                         },
-                                        className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${activeTab === tab.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`,
+                                        className: `px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${activeTab === tab.id ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none' : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'}`,
                                         children: tab.label
                                     }, tab.id, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1060,
+                                        lineNumber: 1266,
                                         columnNumber: 15
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1048,
+                                lineNumber: 1264,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "text-xs font-mono-tabular text-slate-500 whitespace-nowrap shrink-0",
+                                className: "flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap shrink-0",
                                 children: [
-                                    filteredQuestions.length,
-                                    " matching questions"
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        children: [
+                                            filteredQuestions.length,
+                                            " matching questions"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 1286,
+                                        columnNumber: 13
+                                    }, this),
+                                    activeFilterCount > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        onClick: ()=>{
+                                            setSubjectFilter('all');
+                                            setSpecificBatch('all');
+                                            setActiveTab('all');
+                                            setPage(0);
+                                        },
+                                        className: "md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer",
+                                        children: [
+                                            "Clear (",
+                                            activeFilterCount,
+                                            ")"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/components/QuestionBankPanel.tsx",
+                                        lineNumber: 1288,
+                                        columnNumber: 15
+                                    }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1078,
+                                lineNumber: 1285,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1047,
+                        lineNumber: 1263,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 993,
+                lineNumber: 1176,
                 columnNumber: 7
             }, this),
             pageItems.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "p-10 text-center space-y-2",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-sm font-medium text-slate-900",
+                        className: "text-sm font-medium text-slate-900 dark:text-white",
                         children: "No questions match your current filters"
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1087,
+                        lineNumber: 1308,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                        className: "text-xs text-slate-500",
-                        children: "Try clearing the search query or switching back to All (10th–50th)."
+                        className: "text-xs text-slate-500 dark:text-white/60",
+                        children: "Try clearing the search query or switching back to All Bank."
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1090,
+                        lineNumber: 1311,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1764,20 +2076,20 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                             setActiveTab('all');
                             setPage(0);
                         },
-                        className: "mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer",
+                        className: "mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer",
                         children: "Reset Filters"
                     }, void 0, false, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1093,
+                        lineNumber: 1314,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 1086,
+                lineNumber: 1307,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "divide-y divide-slate-200",
+                className: "divide-y divide-slate-200 dark:divide-white/15",
                 children: pageItems.map((q, idx)=>{
                     const globalNumber = safePage * pageSize + idx + 1;
                     const subject = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$data$2f$bcsData$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["SUBJECT_MAP"][q.subjectId];
@@ -1791,17 +2103,17 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "text-xs text-slate-500 flex flex-wrap items-center gap-y-1",
+                                        className: "text-xs text-slate-500 dark:text-white/60 flex flex-wrap items-center gap-y-1",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "font-mono-tabular font-semibold text-slate-700",
+                                                className: "font-mono-tabular font-semibold text-slate-700 dark:text-white",
                                                 children: [
                                                     "#",
                                                     String(globalNumber).padStart(2, '0')
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1121,
+                                                lineNumber: 1342,
                                                 columnNumber: 21
                                             }, this),
                                             q.bcsBatch && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1812,21 +2124,21 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                         children: "·"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1126,
+                                                        lineNumber: 1347,
                                                         columnNumber: 25
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-medium text-slate-800",
+                                                        className: "font-medium text-slate-800 dark:text-white",
                                                         children: q.bcsBatch
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1127,
+                                                        lineNumber: 1348,
                                                         columnNumber: 25
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1125,
+                                                lineNumber: 1346,
                                                 columnNumber: 23
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1835,14 +2147,14 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1130,
+                                                lineNumber: 1351,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: subject?.nameBn ?? q.subjectId
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1131,
+                                                lineNumber: 1352,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1851,14 +2163,14 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 children: "·"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1132,
+                                                lineNumber: 1353,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: q.source
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1133,
+                                                lineNumber: 1354,
                                                 columnNumber: 21
                                             }, this),
                                             q.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -1869,27 +2181,27 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                         children: "·"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1136,
+                                                        lineNumber: 1357,
                                                         columnNumber: 25
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-medium text-emerald-800",
+                                                        className: "font-medium text-emerald-800 dark:text-white",
                                                         children: "Updated Answer"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1137,
+                                                        lineNumber: 1358,
                                                         columnNumber: 25
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1135,
+                                                lineNumber: 1356,
                                                 columnNumber: 23
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1120,
+                                        lineNumber: 1341,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1899,26 +2211,26 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 type: "button",
                                                 onClick: ()=>void handleCheckLatest(q),
                                                 disabled: Boolean(verifyLoading[q.id]),
-                                                className: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-800 bg-emerald-50/75 hover:bg-emerald-100/80 border border-emerald-200/80 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer",
+                                                className: "min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__["Sparkles"], {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1149,
+                                                        lineNumber: 1370,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: verifyLoading[q.id] ? 'Checking...' : 'Check Latest'
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1150,
+                                                        lineNumber: 1371,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1143,
+                                                lineNumber: 1364,
                                                 columnNumber: 21
                                             }, this),
                                             !showAllAnswers && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1927,126 +2239,126 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                             ...prev,
                                                             [q.id]: !prev[q.id]
                                                         })),
-                                                className: "px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer",
+                                                className: "min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer",
                                                 children: isRevealed ? 'Hide' : 'Answer'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1154,
+                                                lineNumber: 1375,
                                                 columnNumber: 23
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                 type: "button",
                                                 onClick: ()=>handleSaveToNotes(q),
                                                 "aria-label": "Save question to Revision Notes",
-                                                className: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-emerald-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer",
+                                                className: "min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$file$2d$plus$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__FilePlus2$3e$__["FilePlus2"], {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1171,
+                                                        lineNumber: 1392,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Note"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1172,
+                                                        lineNumber: 1393,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1165,
+                                                lineNumber: 1386,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                 type: "button",
                                                 onClick: ()=>openEditForm(q),
                                                 "aria-label": "Edit question in database",
-                                                className: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer",
+                                                className: "min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$pen$2d$line$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Edit3$3e$__["Edit3"], {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1181,
+                                                        lineNumber: 1402,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Edit"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1182,
+                                                        lineNumber: 1403,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1175,
+                                                lineNumber: 1396,
                                                 columnNumber: 21
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                 type: "button",
                                                 onClick: ()=>handleBookmark(q),
                                                 "aria-label": "Bookmark question",
-                                                className: `inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${progress?.bookmarked ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`,
+                                                className: `min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${progress?.bookmarked ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'}`,
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$bookmark$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Bookmark$3e$__["Bookmark"], {
                                                         className: "w-3 h-3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1195,
+                                                        lineNumber: 1416,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: progress?.bookmarked ? 'Saved' : 'Save'
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1196,
+                                                        lineNumber: 1417,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1185,
+                                                lineNumber: 1406,
                                                 columnNumber: 21
                                             }, this),
                                             q.isCustom && q.inDatabase && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                 type: "button",
                                                 onClick: ()=>handleDeleteQuestion(q),
                                                 "aria-label": "Delete custom question",
-                                                className: "p-1 text-slate-400 hover:text-rose-600 border border-slate-200 rounded-md cursor-pointer",
+                                                className: "min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 sm:p-1 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md cursor-pointer",
                                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trash$2d$2$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Trash2$3e$__["Trash2"], {
                                                     className: "w-3.5 h-3.5"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                    lineNumber: 1206,
+                                                    lineNumber: 1427,
                                                     columnNumber: 25
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1200,
+                                                lineNumber: 1421,
                                                 columnNumber: 23
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1142,
+                                        lineNumber: 1363,
                                         columnNumber: 19
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1119,
+                                lineNumber: 1340,
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
-                                className: "text-[17px] sm:text-[18.5px] font-semibold text-slate-900 leading-[1.65]",
+                                className: "text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-white leading-[1.65]",
                                 children: q.question
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1213,
+                                lineNumber: 1434,
                                 columnNumber: 17
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2054,14 +2366,14 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 children: q.options.map((opt, optIdx)=>{
                                     const isCorrect = q.correctIndex === optIdx;
                                     const isPicked = picked === optIdx;
-                                    let optClass = 'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40';
+                                    let optClass = 'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40 dark:bg-black dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.06]';
                                     if (isRevealed) {
                                         if (isCorrect) {
-                                            optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium';
+                                            optClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black';
                                         } else if (isPicked && !isCorrect) {
-                                            optClass = 'bg-rose-50 border-rose-500 text-rose-950';
+                                            optClass = 'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
                                         } else {
-                                            optClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                                            optClass = 'bg-slate-50 border-slate-200 text-slate-500 dark:bg-black dark:border-white/15 dark:text-white/50';
                                         }
                                     }
                                     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2073,7 +2385,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                 className: "flex items-baseline gap-3 min-w-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                        className: "font-mono-tabular text-sm font-semibold text-slate-500 shrink-0",
+                                                        className: `font-mono-tabular text-sm font-semibold shrink-0 ${isRevealed && isCorrect ? 'text-slate-500 dark:text-black/75' : 'text-slate-500 dark:text-white/60'}`,
                                                         children: [
                                                             "(",
                                                             OPTION_LABELS[optIdx],
@@ -2081,7 +2393,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1243,
+                                                        lineNumber: 1467,
                                                         columnNumber: 27
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -2089,127 +2401,127 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                                         children: opt
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1246,
+                                                        lineNumber: 1476,
                                                         columnNumber: 27
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1242,
+                                                lineNumber: 1466,
                                                 columnNumber: 25
                                             }, this),
                                             isRevealed && isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 shrink-0",
+                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$check$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__CheckCircle2$3e$__["CheckCircle2"], {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1252,
+                                                        lineNumber: 1482,
                                                         columnNumber: 29
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Correct"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1253,
+                                                        lineNumber: 1483,
                                                         columnNumber: 29
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1251,
+                                                lineNumber: 1481,
                                                 columnNumber: 27
                                             }, this),
                                             isRevealed && isPicked && !isCorrect && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 shrink-0",
+                                                className: "inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0",
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$circle$2d$x$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__XCircle$3e$__["XCircle"], {
                                                         className: "w-4 h-4"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1258,
+                                                        lineNumber: 1488,
                                                         columnNumber: 29
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: "Wrong"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                        lineNumber: 1259,
+                                                        lineNumber: 1489,
                                                         columnNumber: 29
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1257,
+                                                lineNumber: 1487,
                                                 columnNumber: 27
                                             }, this)
                                         ]
                                     }, optIdx, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1236,
+                                        lineNumber: 1460,
                                         columnNumber: 23
                                     }, this);
                                 })
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1218,
+                                lineNumber: 1439,
                                 columnNumber: 17
                             }, this),
                             isRevealed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]",
+                                className: "p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 dark:text-white/80 leading-[1.7]",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "font-semibold text-slate-900",
+                                                className: "font-semibold text-slate-900 dark:text-white",
                                                 children: "Explanation: "
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1271,
+                                                lineNumber: 1501,
                                                 columnNumber: 23
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: q.explanation || 'No explanation provided.'
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1272,
+                                                lineNumber: 1502,
                                                 columnNumber: 23
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1270,
+                                        lineNumber: 1500,
                                         columnNumber: 21
                                     }, this),
                                     q.updatedNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "pt-2 border-t border-slate-200 text-xs sm:text-[13.5px]",
+                                        className: "pt-2 border-t border-slate-200 dark:border-white/15 text-xs sm:text-[13.5px]",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                className: "font-semibold text-emerald-800",
+                                                className: "font-semibold text-emerald-800 dark:text-white",
                                                 children: "Updated Answer Note: "
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1276,
+                                                lineNumber: 1506,
                                                 columnNumber: 25
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: q.updatedNote
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                                lineNumber: 1277,
+                                                lineNumber: 1507,
                                                 columnNumber: 25
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1275,
+                                        lineNumber: 1505,
                                         columnNumber: 23
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1269,
+                                lineNumber: 1499,
                                 columnNumber: 19
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AnswerFreshnessPanel$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["AnswerFreshnessPanel"], {
@@ -2223,26 +2535,26 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 onApplyUpdate: ()=>void handleApplyVerification(q)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1283,
+                                lineNumber: 1513,
                                 columnNumber: 17
                             }, this)
                         ]
                     }, q.id, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1117,
+                        lineNumber: 1338,
                         columnNumber: 15
                     }, this);
                 })
             }, void 0, false, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 1108,
+                lineNumber: 1329,
                 columnNumber: 9
             }, this),
             filteredQuestions.length > pageSize && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "no-print px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4",
+                className: "no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-3 sm:gap-4",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                        className: "text-xs font-mono-tabular text-slate-500",
+                        className: "text-xs font-mono-tabular text-slate-500 dark:text-white/60",
                         children: [
                             "Showing ",
                             safePage * pageSize + 1,
@@ -2254,7 +2566,7 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1302,
+                        lineNumber: 1532,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2264,30 +2576,30 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 type: "button",
                                 onClick: ()=>setPage((p)=>Math.max(0, p - 1)),
                                 disabled: safePage === 0,
-                                className: "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 rounded-lg transition-colors cursor-pointer",
+                                className: "min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$chevron$2d$left$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ChevronLeft$3e$__["ChevronLeft"], {
                                         className: "w-3.5 h-3.5"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1315,
+                                        lineNumber: 1545,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "Prev"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1316,
+                                        lineNumber: 1546,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1309,
+                                lineNumber: 1539,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs font-mono-tabular text-slate-600 px-1",
+                                className: "text-xs font-mono-tabular text-slate-600 dark:text-white/75 px-1",
                                 children: [
                                     safePage + 1,
                                     " / ",
@@ -2295,51 +2607,51 @@ function QuestionBankPanel({ allQuestions, questionProgress, dbSyncedCount, comp
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1319,
+                                lineNumber: 1549,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                 type: "button",
                                 onClick: ()=>setPage((p)=>Math.min(totalPages - 1, p + 1)),
                                 disabled: safePage >= totalPages - 1,
-                                className: "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 rounded-lg transition-colors cursor-pointer",
+                                className: "min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "Next"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1329,
+                                        lineNumber: 1559,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$chevron$2d$right$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ChevronRight$3e$__["ChevronRight"], {
                                         className: "w-3.5 h-3.5"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                        lineNumber: 1330,
+                                        lineNumber: 1560,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                                lineNumber: 1323,
+                                lineNumber: 1553,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                        lineNumber: 1308,
+                        lineNumber: 1538,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/QuestionBankPanel.tsx",
-                lineNumber: 1301,
+                lineNumber: 1531,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/QuestionBankPanel.tsx",
-        lineNumber: 595,
+        lineNumber: 735,
         columnNumber: 5
     }, this);
 }

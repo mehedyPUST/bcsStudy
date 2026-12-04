@@ -9,6 +9,7 @@
 6. **Secure List Queries**: `allow list` rules explicitly verify `request.auth.uid == userId && resource.data.userId == request.auth.uid` without `get()` or `exists()` calls inside `list`.
 7. **Admin-Gated Onboarding & Gmail-Only Sign-Up**: Only `@gmail.com` addresses matching `^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\.com$` may submit `/signupRequests/{requestId}` with `status == 'pending'`. Only the verified administrator (`mehedy.pust@gmail.com` with `email_verified == true`) can list, approve, decline, or delete requests and manage `/approvedUsers/{emailId}`. Unapproved Google accounts are blocked from creating or accessing `/users/{userId}`.
 8. **Once-a-Day Daily Digest Atomicity**: `/dailyDigests/{dateKey}` enforces `YYYY-MM-DD` key formatting, authorized-user-only access, immutable single-create-per-day semantics for standard users (`allow update, delete: if isAdmin()`), and `exists`/`existsAfter` parent guarantees on `/dailyDigests/{dateKey}/items/{itemId}` with strict `https?://` URL validation.
+9. **Question Read & Trash Flag Integrity**: Optional boolean flags `isRead`, `trashed`, and `purged` on `/users/{userId}/questionProgress/{questionId}` are strictly type-checked (`is bool`) and permitted only in `keys().hasOnly(...)` / `affectedKeys().hasOnly(...)`.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Cross-User Profile Read (`GET /users/otherUid`)**: Authenticated user attempts to read another user's profile -> `PERMISSION_DENIED`.

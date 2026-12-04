@@ -103,7 +103,7 @@ service cloud.firestore {
 
     function isValidQuestionProgress(data, userId, questionId) {
       return data.keys().hasAll(['userId', 'questionId', 'subjectId', 'attempts', 'correctCount', 'lastWrong', 'bookmarked', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'questionId', 'subjectId', 'attempts', 'correctCount', 'lastWrong', 'bookmarked', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'questionId', 'subjectId', 'attempts', 'correctCount', 'lastWrong', 'bookmarked', 'isRead', 'trashed', 'purged', 'updatedAt'])
         && isValidId(data.userId)
         && data.userId == userId
         && data.userId == request.auth.uid
@@ -116,6 +116,9 @@ service cloud.firestore {
         && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.attempts
         && data.lastWrong is bool
         && data.bookmarked is bool
+        && (!('isRead' in data) || data.isRead is bool)
+        && (!('trashed' in data) || data.trashed is bool)
+        && (!('purged' in data) || data.purged is bool)
         && data.updatedAt is timestamp;
     }
 
@@ -385,7 +388,7 @@ service cloud.firestore {
         allow delete: if isVerifiedOwner(userId) && isValidId(topicId);
       }
 
-      // Subcollection: MCQ practice progress & bookmarks
+      // Subcollection: MCQ practice progress, bookmarks, read markers & trash state
       match /questionProgress/{questionId} {
         allow get: if isOwner(userId) && isValidId(questionId) && isAuthorizedUser();
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
@@ -404,7 +407,11 @@ service cloud.firestore {
           && (
             incoming().diff(existing()).affectedKeys().hasOnly(['attempts', 'correctCount', 'lastWrong', 'updatedAt'])
             || incoming().diff(existing()).affectedKeys().hasOnly(['bookmarked', 'updatedAt'])
-            || incoming().diff(existing()).affectedKeys().hasOnly(['attempts', 'correctCount', 'lastWrong', 'bookmarked', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['trashed', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['purged', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['trashed', 'purged', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['attempts', 'correctCount', 'lastWrong', 'bookmarked', 'isRead', 'trashed', 'purged', 'updatedAt'])
           );
         allow delete: if isVerifiedOwner(userId) && isValidId(questionId);
       }

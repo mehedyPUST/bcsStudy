@@ -39,6 +39,7 @@ import type {
 
 interface OverviewViewProps {
   allQuestions: McqQuestion[];
+  trashedQuestions?: McqQuestion[];
   dbSyncedCount: number;
   syllabusProgress: Record<string, SyllabusProgressRecord>;
   questionProgress: Record<string, QuestionProgressRecord>;
@@ -56,6 +57,7 @@ interface OverviewViewProps {
 
 export function OverviewView({
   allQuestions,
+  trashedQuestions = [],
   dbSyncedCount,
   syllabusProgress,
   questionProgress,
@@ -797,6 +799,7 @@ export function OverviewView({
       {/* Real BCS Question Bank Directly in Dashboard */}
       <QuestionBankPanel
         allQuestions={allQuestions}
+        trashedQuestions={trashedQuestions}
         questionProgress={questionProgress}
         dbSyncedCount={dbSyncedCount}
         compact

@@ -157,4 +157,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'allow update on dailyDigests requires isAdmin()',
   },
+  {
+    id: 19,
+    name: 'Non-boolean or undeclared read/trash flag injection on questionProgress',
+    targetPath: '/users/my_uid/questionProgress/q_bn_10_01',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidQuestionProgress restricts isRead/trashed/purged to booleans via affectedKeys().hasOnly(...)',
+  },
 ];

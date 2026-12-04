@@ -17,6 +17,10 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
+  removeLocalQuestionFlag,
+  writeLocalQuestionFlag,
+} from '@/src/lib/questionFlags';
+import {
   assertValidGmail,
   assertValidString,
   clampInt,
@@ -193,6 +197,239 @@ export async function toggleQuestionBookmark(
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+function isRulePermissionDenied(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const msg = error.message.toLowerCase();
+  return (
+    msg.includes('missing or insufficient permissions') ||
+    msg.includes('permission-denied') ||
+    msg.includes('permission denied')
+  );
+}
+
+export async function toggleQuestionRead(
+  userId: string,
+  questionId: string,
+  subjectId: SubjectId,
+  nextRead: boolean,
+  existing?: QuestionProgressRecord
+): Promise<'firestore' | 'local'> {
+  if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
+    throw new Error('Invalid question identifier.');
+  }
+  const path = `users/${userId}/questionProgress/${questionId}`;
+  const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+
+  try {
+    const snap = existing ? null : await getDoc(ref);
+    if (existing || snap?.exists()) {
+      await updateDoc(ref, {
+        isRead: nextRead,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        userId,
+        questionId,
+        subjectId,
+        attempts: 0,
+        correctCount: 0,
+        lastWrong: false,
+        bookmarked: false,
+        isRead: nextRead,
+        trashed: false,
+        purged: false,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    writeLocalQuestionFlag(userId, questionId, { isRead: nextRead });
+    return 'firestore';
+  } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      writeLocalQuestionFlag(userId, questionId, { isRead: nextRead });
+      return 'local';
+    }
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function moveQuestionToTrash(
+  userId: string,
+  questionId: string,
+  subjectId: SubjectId,
+  existing?: QuestionProgressRecord
+): Promise<'firestore' | 'local'> {
+  if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
+    throw new Error('Invalid question identifier.');
+  }
+  const path = `users/${userId}/questionProgress/${questionId}`;
+  const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+
+  try {
+    const snap = existing ? null : await getDoc(ref);
+    if (existing || snap?.exists()) {
+      await updateDoc(ref, {
+        trashed: true,
+        purged: false,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        userId,
+        questionId,
+        subjectId,
+        attempts: 0,
+        correctCount: 0,
+        lastWrong: false,
+        bookmarked: false,
+        isRead: false,
+        trashed: true,
+        purged: false,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    writeLocalQuestionFlag(userId, questionId, { trashed: true, purged: false });
+    return 'firestore';
+  } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      writeLocalQuestionFlag(userId, questionId, { trashed: true, purged: false });
+      return 'local';
+    }
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function restoreQuestionFromTrash(
+  userId: string,
+  questionId: string,
+  subjectId: SubjectId,
+  existing?: QuestionProgressRecord
+): Promise<'firestore' | 'local'> {
+  if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
+    throw new Error('Invalid question identifier.');
+  }
+  const path = `users/${userId}/questionProgress/${questionId}`;
+  const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+
+  try {
+    const snap = existing ? null : await getDoc(ref);
+    if (existing || snap?.exists()) {
+      await updateDoc(ref, {
+        trashed: false,
+        purged: false,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        userId,
+        questionId,
+        subjectId,
+        attempts: 0,
+        correctCount: 0,
+        lastWrong: false,
+        bookmarked: false,
+        isRead: false,
+        trashed: false,
+        purged: false,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    writeLocalQuestionFlag(userId, questionId, { trashed: false, purged: false });
+    return 'firestore';
+  } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      writeLocalQuestionFlag(userId, questionId, { trashed: false, purged: false });
+      return 'local';
+    }
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function permanentlyDeleteTrashedQuestion(
+  userId: string,
+  question: McqQuestion,
+  existing?: QuestionProgressRecord
+): Promise<'firestore' | 'local'> {
+  if (!isValidDocumentId(question.id, FIELD_LIMITS.questionIdMaxBytes)) {
+    throw new Error('Invalid question identifier.');
+  }
+
+  if (question.inDatabase) {
+    try {
+      await deleteDoc(doc(db, 'users', userId, 'questionBank', question.id));
+    } catch {
+      // Check legacy customQuestions if not in questionBank
+    }
+    if (question.id.startsWith('cq_')) {
+      try {
+        await deleteDoc(doc(db, 'users', userId, 'customQuestions', question.id));
+      } catch {
+        // Ignore if absent
+      }
+    }
+  }
+
+  // Personal custom questions deleted from DB do not reappear from static JSON archives
+  const isPureCustom =
+    Boolean(question.isCustom) &&
+    !question.id.startsWith('q_') &&
+    !question.id.startsWith('bcs_') &&
+    !question.id.startsWith('psc_');
+
+  const progressPath = `users/${userId}/questionProgress/${question.id}`;
+  const progressRef = doc(db, 'users', userId, 'questionProgress', question.id);
+
+  if (isPureCustom) {
+    try {
+      const snap = existing ? null : await getDoc(progressRef);
+      if (existing || snap?.exists()) {
+        await deleteDoc(progressRef);
+      }
+      removeLocalQuestionFlag(userId, question.id);
+      return 'firestore';
+    } catch (error) {
+      if (isRulePermissionDenied(error)) {
+        removeLocalQuestionFlag(userId, question.id);
+        return 'local';
+      }
+      handleFirestoreError(error, OperationType.DELETE, progressPath);
+    }
+  }
+
+  try {
+    const snap = existing ? null : await getDoc(progressRef);
+    if (existing || snap?.exists()) {
+      await updateDoc(progressRef, {
+        trashed: true,
+        purged: true,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(progressRef, {
+        userId,
+        questionId: question.id,
+        subjectId: question.subjectId,
+        attempts: 0,
+        correctCount: 0,
+        lastWrong: false,
+        bookmarked: false,
+        isRead: false,
+        trashed: true,
+        purged: true,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    writeLocalQuestionFlag(userId, question.id, { trashed: true, purged: true });
+    return 'firestore';
+  } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      writeLocalQuestionFlag(userId, question.id, { trashed: true, purged: true });
+      return 'local';
+    }
+    handleFirestoreError(error, OperationType.WRITE, progressPath);
   }
 }
 

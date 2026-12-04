@@ -2,8 +2,10 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
   Bookmark,
+  BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -16,23 +18,28 @@ import {
   Plus,
   Printer,
   RefreshCw,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
+  X,
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
-  deleteBankQuestion,
   importQuestionsToFirestore,
+  moveQuestionToTrash,
+  permanentlyDeleteTrashedQuestion,
   recordQuestionAttempt,
+  restoreQuestionFromTrash,
   saveBankQuestion,
   saveStudyNote,
   seedQuestionBankToFirestore,
   toggleQuestionBookmark,
+  toggleQuestionRead,
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -47,6 +54,7 @@ import type {
 
 interface QuestionBankPanelProps {
   allQuestions: McqQuestion[];
+  trashedQuestions?: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   dbSyncedCount: number;
   bankScope?: 'all' | 'bcs' | 'psc';
@@ -73,7 +81,8 @@ type BankTab =
   | 'psc-technical'
   | 'updated'
   | 'bookmarked'
-  | 'custom';
+  | 'custom'
+  | 'trash';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -99,6 +108,7 @@ const VALID_SUBJECTS = new Set<string>(BCS_SUBJECTS.map((s) => s.id));
 
 export function QuestionBankPanel({
   allQuestions,
+  trashedQuestions = [],
   questionProgress,
   dbSyncedCount,
   bankScope = 'all',
@@ -112,6 +122,7 @@ export function QuestionBankPanel({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<BankTab>('all');
+  const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
   const [specificBatch, setSpecificBatch] = useState<string>('all');
   const [showAllAnswers, setShowAllAnswers] = useState(false);
@@ -120,10 +131,19 @@ export function QuestionBankPanel({
   const [page, setPage] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  const [confirmDialog, setConfirmDialog] = useState<
+    | { mode: 'trash'; question: McqQuestion }
+    | { mode: 'purge'; question: McqQuestion }
+    | { mode: 'empty-trash'; count: number }
+    | null
+  >(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+
   const activeFilterCount =
     (subjectFilter !== 'all' ? 1 : 0) +
     (specificBatch !== 'all' ? 1 : 0) +
-    (activeTab !== 'all' ? 1 : 0);
+    (activeTab !== 'all' ? 1 : 0) +
+    (readFilter !== 'all' ? 1 : 0);
 
   // Sync / Import feedback
   const [syncBusy, setSyncBusy] = useState(false);
@@ -163,12 +183,24 @@ export function QuestionBankPanel({
 
   useEffect(() => {
     setActiveTab('all');
+    setReadFilter('all');
     setSpecificBatch('all');
     setSubjectFilter('all');
     setSearchQuery('');
     setPage(0);
     setPasteBatch(bankScope === 'psc' ? 'PSC Non-Cadre Prep' : '51st BCS Prep');
   }, [bankScope]);
+
+  useEffect(() => {
+    if (!confirmDialog) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !confirmBusy) {
+        setConfirmDialog(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmDialog, confirmBusy]);
 
   const pageSize = compact ? 6 : 15;
 
@@ -182,26 +214,42 @@ export function QuestionBankPanel({
     return allQuestions;
   }, [allQuestions, bankScope]);
 
+  const scopedTrashedQuestions = useMemo(() => {
+    if (bankScope === 'bcs') {
+      return trashedQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre');
+    }
+    if (bankScope === 'psc') {
+      return trashedQuestions.filter((q) => q.batchGroup === 'psc-non-cadre');
+    }
+    return trashedQuestions;
+  }, [trashedQuestions, bankScope]);
+
   const { uniqueBatches, batchCounts, totalPaperCount, pscNonCadreCount } = useMemo(() => {
     const allPaperSet = new Set<string>();
     const counts: Record<string, number> = {};
     let pscCount = 0;
 
+    const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
+
     scopedQuestions.forEach((q) => {
       if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
       if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
+    });
 
+    batchPool.forEach((q) => {
       const matchesTab =
-        activeTab === '45th-50th' ||
-        activeTab === '35th-44th' ||
-        activeTab === '10th-34th' ||
-        activeTab === 'psc-non-cadre'
-          ? q.batchGroup === activeTab
-          : activeTab.startsWith('psc-')
-            ? matchesPscTrack(q, activeTab)
-            : activeTab === 'custom'
-              ? Boolean(q.isCustom)
-              : true;
+        activeTab === 'trash'
+          ? true
+          : activeTab === '45th-50th' ||
+              activeTab === '35th-44th' ||
+              activeTab === '10th-34th' ||
+              activeTab === 'psc-non-cadre'
+            ? q.batchGroup === activeTab
+            : activeTab.startsWith('psc-')
+              ? matchesPscTrack(q, activeTab)
+              : activeTab === 'custom'
+                ? Boolean(q.isCustom)
+                : true;
 
       if (matchesTab && q.bcsBatch) {
         counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
@@ -217,34 +265,39 @@ export function QuestionBankPanel({
       totalPaperCount: allPaperSet.size,
       pscNonCadreCount: pscCount,
     };
-  }, [scopedQuestions, activeTab]);
+  }, [scopedQuestions, scopedTrashedQuestions, activeTab]);
 
   const updatedCount = useMemo(
     () => scopedQuestions.filter((q) => Boolean(q.updatedNote)).length,
     [scopedQuestions]
   );
 
-  const filteredQuestions = useMemo(() => {
+  // Filter before read/unread split so Read/Unread counts match the active tab, subject, batch & search
+  const preReadFilteredQuestions = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
-    return scopedQuestions.filter((q) => {
+    const sourcePool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
+
+    return sourcePool.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
 
-      if (
-        activeTab === '45th-50th' ||
-        activeTab === '35th-44th' ||
-        activeTab === '10th-34th' ||
-        activeTab === 'psc-non-cadre'
-      ) {
-        if (q.batchGroup !== activeTab) return false;
-      } else if (activeTab.startsWith('psc-')) {
-        if (!matchesPscTrack(q, activeTab)) return false;
-      } else if (activeTab === 'updated') {
-        if (!q.updatedNote) return false;
-      } else if (activeTab === 'bookmarked') {
-        if (!questionProgress[q.id]?.bookmarked) return false;
-      } else if (activeTab === 'custom') {
-        if (!q.isCustom) return false;
+      if (activeTab !== 'trash') {
+        if (
+          activeTab === '45th-50th' ||
+          activeTab === '35th-44th' ||
+          activeTab === '10th-34th' ||
+          activeTab === 'psc-non-cadre'
+        ) {
+          if (q.batchGroup !== activeTab) return false;
+        } else if (activeTab.startsWith('psc-')) {
+          if (!matchesPscTrack(q, activeTab)) return false;
+        } else if (activeTab === 'updated') {
+          if (!q.updatedNote) return false;
+        } else if (activeTab === 'bookmarked') {
+          if (!questionProgress[q.id]?.bookmarked) return false;
+        } else if (activeTab === 'custom') {
+          if (!q.isCustom) return false;
+        }
       }
 
       if (needle) {
@@ -266,7 +319,39 @@ export function QuestionBankPanel({
 
       return true;
     });
-  }, [scopedQuestions, subjectFilter, specificBatch, activeTab, searchQuery, questionProgress]);
+  }, [
+    activeTab,
+    scopedTrashedQuestions,
+    scopedQuestions,
+    subjectFilter,
+    specificBatch,
+    searchQuery,
+    questionProgress,
+  ]);
+
+  const { readCount, unreadCount } = useMemo(() => {
+    if (activeTab === 'trash') {
+      return { readCount: 0, unreadCount: 0 };
+    }
+    let r = 0;
+    preReadFilteredQuestions.forEach((q) => {
+      if (questionProgress[q.id]?.isRead) r += 1;
+    });
+    return {
+      readCount: r,
+      unreadCount: preReadFilteredQuestions.length - r,
+    };
+  }, [activeTab, preReadFilteredQuestions, questionProgress]);
+
+  const filteredQuestions = useMemo(() => {
+    if (activeTab === 'trash' || readFilter === 'all') {
+      return preReadFilteredQuestions;
+    }
+    return preReadFilteredQuestions.filter((q) => {
+      const isRead = Boolean(questionProgress[q.id]?.isRead);
+      return readFilter === 'read' ? isRead : !isRead;
+    });
+  }, [activeTab, readFilter, preReadFilteredQuestions, questionProgress]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
@@ -347,14 +432,78 @@ export function QuestionBankPanel({
     }
   };
 
-  const handleDeleteQuestion = async (q: McqQuestion) => {
-    if (!user || !q.inDatabase) return;
+  const handleToggleRead = async (q: McqQuestion) => {
+    if (!user) return;
     setActionError(null);
     try {
-      await deleteBankQuestion(user.uid, q.id);
-      setActionMessage('Removed question from database.');
+      const nextRead = !(questionProgress[q.id]?.isRead ?? false);
+      await toggleQuestionRead(
+        user.uid,
+        q.id,
+        q.subjectId,
+        nextRead,
+        questionProgress[q.id]
+      );
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to delete question.');
+      setActionError(err instanceof Error ? err.message : 'Could not update read status.');
+    }
+  };
+
+  const handleRestoreQuestion = async (q: McqQuestion) => {
+    if (!user) return;
+    setActionError(null);
+    try {
+      await restoreQuestionFromTrash(
+        user.uid,
+        q.id,
+        q.subjectId,
+        questionProgress[q.id]
+      );
+      setActionMessage('Question restored to your active Question Bank.');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to restore question.');
+    }
+  };
+
+  const handleConfirmDialogAction = async () => {
+    if (!user || !confirmDialog || confirmBusy) return;
+    setConfirmBusy(true);
+    setActionError(null);
+    setActionMessage(null);
+    try {
+      if (confirmDialog.mode === 'trash') {
+        const target = confirmDialog.question;
+        await moveQuestionToTrash(
+          user.uid,
+          target.id,
+          target.subjectId,
+          questionProgress[target.id]
+        );
+        setActionMessage('Question moved to Trash. You can restore it anytime from Trash.');
+      } else if (confirmDialog.mode === 'purge') {
+        const target = confirmDialog.question;
+        await permanentlyDeleteTrashedQuestion(
+          user.uid,
+          target,
+          questionProgress[target.id]
+        );
+        setActionMessage('Question permanently deleted from Trash.');
+      } else if (confirmDialog.mode === 'empty-trash') {
+        const list = [...scopedTrashedQuestions];
+        for (const item of list) {
+          await permanentlyDeleteTrashedQuestion(
+            user.uid,
+            item,
+            questionProgress[item.id]
+          );
+        }
+        setActionMessage(`Permanently deleted ${list.length} question(s) from Trash.`);
+      }
+      setConfirmDialog(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not complete delete action.');
+    } finally {
+      setConfirmBusy(false);
     }
   };
 
@@ -681,6 +830,9 @@ export function QuestionBankPanel({
     } else if (activeTab !== 'all') {
       parts.push(activeTab);
     }
+    if (readFilter !== 'all') {
+      parts.push(readFilter === 'read' ? 'Read Only' : 'Unread Only');
+    }
     if (searchQuery.trim()) {
       parts.push(`"${searchQuery.trim()}"`);
     }
@@ -698,6 +850,8 @@ export function QuestionBankPanel({
         ? 'PSC Non-Cadre Question Bank'
         : 'BCS & PSC Non-BCS Question Bank';
 
+  const trashCountLabel = `Trash (${scopedTrashedQuestions.length})`;
+
   const bankTabs: { id: BankTab; label: string }[] =
     bankScope === 'bcs'
       ? [
@@ -708,6 +862,7 @@ export function QuestionBankPanel({
           { id: 'updated', label: 'Updated Answers' },
           { id: 'bookmarked', label: 'Saved' },
           { id: 'custom', label: 'Custom' },
+          { id: 'trash', label: trashCountLabel },
         ]
       : bankScope === 'psc'
         ? [
@@ -719,6 +874,7 @@ export function QuestionBankPanel({
             { id: 'psc-technical', label: 'SAE & Tech' },
             { id: 'bookmarked', label: 'Saved' },
             { id: 'custom', label: 'Custom PSC' },
+            { id: 'trash', label: trashCountLabel },
           ]
         : [
             { id: 'all', label: 'All Bank' },
@@ -729,6 +885,7 @@ export function QuestionBankPanel({
             { id: 'updated', label: 'Updated Answers' },
             { id: 'bookmarked', label: 'Saved' },
             { id: 'custom', label: 'Custom' },
+            { id: 'trash', label: trashCountLabel },
           ];
 
   return (
@@ -776,7 +933,7 @@ export function QuestionBankPanel({
             )}
           </button>
 
-          {onLaunchPracticeSet && filteredQuestions.length > 0 && (
+          {onLaunchPracticeSet && activeTab !== 'trash' && filteredQuestions.length > 0 && (
             <button
               type="button"
               onClick={() => onLaunchPracticeSet(filteredQuestions, buildFilterLabel())}
@@ -787,7 +944,7 @@ export function QuestionBankPanel({
             </button>
           )}
 
-          {onLaunchModelTest && filteredQuestions.length > 0 && (
+          {onLaunchModelTest && activeTab !== 'trash' && filteredQuestions.length > 0 && (
             <button
               type="button"
               onClick={() => onLaunchModelTest(filteredQuestions, buildFilterLabel())}
@@ -1260,7 +1417,7 @@ export function QuestionBankPanel({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
           <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar`}>
             {bankTabs.map((tab) => (
               <button
@@ -1271,71 +1428,179 @@ export function QuestionBankPanel({
                   setSpecificBatch('all');
                   setPage(0);
                 }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
                     : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {tab.label}
+                {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
+                <span>{tab.label}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap shrink-0">
-            <span>{filteredQuestions.length} matching questions</span>
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSubjectFilter('all');
-                  setSpecificBatch('all');
-                  setActiveTab('all');
-                  setPage(0);
-                }}
-                className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
+            {activeTab !== 'trash' && (
+              <div
+                role="group"
+                aria-label="Filter questions by read status"
+                className="inline-flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg"
               >
-                Clear ({activeFilterCount})
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReadFilter('all');
+                    setPage(0);
+                  }}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    readFilter === 'all'
+                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReadFilter('unread');
+                    setPage(0);
+                  }}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                    readFilter === 'unread'
+                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Unread ({unreadCount.toLocaleString()})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReadFilter('read');
+                    setPage(0);
+                  }}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                    readFilter === 'read'
+                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Read ({readCount.toLocaleString()})
+                </button>
+              </div>
             )}
+
+            <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap">
+              <span>{filteredQuestions.length} matching questions</span>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubjectFilter('all');
+                    setSpecificBatch('all');
+                    setActiveTab('all');
+                    setReadFilter('all');
+                    setPage(0);
+                  }}
+                  className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
+                >
+                  Clear ({activeFilterCount})
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Trash Banner */}
+      {activeTab === 'trash' && (
+        <div className="no-print px-4 py-3 sm:px-6 bg-slate-100/80 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-white/85">
+            <Trash2 className="w-4 h-4 text-slate-500 dark:text-white/70 shrink-0" aria-hidden="true" />
+            <span>
+              Questions moved to Trash are hidden from your active Question Bank, Practice, and Model Tests. Restore any question or delete it permanently.
+            </span>
+          </div>
+          {scopedTrashedQuestions.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                setConfirmDialog({
+                  mode: 'empty-trash',
+                  count: scopedTrashedQuestions.length,
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-black bg-white dark:bg-white border border-rose-200 dark:border-white hover:bg-rose-50 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Empty Trash ({scopedTrashedQuestions.length})</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Question List */}
       {pageItems.length === 0 ? (
         <div className="p-10 text-center space-y-2">
           <p className="text-sm font-medium text-slate-900 dark:text-white">
-            No questions match your current filters
+            {activeTab === 'trash'
+              ? 'Trash is empty'
+              : 'No questions match your current filters'}
           </p>
           <p className="text-xs text-slate-500 dark:text-white/60">
-            Try clearing the search query or switching back to All Bank.
+            {activeTab === 'trash'
+              ? 'Deleted questions appear here so you can restore them anytime.'
+              : 'Try clearing the search query, read filter, or switching back to All Bank.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSubjectFilter('all');
-              setSpecificBatch('all');
-              setActiveTab('all');
-              setPage(0);
-            }}
-            className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
-          >
-            Reset Filters
-          </button>
+          {activeTab !== 'trash' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSubjectFilter('all');
+                setSpecificBatch('all');
+                setActiveTab('all');
+                setReadFilter('all');
+                setPage(0);
+              }}
+              className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('all');
+                setPage(0);
+              }}
+              className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
+            >
+              Back to Question Bank
+            </button>
+          )}
         </div>
       ) : (
         <div className="divide-y divide-slate-200 dark:divide-white/15">
           {pageItems.map((q, idx) => {
             const globalNumber = safePage * pageSize + idx + 1;
+            const isEvenRow = globalNumber % 2 === 0;
             const subject = SUBJECT_MAP[q.subjectId];
             const progress = questionProgress[q.id];
+            const isRead = Boolean(progress?.isRead);
             const picked = selectedOptions[q.id];
             const isRevealed = showAllAnswers || Boolean(revealedIds[q.id]) || picked !== undefined;
+            const rowSurfaceClass = isEvenRow
+              ? 'bg-slate-50 dark:bg-white/[0.06]'
+              : 'bg-white dark:bg-black';
 
             return (
-              <article key={q.id} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
+              <article
+                key={q.id}
+                className={`p-4 sm:p-6 space-y-3.5 sm:space-y-4 transition-colors ${rowSurfaceClass}`}
+              >
                 {/* Unboxed Metadata Line + Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="text-xs text-slate-500 dark:text-white/60 flex flex-wrap items-center gap-y-1">
@@ -1358,74 +1623,123 @@ export function QuestionBankPanel({
                         <span className="font-medium text-emerald-800 dark:text-white">Updated Answer</span>
                       </>
                     )}
+                    {isRead && activeTab !== 'trash' && (
+                      <>
+                        <span className="mx-2" aria-hidden="true">·</span>
+                        <span className="font-semibold text-emerald-800 dark:text-white">Read</span>
+                      </>
+                    )}
                   </div>
 
                   <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => void handleCheckLatest(q)}
-                      disabled={Boolean(verifyLoading[q.id])}
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
-                    </button>
+                    {activeTab === 'trash' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleRestoreQuestion(q)}
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Restore</span>
+                        </button>
 
-                    {!showAllAnswers && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                        }
-                        className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        {isRevealed ? 'Hide' : 'Answer'}
-                      </button>
-                    )}
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-white bg-white dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-50 dark:hover:bg-white/10 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Delete Forever</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleCheckLatest(q)}
+                          disabled={Boolean(verifyLoading[q.id])}
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSaveToNotes(q)}
-                      aria-label="Save question to Revision Notes"
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <FilePlus2 className="w-3 h-3" />
-                      <span>Note</span>
-                    </button>
+                        {!showAllAnswers && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                            }
+                            className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            {isRevealed ? 'Hide' : 'Answer'}
+                          </button>
+                        )}
 
-                    <button
-                      type="button"
-                      onClick={() => openEditForm(q)}
-                      aria-label="Edit question in database"
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleRead(q)}
+                          aria-pressed={isRead}
+                          aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                            isRead
+                              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          {isRead ? (
+                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                          ) : (
+                            <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                          )}
+                          <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleBookmark(q)}
-                      aria-label="Bookmark question"
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                        progress?.bookmarked
-                          ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      <Bookmark className="w-3 h-3" />
-                      <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveToNotes(q)}
+                          aria-label="Save question to Revision Notes"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <FilePlus2 className="w-3 h-3" />
+                          <span>Note</span>
+                        </button>
 
-                    {q.isCustom && q.inDatabase && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteQuestion(q)}
-                        aria-label="Delete custom question"
-                        className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 sm:p-1 text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(q)}
+                          aria-label="Edit question in database"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleBookmark(q)}
+                          aria-label="Bookmark question"
+                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                            progress?.bookmarked
+                              ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          <Bookmark className="w-3 h-3" />
+                          <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
+                          aria-label="Delete question and move to Trash"
+                          title="Move to Trash"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-rose-700 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:border-rose-200 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Delete</span>
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -1496,7 +1810,7 @@ export function QuestionBankPanel({
 
                 {/* Explanation & Updated Note */}
                 {isRevealed && (
-                  <div className="p-4 bg-slate-50 dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 dark:text-white/80 leading-[1.7]">
+                  <div className="p-4 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 dark:text-white/80 leading-[1.7]">
                     <div>
                       <span className="font-semibold text-slate-900 dark:text-white">Explanation: </span>
                       <span>{q.explanation || 'No explanation provided.'}</span>
@@ -1559,6 +1873,101 @@ export function QuestionBankPanel({
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete / Purge / Empty Trash Alert Confirmation Modal */}
+      {confirmDialog && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 dark:bg-black/80 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!confirmBusy) setConfirmDialog(null);
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="bank-confirm-title"
+            aria-describedby="bank-confirm-desc"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white dark:bg-black border border-slate-200 dark:border-white/30 rounded-2xl p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 text-rose-700 dark:text-white flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <h4
+                  id="bank-confirm-title"
+                  className="font-display text-base font-bold text-slate-900 dark:text-white"
+                >
+                  {confirmDialog.mode === 'trash'
+                    ? 'Move Question to Trash?'
+                    : confirmDialog.mode === 'purge'
+                      ? 'Permanently Delete Question?'
+                      : `Empty Trash (${confirmDialog.count})?`}
+                </h4>
+              </div>
+              <button
+                type="button"
+                disabled={confirmBusy}
+                aria-label="Close confirmation dialog"
+                onClick={() => setConfirmDialog(null)}
+                className="w-8 h-8 rounded-lg text-slate-400 dark:text-white/60 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p
+              id="bank-confirm-desc"
+              className="text-sm text-slate-600 dark:text-white/80 leading-relaxed"
+            >
+              {confirmDialog.mode === 'trash'
+                ? 'This question will be moved to Trash and hidden from your Question Bank, Practice, and Model Tests. You can restore it anytime from the Trash tab.'
+                : confirmDialog.mode === 'purge'
+                  ? 'This will permanently remove the question from Trash. This action cannot be undone.'
+                  : `This will permanently delete all ${confirmDialog.count} question(s) in Trash. This action cannot be undone.`}
+            </p>
+
+            {confirmDialog.mode !== 'empty-trash' && (
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/20 space-y-1">
+                {confirmDialog.question.bcsBatch && (
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-white/60">
+                    {confirmDialog.question.bcsBatch} · {SUBJECT_MAP[confirmDialog.question.subjectId]?.nameBn}
+                  </div>
+                )}
+                <p className="text-xs font-medium text-slate-800 dark:text-white line-clamp-3 leading-relaxed">
+                  {confirmDialog.question.question}
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={() => setConfirmDialog(null)}
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={() => void handleConfirmDialogAction()}
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-rose-700 hover:bg-rose-800 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {confirmBusy
+                  ? 'Processing...'
+                  : confirmDialog.mode === 'trash'
+                    ? 'Move to Trash'
+                    : confirmDialog.mode === 'purge'
+                      ? 'Delete Forever'
+                      : 'Empty Trash'}
+              </button>
+            </div>
           </div>
         </div>
       )}

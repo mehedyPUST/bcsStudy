@@ -65,6 +65,9 @@ export interface QuestionProgressRecord {
   correctCount: number;
   lastWrong: boolean;
   bookmarked: boolean;
+  isRead?: boolean;
+  trashed?: boolean;
+  purged?: boolean;
   updatedAt?: Timestamp | null;
 }
 

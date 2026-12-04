@@ -55,6 +55,11 @@ import {
   type StudyTaskRecord,
 } from '@/src/lib/bcsStore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
+import {
+  readLocalQuestionFlags,
+  subscribeLocalQuestionFlags,
+  type LocalQuestionFlags,
+} from '@/src/lib/questionFlags';
 import type {
   AppView,
   McqQuestion,
@@ -228,6 +233,9 @@ function WorkspaceContent() {
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
   const [signupRequests, setSignupRequests] = useState<SignupRequestRecord[]>([]);
   const [approvedUsers, setApprovedUsers] = useState<ApprovedUserRecord[]>([]);
+  const [localQuestionFlags, setLocalQuestionFlags] = useState<
+    Record<string, LocalQuestionFlags>
+  >({});
 
   const seededForUidRef = useRef<string | null>(null);
   const dailyCheckUidRef = useRef<string | null>(null);
@@ -280,9 +288,12 @@ function WorkspaceContent() {
       setNotes([]);
       setTasks([]);
       setSessions([]);
+      setLocalQuestionFlags({});
       seededForUidRef.current = null;
       return;
     }
+
+    setLocalQuestionFlags(readLocalQuestionFlags(user.uid));
 
     const bankPath = `users/${user.uid}/questionBank`;
     const bankQuery = query(
@@ -346,6 +357,7 @@ function WorkspaceContent() {
         setSessions,
         'createdAt'
       ),
+      subscribeLocalQuestionFlags(user.uid, setLocalQuestionFlags),
     ];
 
     return () => {
@@ -404,35 +416,7 @@ function WorkspaceContent() {
     return map;
   }, [syllabusItems]);
 
-  const questionProgressMap = useMemo(() => {
-    const map: Record<string, QuestionProgressRecord> = {};
-    questionProgItems.forEach((item) => {
-      map[item.questionId] = item;
-    });
-    return map;
-  }, [questionProgItems]);
-
-  const mistakeCount = useMemo(
-    () => questionProgItems.filter((item) => item.lastWrong).length,
-    [questionProgItems]
-  );
-
-  const pendingRequestCount = useMemo(
-    () => signupRequests.filter((r) => r.status === 'pending').length,
-    [signupRequests]
-  );
-
-  const todayFocusMinutes = useMemo(() => {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    return sessions.reduce((total, ses) => {
-      if (!ses.createdAt) return total;
-      return ses.createdAt.toDate().toISOString().slice(0, 10) === todayStr
-        ? total + ses.minutes
-        : total;
-    }, 0);
-  }, [sessions]);
-
-  const allQuestions: McqQuestion[] = useMemo(() => {
+  const mergedQuestions: McqQuestion[] = useMemo(() => {
     const dbById = new Map<string, McqQuestion>();
     const customFromDb: McqQuestion[] = [];
 
@@ -490,6 +474,79 @@ function WorkspaceContent() {
 
     return [...extraCustomDb, ...legacyCustom, ...curatedMerged, ...archiveMerged];
   }, [bankQuestions, customQuestions, archiveQuestions]);
+
+  const questionProgressMap = useMemo(() => {
+    const subjectById = new Map<string, SubjectId>();
+    mergedQuestions.forEach((q) => {
+      subjectById.set(q.id, q.subjectId);
+    });
+
+    const map: Record<string, QuestionProgressRecord> = {};
+    questionProgItems.forEach((item) => {
+      const local = localQuestionFlags[item.questionId];
+      map[item.questionId] = {
+        ...item,
+        isRead: local?.isRead ?? item.isRead,
+        trashed: local?.trashed ?? item.trashed,
+        purged: local?.purged ?? item.purged,
+      };
+    });
+
+    Object.entries(localQuestionFlags).forEach(([qId, flags]) => {
+      if (!map[qId]) {
+        map[qId] = {
+          userId: user?.uid ?? '',
+          questionId: qId,
+          subjectId: subjectById.get(qId) ?? 'bangla',
+          attempts: 0,
+          correctCount: 0,
+          lastWrong: false,
+          bookmarked: false,
+          isRead: Boolean(flags.isRead),
+          trashed: Boolean(flags.trashed),
+          purged: Boolean(flags.purged),
+        };
+      }
+    });
+
+    return map;
+  }, [questionProgItems, localQuestionFlags, mergedQuestions, user?.uid]);
+
+  const { allQuestions, trashedQuestions } = useMemo(() => {
+    const active: McqQuestion[] = [];
+    const trashed: McqQuestion[] = [];
+    mergedQuestions.forEach((q) => {
+      const prog = questionProgressMap[q.id];
+      if (prog?.purged) return;
+      if (prog?.trashed) {
+        trashed.push(q);
+      } else {
+        active.push(q);
+      }
+    });
+    return { allQuestions: active, trashedQuestions: trashed };
+  }, [mergedQuestions, questionProgressMap]);
+
+  const mistakeCount = useMemo(
+    () =>
+      allQuestions.filter((q) => Boolean(questionProgressMap[q.id]?.lastWrong)).length,
+    [allQuestions, questionProgressMap]
+  );
+
+  const pendingRequestCount = useMemo(
+    () => signupRequests.filter((r) => r.status === 'pending').length,
+    [signupRequests]
+  );
+
+  const todayFocusMinutes = useMemo(() => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return sessions.reduce((total, ses) => {
+      if (!ses.createdAt) return total;
+      return ses.createdAt.toDate().toISOString().slice(0, 10) === todayStr
+        ? total + ses.minutes
+        : total;
+    }, 0);
+  }, [sessions]);
 
   const handleNavigate = (
     view: AppView,
@@ -1134,6 +1191,7 @@ function WorkspaceContent() {
             {activeView === 'overview' && (
               <OverviewView
                 allQuestions={allQuestions}
+                trashedQuestions={trashedQuestions}
                 dbSyncedCount={bankQuestions.length}
                 syllabusProgress={syllabusMap}
                 questionProgress={questionProgressMap}
@@ -1166,6 +1224,7 @@ function WorkspaceContent() {
                   key="bcs"
                   bankScope="bcs"
                   allQuestions={allQuestions}
+                  trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
                   onNavigate={handleNavigate}
@@ -1189,6 +1248,7 @@ function WorkspaceContent() {
                   key="psc"
                   bankScope="psc"
                   allQuestions={allQuestions}
+                  trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
                   onNavigate={handleNavigate}
