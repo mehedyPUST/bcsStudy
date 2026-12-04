@@ -85,12 +85,12 @@ function extractBatchNumber(batch?: string): number {
 
 function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
   const batch = q.bcsBatch ?? '';
-  if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer/i.test(batch);
+  if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer|ntrca|pti/i.test(batch);
   if (tab === 'psc-officer') {
-    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics/i.test(batch);
+    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics|supt|admin|staff|manager|editor/i.test(batch);
   }
   if (tab === 'psc-medical') return /nurse/i.test(batch);
-  if (tab === 'psc-technical') return /sae|engineer/i.test(batch);
+  if (tab === 'psc-technical') return /sae|engineer|estimator|draftsman|supervisor|tech|operator/i.test(batch);
   if (tab === 'psc-combined') return /combined/i.test(batch);
   return true;
 }
