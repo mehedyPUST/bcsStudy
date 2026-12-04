@@ -44,7 +44,7 @@ export function AnswerFreshnessPanel({
     return (
       <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-white/25 bg-emerald-50/50 dark:bg-black flex items-center gap-2.5 text-xs text-emerald-900 dark:text-white">
         <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-white shrink-0" />
-        <span>Checking latest facts via Groq AI web verification...</span>
+        <span>সর্বশেষ তথ্য ওয়েবে যাচাই করা হচ্ছে...</span>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export function AnswerFreshnessPanel({
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-white border border-rose-200 dark:border-white text-rose-800 dark:text-black font-medium hover:bg-rose-100/60 dark:hover:bg-white/90 cursor-pointer shrink-0"
         >
           <RefreshCw className="w-3 h-3" />
-          Retry
+          আবার চেষ্টা করুন
         </button>
       </div>
     );
@@ -80,10 +80,10 @@ export function AnswerFreshnessPanel({
       : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-white/35 dark:bg-white/[0.06] dark:text-white';
 
   const badgeText = isUpToDate
-    ? 'Latest Verified Answer'
+    ? 'সর্বশেষ যাচাইকৃত উত্তর'
     : isOutdated
-      ? 'Updated Answer Found'
-      : 'Time-Sensitive / Context Note';
+      ? 'হালনাগাদ উত্তর পাওয়া গেছে'
+      : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
 
   const suggestedChanged = result.suggestedCorrectIndex !== question.correctIndex;
   const showApply =
@@ -115,17 +115,17 @@ export function AnswerFreshnessPanel({
             onClick={onRetry}
             className="underline hover:text-slate-950 dark:hover:text-white cursor-pointer"
           >
-            Re-check
+            পুনরায় যাচাই
           </button>
         </div>
       </div>
 
-      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.65]">{result.summary}</p>
-      <p className="text-[13.5px] sm:text-sm leading-[1.65] text-slate-800 dark:text-white/90">{result.latestFacts}</p>
+      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.75]">{result.summary}</p>
+      <p className="text-[13.5px] sm:text-sm leading-[1.75] text-slate-800 dark:text-white/90">{result.latestFacts}</p>
 
       {suggestedChanged && (
         <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-black border border-amber-300 dark:border-white/40 text-slate-900 dark:text-white">
-          <span className="font-semibold text-amber-900 dark:text-white">Suggested Latest Option: </span>
+          <span className="font-semibold text-amber-900 dark:text-white">সর্বশেষ প্রস্তাবিত উত্তর: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[result.suggestedCorrectIndex]}){' '}
             {question.options[result.suggestedCorrectIndex]}
@@ -135,7 +135,7 @@ export function AnswerFreshnessPanel({
 
       {result.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="font-semibold text-slate-700 dark:text-white/85">Sources:</span>
+          <span className="font-semibold text-slate-700 dark:text-white/85">তথ্যসূত্র:</span>
           {result.sources.map((src) => (
             <a
               key={src.url}
@@ -156,7 +156,7 @@ export function AnswerFreshnessPanel({
           {applied ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-white">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Saved updated answer &amp; note to your Question Bank
+              হালনাগাদ উত্তর ও নোট আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে
             </span>
           ) : (
             <button
@@ -170,7 +170,7 @@ export function AnswerFreshnessPanel({
               ) : (
                 <Save className="w-3.5 h-3.5" />
               )}
-              <span>Apply Update to My Bank</span>
+              <span>প্রশ্ন ব্যাংকে হালনাগাদ সংরক্ষণ করুন</span>
             </button>
           )}
         </div>

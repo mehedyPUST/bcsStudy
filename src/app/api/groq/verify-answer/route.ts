@@ -93,8 +93,9 @@ export async function POST(req: NextRequest) {
             'You are a Bangladesh Civil Service (BCS) Preliminary fact-checker. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). Many older BCS questions (10th-46th BCS) have answers that change over time (e.g., current officeholders, UN members, GDP/population/budget stats, constitutional amendments, capital/currency/geography updates, updated institutions), while historical/grammar/science facts stay constant. ` +
             'Use any provided live news context and current factual knowledge as of today to verify whether the answer is still accurate. ' +
+            'CRITICAL LANGUAGE REQUIREMENT: Write BOTH "summary" and "latestFacts" strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Even if the question, options, or web search results are in English, write your verdict and factual explanation completely in fluent Bengali. ' +
             'Respond strictly with a single valid JSON object matching this schema:\n' +
-            '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"concise 1-2 sentence verdict","latestFacts":"clear 2-4 sentence explanation of current facts vs original BCS paper answer","sources":[{"title":"source name","url":"https://..."}]}',
+            '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"প্রমিত বাংলায় ১-২ বাক্যে সংক্ষিপ্ত সিদ্ধান্ত","latestFacts":"প্রমিত বাংলায় ২-৪ বাক্যে বর্তমান তথ্য ও মূল বিসিএস উত্তরের তুলনামূলক ব্যাখ্যা","sources":[{"title":"source name","url":"https://..."}]}',
         },
         {
           role: 'user',
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
             explanation ? `Stored Explanation: ${explanation}` : '',
             updatedNote ? `Existing Updated Note: ${updatedNote}` : '',
             webContext,
-            'Check whether the currently marked answer is still the latest accurate answer today, or if another option (or updated fact) applies now.',
+            'Check whether the currently marked answer is still the latest accurate answer today, or if another option (or updated fact) applies now. Write "summary" and "latestFacts" strictly in standard Bengali (বাংলা).',
           ]
             .filter(Boolean)
             .join('\n'),
@@ -160,12 +161,12 @@ export async function POST(req: NextRequest) {
         typeof parsed.summary === 'string' && parsed.summary.trim()
           ? parsed.summary.trim().slice(0, 500)
           : isLatest
-            ? 'Verified: Marked answer remains accurate.'
-            : 'Attention: This question appears time-sensitive or updated.',
+            ? 'যাচাইকৃত: চিহ্নিত উত্তরটি এখনো সঠিক রয়েছে।'
+            : 'মনোযোগ: এই প্রশ্নটির তথ্য সময়-সাপেক্ষ বা হালনাগাদ হয়েছে।',
       latestFacts:
         typeof parsed.latestFacts === 'string' && parsed.latestFacts.trim()
           ? parsed.latestFacts.trim().slice(0, 1400)
-          : 'No additional factual changes detected.',
+          : 'অতিরিক্ত কোনো তথ্যগত পরিবর্তন পাওয়া যায়নি।',
       checkedAt: new Date().toISOString(),
       modelUsed,
       sources: mergedSources.slice(0, 5),

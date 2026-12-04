@@ -541,12 +541,12 @@ export function PracticeView({
         correctIndex: verdict.suggestedCorrectIndex,
         explanation: q.explanation,
         source: q.source,
-        updatedNote: `[AI Verified ${getDhakaDateKey()}] ${verdict.latestFacts}`,
+        updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
         isCustom: Boolean(q.isCustom),
         existsInDb: Boolean(q.inDatabase),
       });
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
-      setNoteStatus('Updated answer & verification note saved to your Question Bank.');
+      setNoteStatus('হালনাগাদ উত্তর ও যাচাইকৃত তথ্য আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
     } catch (err) {
       setVerifyErrors((prev) => ({
         ...prev,
@@ -887,7 +887,7 @@ export function PracticeView({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-white bg-emerald-50 dark:bg-white/[0.08] border border-emerald-300 dark:border-white/35 hover:bg-emerald-100 dark:hover:bg-white/[0.15] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{verifyLoading[activeQuestion.id] ? 'Checking...' : 'Check Latest'}</span>
+                <span>{verifyLoading[activeQuestion.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
               </button>
 
               <button
