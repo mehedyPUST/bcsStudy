@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
+  PanelLeftOpen,
   Play,
   Plus,
   Printer,
@@ -189,6 +190,14 @@ export function QuestionBankPanel({
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [page, setPage] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const touchSwipeRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    blocked: boolean;
+    fromLeftEdge: boolean;
+  } | null>(null);
 
   const [confirmDialog, setConfirmDialog] = useState<
     | { mode: 'trash'; question: McqQuestion }
@@ -263,6 +272,7 @@ export function QuestionBankPanel({
             ? 'Live MCQ Bank'
             : '51st BCS Prep'
     );
+    setMobileSidebarOpen(false);
     if (compact || !routeState) {
       setActiveTab('all');
       setReadFilter('all');
@@ -327,6 +337,76 @@ export function QuestionBankPanel({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmDialog, confirmBusy]);
+
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !editorOpen && !confirmDialog) {
+        setMobileSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileSidebarOpen, editorOpen, confirmDialog]);
+
+  const handleTouchStartSwipe = (e: React.TouchEvent<HTMLElement>) => {
+    if (
+      compact ||
+      typeof window === 'undefined' ||
+      window.innerWidth >= 768 ||
+      e.touches.length !== 1 ||
+      editorOpen ||
+      confirmDialog
+    ) {
+      touchSwipeRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const scroller = target?.closest('.overflow-x-auto') as HTMLElement | null;
+    const isScrollableHorizontal = Boolean(
+      scroller && scroller.scrollWidth > scroller.clientWidth + 4
+    );
+    const blocked = Boolean(
+      target?.closest('input, textarea, select, [data-no-swipe="true"]') || isScrollableHorizontal
+    );
+    const touch = e.touches[0];
+    touchSwipeRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: Date.now(),
+      blocked,
+      fromLeftEdge: touch.clientX <= 36,
+    };
+  };
+
+  const handleTouchEndSwipe = (e: React.TouchEvent<HTMLElement>) => {
+    const start = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    if (
+      !start ||
+      start.blocked ||
+      compact ||
+      typeof window === 'undefined' ||
+      window.innerWidth >= 768 ||
+      e.changedTouches.length !== 1
+    ) {
+      return;
+    }
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const dt = Date.now() - start.time;
+
+    if (dt > 700 || Math.abs(dx) <= Math.abs(dy) * 1.45) {
+      return;
+    }
+
+    if (!mobileSidebarOpen && dx > (start.fromLeftEdge ? 34 : 56)) {
+      setMobileSidebarOpen(true);
+    } else if (mobileSidebarOpen && dx < -44) {
+      setMobileSidebarOpen(false);
+    }
+  };
 
   const pageSize = compact ? 6 : 15;
 
@@ -1184,299 +1264,725 @@ export function QuestionBankPanel({
                 { id: 'trash', label: trashCountLabel },
               ];
 
+  const mobileFilterBadgeCount = activeFilterCount + (searchQuery.trim() ? 1 : 0);
+
+  const resetBankFilters = () => {
+    setSearchQuery('');
+    setSubjectFilter('all');
+    setSpecificBatch('all');
+    setActiveTab('all');
+    setReadFilter('all');
+    setPage(0);
+    emitBankUrlSync({
+      query: '',
+      subject: 'all',
+      batch: 'all',
+      tab: 'all',
+      readFilter: 'all',
+    });
+  };
+
   return (
     <section
       aria-labelledby="question-bank-heading"
+      onTouchStart={handleTouchStartSwipe}
+      onTouchEnd={handleTouchEndSwipe}
       className="bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden"
     >
-      {/* Header & Enterprise Actions */}
-      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
-        <div>
-          <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
-            {bankHeadingTitle}
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
-            {scopedQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers)
-            {bankScope === 'all' && (
-              <>
-                <span className="mx-1.5" aria-hidden="true">·</span>
-                {pscNonCadreCount.toLocaleString()} PSC Non-BCS
-                <span className="mx-1.5" aria-hidden="true">·</span>
-                {otherExamsCount.toLocaleString()} Other Exams
-                <span className="mx-1.5" aria-hidden="true">·</span>
-                {liveMcqCount.toLocaleString()} Live MCQ
-              </>
-            )}
-            <span className="mx-2" aria-hidden="true">·</span>
-            {dbSyncedCount} saved in Firestore DB
-            <span className="mx-2" aria-hidden="true">·</span>
-            {updatedCount} with updated answers
-          </p>
+      {/* Mobile Compact Top Strip when viewing a full Question List */}
+      {!compact && (
+        <div className="no-print md:hidden border-b border-slate-200 dark:border-white/20 bg-slate-50/85 dark:bg-white/[0.04]">
+          <div className="min-h-[54px] px-3.5 py-2 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-expanded={mobileSidebarOpen}
+              aria-controls="question-list-mobile-sidebar"
+              className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-white shrink-0" aria-hidden="true" />
+              <span>Filters &amp; Tools</span>
+              {mobileFilterBadgeCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-white dark:text-black text-[10px] font-mono-tabular">
+                  {mobileFilterBadgeCount}
+                </span>
+              )}
+            </button>
+
+            <div className="flex items-center gap-2 min-w-0 shrink-0">
+              <span className="hidden min-[430px]:inline text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+                Swipe →
+              </span>
+              <span className="text-xs font-mono-tabular font-semibold text-slate-700 dark:text-white/85 whitespace-nowrap">
+                {filteredQuestions.length.toLocaleString()} Qs
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllAnswers((prev) => !prev)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" aria-hidden="true" />
+                    <span>Quiz</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" aria-hidden="true" />
+                    <span>Answers</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {mobileFilterBadgeCount > 0 && (
+            <div className="px-3.5 py-2 border-t border-slate-200/80 dark:border-white/15 bg-emerald-50/45 dark:bg-white/[0.03] flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-700 dark:text-white/85 truncate">
+                {buildFilterLabel()}
+              </span>
+              <button
+                type="button"
+                onClick={resetBankFilters}
+                className="font-semibold text-emerald-800 dark:text-white underline shrink-0 cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          )}
         </div>
+      )}
 
-        <div className="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
-          <button
-            type="button"
-            onClick={() => setShowAllAnswers((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {showAllAnswers ? (
-              <>
-                <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" />
-                <span>Quiz Mode</span>
-              </>
-            ) : (
-              <>
-                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
-                <span>Show Answers</span>
-              </>
-            )}
-          </button>
+      {/* Mobile Sidebar Backdrop */}
+      {!compact && mobileSidebarOpen && (
+        <div
+          onClick={() => setMobileSidebarOpen(false)}
+          className="no-print md:hidden fixed inset-0 z-[55] bg-slate-950/50 dark:bg-black/80 backdrop-blur-[2px]"
+          aria-hidden="true"
+        />
+      )}
 
-          {onLaunchPracticeSet && activeTab !== 'trash' && filteredQuestions.length > 0 && (
+      {/* Header, Actions & Filters: Slide-over Sidebar on Mobile (!compact), Inline Block on Desktop */}
+      <div
+        id={!compact ? 'question-list-mobile-sidebar' : undefined}
+        className={
+          !compact
+            ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-black border-r border-slate-200 dark:border-white/25 shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+                mobileSidebarOpen
+                  ? 'translate-x-0 pointer-events-auto'
+                  : '-translate-x-full pointer-events-none'
+              } md:static md:inset-auto md:z-auto md:w-auto md:max-w-none md:bg-transparent md:border-r-0 md:shadow-none md:block md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto`
+            : 'no-print'
+        }
+      >
+        {!compact && (
+          <div className="md:hidden px-4 py-3 border-b border-slate-200 dark:border-white/20 bg-slate-50/90 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
+            <div className="min-w-0">
+              <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate">
+                List Controls &amp; Filters
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-white/65 truncate">
+                Swipe left or close to return to questions
+              </div>
+            </div>
             <button
               type="button"
-              onClick={() => onLaunchPracticeSet(filteredQuestions, buildFilterLabel())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setMobileSidebarOpen(false)}
+              aria-label="Close question list sidebar"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5" />
-              <span>Drill Filtered ({filteredQuestions.length})</span>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
-          )}
+          </div>
+        )}
 
-          {onLaunchModelTest && activeTab !== 'trash' && filteredQuestions.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onLaunchModelTest(filteredQuestions, buildFilterLabel())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        <div className={!compact ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle md:overflow-visible' : ''}>
+          {/* Header & Enterprise Actions */}
+          <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
+            <div>
+              <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
+                {bankHeadingTitle}
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
+                {scopedQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers)
+                {bankScope === 'all' && (
+                  <>
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    {pscNonCadreCount.toLocaleString()} PSC Non-BCS
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    {otherExamsCount.toLocaleString()} Other Exams
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    {liveMcqCount.toLocaleString()} Live MCQ
+                  </>
+                )}
+                <span className="mx-2" aria-hidden="true">·</span>
+                {dbSyncedCount} saved in Firestore DB
+                <span className="mx-2" aria-hidden="true">·</span>
+                {updatedCount} with updated answers
+              </p>
+            </div>
+
+            <div
+              className={
+                !compact
+                  ? 'no-print grid grid-cols-2 gap-2 md:flex md:items-center md:flex-wrap md:overflow-visible'
+                  : 'no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible'
+              }
             >
-              <Play className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
-              <span>Test Filtered</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={openCreateForm}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
-            <span>Add Question</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
-            <span>Export JSON</span>
-          </button>
-
-          {!compact && (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json"
-                onChange={handleImportFile}
-                className="hidden"
-              />
               <button
                 type="button"
-                disabled={syncBusy}
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => setShowAllAnswers((prev) => !prev)}
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
-                <span>Import JSON</span>
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" />
+                    <span>Quiz Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
+                    <span>Show Answers</span>
+                  </>
+                )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => setPasteOpen((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
-                <span>Paste MCQs</span>
-              </button>
-
-              {(bankScope === 'bcs' || bankScope === 'all') && (
+              {onLaunchPracticeSet && activeTab !== 'trash' && filteredQuestions.length > 0 && (
                 <button
                   type="button"
-                  disabled={syncBusy}
-                  onClick={handleSyncOfficialBank}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => {
+                    if (!compact) setMobileSidebarOpen(false);
+                    onLaunchPracticeSet(filteredQuestions, buildFilterLabel());
+                  }}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`} />
-                  <span>Sync Core DB</span>
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Drill Filtered ({filteredQuestions.length})</span>
+                </button>
+              )}
+
+              {onLaunchModelTest && activeTab !== 'trash' && filteredQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!compact) setMobileSidebarOpen(false);
+                    onLaunchModelTest(filteredQuestions, buildFilterLabel());
+                  }}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
+                  <span>Test Filtered</span>
                 </button>
               )}
 
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => {
+                  if (!compact) setMobileSidebarOpen(false);
+                  openCreateForm();
+                }}
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
-                <span>Print Sheet</span>
+                <Plus className="w-3.5 h-3.5 text-emerald-800 dark:text-white" />
+                <span>Add Question</span>
               </button>
-            </>
-          )}
 
-          {!compact && onNavigate && bankScope === 'bcs' && (
-            <>
               <button
                 type="button"
-                onClick={() => onNavigate('psc-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={handleExportJson}
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>PSC Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
+                <span>Export JSON</span>
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('other-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Other Exams Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live-mcq-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Live MCQ Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
 
-          {!compact && onNavigate && bankScope === 'psc' && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>BCS Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('other-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Other Exams Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live-mcq-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Live MCQ Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+              {!compact && (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json"
+                    onChange={handleImportFile}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={syncBusy}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
+                    <span>Import JSON</span>
+                  </button>
 
-          {!compact && onNavigate && bankScope === 'other' && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>BCS Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('psc-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>PSC Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live-mcq-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Live MCQ Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPasteOpen((p) => !p);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
+                    <span>Paste MCQs</span>
+                  </button>
 
-          {!compact && onNavigate && bankScope === 'live-mcq' && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>BCS Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('psc-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>PSC Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('other-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Other Exams Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+                  {(bankScope === 'bcs' || bankScope === 'all') && (
+                    <button
+                      type="button"
+                      disabled={syncBusy}
+                      onClick={handleSyncOfficialBank}
+                      className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-white/65 ${syncBusy ? 'animate-spin' : ''}`} />
+                      <span>Sync Core DB</span>
+                    </button>
+                  )}
 
-          {compact && onNavigate && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      window.print();
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
+                    <span>Print Sheet</span>
+                  </button>
+                </>
+              )}
+
+              {!compact && onNavigate && bankScope === 'bcs' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('psc-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>PSC Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('other-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Other Exams Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('live-mcq-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Live MCQ Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+
+              {!compact && onNavigate && bankScope === 'psc' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>BCS Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('other-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Other Exams Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('live-mcq-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Live MCQ Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+
+              {!compact && onNavigate && bankScope === 'other' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>BCS Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('psc-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>PSC Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('live-mcq-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Live MCQ Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+
+              {!compact && onNavigate && bankScope === 'live-mcq' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>BCS Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('psc-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>PSC Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      onNavigate('other-question-bank');
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Other Exams Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+
+              {compact && onNavigate && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('question-bank')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>BCS Question Bank</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('psc-question-bank')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-white bg-teal-50 hover:bg-teal-100 dark:bg-black border border-teal-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>PSC Bank ({pscNonCadreCount.toLocaleString()})</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('other-question-bank')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-white bg-violet-50 hover:bg-violet-100 dark:bg-black border border-violet-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('live-mcq-bank')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-white bg-rose-50 hover:bg-rose-100 dark:bg-black border border-rose-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>Live MCQ ({liveMcqCount.toLocaleString()})</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Search & Filter Controls */}
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20 space-y-3">
+            <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-2 flex-1">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-slate-500 dark:text-white/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchQuery(next);
+                      setPage(0);
+                      emitBankUrlSync({ query: next }, { replace: true });
+                    }}
+                    placeholder={
+                      bankScope === 'psc'
+                        ? 'Search PSC Non-Cadre MCQs (ATEO, Nurse, SAE, Officer)...'
+                        : bankScope === 'other'
+                          ? 'Search Bank, Primary (DPE), NTRCA, BJS, Bar Council & GK MCQs...'
+                          : bankScope === 'live-mcq'
+                            ? 'Search Live MCQ (07 Oct & 18 Nov 2022) questions & explanations...'
+                            : bankScope === 'bcs'
+                              ? 'Search 10th–50th BCS MCQs...'
+                              : 'Search BCS, PSC, Other Exams & Live MCQ...'
+                    }
+                    aria-label="Search question bank"
+                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </div>
+
+                {compact && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                    aria-label="Toggle bank filters"
+                    className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
+                      mobileFiltersOpen || activeFilterCount > 0
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                        : 'bg-white border-slate-300/90 text-slate-800 dark:bg-black dark:border-white/35 dark:text-white'
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                    <span>Filter</span>
+                    {activeFilterCount > 0 && (
+                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-800 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <div
+                className={`${
+                  !compact
+                    ? 'grid grid-cols-1 md:flex'
+                    : mobileFiltersOpen
+                      ? 'grid grid-cols-1 sm:grid-cols-2'
+                      : 'hidden md:flex'
+                } gap-2.5 sm:gap-3`}
               >
-                <span>BCS Question Bank</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('psc-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-white bg-teal-50 hover:bg-teal-100 dark:bg-black border border-teal-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                <select
+                  value={subjectFilter}
+                  onChange={(e) => {
+                    const next = e.target.value as SubjectId | 'all';
+                    setSubjectFilter(next);
+                    setPage(0);
+                    emitBankUrlSync({ subject: next });
+                  }}
+                  aria-label="Filter question bank by subject"
+                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value="all">All 10 Subjects</option>
+                  {BCS_SUBJECTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nameBn} ({s.marks})
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={specificBatch}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSpecificBatch(next);
+                    setPage(0);
+                    emitBankUrlSync({ batch: next });
+                  }}
+                  aria-label="Filter question bank by exam batch"
+                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value="all">
+                    {bankScope === 'psc' || activeTab === 'psc-non-cadre'
+                      ? `All PSC Recruitment Papers (${pscNonCadreCount.toLocaleString()})`
+                      : bankScope === 'other' || activeTab === 'other-exams'
+                        ? `All Non-BCS/Non-PSC Papers & Topics (${otherExamsCount.toLocaleString()})`
+                        : bankScope === 'live-mcq' || activeTab === 'live-mcq'
+                          ? `All Live MCQ Sets (${liveMcqCount.toLocaleString()})`
+                          : bankScope === 'bcs'
+                            ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
+                            : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
+                  </option>
+                  {uniqueBatches.map((batch) => (
+                    <option key={batch} value={batch}>
+                      {batch} ({batchCounts[batch] ?? 0})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+              <div
+                className={`${
+                  !compact
+                    ? 'flex flex-wrap md:flex-nowrap'
+                    : mobileFiltersOpen
+                      ? 'flex'
+                      : 'hidden md:flex'
+                } items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg md:overflow-x-auto no-scrollbar`}
               >
-                <span>PSC Bank ({pscNonCadreCount.toLocaleString()})</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('other-question-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-white bg-violet-50 hover:bg-violet-100 dark:bg-black border border-violet-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live-mcq-bank')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-white bg-rose-50 hover:bg-rose-100 dark:bg-black border border-rose-200 dark:border-white/30 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Live MCQ ({liveMcqCount.toLocaleString()})</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+                {bankTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setSpecificBatch('all');
+                      setPage(0);
+                      emitBankUrlSync({ tab: tab.id, batch: 'all' });
+                    }}
+                    className={`min-h-[38px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      activeTab === tab.id
+                        ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                        : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
+                    <span>{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                {activeTab !== 'trash' && (
+                  <div
+                    role="group"
+                    aria-label="Filter questions by read status"
+                    className="inline-flex items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReadFilter('all');
+                        setPage(0);
+                        emitBankUrlSync({ readFilter: 'all' });
+                      }}
+                      className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                        readFilter === 'all'
+                          ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                          : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                      }`}
+                    >
+                      All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReadFilter('unread');
+                        setPage(0);
+                        emitBankUrlSync({ readFilter: 'unread' });
+                      }}
+                      className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                        readFilter === 'unread'
+                          ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                          : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                      }`}
+                    >
+                      Unread ({unreadCount.toLocaleString()})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReadFilter('read');
+                        setPage(0);
+                        emitBankUrlSync({ readFilter: 'read' });
+                      }}
+                      className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                        readFilter === 'read'
+                          ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                          : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                      }`}
+                    >
+                      Read ({readCount.toLocaleString()})
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-white/80 whitespace-nowrap">
+                  <span>{filteredQuestions.length} matching questions</span>
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubjectFilter('all');
+                        setSpecificBatch('all');
+                        setActiveTab('all');
+                        setReadFilter('all');
+                        setPage(0);
+                        emitBankUrlSync({
+                          subject: 'all',
+                          batch: 'all',
+                          tab: 'all',
+                          readFilter: 'all',
+                        });
+                      }}
+                      className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
+                    >
+                      Clear ({activeFilterCount})
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {!compact && (
+          <div className="md:hidden px-4 py-3 border-t border-slate-200 dark:border-white/20 bg-white dark:bg-black shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="w-full min-h-[44px] px-4 py-2.5 text-xs font-semibold text-white dark:text-black bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 rounded-xl transition-colors cursor-pointer"
+            >
+              Show {filteredQuestions.length.toLocaleString()} Questions
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Add / Edit Question Form moved to centered Modal Dialog at bottom so it always opens in-viewport */}
@@ -1555,7 +2061,7 @@ export function QuestionBankPanel({
 
       {(actionMessage || actionError) && (
         <div
-          className={`px-6 py-2.5 text-xs border-b border-slate-200 dark:border-white/15 flex items-center justify-between ${
+          className={`px-4 sm:px-6 py-2.5 text-xs border-b border-slate-200 dark:border-white/15 flex items-center justify-between ${
             actionError
               ? 'bg-rose-50 text-rose-800 dark:bg-black dark:text-white'
               : 'bg-emerald-50 text-emerald-900 dark:bg-black dark:text-white'
@@ -1574,215 +2080,6 @@ export function QuestionBankPanel({
           </button>
         </div>
       )}
-
-      {/* Search & Filter Controls */}
-      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20 space-y-3">
-        <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-2 flex-1">
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-slate-500 dark:text-white/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setSearchQuery(next);
-                  setPage(0);
-                  emitBankUrlSync({ query: next }, { replace: true });
-                }}
-                placeholder={
-                  bankScope === 'psc'
-                    ? 'Search PSC Non-Cadre MCQs (ATEO, Nurse, SAE, Officer)...'
-                    : bankScope === 'other'
-                      ? 'Search Bank, Primary (DPE), NTRCA, BJS, Bar Council & GK MCQs...'
-                      : bankScope === 'live-mcq'
-                        ? 'Search Live MCQ (07 Oct & 18 Nov 2022) questions & explanations...'
-                        : bankScope === 'bcs'
-                          ? 'Search 10th–50th BCS MCQs...'
-                          : 'Search BCS, PSC, Other Exams & Live MCQ...'
-                }
-                aria-label="Search question bank"
-                className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen((prev) => !prev)}
-              aria-label="Toggle bank filters"
-              className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
-                mobileFiltersOpen || activeFilterCount > 0
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                  : 'bg-white border-slate-300/90 text-slate-800 dark:bg-black dark:border-white/35 dark:text-white'
-              }`}
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>Filter</span>
-              {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-800 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
-
-          <div className={`${mobileFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden md:flex'} gap-2.5 sm:gap-3`}>
-            <select
-              value={subjectFilter}
-              onChange={(e) => {
-                const next = e.target.value as SubjectId | 'all';
-                setSubjectFilter(next);
-                setPage(0);
-                emitBankUrlSync({ subject: next });
-              }}
-              aria-label="Filter question bank by subject"
-              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-            >
-              <option value="all">All 10 Subjects</option>
-              {BCS_SUBJECTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nameBn} ({s.marks})
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={specificBatch}
-              onChange={(e) => {
-                const next = e.target.value;
-                setSpecificBatch(next);
-                setPage(0);
-                emitBankUrlSync({ batch: next });
-              }}
-              aria-label="Filter question bank by exam batch"
-              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-            >
-              <option value="all">
-                {bankScope === 'psc' || activeTab === 'psc-non-cadre'
-                  ? `All PSC Recruitment Papers (${pscNonCadreCount.toLocaleString()})`
-                  : bankScope === 'other' || activeTab === 'other-exams'
-                    ? `All Non-BCS/Non-PSC Papers & Topics (${otherExamsCount.toLocaleString()})`
-                    : bankScope === 'live-mcq' || activeTab === 'live-mcq'
-                      ? `All Live MCQ Sets (${liveMcqCount.toLocaleString()})`
-                      : bankScope === 'bcs'
-                        ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
-                        : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
-              </option>
-              {uniqueBatches.map((batch) => (
-                <option key={batch} value={batch}>
-                  {batch} ({batchCounts[batch] ?? 0})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
-          <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg overflow-x-auto no-scrollbar`}>
-            {bankTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSpecificBatch('all');
-                  setPage(0);
-                  emitBankUrlSync({ tab: tab.id, batch: 'all' });
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
-                    : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
-                <span>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
-            {activeTab !== 'trash' && (
-              <div
-                role="group"
-                aria-label="Filter questions by read status"
-                className="inline-flex items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReadFilter('all');
-                    setPage(0);
-                    emitBankUrlSync({ readFilter: 'all' });
-                  }}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                    readFilter === 'all'
-                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
-                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReadFilter('unread');
-                    setPage(0);
-                    emitBankUrlSync({ readFilter: 'unread' });
-                  }}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
-                    readFilter === 'unread'
-                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
-                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  Unread ({unreadCount.toLocaleString()})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReadFilter('read');
-                    setPage(0);
-                    emitBankUrlSync({ readFilter: 'read' });
-                  }}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
-                    readFilter === 'read'
-                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
-                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  Read ({readCount.toLocaleString()})
-                </button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-white/80 whitespace-nowrap">
-              <span>{filteredQuestions.length} matching questions</span>
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubjectFilter('all');
-                    setSpecificBatch('all');
-                    setActiveTab('all');
-                    setReadFilter('all');
-                    setPage(0);
-                    emitBankUrlSync({
-                      subject: 'all',
-                      batch: 'all',
-                      tab: 'all',
-                      readFilter: 'all',
-                    });
-                  }}
-                  className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
-                >
-                  Clear ({activeFilterCount})
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Trash Banner */}
       {activeTab === 'trash' && (
@@ -2182,7 +2479,7 @@ export function QuestionBankPanel({
       {/* Delete / Purge / Empty Trash Alert Confirmation Modal */}
       {confirmDialog && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 dark:bg-black/80 backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/55 dark:bg-black/80 backdrop-blur-[2px]"
           onClick={() => {
             if (!confirmBusy) setConfirmDialog(null);
           }}
@@ -2277,7 +2574,7 @@ export function QuestionBankPanel({
       {/* Centered Add / Edit Question Modal Dialog */}
       {editorOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 dark:bg-black/85 backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 dark:bg-black/85 backdrop-blur-[2px]"
           onClick={() => {
             if (!savingForm) setEditorOpen(false);
           }}
@@ -2470,7 +2767,7 @@ export function QuestionBankPanel({
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
               ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-black dark:border-white dark:text-white'
               : 'bg-emerald-950 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
