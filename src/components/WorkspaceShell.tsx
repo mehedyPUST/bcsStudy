@@ -9,6 +9,7 @@ import {
   CheckSquare,
   Clock,
   Database,
+  FileSpreadsheet,
   FileText,
   Globe,
   GraduationCap,
@@ -38,9 +39,11 @@ import { RecentView } from '@/src/components/RecentView';
 import { StudyLogView } from '@/src/components/StudyLogView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
+import { WeeklyTestsView } from '@/src/components/WeeklyTestsView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
   seedQuestionBankToFirestore,
@@ -78,6 +81,7 @@ import {
   type PracticeRouteState,
   type RecentRouteState,
   type SyllabusRouteState,
+  type WeeklyTestsRouteState,
 } from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
@@ -163,6 +167,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Timer,
     group: 'exams',
     iconColor: 'amber',
+  },
+  {
+    id: 'weekly-tests',
+    label: 'Weekly Model Tests',
+    shortLabel: 'Weekly PDFs',
+    icon: FileSpreadsheet,
+    group: 'exams',
+    iconColor: 'sky',
   },
   {
     id: 'notes',
@@ -776,6 +788,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
+  const syncWeeklyTestsRoute = React.useCallback(
+    (nextWeeklyTests: WeeklyTestsRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'weekly-tests') return;
+      commitRoute(
+        { ...prev, isRoot: false, weeklyTests: nextWeeklyTests },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const handleNavigate = (
     view: AppView,
     subjectFilter: SubjectId | 'all' = 'all',
@@ -842,6 +866,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       next.recent = {
         date: null,
         subject: subjectFilter,
+      };
+    } else if (view === 'weekly-tests') {
+      next.weeklyTests = {
+        paperId: WEEKLY_MODEL_TESTS[0].id,
+        page: 1,
       };
     }
 
@@ -972,6 +1001,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
+    if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -1670,6 +1700,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onClearLaunch={() => setModelTestLaunch(null)}
               />
             )}
+            {activeView === 'weekly-tests' && (
+              <WeeklyTestsView
+                initialPaperId={routeState.weeklyTests.paperId}
+                initialPage={routeState.weeklyTests.page}
+                onUrlSync={syncWeeklyTestsRoute}
+                onOpenNotes={() => handleNavigate('notes')}
+              />
+            )}
             {activeView === 'notes' && (
               <NotesView
                 notes={mergedNotes}
@@ -1743,6 +1781,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 'recent',
                 'syllabus',
                 'model-test',
+                'weekly-tests',
                 'notes',
                 'study-log',
                 'admin',

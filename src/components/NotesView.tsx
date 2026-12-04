@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { StudyInfographicPanel } from '@/src/components/StudyInfographicPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
@@ -583,7 +584,7 @@ export function NotesView({
                       {note.title}
                     </h3>
                     <p className="text-[14px] text-slate-800 dark:text-white/90 whitespace-pre-line leading-relaxed">
-                      {note.content}
+                      <RichTextWithLinks text={note.content} kind="link" />
                     </p>
                   </div>
                 </article>
@@ -663,12 +664,13 @@ export function NotesView({
                     </p>
                     {q.explanation && (
                       <p className="text-[13.5px] sm:text-sm text-slate-800 dark:text-white/90 leading-[1.7]">
-                        {q.explanation}
+                        <RichTextWithLinks text={q.explanation} kind="link" />
                       </p>
                     )}
                     {q.updatedNote && (
                       <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-white leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-white/20">
-                        <span className="font-semibold">Updated Answer Note:</span> {q.updatedNote}
+                        <span className="font-semibold">Updated Answer Note:</span>{' '}
+                        <RichTextWithLinks text={q.updatedNote} kind="link" />
                       </p>
                     )}
                   </div>

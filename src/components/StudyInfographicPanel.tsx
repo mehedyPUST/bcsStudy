@@ -14,6 +14,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import type { StudyInfographic } from '@/src/data/studyInfographics';
 import { saveStudyNote } from '@/src/lib/bcsStore';
@@ -519,7 +520,7 @@ export function StudyInfographicPanel({
                             <span className="font-semibold text-slate-950 dark:text-white">
                               ব্যাখ্যা:{' '}
                             </span>
-                            {q.explanation}
+                            <RichTextWithLinks text={q.explanation} kind="link" />
                           </p>
                         )}
                       </div>

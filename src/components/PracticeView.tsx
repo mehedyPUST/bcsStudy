@@ -22,6 +22,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   mergeVerificationIntoExplanation,
@@ -962,7 +963,7 @@ export function PracticeView({
                 </>
               )}
               <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
-              <span>{activeQuestion.source}</span>
+              <RichTextWithLinks text={activeQuestion.source} kind="source" />
               {activeProgress && activeProgress.attempts > 0 && (
                 <>
                   <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
@@ -1106,12 +1107,16 @@ export function PracticeView({
                     </div>
                   </div>
                   <div className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] border-t border-emerald-200/90 dark:border-white/25 pt-3 whitespace-pre-line">
-                    {activeQuestion.explanation || 'No explanation provided.'}
+                    {activeQuestion.explanation ? (
+                      <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
+                    ) : (
+                      'No explanation provided.'
+                    )}
                   </div>
                   {activeQuestion.updatedNote && (
                     <div className="text-xs text-emerald-950 dark:text-white border-t border-emerald-200/90 dark:border-white/25 pt-3">
                       <span className="font-semibold">Updated Answer Note: </span>
-                      {activeQuestion.updatedNote}
+                      <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                     </div>
                   )}
                   <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
@@ -1208,8 +1213,11 @@ export function PracticeView({
                       Explanation &amp; Context
                     </div>
                     <p className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] whitespace-pre-line">
-                      {activeQuestion.explanation ||
-                        'No explanation provided for this custom question.'}
+                      {activeQuestion.explanation ? (
+                        <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
+                      ) : (
+                        'No explanation provided for this custom question.'
+                      )}
                     </p>
                   </div>
                   {activeQuestion.updatedNote && (
@@ -1218,7 +1226,7 @@ export function PracticeView({
                         Updated Answer Note
                       </div>
                       <p className="text-xs sm:text-sm text-slate-800 dark:text-white/90 leading-relaxed whitespace-pre-line">
-                        {activeQuestion.updatedNote}
+                        <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                       </p>
                     </div>
                   )}

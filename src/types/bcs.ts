@@ -248,6 +248,7 @@ export type AppView =
   | 'syllabus'
   | 'practice'
   | 'model-test'
+  | 'weekly-tests'
   | 'notes'
   | 'study-log'
   | 'admin';

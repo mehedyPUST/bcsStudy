@@ -5,7 +5,6 @@ import {
   BookmarkPlus,
   Calendar,
   CheckCircle2,
-  ExternalLink,
   FilePlus2,
   Globe,
   Loader2,
@@ -15,6 +14,11 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react';
+import {
+  formatShortUrlLabel,
+  LinkButton,
+  RichTextWithLinks,
+} from '@/src/components/RichTextWithLinks';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
@@ -520,21 +524,21 @@ export function RecentView({
                     {safeUrl ? (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <a
+                        <LinkButton
                           href={safeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-slate-700 dark:text-white/85 hover:text-emerald-800 dark:hover:text-white underline"
-                        >
-                          <span>{item.sourceTitle || 'Source'}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                          label={
+                            item.sourceTitle && !/^https?:\/\//i.test(item.sourceTitle.trim())
+                              ? item.sourceTitle
+                              : formatShortUrlLabel(safeUrl, 'source')
+                          }
+                          kind="source"
+                        />
                       </>
                     ) : (
                       item.sourceTitle && (
                         <>
                           <span className="mx-2" aria-hidden="true">·</span>
-                          <span>{item.sourceTitle}</span>
+                          <RichTextWithLinks text={item.sourceTitle} kind="source" />
                         </>
                       )
                     )}
@@ -656,7 +660,7 @@ export function RecentView({
                 {isRevealed && item.explanation && (
                   <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-white/90 leading-[1.7]">
                     <span className="font-semibold text-slate-950 dark:text-white">BCS Context: </span>
-                    <span>{item.explanation}</span>
+                    <RichTextWithLinks text={item.explanation} kind="link" />
                   </div>
                 )}
               </article>

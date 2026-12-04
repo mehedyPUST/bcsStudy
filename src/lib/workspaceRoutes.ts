@@ -1,5 +1,6 @@
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { WEEKLY_MODEL_TEST_MAP, WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import type { AppView, BcsBatchGroup, SubjectId, SyllabusStatus } from '@/src/types/bcs';
 
 export type QuestionBankTab =
@@ -78,6 +79,11 @@ export interface ModelTestRouteState {
   batch: string;
 }
 
+export interface WeeklyTestsRouteState {
+  paperId: string;
+  page: number;
+}
+
 export interface ParsedWorkspaceRoute {
   view: AppView;
   isRoot?: boolean;
@@ -87,6 +93,7 @@ export interface ParsedWorkspaceRoute {
   notes: NotesRouteState;
   recent: RecentRouteState;
   modelTest: ModelTestRouteState;
+  weeklyTests: WeeklyTestsRouteState;
 }
 
 const VALID_SUBJECT_IDS = new Set<string>(Object.keys(SUBJECT_MAP));
@@ -179,6 +186,10 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
       subject: 'all',
       batchGroup: 'all',
       batch: 'all',
+    },
+    weeklyTests: {
+      paperId: WEEKLY_MODEL_TESTS[0].id,
+      page: 1,
     },
   };
 }
@@ -399,6 +410,19 @@ export function parseWorkspaceUrl(
     return route;
   }
 
+  if (first === 'weekly-tests') {
+    const route = createDefaultWorkspaceRoute('weekly-tests');
+    const paperCandidate = second || params.get('paper') || '';
+    const matchedPaper = WEEKLY_MODEL_TEST_MAP[paperCandidate] ?? WEEKLY_MODEL_TESTS[0];
+    route.weeklyTests.paperId = matchedPaper.id;
+
+    const rawPage = Number(params.get('page'));
+    if (Number.isFinite(rawPage) && rawPage >= 1) {
+      route.weeklyTests.page = Math.min(matchedPaper.totalPages, Math.floor(rawPage));
+    }
+    return route;
+  }
+
   if (first === 'study-log') {
     return createDefaultWorkspaceRoute('study-log');
   }
@@ -580,6 +604,19 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
         if (subName) pageTitle = `${pageTitle} · ${subName}`;
       }
       description = 'Personal BCS revision notes, mistake vault, and study infographics.';
+      break;
+    }
+
+    case 'weekly-tests': {
+      const paper = WEEKLY_MODEL_TEST_MAP[route.weeklyTests.paperId] ?? WEEKLY_MODEL_TESTS[0];
+      const safePage = Math.max(1, Math.min(paper.totalPages, route.weeklyTests.page || 1));
+      path = `/weekly-tests/${paper.id}`;
+      if (safePage > 1) params.set('page', String(safePage));
+      pageTitle =
+        safePage > 1
+          ? `Weekly Model Tests · ${paper.shortLabel} (p.${safePage})`
+          : `Weekly Model Tests · ${paper.shortLabel}`;
+      description = `Read and practice ${paper.title} (${paper.totalQuestions} MCQs with solutions & references).`;
       break;
     }
 

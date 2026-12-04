@@ -12,6 +12,10 @@ import {
   Save,
   Sparkles,
 } from 'lucide-react';
+import {
+  formatShortUrlLabel,
+  RichTextWithLinks,
+} from '@/src/components/RichTextWithLinks';
 import type { AnswerVerificationResult, McqQuestion } from '@/src/types/bcs';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -127,8 +131,12 @@ export function AnswerFreshnessPanel({
         </div>
       </div>
 
-      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.75]">{result.summary}</p>
-      <p className="text-[13.5px] sm:text-sm leading-[1.75] text-slate-800 dark:text-white/90">{result.latestFacts}</p>
+      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.75]">
+        <RichTextWithLinks text={result.summary} kind="link" />
+      </p>
+      <p className="text-[13.5px] sm:text-sm leading-[1.75] text-slate-800 dark:text-white/90">
+        <RichTextWithLinks text={result.latestFacts} kind="link" />
+      </p>
 
       {suggestedChanged && (
         <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-black border border-amber-300 dark:border-white/40 text-slate-900 dark:text-white">
@@ -143,18 +151,25 @@ export function AnswerFreshnessPanel({
       {result.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <span className="font-semibold text-slate-700 dark:text-white/85">তথ্যসূত্র:</span>
-          {result.sources.map((src) => (
-            <a
-              key={src.url}
-              href={src.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-[11px] font-medium text-slate-800 dark:text-white hover:text-emerald-800 dark:hover:border-white hover:border-emerald-400 transition-colors max-w-[220px] truncate"
-            >
-              <span className="truncate">{src.title}</span>
-              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
-            </a>
-          ))}
+          {result.sources.map((src) => {
+            const cleanLabel =
+              src.title && !/^https?:\/\//i.test(src.title.trim())
+                ? src.title.trim()
+                : formatShortUrlLabel(src.url, 'source');
+            return (
+              <a
+                key={src.url}
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={src.url}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-[11px] font-medium text-slate-800 dark:text-white hover:text-emerald-800 dark:hover:border-white hover:border-emerald-400 transition-colors max-w-[220px] truncate"
+              >
+                <span className="truncate">{cleanLabel}</span>
+                <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+              </a>
+            );
+          })}
         </div>
       )}
 

@@ -13,6 +13,7 @@ import {
   Database,
   Download,
   FileCheck2,
+  FileSpreadsheet,
   FileText,
   Globe,
   Landmark,
@@ -458,6 +459,15 @@ export function OverviewView({
               badge: modelTests.length > 0 ? modelTests.length : null,
               badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('model-test'),
+            },
+            {
+              key: 'weekly-tests',
+              label: 'Weekly PDFs',
+              icon: FileSpreadsheet,
+              box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: 3,
+              badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('weekly-tests'),
             },
             {
               key: 'mistakes',

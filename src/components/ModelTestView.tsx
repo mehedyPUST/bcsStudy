@@ -14,6 +14,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   deleteModelTestResult,
@@ -929,11 +930,13 @@ export function ModelTestView({
                           </span>
                         </p>
                       )}
-                      <p className="text-slate-800 dark:text-white/95 pt-1 leading-[1.7] whitespace-pre-line">{q.explanation}</p>
+                      <p className="text-slate-800 dark:text-white/95 pt-1 leading-[1.7] whitespace-pre-line">
+                        <RichTextWithLinks text={q.explanation} kind="link" />
+                      </p>
                       {q.updatedNote && (
                         <p className="text-emerald-950 dark:text-white pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                           <span className="font-semibold">Updated Answer Note:</span>{' '}
-                          {q.updatedNote}
+                          <RichTextWithLinks text={q.updatedNote} kind="link" />
                         </p>
                       )}
                     </div>

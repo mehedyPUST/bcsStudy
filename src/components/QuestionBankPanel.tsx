@@ -28,6 +28,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   importQuestionsToFirestore,
@@ -1771,7 +1772,7 @@ export function QuestionBankPanel({
                     <span className="mx-2" aria-hidden="true">·</span>
                     <span>{subject?.nameBn ?? q.subjectId}</span>
                     <span className="mx-2" aria-hidden="true">·</span>
-                    <span>{q.source}</span>
+                    <RichTextWithLinks text={q.source} kind="source" />
                     {q.updatedNote && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
@@ -1984,13 +1985,17 @@ export function QuestionBankPanel({
                     <div>
                       <span className="font-semibold text-slate-950 dark:text-white">Explanation: </span>
                       <span className="whitespace-pre-line">
-                        {q.explanation || 'No explanation provided.'}
+                        {q.explanation ? (
+                          <RichTextWithLinks text={q.explanation} kind="link" />
+                        ) : (
+                          'No explanation provided.'
+                        )}
                       </span>
                     </div>
                     {q.updatedNote && (
                       <div className="pt-2 border-t border-emerald-200/80 dark:border-white/20 text-xs sm:text-[13.5px]">
                         <span className="font-semibold text-emerald-900 dark:text-white">Updated Answer Note: </span>
-                        <span className="whitespace-pre-line">{q.updatedNote}</span>
+                        <RichTextWithLinks text={q.updatedNote} kind="link" className="whitespace-pre-line" />
                       </div>
                     )}
                   </div>
