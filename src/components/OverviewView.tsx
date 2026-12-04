@@ -15,6 +15,7 @@ import {
   FileCheck2,
   FileText,
   Globe,
+  Landmark,
   Plus,
   Settings,
   Square,
@@ -226,11 +227,18 @@ export function OverviewView({
   }, [allQuestions]);
 
   const bcsBankCount = useMemo(
-    () => allQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre').length,
+    () =>
+      allQuestions.filter(
+        (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+      ).length,
     [allQuestions]
   );
   const pscBankCount = useMemo(
     () => allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length,
+    [allQuestions]
+  );
+  const otherBankCount = useMemo(
+    () => allQuestions.filter((q) => q.batchGroup === 'other-exams').length,
     [allQuestions]
   );
 
@@ -382,9 +390,18 @@ export function OverviewView({
               label: 'PSC Bank',
               icon: Briefcase,
               box: 'bg-teal-50 border-teal-200/90 text-teal-700 dark:bg-black dark:border-white/25 dark:text-white',
-              badge: pscBankCount,
+              badge: pscBankCount > 999 ? `${Math.floor(pscBankCount / 1000)}k+` : pscBankCount,
               badgeTone: 'bg-teal-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('psc-question-bank'),
+            },
+            {
+              key: 'other-bank',
+              label: 'Other Bank',
+              icon: Landmark,
+              box: 'bg-violet-50 border-violet-200/90 text-violet-700 dark:bg-black dark:border-white/25 dark:text-white',
+              badge: otherBankCount > 999 ? `${Math.floor(otherBankCount / 1000)}k+` : otherBankCount,
+              badgeTone: 'bg-violet-600 text-white dark:bg-white dark:text-black',
+              onClick: () => onNavigate('other-question-bank'),
             },
             {
               key: 'recent',
@@ -641,6 +658,14 @@ export function OverviewView({
               className="font-semibold text-teal-700 dark:text-white hover:underline cursor-pointer"
             >
               {pscBankCount.toLocaleString()} PSC
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('other-question-bank')}
+              className="font-semibold text-violet-700 dark:text-white hover:underline cursor-pointer"
+            >
+              {otherBankCount.toLocaleString()} Other
             </button>
             <span aria-hidden="true">·</span>
             <span>

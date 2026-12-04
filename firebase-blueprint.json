@@ -275,8 +275,8 @@
         },
         "batchGroup": {
           "type": "string",
-          "enum": ["10th-34th", "35th-44th", "45th-50th", "psc-non-cadre", "custom"],
-          "description": "Exam cycle or PSC Non-Cadre grouping for filtering."
+          "enum": ["10th-34th", "35th-44th", "45th-50th", "psc-non-cadre", "other-exams", "custom"],
+          "description": "Exam cycle, PSC Non-Cadre, or Non-BCS/Non-PSC Competitive Exams grouping for filtering."
         },
         "question": {
           "type": "string",

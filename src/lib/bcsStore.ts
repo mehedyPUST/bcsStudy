@@ -377,7 +377,8 @@ export async function permanentlyDeleteTrashedQuestion(
     Boolean(question.isCustom) &&
     !question.id.startsWith('q_') &&
     !question.id.startsWith('bcs_') &&
-    !question.id.startsWith('psc_');
+    !question.id.startsWith('psc_') &&
+    !question.id.startsWith('oth_');
 
   const progressPath = `users/${userId}/questionProgress/${question.id}`;
   const progressRef = doc(db, 'users', userId, 'questionProgress', question.id);

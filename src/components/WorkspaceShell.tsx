@@ -12,6 +12,7 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  Landmark,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -112,6 +113,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Briefcase,
     group: 'core',
     iconColor: 'teal',
+  },
+  {
+    id: 'other-question-bank',
+    label: 'Other Exams Bank',
+    shortLabel: 'Other Bank',
+    icon: Landmark,
+    group: 'core',
+    iconColor: 'violet',
   },
   {
     id: 'syllabus',
@@ -241,7 +250,7 @@ function WorkspaceContent() {
   const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Load the 10th–50th BCS and PSC Non-BCS static archives lazily so Firestore Spark reads stay minimal
+  // Load 10th–50th BCS, PSC Non-BCS, and Other Competitive Exams static archives lazily so Firestore Spark reads stay minimal
   useEffect(() => {
     let cancelled = false;
     Promise.all([
@@ -251,8 +260,11 @@ function WorkspaceContent() {
       fetch('/data/psc_non_bcs_archive.json')
         .then((res) => (res.ok ? res.json() : []))
         .catch(() => []),
+      fetch('/data/other_exams_archive.json')
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
     ])
-      .then(([bcsData, pscData]) => {
+      .then(([bcsData, pscData, otherData]) => {
         if (cancelled) return;
         const mergedMap = new Map<string, McqQuestion>();
         if (Array.isArray(bcsData)) {
@@ -262,6 +274,13 @@ function WorkspaceContent() {
         }
         if (Array.isArray(pscData)) {
           (pscData as McqQuestion[]).forEach((item) => {
+            if (item?.id && !mergedMap.has(item.id)) {
+              mergedMap.set(item.id, item);
+            }
+          });
+        }
+        if (Array.isArray(otherData)) {
+          (otherData as McqQuestion[]).forEach((item) => {
             if (item?.id && !mergedMap.has(item.id)) {
               mergedMap.set(item.id, item);
             }
@@ -633,13 +652,17 @@ function WorkspaceContent() {
       .map((p) => p[0]?.toUpperCase() || '')
       .join('') || 'BP';
 
-  const bcsQuestionCount = allQuestions.filter((q) => q.batchGroup !== 'psc-non-cadre').length;
+  const bcsQuestionCount = allQuestions.filter(
+    (q) => q.batchGroup !== 'psc-non-cadre' && q.batchGroup !== 'other-exams'
+  ).length;
   const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
+  const otherQuestionCount = allQuestions.filter((q) => q.batchGroup === 'other-exams').length;
 
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
     if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
+    if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -1257,6 +1280,30 @@ function WorkspaceContent() {
                 />
               </div>
             )}
+            {activeView === 'other-question-bank' && (
+              <div className="space-y-4 sm:space-y-5">
+                <div className="no-print hidden lg:block">
+                  <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                    Other Competitive Exams Bank
+                  </h2>
+                  <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+                    Practice questions outside BCS and PSC across Bangladesh Bank &amp; Combined Banks,
+                    Primary Teachers (DPE), NTRCA, Judicial Service &amp; Bar Council, Ministries, and Global GK Digest.
+                  </p>
+                </div>
+                <QuestionBankPanel
+                  key="other"
+                  bankScope="other"
+                  allQuestions={allQuestions}
+                  trashedQuestions={trashedQuestions}
+                  questionProgress={questionProgressMap}
+                  dbSyncedCount={bankQuestions.length}
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              </div>
+            )}
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
@@ -1351,7 +1398,15 @@ function WorkspaceContent() {
 
           {(() => {
             const isMoreView = (
-              ['recent', 'syllabus', 'model-test', 'notes', 'study-log', 'admin'] as AppView[]
+              [
+                'other-question-bank',
+                'recent',
+                'syllabus',
+                'model-test',
+                'notes',
+                'study-log',
+                'admin',
+              ] as AppView[]
             ).includes(activeView);
             const active = mobileNavOpen || isMoreView;
             const hasAttentionDot = mistakeCount > 0 || (isAdmin && pendingRequestCount > 0);

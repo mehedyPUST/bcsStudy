@@ -40,7 +40,13 @@ export interface SyllabusProgressRecord {
   updatedAt?: Timestamp | null;
 }
 
-export type BcsBatchGroup = '10th-34th' | '35th-44th' | '45th-50th' | 'psc-non-cadre' | 'custom';
+export type BcsBatchGroup =
+  | '10th-34th'
+  | '35th-44th'
+  | '45th-50th'
+  | 'psc-non-cadre'
+  | 'other-exams'
+  | 'custom';
 
 export interface McqQuestion {
   id: string;
@@ -238,6 +244,7 @@ export type AppView =
   | 'recent'
   | 'question-bank'
   | 'psc-question-bank'
+  | 'other-question-bank'
   | 'syllabus'
   | 'practice'
   | 'model-test'

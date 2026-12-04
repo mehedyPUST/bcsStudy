@@ -155,7 +155,7 @@ service cloud.firestore {
         && isValidId(data.subjectId)
         && data.subjectId.size() <= 40
         && data.bcsBatch is string && data.bcsBatch.size() >= 1 && data.bcsBatch.size() <= 80
-        && data.batchGroup in ['10th-34th', '35th-44th', '45th-50th', 'psc-non-cadre', 'custom']
+        && data.batchGroup in ['10th-34th', '35th-44th', '45th-50th', 'psc-non-cadre', 'other-exams', 'custom']
         && data.question is string && data.question.size() >= 3 && data.question.size() <= 2000
         && data.options is list && data.options.size() == 4
         && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 800

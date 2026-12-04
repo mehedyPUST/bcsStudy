@@ -161,6 +161,8 @@
     --color-violet-300: #c4b4ff;
     --color-violet-600: #7f22fe;
     --color-violet-700: #7008e7;
+    --color-violet-800: #5d0ec0;
+    --color-violet-900: #4d179a;
     --color-purple-100: #f3e8ff;
     --color-purple-200: #e9d5ff;
     --color-purple-300: #d9b3ff;
@@ -344,6 +346,8 @@
       --color-violet-300: lab(76.7419% 18.3911 -37.0706);
       --color-violet-600: lab(41.088% 68.9966 -91.995);
       --color-violet-700: lab(35.2783% 67.9912 -88.793);
+      --color-violet-800: lab(29.3188% 57.7986 -76.1493);
+      --color-violet-900: lab(24.3783% 45.7525 -61.4902);
       --color-purple-100: lab(93.3333% 6.97437 -9.83434);
       --color-purple-200: lab(87.8405% 13.4282 -18.7159);
       --color-purple-300: lab(78.3298% 26.2195 -34.9499);
@@ -1470,7 +1474,7 @@
     flex: 1;
   }
 
-  .flex-shrink {
+  .flex-shrink, .shrink {
     flex-shrink: 1;
   }
 
@@ -3973,6 +3977,14 @@
     color: var(--color-violet-700);
   }
 
+  .text-violet-800 {
+    color: var(--color-violet-800);
+  }
+
+  .text-violet-900 {
+    color: var(--color-violet-900);
+  }
+
   .text-white {
     color: var(--color-white);
   }
@@ -4896,6 +4908,10 @@
 
     .hover\:bg-teal-100:hover {
       background-color: var(--color-teal-100);
+    }
+
+    .hover\:bg-violet-100:hover {
+      background-color: var(--color-violet-100);
     }
 
     .hover\:from-emerald-700:hover {
