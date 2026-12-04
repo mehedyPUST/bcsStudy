@@ -209,6 +209,7 @@ function WorkspaceContent() {
     questions: McqQuestion[];
     label: string;
   } | null>(null);
+  const [notesInitialTab, setNotesInitialTab] = useState<'notes' | 'mistakes' | 'infographics'>('notes');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [syllabusItems, setSyllabusItems] = useState<
@@ -497,9 +498,21 @@ function WorkspaceContent() {
   ) => {
     setPracticeLaunch(null);
     setModelTestLaunch(null);
+    if (view === 'notes') {
+      setNotesInitialTab('notes');
+    }
     setPracticeSubject(subjectFilter);
     setPracticeMode(mode);
     setActiveView(view);
+    setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenInfographics = () => {
+    setPracticeLaunch(null);
+    setModelTestLaunch(null);
+    setNotesInitialTab('infographics');
+    setActiveView('notes');
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1190,6 +1203,7 @@ function WorkspaceContent() {
                 initialSubject={practiceSubject}
                 allQuestions={allQuestions}
                 onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
+                onOpenInfographic={handleOpenInfographics}
               />
             )}
             {activeView === 'practice' && (
@@ -1218,7 +1232,9 @@ function WorkspaceContent() {
                 notes={notes}
                 allQuestions={allQuestions}
                 questionProgress={questionProgressMap}
+                initialTab={notesInitialTab}
                 onNavigatePractice={handleNavigate}
+                onLaunchPracticeSet={handleLaunchPracticeSet}
               />
             )}
             {activeView === 'study-log' && <StudyLogView sessions={sessions} />}

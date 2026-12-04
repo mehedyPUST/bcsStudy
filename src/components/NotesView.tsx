@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Download,
@@ -12,7 +12,9 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { StudyInfographicPanel } from '@/src/components/StudyInfographicPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
+import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import {
   deleteStudyNote,
   saveStudyNote,
@@ -31,7 +33,9 @@ interface NotesViewProps {
   notes: StudyNoteRecord[];
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
+  initialTab?: 'notes' | 'mistakes' | 'infographics';
   onNavigatePractice: (view: AppView, subjectFilter?: SubjectId | 'all', mode?: 'mistakes') => void;
+  onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
 }
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -40,13 +44,19 @@ export function NotesView({
   notes,
   allQuestions,
   questionProgress,
+  initialTab = 'notes',
   onNavigatePractice,
+  onLaunchPracticeSet,
 }: NotesViewProps) {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'notes' | 'mistakes'>('notes');
+  const [activeTab, setActiveTab] = useState<'notes' | 'mistakes' | 'infographics'>(initialTab);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [savedFromMistake, setSavedFromMistake] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Note Editor state
   const [editingNoteId, setEditingNoteId] = useState<string | undefined>(undefined);
@@ -148,6 +158,27 @@ export function NotesView({
       return true;
     });
   }, [allQuestions, questionProgress, subjectFilter, searchQuery]);
+
+  const filteredInfographics = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
+    return STUDY_INFOGRAPHICS.filter((info) => {
+      if (subjectFilter !== 'all' && info.subjectId !== subjectFilter) return false;
+      if (needle) {
+        const hay = [
+          info.titleBn,
+          info.titleEn,
+          info.subtitleBn,
+          info.summary,
+          ...info.quickFacts.map((r) => `${r.label} ${r.value}`),
+          ...info.examHighlights,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [subjectFilter, searchQuery]);
 
   const handleExportMarkdown = () => {
     const lines: string[] = [
@@ -308,7 +339,7 @@ export function NotesView({
       {/* Tabs & Filters */}
       <div className="no-print bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTab('notes')}
@@ -330,6 +361,17 @@ export function NotesView({
               }`}
             >
               Mistake Vault ({mistakeQuestions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('infographics')}
+              className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'infographics'
+                  ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
+                  : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Study Infographics ({STUDY_INFOGRAPHICS.length})
             </button>
           </div>
 
@@ -353,14 +395,25 @@ export function NotesView({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={activeTab === 'notes' ? 'Search notes...' : 'Search mistakes...'}
+            placeholder={
+              activeTab === 'notes'
+                ? 'Search notes...'
+                : activeTab === 'mistakes'
+                  ? 'Search mistakes...'
+                  : 'Search infographics...'
+            }
             className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           />
         </div>
       </div>
 
       {/* Content View */}
-      {activeTab === 'notes' ? (
+      {activeTab === 'infographics' ? (
+        <StudyInfographicPanel
+          infographics={filteredInfographics}
+          onLaunchPracticeSet={onLaunchPracticeSet}
+        />
+      ) : activeTab === 'notes' ? (
         filteredNotes.length === 0 ? (
           <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-10 text-center">
             <p className="text-sm font-medium text-slate-900 dark:text-white">No revision notes yet</p>

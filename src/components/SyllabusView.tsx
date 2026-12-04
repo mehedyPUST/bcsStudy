@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Search } from 'lucide-react';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
+import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type {
@@ -17,6 +18,7 @@ interface SyllabusViewProps {
   initialSubject?: SubjectId | 'all';
   allQuestions?: McqQuestion[];
   onPracticeSubject?: (subjectId: SubjectId) => void;
+  onOpenInfographic?: () => void;
 }
 
 const STATUS_OPTIONS: { value: SyllabusStatus; label: string }[] = [
@@ -31,6 +33,7 @@ export function SyllabusView({
   initialSubject = 'all',
   allQuestions = [],
   onPracticeSubject,
+  onOpenInfographic,
 }: SyllabusViewProps) {
   const { user } = useAuth();
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>(initialSubject);
@@ -238,6 +241,30 @@ export function SyllabusView({
         </div>
       </div>
 
+      {/* Contextual Visual Infographic Link for Bangladesh Affairs */}
+      {onOpenInfographic && (selectedSubject === 'all' || selectedSubject === 'bangladesh') && (
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500 dark:text-white/65">
+              <span>বাংলাদেশ বিষয়াবলি</span>
+              <span className="mx-2" aria-hidden="true">·</span>
+              <span>Study Infographic</span>
+            </div>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
+              {STUDY_INFOGRAPHICS[0].titleBn}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenInfographic}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Open Infographic &amp; 8 MCQs</span>
+          </button>
+        </div>
+      )}
+
       {/* Topic List */}
       <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl divide-y divide-slate-200 dark:divide-white/15">
         {filteredTopics.length === 0 ? (
@@ -326,6 +353,18 @@ export function SyllabusView({
                         </option>
                       ))}
                     </select>
+
+                    {onOpenInfographic &&
+                      STUDY_INFOGRAPHICS.some((info) => info.syllabusTopicIds.includes(topic.id)) && (
+                        <button
+                          type="button"
+                          onClick={onOpenInfographic}
+                          className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Infographic</span>
+                        </button>
+                      )}
 
                     {onPracticeSubject && (
                       <button

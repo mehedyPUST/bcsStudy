@@ -1,0 +1,464 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  FilePlus2,
+  Play,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
+import { SUBJECT_MAP } from '@/src/data/bcsData';
+import type { StudyInfographic } from '@/src/data/studyInfographics';
+import { saveStudyNote } from '@/src/lib/bcsStore';
+import { useAuth } from '@/src/contexts/AuthContext';
+import type { McqQuestion } from '@/src/types/bcs';
+
+interface StudyInfographicPanelProps {
+  infographics: StudyInfographic[];
+  onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
+}
+
+const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
+export function StudyInfographicPanel({
+  infographics,
+  onLaunchPracticeSet,
+}: StudyInfographicPanelProps) {
+  const { user } = useAuth();
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [savedNotesMap, setSavedNotesMap] = useState<Record<string, boolean>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [imgFailed, setImgFailed] = useState<Record<string, boolean>>({});
+  const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({});
+
+  const handleSaveSheetToNotes = async (info: StudyInfographic) => {
+    if (!user || savingId === info.id) return;
+    setSavingId(info.id);
+    try {
+      const factsBlock = info.quickFacts.map((r) => `- ${r.label}: ${r.value}`).join('\n');
+      const highlightsBlock = info.examHighlights.map((h) => `- ${h}`).join('\n');
+      const content = [
+        info.summary,
+        'একনজরে গুরুত্বপূর্ণ তথ্য:',
+        factsBlock,
+        'পরীক্ষায় আসা গুরুত্বপূর্ণ তথ্য:',
+        highlightsBlock,
+        `উৎস: ${info.sourceName} (${info.sourceUrl})`,
+      ].join('\n\n');
+
+      await saveStudyNote(user.uid, {
+        subjectId: info.subjectId,
+        title: info.titleBn,
+        content,
+        pinned: true,
+      });
+      setSavedNotesMap((prev) => ({ ...prev, [info.id]: true }));
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  if (infographics.length === 0) {
+    return (
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-10 text-center">
+        <p className="text-sm font-medium text-slate-900 dark:text-white">
+          No study infographics match this subject or search filter
+        </p>
+        <p className="text-xs text-slate-500 dark:text-white/60 mt-1">
+          Try selecting All Subjects or Bangladesh Affairs to browse high-yield visual guides.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {infographics.map((info) => {
+        const subject = SUBJECT_MAP[info.subjectId];
+        const answeredCount = info.mcqs.filter((q) => selectedAnswers[q.id] !== undefined).length;
+        const correctCount = info.mcqs.filter(
+          (q) => selectedAnswers[q.id] === q.correctIndex
+        ).length;
+
+        return (
+          <article
+            key={info.id}
+            className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl overflow-hidden"
+          >
+            {/* Header & Primary Study Actions */}
+            <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-white/65">
+                  <span className="font-semibold text-emerald-800 dark:text-white">
+                    {subject?.nameBn ?? info.subjectId}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{info.sourceName}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">{info.publishedDate}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{info.mcqs.length} MCQs</span>
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                  {info.titleBn}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-white/75">
+                  {info.subtitleBn}
+                </p>
+              </div>
+
+              <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+                {onLaunchPracticeSet && info.mcqs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onLaunchPracticeSet(info.mcqs, info.titleEn)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Practice {info.mcqs.length} MCQs</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={savingId === info.id || savedNotesMap[info.id]}
+                  onClick={() => handleSaveSheetToNotes(info)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                >
+                  <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {savedNotesMap[info.id]
+                      ? 'Saved to Notes'
+                      : savingId === info.id
+                        ? 'Saving...'
+                        : 'Save Fact Sheet'}
+                  </span>
+                </button>
+
+                <a
+                  href={info.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Original Post</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </header>
+
+            {/* Infographic Visual + Summary Split */}
+            <div className="p-4 sm:p-6 space-y-6">
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                {/* Left Column: Infographic Poster + Quick Facts Table */}
+                <div className="xl:col-span-5 space-y-5">
+                  <div className="rounded-xl border border-slate-200 dark:border-white/25 overflow-hidden bg-slate-50 dark:bg-black">
+                    {!imgFailed[info.id] ? (
+                      <img
+                        src={info.imageUrl}
+                        alt={info.titleBn}
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgFailed((prev) => ({ ...prev, [info.id]: true }))}
+                        className="w-full h-auto object-cover block"
+                      />
+                    ) : (
+                      <div className="aspect-video p-6 flex flex-col items-center justify-center text-center bg-slate-100 dark:bg-black">
+                        <BookOpen
+                          className="w-8 h-8 text-emerald-700 dark:text-white mb-2"
+                          aria-hidden="true"
+                        />
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                          {info.titleBn}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-white/65 mt-1">
+                          {info.sourceName}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* At-a-Glance Fact Sheet Table */}
+                  <div className="rounded-xl border border-slate-200 dark:border-white/25 overflow-hidden">
+                    <div className="px-4 py-3 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/20">
+                      <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        একনজরে জিয়াউর রহমান
+                      </h4>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/65 bg-slate-50/60 dark:bg-black">
+                            <th className="py-2 px-4 font-medium w-[36%]">বিষয়</th>
+                            <th className="py-2 px-4 font-medium">তথ্য</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/80 dark:divide-white/15">
+                          {info.quickFacts.map((row) => (
+                            <tr
+                              key={row.label}
+                              className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]"
+                            >
+                              <td className="py-2.5 px-4 font-medium text-slate-700 dark:text-white/80 align-top">
+                                {row.label}
+                              </td>
+                              <td className="py-2.5 px-4 text-slate-900 dark:text-white align-top leading-relaxed">
+                                {row.value}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Structured Revision Guide & Timeline */}
+                <div className="xl:col-span-7 space-y-6">
+                  <p className="text-[15px] text-slate-700 dark:text-white/90 leading-[1.8]">
+                    {info.summary}
+                  </p>
+
+                  <div className="divide-y divide-slate-200 dark:divide-white/15 border-t border-b border-slate-200 dark:border-white/15">
+                    {info.sections.map((section, idx) => (
+                      <section key={section.id} className="py-4 space-y-2.5">
+                        <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                          0{idx + 1}. {section.title}
+                        </h4>
+                        {section.body && (
+                          <p className="text-[14.5px] text-slate-700 dark:text-white/85 leading-[1.8]">
+                            {section.body}
+                          </p>
+                        )}
+                        {section.timeline && (
+                          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            {section.timeline.map((step) => (
+                              <div
+                                key={step.period}
+                                className="p-3 rounded-lg border border-slate-200 dark:border-white/20 bg-slate-50/60 dark:bg-black"
+                              >
+                                <dt className="text-xs font-semibold font-mono-tabular text-emerald-800 dark:text-white">
+                                  {step.period}
+                                </dt>
+                                <dd className="text-[13.5px] text-slate-700 dark:text-white/80 mt-1 leading-relaxed">
+                                  {step.event}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                        {section.bullets && (
+                          <ul className="space-y-1.5 text-[14.5px] text-slate-700 dark:text-white/85 leading-[1.75] list-disc pl-5">
+                            {section.bullets.map((bullet) => (
+                              <li key={bullet}>{bullet}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </section>
+                    ))}
+                  </div>
+
+                  {/* Exam Highlights */}
+                  <div className="rounded-xl border border-emerald-200/90 dark:border-white/25 bg-emerald-50/50 dark:bg-black p-4 sm:p-5 space-y-2.5">
+                    <h4 className="font-display text-sm sm:text-base font-bold text-emerald-950 dark:text-white">
+                      পরীক্ষায় আসা গুরুত্বপূর্ণ তথ্য
+                    </h4>
+                    <ul className="space-y-1.5 text-[14px] text-slate-800 dark:text-white/85 leading-[1.7] list-disc pl-5">
+                      {info.examHighlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick FAQ Accordion */}
+              {info.faqs.length > 0 && (
+                <section className="pt-2 border-t border-slate-200 dark:border-white/15 space-y-3">
+                  <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                    দ্রুত রিভিশন প্রশ্নোত্তর (FAQ)
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {info.faqs.map((faq, idx) => {
+                      const key = `${info.id}-faq-${idx}`;
+                      const isOpen = faqOpen[key] ?? true;
+                      return (
+                        <div
+                          key={key}
+                          className="rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black overflow-hidden"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setFaqOpen((prev) => ({ ...prev, [key]: !isOpen }))}
+                            className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04] cursor-pointer"
+                          >
+                            <span>{faq.question}</span>
+                            {isOpen ? (
+                              <ChevronUp className="w-4 h-4 shrink-0 text-slate-400 dark:text-white/60" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4 shrink-0 text-slate-400 dark:text-white/60" />
+                            )}
+                          </button>
+                          {isOpen && (
+                            <p className="px-4 pb-3.5 text-[13.5px] text-slate-600 dark:text-white/75 leading-relaxed">
+                              {faq.answer}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* Interactive Self-Test MCQs */}
+              <section className="pt-4 border-t border-slate-200 dark:border-white/15 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                      জিয়াউর রহমান সম্পর্কে MCQ অনুশীলন ({info.mcqs.length}টি প্রশ্ন)
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-white/65 mt-0.5 font-mono-tabular">
+                      Answered {answeredCount}/{info.mcqs.length} · Score {correctCount}/
+                      {info.mcqs.length}
+                    </p>
+                  </div>
+
+                  <div className="no-print flex items-center gap-2">
+                    {answeredCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAnswers((prev) => {
+                            const next = { ...prev };
+                            info.mcqs.forEach((q) => {
+                              delete next[q.id];
+                            });
+                            return next;
+                          });
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Reset Quiz</span>
+                      </button>
+                    )}
+                    {onLaunchPracticeSet && (
+                      <button
+                        type="button"
+                        onClick={() => onLaunchPracticeSet(info.mcqs, info.titleEn)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Open in Practice Desk</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {info.mcqs.map((q, qIdx) => {
+                    const picked = selectedAnswers[q.id];
+                    const isAnswered = picked !== undefined;
+                    const isCorrect = picked === q.correctIndex;
+
+                    return (
+                      <div
+                        key={q.id}
+                        className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h5 className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
+                            <span className="font-mono-tabular text-slate-500 dark:text-white/60 mr-1.5">
+                              {qIdx + 1}.
+                            </span>
+                            {q.question}
+                          </h5>
+                          {isAnswered && (
+                            <span
+                              className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
+                                isCorrect
+                                  ? 'text-emerald-700 dark:text-white'
+                                  : 'text-rose-700 dark:text-white'
+                              }`}
+                            >
+                              {isCorrect ? (
+                                <>
+                                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                                  <span>সঠিক</span>
+                                </>
+                              ) : (
+                                <>
+                                  <XCircle className="w-4 h-4" aria-hidden="true" />
+                                  <span>ভুল</span>
+                                </>
+                              )}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {q.options.map((opt, optIdx) => {
+                            const selectedThis = picked === optIdx;
+                            const correctThis = q.correctIndex === optIdx;
+
+                            let optionCls =
+                              'bg-white dark:bg-black border-slate-200 dark:border-white/25 text-slate-800 dark:text-white hover:border-slate-400 dark:hover:border-white/60';
+                            if (isAnswered) {
+                              if (correctThis) {
+                                optionCls =
+                                  'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold';
+                              } else if (selectedThis) {
+                                optionCls =
+                                  'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-white/70 dark:text-white line-through';
+                              } else {
+                                optionCls =
+                                  'bg-white dark:bg-black border-slate-200/70 dark:border-white/15 text-slate-400 dark:text-white/45';
+                              }
+                            }
+
+                            return (
+                              <button
+                                key={optIdx}
+                                type="button"
+                                disabled={isAnswered}
+                                onClick={() =>
+                                  setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+                                }
+                                className={`min-h-[42px] px-3 py-2 rounded-lg border text-left text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:cursor-default ${optionCls}`}
+                              >
+                                <span className="font-semibold shrink-0">
+                                  {OPTION_LABELS[optIdx]})
+                                </span>
+                                <span className="font-shonar-bangla text-[16px] leading-snug">
+                                  {opt}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {isAnswered && (
+                          <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-white/75 pt-2 border-t border-slate-100 dark:border-white/15 leading-relaxed">
+                            <span className="font-semibold text-slate-900 dark:text-white">
+                              ব্যাখ্যা:{' '}
+                            </span>
+                            {q.explanation}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}

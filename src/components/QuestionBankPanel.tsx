@@ -87,7 +87,7 @@ function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
   const batch = q.bcsBatch ?? '';
   if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer|ntrca|pti/i.test(batch);
   if (tab === 'psc-officer') {
-    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics|supt|admin|staff|manager|editor|economist|custodian/i.test(batch);
+    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics|supt|admin|staff|manager|editor|economist|custodian|roshayanbid/i.test(batch);
   }
   if (tab === 'psc-medical') return /nurse/i.test(batch);
   if (tab === 'psc-technical') return /sae|engineer|estimator|draftsman|supervisor|tech|operator/i.test(batch);
