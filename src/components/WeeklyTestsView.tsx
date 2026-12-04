@@ -189,7 +189,7 @@ export function WeeklyTestsView({
               Live MCQ 200-Mark Full Model Test Archive
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-white/75 max-w-3xl">
-              Read all 3 full-length 200-MCQ BCS Preliminary model tests with complete solutions and
+              Read all {WEEKLY_MODEL_TESTS.length} full-length 200-MCQ BCS Preliminary model tests with complete solutions and
               book references. Jump straight to any subject section or save takeaways to Revision Notes.
             </p>
           </div>
@@ -226,8 +226,8 @@ export function WeeklyTestsView({
         </div>
       </SurfaceCard>
 
-      {/* 3 Model Test Paper Cards */}
-      <section aria-label="Select Weekly Model Test Paper" className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* Weekly Model Test Paper Cards */}
+      <section aria-label="Select Weekly Model Test Paper" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {WEEKLY_MODEL_TESTS.map((paper) => {
           const isSelected = paper.id === activePaper.id;
           return (

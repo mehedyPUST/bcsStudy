@@ -27,6 +27,7 @@ import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
+import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
 import type {
   AppView,
@@ -465,7 +466,7 @@ export function OverviewView({
               label: 'Weekly PDFs',
               icon: FileSpreadsheet,
               box: 'bg-sky-50 border-sky-200/90 text-sky-700 dark:bg-black dark:border-white/25 dark:text-white',
-              badge: 3,
+              badge: WEEKLY_MODEL_TESTS.length,
               badgeTone: 'bg-sky-600 text-white dark:bg-white dark:text-black',
               onClick: () => onNavigate('weekly-tests'),
             },

@@ -1,7 +1,12 @@
 node_modules/
+.next/
+.next-dev/
+.vercel/
+out/
 build/
 dist/
 coverage/
+*.tsbuildinfo
 .DS_Store
 *.log
 .env*

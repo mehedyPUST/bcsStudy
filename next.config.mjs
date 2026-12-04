@@ -2,6 +2,9 @@
 const nextConfig = (phase) => ({
   output: 'standalone',
   distDir: phase === 'phase-development-server' ? '.next-dev' : '.next',
+  ...(phase !== 'phase-development-server'
+    ? { typescript: { tsconfigPath: 'tsconfig.build.json' } }
+    : {}),
   allowedDevOrigins: [
     '*.run.app',
     '*.asia-east1.run.app',
