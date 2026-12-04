@@ -22,6 +22,7 @@ import {
   saveStudyNote,
 } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
+import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   BcsBatchGroup,
   McqQuestion,
@@ -35,6 +36,11 @@ interface ModelTestViewProps {
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   modelTests: ModelTestResultRecord[];
+  initialMode?: ModelTestMode;
+  initialSubject?: SubjectId | 'all';
+  initialBatchGroup?: 'all' | BcsBatchGroup;
+  initialBatch?: string;
+  onUrlSync?: (next: ModelTestRouteState, options?: { replace?: boolean }) => void;
   launchQuestions?: McqQuestion[] | null;
   launchLabel?: string | null;
   onClearLaunch?: () => void;
@@ -65,18 +71,49 @@ export function ModelTestView({
   allQuestions,
   questionProgress,
   modelTests,
+  initialMode = 'full_mock',
+  initialSubject = 'all',
+  initialBatchGroup = 'all',
+  initialBatch = 'all',
+  onUrlSync,
   launchQuestions = null,
   launchLabel = null,
   onClearLaunch,
 }: ModelTestViewProps) {
   const { user } = useAuth();
   const [phase, setPhase] = useState<ExamPhase>('setup');
-  const [mode, setMode] = useState<ModelTestMode>('full_mock');
-  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
-  const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>('all');
-  const [specificBatch, setSpecificBatch] = useState<string>('all');
+  const [mode, setMode] = useState<ModelTestMode>(initialMode);
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
+  const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
+  const [specificBatch, setSpecificBatch] = useState<string>(initialBatch);
   const [questionCount, setQuestionCount] = useState<number>(25);
   const [durationMinutes, setDurationMinutes] = useState<number>(20);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    setSubjectFilter(initialSubject);
+  }, [initialSubject]);
+
+  useEffect(() => {
+    setBatchFilter(initialBatchGroup);
+  }, [initialBatchGroup]);
+
+  useEffect(() => {
+    setSpecificBatch(initialBatch);
+  }, [initialBatch]);
+
+  const emitModelTestUrlSync = (partial: Partial<ModelTestRouteState>) => {
+    if (usingCustomLaunch || !onUrlSync) return;
+    onUrlSync({
+      mode: partial.mode ?? mode,
+      subject: partial.subject ?? subjectFilter,
+      batchGroup: partial.batchGroup ?? batchFilter,
+      batch: partial.batch ?? specificBatch,
+    });
+  };
 
   const [examQuestions, setExamQuestions] = useState<McqQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -997,7 +1034,12 @@ export function ModelTestView({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setMode(item.id)}
+                onClick={() => {
+                  setMode(item.id);
+                  const nextSubject = item.id === 'subject_test' ? subjectFilter : 'all';
+                  if (item.id !== 'subject_test') setSubjectFilter('all');
+                  emitModelTestUrlSync({ mode: item.id, subject: nextSubject });
+                }}
                 className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
                   mode === item.id
                     ? 'border-emerald-700 bg-emerald-50/65 text-slate-950 dark:border-white dark:bg-white dark:text-black'
@@ -1048,8 +1090,10 @@ export function ModelTestView({
               <select
                 value={batchFilter}
                 onChange={(e) => {
-                  setBatchFilter(e.target.value as 'all' | BcsBatchGroup);
+                  const next = e.target.value as 'all' | BcsBatchGroup;
+                  setBatchFilter(next);
                   setSpecificBatch('all');
+                  emitModelTestUrlSync({ batchGroup: next, batch: 'all' });
                 }}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
@@ -1071,6 +1115,7 @@ export function ModelTestView({
                 onChange={(e) => {
                   const val = e.target.value;
                   setSpecificBatch(val);
+                  emitModelTestUrlSync({ batch: val });
                   if (val !== 'all') {
                     const found = uniqueBatches.find((b) => b.batch === val);
                     if (found) {
@@ -1102,7 +1147,11 @@ export function ModelTestView({
               <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Select Subject</span>
               <select
                 value={subjectFilter}
-                onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
+                onChange={(e) => {
+                  const next = e.target.value as SubjectId | 'all';
+                  setSubjectFilter(next);
+                  emitModelTestUrlSync({ subject: next });
+                }}
                 className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Subjects</option>

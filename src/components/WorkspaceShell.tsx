@@ -40,6 +40,7 @@ import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
+import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
   seedQuestionBankToFirestore,
@@ -66,6 +67,18 @@ import {
   subscribeLocalQuestionFlags,
   type LocalQuestionFlags,
 } from '@/src/lib/questionFlags';
+import {
+  buildWorkspacePathAndTitle,
+  createDefaultWorkspaceRoute,
+  parseWorkspaceUrl,
+  type BankRouteState,
+  type ModelTestRouteState,
+  type NotesRouteState,
+  type ParsedWorkspaceRoute,
+  type PracticeRouteState,
+  type RecentRouteState,
+  type SyllabusRouteState,
+} from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
   McqQuestion,
@@ -204,7 +217,7 @@ const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> 
   },
 };
 
-function WorkspaceContent() {
+function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRoute }) {
   const {
     user,
     profile,
@@ -214,12 +227,13 @@ function WorkspaceContent() {
     profileReady,
     signOutUser,
   } = useAuth();
-  const [activeView, setActiveView] = useState<AppView>('overview');
+  const initialResolvedRoute = initialRoute ?? createDefaultWorkspaceRoute('overview');
+  const [routeState, setRouteState] = useState<ParsedWorkspaceRoute>(initialResolvedRoute);
+  const routeStateRef = useRef<ParsedWorkspaceRoute>(routeState);
+  routeStateRef.current = routeState;
+
+  const [activeView, setActiveView] = useState<AppView>(initialResolvedRoute.view);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [practiceSubject, setPracticeSubject] = useState<SubjectId | 'all'>('all');
-  const [practiceMode, setPracticeMode] = useState<'all' | 'bookmarked' | 'mistakes' | 'custom'>(
-    'all'
-  );
   const [practiceLaunch, setPracticeLaunch] = useState<{
     questions: McqQuestion[];
     label: string;
@@ -228,7 +242,6 @@ function WorkspaceContent() {
     questions: McqQuestion[];
     label: string;
   } | null>(null);
-  const [notesInitialTab, setNotesInitialTab] = useState<'notes' | 'mistakes' | 'infographics'>('notes');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [syllabusItems, setSyllabusItems] = useState<
@@ -628,6 +641,141 @@ function WorkspaceContent() {
     }, 0);
   }, [sessions]);
 
+  const commitRoute = React.useCallback(
+    (next: ParsedWorkspaceRoute, historyMode: 'push' | 'replace' | 'none' = 'push') => {
+      routeStateRef.current = next;
+      setRouteState(next);
+      setActiveView(next.view);
+
+      if (typeof window !== 'undefined' && user && accessStatus === 'approved') {
+        const { url, title } = buildWorkspacePathAndTitle(next);
+        if (document.title !== title) {
+          document.title = title;
+        }
+        const currentUrl = `${window.location.pathname}${window.location.search}`;
+        if (url !== currentUrl) {
+          if (historyMode === 'push') {
+            window.history.pushState(null, '', url);
+          } else if (historyMode === 'replace') {
+            window.history.replaceState(null, '', url);
+          }
+        }
+      }
+    },
+    [user, accessStatus]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !user || accessStatus !== 'approved') return;
+    if (profileReady && routeState.view === 'admin' && !isAdmin) {
+      commitRoute({ ...routeStateRef.current, view: 'overview', isRoot: false }, 'replace');
+      return;
+    }
+    const { title } = buildWorkspacePathAndTitle(routeState);
+    if (document.title !== title) {
+      document.title = title;
+    }
+  }, [routeState, user, accessStatus, profileReady, isAdmin, commitRoute]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      const parsed = parseWorkspaceUrl(window.location.pathname, window.location.search);
+      const resolved: ParsedWorkspaceRoute =
+        parsed.view === 'admin' && profileReady && !isAdmin
+          ? { ...parsed, view: 'overview', isRoot: false }
+          : parsed;
+      setPracticeLaunch(null);
+      setModelTestLaunch(null);
+      setMobileNavOpen(false);
+      routeStateRef.current = resolved;
+      setRouteState(resolved);
+      setActiveView(resolved.view);
+      if (user && accessStatus === 'approved') {
+        const { title } = buildWorkspacePathAndTitle(resolved);
+        document.title = title;
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [isAdmin, profileReady, user, accessStatus]);
+
+  const syncBankRoute = React.useCallback(
+    (
+      bankView: 'question-bank' | 'psc-question-bank' | 'other-question-bank',
+      nextBank: BankRouteState,
+      options?: { replace?: boolean }
+    ) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== bankView) return;
+      commitRoute(
+        { ...prev, isRoot: false, bank: nextBank },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
+  const syncPracticeRoute = React.useCallback(
+    (nextPractice: PracticeRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'practice') return;
+      commitRoute(
+        { ...prev, isRoot: false, practice: nextPractice },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
+  const syncSyllabusRoute = React.useCallback(
+    (nextSyllabus: SyllabusRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'syllabus') return;
+      commitRoute(
+        { ...prev, isRoot: false, syllabus: nextSyllabus },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
+  const syncNotesRoute = React.useCallback(
+    (nextNotes: NotesRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'notes') return;
+      commitRoute(
+        { ...prev, isRoot: false, notes: nextNotes },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
+  const syncRecentRoute = React.useCallback(
+    (nextRecent: RecentRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'recent') return;
+      commitRoute(
+        { ...prev, isRoot: false, recent: nextRecent },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
+  const syncModelTestRoute = React.useCallback(
+    (nextModelTest: ModelTestRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'model-test') return;
+      commitRoute(
+        { ...prev, isRoot: false, modelTest: nextModelTest },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const handleNavigate = (
     view: AppView,
     subjectFilter: SubjectId | 'all' = 'all',
@@ -635,37 +783,137 @@ function WorkspaceContent() {
   ) => {
     setPracticeLaunch(null);
     setModelTestLaunch(null);
-    if (view === 'notes') {
-      setNotesInitialTab('notes');
-    }
-    setPracticeSubject(subjectFilter);
-    setPracticeMode(mode);
-    setActiveView(view);
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const prev = routeStateRef.current;
+    const next: ParsedWorkspaceRoute = {
+      ...prev,
+      view,
+      isRoot: false,
+    };
+
+    if (
+      view === 'question-bank' ||
+      view === 'psc-question-bank' ||
+      view === 'other-question-bank'
+    ) {
+      next.bank = {
+        subject: subjectFilter,
+        tab: mode === 'bookmarked' || mode === 'custom' ? mode : 'all',
+        readFilter: 'all',
+        batch: 'all',
+        query: '',
+      };
+    } else if (view === 'syllabus') {
+      next.syllabus = {
+        subject: subjectFilter,
+        status: 'all',
+        query: '',
+      };
+    } else if (view === 'practice') {
+      next.practice = {
+        subject: subjectFilter,
+        mode,
+        style: 'mcq',
+        batchGroup: 'all',
+        query: '',
+      };
+    } else if (view === 'model-test') {
+      next.modelTest = {
+        mode:
+          mode === 'mistakes'
+            ? 'mistake_drill'
+            : subjectFilter !== 'all'
+              ? 'subject_test'
+              : 'full_mock',
+        subject: subjectFilter,
+        batchGroup: 'all',
+        batch: 'all',
+      };
+    } else if (view === 'notes') {
+      next.notes = {
+        tab: mode === 'mistakes' ? 'mistakes' : 'notes',
+        subject: subjectFilter,
+        query: '',
+        infographicId: null,
+      };
+    } else if (view === 'recent') {
+      next.recent = {
+        date: null,
+        subject: subjectFilter,
+      };
+    }
+
+    commitRoute(next, 'push');
   };
 
   const handleOpenInfographics = () => {
     setPracticeLaunch(null);
     setModelTestLaunch(null);
-    setNotesInitialTab('infographics');
-    setActiveView('notes');
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const prev = routeStateRef.current;
+    commitRoute(
+      {
+        ...prev,
+        view: 'notes',
+        isRoot: false,
+        notes: {
+          tab: 'infographics',
+          subject: 'all',
+          query: '',
+          infographicId: STUDY_INFOGRAPHICS[0]?.id ?? null,
+        },
+      },
+      'push'
+    );
   };
 
   const handleLaunchPracticeSet = (questions: McqQuestion[], label: string) => {
     setPracticeLaunch({ questions, label });
-    setActiveView('practice');
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const prev = routeStateRef.current;
+    commitRoute(
+      {
+        ...prev,
+        view: 'practice',
+        isRoot: false,
+        practice: {
+          subject: 'all',
+          mode: 'all',
+          style: 'mcq',
+          batchGroup: 'all',
+          query: '',
+        },
+      },
+      'push'
+    );
   };
 
   const handleLaunchModelTest = (questions: McqQuestion[], label: string) => {
     setModelTestLaunch({ questions, label });
-    setActiveView('model-test');
     setMobileNavOpen(false);
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const prev = routeStateRef.current;
+    commitRoute(
+      {
+        ...prev,
+        view: 'model-test',
+        isRoot: false,
+        modelTest: {
+          mode: 'full_mock',
+          subject: 'all',
+          batchGroup: 'all',
+          batch: 'all',
+        },
+      },
+      'push'
+    );
   };
 
   if (authLoading) {
@@ -1289,6 +1537,9 @@ function WorkspaceContent() {
             )}
             {activeView === 'recent' && (
               <RecentView
+                initialDate={routeState.recent.date}
+                initialSubject={routeState.recent.subject}
+                onUrlSync={syncRecentRoute}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
               />
@@ -1311,6 +1562,10 @@ function WorkspaceContent() {
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  routeState={routeState.bank}
+                  onUrlSync={(nextBank, opts) =>
+                    syncBankRoute('question-bank', nextBank, opts)
+                  }
                   onNavigate={handleNavigate}
                   onLaunchPracticeSet={handleLaunchPracticeSet}
                   onLaunchModelTest={handleLaunchModelTest}
@@ -1335,6 +1590,10 @@ function WorkspaceContent() {
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  routeState={routeState.bank}
+                  onUrlSync={(nextBank, opts) =>
+                    syncBankRoute('psc-question-bank', nextBank, opts)
+                  }
                   onNavigate={handleNavigate}
                   onLaunchPracticeSet={handleLaunchPracticeSet}
                   onLaunchModelTest={handleLaunchModelTest}
@@ -1359,6 +1618,10 @@ function WorkspaceContent() {
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  routeState={routeState.bank}
+                  onUrlSync={(nextBank, opts) =>
+                    syncBankRoute('other-question-bank', nextBank, opts)
+                  }
                   onNavigate={handleNavigate}
                   onLaunchPracticeSet={handleLaunchPracticeSet}
                   onLaunchModelTest={handleLaunchModelTest}
@@ -1368,7 +1631,10 @@ function WorkspaceContent() {
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
-                initialSubject={practiceSubject}
+                initialSubject={routeState.syllabus.subject}
+                initialStatus={routeState.syllabus.status}
+                initialQuery={routeState.syllabus.query}
+                onUrlSync={syncSyllabusRoute}
                 allQuestions={allQuestions}
                 onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
                 onOpenInfographic={handleOpenInfographics}
@@ -1378,8 +1644,12 @@ function WorkspaceContent() {
               <PracticeView
                 allQuestions={allQuestions}
                 questionProgress={questionProgressMap}
-                initialSubject={practiceSubject}
-                initialMode={practiceMode}
+                initialSubject={routeState.practice.subject}
+                initialMode={routeState.practice.mode}
+                initialStyle={routeState.practice.style}
+                initialBatchGroup={routeState.practice.batchGroup}
+                initialQuery={routeState.practice.query}
+                onUrlSync={syncPracticeRoute}
                 launchQuestions={practiceLaunch?.questions ?? null}
                 launchLabel={practiceLaunch?.label ?? null}
                 onClearLaunch={() => setPracticeLaunch(null)}
@@ -1390,6 +1660,11 @@ function WorkspaceContent() {
                 allQuestions={allQuestions}
                 questionProgress={questionProgressMap}
                 modelTests={modelTests}
+                initialMode={routeState.modelTest.mode}
+                initialSubject={routeState.modelTest.subject}
+                initialBatchGroup={routeState.modelTest.batchGroup}
+                initialBatch={routeState.modelTest.batch}
+                onUrlSync={syncModelTestRoute}
                 launchQuestions={modelTestLaunch?.questions ?? null}
                 launchLabel={modelTestLaunch?.label ?? null}
                 onClearLaunch={() => setModelTestLaunch(null)}
@@ -1400,7 +1675,11 @@ function WorkspaceContent() {
                 notes={mergedNotes}
                 allQuestions={allQuestions}
                 questionProgress={questionProgressMap}
-                initialTab={notesInitialTab}
+                initialTab={routeState.notes.tab}
+                initialSubject={routeState.notes.subject}
+                initialQuery={routeState.notes.query}
+                initialInfographicId={routeState.notes.infographicId}
+                onUrlSync={syncNotesRoute}
                 onNavigatePractice={handleNavigate}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
               />
@@ -1511,11 +1790,11 @@ function WorkspaceContent() {
   );
 }
 
-export function WorkspaceApp() {
+export function WorkspaceApp({ initialRoute }: { initialRoute?: ParsedWorkspaceRoute }) {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <WorkspaceContent />
+        <WorkspaceContent initialRoute={initialRoute} />
       </AuthProvider>
     </ErrorBoundary>
   );

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, Search } from 'lucide-react';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
+import type { SyllabusRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   McqQuestion,
   SubjectId,
@@ -16,6 +17,9 @@ import type {
 interface SyllabusViewProps {
   syllabusProgress: Record<string, SyllabusProgressRecord>;
   initialSubject?: SubjectId | 'all';
+  initialStatus?: SyllabusStatus | 'all';
+  initialQuery?: string;
+  onUrlSync?: (next: SyllabusRouteState, options?: { replace?: boolean }) => void;
   allQuestions?: McqQuestion[];
   onPracticeSubject?: (subjectId: SubjectId) => void;
   onOpenInfographic?: () => void;
@@ -31,16 +35,46 @@ const STATUS_OPTIONS: { value: SyllabusStatus; label: string }[] = [
 export function SyllabusView({
   syllabusProgress,
   initialSubject = 'all',
+  initialStatus = 'all',
+  initialQuery = '',
+  onUrlSync,
   allQuestions = [],
   onPracticeSubject,
   onOpenInfographic,
 }: SyllabusViewProps) {
   const { user } = useAuth();
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>(initialSubject);
-  const [statusFilter, setStatusFilter] = useState<SyllabusStatus | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<SyllabusStatus | 'all'>(initialStatus);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [syllabusError, setSyllabusError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedSubject(initialSubject);
+  }, [initialSubject]);
+
+  useEffect(() => {
+    setStatusFilter(initialStatus);
+  }, [initialStatus]);
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  const emitSyllabusUrlSync = (
+    partial: Partial<SyllabusRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if (!onUrlSync) return;
+    onUrlSync(
+      {
+        subject: partial.subject ?? selectedSubject,
+        status: partial.status ?? statusFilter,
+        query: partial.query ?? searchQuery,
+      },
+      options
+    );
+  };
 
   const bankCountsBySubject = useMemo(() => {
     const map: Partial<Record<SubjectId, number>> = {};
@@ -141,6 +175,7 @@ export function SyllabusView({
                 setSelectedSubject('all');
                 setStatusFilter('all');
                 setSearchQuery('');
+                emitSyllabusUrlSync({ subject: 'all', status: 'all', query: '' });
               }}
               className="lg:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
             >
@@ -164,7 +199,11 @@ export function SyllabusView({
             <button
               key={sub.id}
               type="button"
-              onClick={() => setSelectedSubject((prev) => (prev === sub.id ? 'all' : sub.id))}
+              onClick={() => {
+                const next = selectedSubject === sub.id ? 'all' : sub.id;
+                setSelectedSubject(next);
+                emitSyllabusUrlSync({ subject: next });
+              }}
               className={`p-3 text-left rounded-xl border transition-colors cursor-pointer ${
                 active
                   ? 'bg-emerald-50 border-emerald-700 dark:bg-white dark:border-white dark:text-black'
@@ -203,7 +242,11 @@ export function SyllabusView({
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-2 min-w-0">
           <select
             value={selectedSubject}
-            onChange={(e) => setSelectedSubject(e.target.value as SubjectId | 'all')}
+            onChange={(e) => {
+              const next = e.target.value as SubjectId | 'all';
+              setSelectedSubject(next);
+              emitSyllabusUrlSync({ subject: next });
+            }}
             aria-label="Filter by subject"
             className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
           >
@@ -218,7 +261,10 @@ export function SyllabusView({
           <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-200/80 dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setStatusFilter('all')}
+              onClick={() => {
+                setStatusFilter('all');
+                emitSyllabusUrlSync({ status: 'all' });
+              }}
               className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-white dark:bg-white text-slate-950 font-semibold shadow-sm dark:shadow-none dark:text-black'
@@ -231,7 +277,10 @@ export function SyllabusView({
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => setStatusFilter(opt.value)}
+                onClick={() => {
+                  setStatusFilter(opt.value);
+                  emitSyllabusUrlSync({ status: opt.value });
+                }}
                 className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.value
                     ? 'bg-white dark:bg-white text-slate-950 font-semibold shadow-sm dark:shadow-none dark:text-black'
@@ -249,7 +298,11 @@ export function SyllabusView({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSearchQuery(next);
+              emitSyllabusUrlSync({ query: next }, { replace: true });
+            }}
             placeholder="Search topic or keyword..."
             className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
           />

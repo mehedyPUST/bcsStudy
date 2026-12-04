@@ -1,0 +1,613 @@
+import { SUBJECT_MAP } from '@/src/data/bcsData';
+import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import type { AppView, BcsBatchGroup, SubjectId, SyllabusStatus } from '@/src/types/bcs';
+
+export type QuestionBankTab =
+  | 'all'
+  | '45th-50th'
+  | '35th-44th'
+  | '10th-34th'
+  | 'psc-non-cadre'
+  | 'psc-combined'
+  | 'psc-teacher'
+  | 'psc-officer'
+  | 'psc-medical'
+  | 'psc-technical'
+  | 'other-exams'
+  | 'other-bank'
+  | 'other-primary'
+  | 'other-ntrca'
+  | 'other-judicial'
+  | 'other-ministry'
+  | 'other-gk'
+  | 'updated'
+  | 'bookmarked'
+  | 'custom'
+  | 'trash';
+
+export type PracticeFilterMode =
+  | 'all'
+  | 'unread'
+  | 'read'
+  | 'bookmarked'
+  | 'mistakes'
+  | 'custom';
+
+export type NotesTab = 'notes' | 'mistakes' | 'infographics';
+
+export type ModelTestModeSlug = 'full_mock' | 'subject_test' | 'mistake_drill';
+
+export interface BankRouteState {
+  subject: SubjectId | 'all';
+  tab: QuestionBankTab;
+  readFilter: 'all' | 'unread' | 'read';
+  batch: string;
+  query: string;
+}
+
+export interface PracticeRouteState {
+  subject: SubjectId | 'all';
+  mode: PracticeFilterMode;
+  style: 'mcq' | 'flashcard';
+  batchGroup: 'all' | BcsBatchGroup;
+  query: string;
+}
+
+export interface SyllabusRouteState {
+  subject: SubjectId | 'all';
+  status: SyllabusStatus | 'all';
+  query: string;
+}
+
+export interface NotesRouteState {
+  tab: NotesTab;
+  subject: SubjectId | 'all';
+  query: string;
+  infographicId: string | null;
+}
+
+export interface RecentRouteState {
+  date: string | null;
+  subject: SubjectId | 'all';
+}
+
+export interface ModelTestRouteState {
+  mode: ModelTestModeSlug;
+  subject: SubjectId | 'all';
+  batchGroup: 'all' | BcsBatchGroup;
+  batch: string;
+}
+
+export interface ParsedWorkspaceRoute {
+  view: AppView;
+  isRoot?: boolean;
+  bank: BankRouteState;
+  practice: PracticeRouteState;
+  syllabus: SyllabusRouteState;
+  notes: NotesRouteState;
+  recent: RecentRouteState;
+  modelTest: ModelTestRouteState;
+}
+
+const VALID_SUBJECT_IDS = new Set<string>(Object.keys(SUBJECT_MAP));
+const VALID_BATCH_GROUPS = new Set<string>([
+  '45th-50th',
+  '35th-44th',
+  '10th-34th',
+  'psc-non-cadre',
+  'other-exams',
+]);
+const VALID_SYLLABUS_STATUSES = new Set<string>([
+  'not_started',
+  'in_progress',
+  'revised',
+  'mastered',
+]);
+const VALID_PRACTICE_MODES = new Set<string>([
+  'all',
+  'unread',
+  'read',
+  'bookmarked',
+  'mistakes',
+  'custom',
+]);
+const VALID_BANK_TABS = new Set<string>([
+  'all',
+  '45th-50th',
+  '35th-44th',
+  '10th-34th',
+  'psc-non-cadre',
+  'psc-combined',
+  'psc-teacher',
+  'psc-officer',
+  'psc-medical',
+  'psc-technical',
+  'other-exams',
+  'other-bank',
+  'other-primary',
+  'other-ntrca',
+  'other-judicial',
+  'other-ministry',
+  'other-gk',
+  'updated',
+  'bookmarked',
+  'custom',
+  'trash',
+]);
+const VALID_INFOGRAPHIC_IDS = new Set<string>(STUDY_INFOGRAPHICS.map((i) => i.id));
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isSubjectId(value: string | null | undefined): value is SubjectId {
+  return Boolean(value && VALID_SUBJECT_IDS.has(value));
+}
+
+export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedWorkspaceRoute {
+  return {
+    view,
+    isRoot: view === 'overview',
+    bank: {
+      subject: 'all',
+      tab: 'all',
+      readFilter: 'all',
+      batch: 'all',
+      query: '',
+    },
+    practice: {
+      subject: 'all',
+      mode: 'all',
+      style: 'mcq',
+      batchGroup: 'all',
+      query: '',
+    },
+    syllabus: {
+      subject: 'all',
+      status: 'all',
+      query: '',
+    },
+    notes: {
+      tab: 'notes',
+      subject: 'all',
+      query: '',
+      infographicId: null,
+    },
+    recent: {
+      date: null,
+      subject: 'all',
+    },
+    modelTest: {
+      mode: 'full_mock',
+      subject: 'all',
+      batchGroup: 'all',
+      batch: 'all',
+    },
+  };
+}
+
+function toSearchParams(search?: string | URLSearchParams | Record<string, string | string[] | undefined>): URLSearchParams {
+  if (!search) return new URLSearchParams();
+  if (search instanceof URLSearchParams) return search;
+  if (typeof search === 'string') {
+    return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  }
+  const params = new URLSearchParams();
+  for (const [key, val] of Object.entries(search)) {
+    if (typeof val === 'string') {
+      params.set(key, val);
+    } else if (Array.isArray(val) && val[0]) {
+      params.set(key, val[0]);
+    }
+  }
+  return params;
+}
+
+export function parseWorkspaceUrl(
+  pathname: string,
+  search?: string | URLSearchParams | Record<string, string | string[] | undefined>
+): ParsedWorkspaceRoute {
+  const segments = pathname
+    .split('/')
+    .map((s) => decodeURIComponent(s).trim())
+    .filter(Boolean);
+  const params = toSearchParams(search);
+  const first = (segments[0] ?? '').toLowerCase();
+  const second = segments[1] ?? '';
+  const third = segments[2] ?? '';
+
+  if (!first) {
+    return createDefaultWorkspaceRoute('overview');
+  }
+
+  if (first === 'overview') {
+    const route = createDefaultWorkspaceRoute('overview');
+    route.isRoot = false;
+    return route;
+  }
+
+  if (first === 'recent') {
+    const route = createDefaultWorkspaceRoute('recent');
+    if (DATE_PATTERN.test(second)) {
+      route.recent.date = second;
+      if (isSubjectId(third)) {
+        route.recent.subject = third;
+      }
+    } else if (isSubjectId(second)) {
+      route.recent.subject = second;
+    }
+    const qSub = params.get('subject');
+    if (route.recent.subject === 'all' && isSubjectId(qSub)) {
+      route.recent.subject = qSub;
+    }
+    const qDate = params.get('date');
+    if (!route.recent.date && qDate && DATE_PATTERN.test(qDate)) {
+      route.recent.date = qDate;
+    }
+    return route;
+  }
+
+  if (
+    first === 'bcs-question-bank' ||
+    first === 'question-bank' ||
+    first === 'psc-question-bank' ||
+    first === 'other-exams-bank' ||
+    first === 'other-question-bank'
+  ) {
+    const view: AppView =
+      first === 'psc-question-bank'
+        ? 'psc-question-bank'
+        : first === 'other-exams-bank' || first === 'other-question-bank'
+          ? 'other-question-bank'
+          : 'question-bank';
+    const route = createDefaultWorkspaceRoute(view);
+
+    if (isSubjectId(second)) {
+      route.bank.subject = second;
+    } else if (second && VALID_BANK_TABS.has(second) && second !== 'all') {
+      route.bank.tab = second as QuestionBankTab;
+    }
+
+    const qSub = params.get('subject');
+    if (route.bank.subject === 'all' && isSubjectId(qSub)) {
+      route.bank.subject = qSub;
+    }
+    const tabParam = params.get('tab');
+    if (tabParam && VALID_BANK_TABS.has(tabParam)) {
+      route.bank.tab = tabParam as QuestionBankTab;
+    }
+    const readParam = params.get('read');
+    if (readParam === 'unread' || readParam === 'read') {
+      route.bank.readFilter = readParam;
+    }
+    const batchParam = params.get('batch');
+    if (batchParam) {
+      route.bank.batch = batchParam;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.bank.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'syllabus') {
+    const route = createDefaultWorkspaceRoute('syllabus');
+    if (isSubjectId(second)) {
+      route.syllabus.subject = second;
+    } else {
+      const qSub = params.get('subject');
+      if (isSubjectId(qSub)) route.syllabus.subject = qSub;
+    }
+    const statusParam = params.get('status');
+    if (statusParam && VALID_SYLLABUS_STATUSES.has(statusParam)) {
+      route.syllabus.status = statusParam as SyllabusStatus;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.syllabus.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'practice') {
+    const route = createDefaultWorkspaceRoute('practice');
+    if (isSubjectId(second)) {
+      route.practice.subject = second;
+      if (third && VALID_PRACTICE_MODES.has(third)) {
+        route.practice.mode = third as PracticeFilterMode;
+      }
+    } else if (second && VALID_PRACTICE_MODES.has(second)) {
+      route.practice.mode = second as PracticeFilterMode;
+    }
+
+    const qSub = params.get('subject');
+    if (route.practice.subject === 'all' && isSubjectId(qSub)) {
+      route.practice.subject = qSub;
+    }
+    const modeParam = params.get('mode');
+    if (modeParam && VALID_PRACTICE_MODES.has(modeParam)) {
+      route.practice.mode = modeParam as PracticeFilterMode;
+    }
+    const styleParam = params.get('style');
+    if (styleParam === 'flashcard' || styleParam === 'mcq') {
+      route.practice.style = styleParam;
+    }
+    const batchParam = params.get('batch');
+    if (batchParam && VALID_BATCH_GROUPS.has(batchParam)) {
+      route.practice.batchGroup = batchParam as BcsBatchGroup;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.practice.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'model-test') {
+    const route = createDefaultWorkspaceRoute('model-test');
+    if (isSubjectId(second)) {
+      route.modelTest.mode = 'subject_test';
+      route.modelTest.subject = second;
+    } else if (second === 'mistake-drill' || second === 'mistakes') {
+      route.modelTest.mode = 'mistake_drill';
+    } else if (second === 'subject-test') {
+      route.modelTest.mode = 'subject_test';
+    }
+
+    const modeParam = params.get('mode');
+    if (modeParam === 'full_mock' || modeParam === 'subject_test' || modeParam === 'mistake_drill') {
+      route.modelTest.mode = modeParam;
+    }
+    const qSub = params.get('subject');
+    if (route.modelTest.subject === 'all' && isSubjectId(qSub)) {
+      route.modelTest.subject = qSub;
+    }
+    const streamParam = params.get('stream');
+    if (streamParam && VALID_BATCH_GROUPS.has(streamParam)) {
+      route.modelTest.batchGroup = streamParam as BcsBatchGroup;
+    }
+    const batchParam = params.get('batch');
+    if (batchParam) {
+      route.modelTest.batch = batchParam;
+    }
+    return route;
+  }
+
+  if (first === 'notes') {
+    const route = createDefaultWorkspaceRoute('notes');
+    if (second === 'mistakes') {
+      route.notes.tab = 'mistakes';
+    } else if (second === 'infographics') {
+      route.notes.tab = 'infographics';
+      if (third && VALID_INFOGRAPHIC_IDS.has(third)) {
+        route.notes.infographicId = third;
+      }
+    } else if (isSubjectId(second)) {
+      route.notes.subject = second;
+    }
+
+    const tabParam = params.get('tab');
+    if (tabParam === 'notes' || tabParam === 'mistakes' || tabParam === 'infographics') {
+      route.notes.tab = tabParam;
+    }
+    const qSub = params.get('subject');
+    if (route.notes.subject === 'all' && isSubjectId(qSub)) {
+      route.notes.subject = qSub;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.notes.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'study-log') {
+    return createDefaultWorkspaceRoute('study-log');
+  }
+
+  if (first === 'admin') {
+    return createDefaultWorkspaceRoute('admin');
+  }
+
+  return createDefaultWorkspaceRoute('overview');
+}
+
+const APP_BASE_TITLE = 'BCS Prep Desk';
+
+export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
+  url: string;
+  title: string;
+  description: string;
+} {
+  const params = new URLSearchParams();
+  let path = '/';
+  let pageTitle = 'Personal BCS Preparation Workspace';
+  let description =
+    'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.';
+
+  switch (route.view) {
+    case 'overview': {
+      path = route.isRoot ? '/' : '/overview';
+      pageTitle = 'Overview';
+      break;
+    }
+
+    case 'recent': {
+      const parts = ['recent'];
+      if (route.recent.date) parts.push(route.recent.date);
+      if (route.recent.subject !== 'all') parts.push(route.recent.subject);
+      path = `/${parts.join('/')}`;
+
+      const subName =
+        route.recent.subject !== 'all' ? SUBJECT_MAP[route.recent.subject]?.nameBn : null;
+      const meta = [route.recent.date, subName].filter(Boolean).join(' · ');
+      pageTitle = meta ? `Recent Affairs · ${meta}` : 'Recent Current Affairs';
+      description = 'Daily curated Bangladesh and international current affairs MCQs for BCS and PSC preparation.';
+      break;
+    }
+
+    case 'question-bank':
+    case 'psc-question-bank':
+    case 'other-question-bank': {
+      const baseSlug =
+        route.view === 'psc-question-bank'
+          ? 'psc-question-bank'
+          : route.view === 'other-question-bank'
+            ? 'other-exams-bank'
+            : 'bcs-question-bank';
+      const baseLabel =
+        route.view === 'psc-question-bank'
+          ? 'PSC Question Bank'
+          : route.view === 'other-question-bank'
+            ? 'Other Exams Bank'
+            : 'BCS Question Bank';
+
+      path =
+        route.bank.subject !== 'all' ? `/${baseSlug}/${route.bank.subject}` : `/${baseSlug}`;
+
+      if (route.bank.tab !== 'all') params.set('tab', route.bank.tab);
+      if (route.bank.readFilter !== 'all') params.set('read', route.bank.readFilter);
+      if (route.bank.batch !== 'all') params.set('batch', route.bank.batch);
+      if (route.bank.query.trim()) params.set('q', route.bank.query.trim());
+
+      const subLabel =
+        route.bank.subject !== 'all' ? SUBJECT_MAP[route.bank.subject]?.nameBn : null;
+      const detailParts = [
+        subLabel,
+        route.bank.batch !== 'all' ? route.bank.batch : null,
+        route.bank.tab !== 'all' ? route.bank.tab : null,
+      ].filter(Boolean);
+      pageTitle = detailParts.length > 0 ? `${baseLabel} · ${detailParts.join(' · ')}` : baseLabel;
+      description = `Search and practice curated MCQs across ${baseLabel}.`;
+      break;
+    }
+
+    case 'syllabus': {
+      path = route.syllabus.subject !== 'all' ? `/syllabus/${route.syllabus.subject}` : '/syllabus';
+      if (route.syllabus.status !== 'all') params.set('status', route.syllabus.status);
+      if (route.syllabus.query.trim()) params.set('q', route.syllabus.query.trim());
+
+      const subLabel =
+        route.syllabus.subject !== 'all' ? SUBJECT_MAP[route.syllabus.subject]?.nameBn : null;
+      pageTitle = subLabel ? `Syllabus · ${subLabel}` : 'BCS Syllabus Tracker';
+      description = 'Track BCS Preliminary syllabus topic mastery and confidence across all 10 subjects.';
+      break;
+    }
+
+    case 'practice': {
+      if (route.practice.subject !== 'all') {
+        path = `/practice/${route.practice.subject}`;
+        if (route.practice.mode !== 'all') params.set('mode', route.practice.mode);
+      } else if (route.practice.mode !== 'all') {
+        path = `/practice/${route.practice.mode}`;
+      } else {
+        path = '/practice';
+      }
+
+      if (route.practice.style === 'flashcard') params.set('style', 'flashcard');
+      if (route.practice.batchGroup !== 'all') params.set('batch', route.practice.batchGroup);
+      if (route.practice.query.trim()) params.set('q', route.practice.query.trim());
+
+      const subLabel =
+        route.practice.subject !== 'all' ? SUBJECT_MAP[route.practice.subject]?.nameBn : null;
+      const modeLabel =
+        route.practice.mode === 'mistakes'
+          ? 'Mistakes Drill'
+          : route.practice.mode === 'bookmarked'
+            ? 'Bookmarked'
+            : route.practice.mode === 'custom'
+              ? 'My Bank'
+              : route.practice.mode === 'unread'
+                ? 'Unread'
+                : route.practice.mode === 'read'
+                  ? 'Read'
+                  : null;
+      const styleLabel = route.practice.style === 'flashcard' ? 'Flashcards' : 'MCQ Practice';
+      const detail = [subLabel, modeLabel].filter(Boolean).join(' · ');
+      pageTitle = detail ? `${styleLabel} · ${detail}` : styleLabel;
+      description = 'Interactive BCS & PSC MCQ drill and active recall flashcards.';
+      break;
+    }
+
+    case 'model-test': {
+      if (route.modelTest.mode === 'mistake_drill') {
+        path = '/model-test/mistake-drill';
+      } else if (route.modelTest.mode === 'subject_test') {
+        path =
+          route.modelTest.subject !== 'all'
+            ? `/model-test/${route.modelTest.subject}`
+            : '/model-test/subject-test';
+      } else {
+        path = '/model-test';
+      }
+
+      if (route.modelTest.batchGroup !== 'all') params.set('stream', route.modelTest.batchGroup);
+      if (route.modelTest.batch !== 'all') params.set('batch', route.modelTest.batch);
+
+      const subLabel =
+        route.modelTest.subject !== 'all' ? SUBJECT_MAP[route.modelTest.subject]?.nameBn : null;
+      pageTitle =
+        route.modelTest.mode === 'mistake_drill'
+          ? 'Model Test · Mistake Drill'
+          : subLabel
+            ? `Model Test · ${subLabel}`
+            : 'Timed Model Test';
+      description = 'Timed BCS & PSC model test simulator with authentic PSC negative marking.';
+      break;
+    }
+
+    case 'notes': {
+      if (route.notes.tab === 'mistakes') {
+        path = '/notes/mistakes';
+        pageTitle = 'Mistake Vault';
+      } else if (route.notes.tab === 'infographics') {
+        if (route.notes.infographicId && VALID_INFOGRAPHIC_IDS.has(route.notes.infographicId)) {
+          path = `/notes/infographics/${route.notes.infographicId}`;
+          const info = STUDY_INFOGRAPHICS.find((item) => item.id === route.notes.infographicId);
+          pageTitle = info ? `Infographic · ${info.titleEn}` : 'Study Infographics';
+        } else {
+          path = '/notes/infographics';
+          pageTitle = 'Study Infographics';
+        }
+      } else {
+        path = '/notes';
+        pageTitle = 'Revision Notes';
+      }
+
+      if (route.notes.subject !== 'all') params.set('subject', route.notes.subject);
+      if (route.notes.query.trim()) params.set('q', route.notes.query.trim());
+
+      if (route.notes.subject !== 'all') {
+        const subName = SUBJECT_MAP[route.notes.subject]?.nameBn;
+        if (subName) pageTitle = `${pageTitle} · ${subName}`;
+      }
+      description = 'Personal BCS revision notes, mistake vault, and study infographics.';
+      break;
+    }
+
+    case 'study-log': {
+      path = '/study-log';
+      pageTitle = 'Focus & Study Log';
+      description = 'Pomodoro timer and daily BCS study session tracker.';
+      break;
+    }
+
+    case 'admin': {
+      path = '/admin';
+      pageTitle = 'Admin Panel';
+      description = 'Workspace access management for approved aspirants.';
+      break;
+    }
+  }
+
+  const query = params.toString();
+  const url = query ? `${path}?${query}` : path;
+  const fullTitle =
+    route.view === 'overview' && route.isRoot
+      ? `${APP_BASE_TITLE} — Personal BCS Preparation Workspace`
+      : `${pageTitle} — ${APP_BASE_TITLE}`;
+
+  return {
+    url,
+    title: fullTitle,
+    description,
+  };
+}

@@ -43,6 +43,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
   AppView,
@@ -59,6 +60,8 @@ interface QuestionBankPanelProps {
   dbSyncedCount: number;
   bankScope?: 'all' | 'bcs' | 'psc' | 'other';
   compact?: boolean;
+  routeState?: BankRouteState;
+  onUrlSync?: (next: BankRouteState, options?: { replace?: boolean }) => void;
   onNavigate?: (
     view: AppView,
     subjectFilter?: SubjectId | 'all',
@@ -159,6 +162,8 @@ export function QuestionBankPanel({
   dbSyncedCount,
   bankScope = 'all',
   compact = false,
+  routeState,
+  onUrlSync,
   onNavigate,
   onLaunchPracticeSet,
   onLaunchModelTest,
@@ -166,11 +171,16 @@ export function QuestionBankPanel({
   const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<BankTab>('all');
-  const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>('all');
-  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
-  const [specificBatch, setSpecificBatch] = useState<string>('all');
+  const initialRoute = !compact ? routeState : undefined;
+  const [searchQuery, setSearchQuery] = useState(initialRoute?.query ?? '');
+  const [activeTab, setActiveTab] = useState<BankTab>(initialRoute?.tab ?? 'all');
+  const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>(
+    initialRoute?.readFilter ?? 'all'
+  );
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(
+    initialRoute?.subject ?? 'all'
+  );
+  const [specificBatch, setSpecificBatch] = useState<string>(initialRoute?.batch ?? 'all');
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
@@ -237,12 +247,6 @@ export function QuestionBankPanel({
   const [pasteRaw, setPasteRaw] = useState('');
 
   useEffect(() => {
-    setActiveTab('all');
-    setReadFilter('all');
-    setSpecificBatch('all');
-    setSubjectFilter('all');
-    setSearchQuery('');
-    setPage(0);
     setPasteBatch(
       bankScope === 'psc'
         ? 'PSC Non-Cadre Prep'
@@ -250,7 +254,42 @@ export function QuestionBankPanel({
           ? 'Other Exams Prep'
           : '51st BCS Prep'
     );
-  }, [bankScope]);
+    if (compact || !routeState) {
+      setActiveTab('all');
+      setReadFilter('all');
+      setSpecificBatch('all');
+      setSubjectFilter('all');
+      setSearchQuery('');
+      setPage(0);
+    }
+  }, [bankScope, compact]);
+
+  useEffect(() => {
+    if (compact || !routeState) return;
+    setActiveTab(routeState.tab);
+    setReadFilter(routeState.readFilter);
+    setSpecificBatch(routeState.batch);
+    setSubjectFilter(routeState.subject);
+    setSearchQuery(routeState.query);
+    setPage(0);
+  }, [compact, routeState]);
+
+  const emitBankUrlSync = (
+    partial: Partial<BankRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if (compact || !onUrlSync) return;
+    onUrlSync(
+      {
+        subject: partial.subject ?? subjectFilter,
+        tab: partial.tab ?? activeTab,
+        readFilter: partial.readFilter ?? readFilter,
+        batch: partial.batch ?? specificBatch,
+        query: partial.query ?? searchQuery,
+      },
+      options
+    );
+  };
 
   useEffect(() => {
     if (!floatingToast) return;
@@ -1382,8 +1421,10 @@ export function QuestionBankPanel({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => {
-                  setSearchQuery(e.target.value);
+                  const next = e.target.value;
+                  setSearchQuery(next);
                   setPage(0);
+                  emitBankUrlSync({ query: next }, { replace: true });
                 }}
                 placeholder={
                   bankScope === 'psc'
@@ -1423,8 +1464,10 @@ export function QuestionBankPanel({
             <select
               value={subjectFilter}
               onChange={(e) => {
-                setSubjectFilter(e.target.value as SubjectId | 'all');
+                const next = e.target.value as SubjectId | 'all';
+                setSubjectFilter(next);
                 setPage(0);
+                emitBankUrlSync({ subject: next });
               }}
               aria-label="Filter question bank by subject"
               className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
@@ -1440,8 +1483,10 @@ export function QuestionBankPanel({
             <select
               value={specificBatch}
               onChange={(e) => {
-                setSpecificBatch(e.target.value);
+                const next = e.target.value;
+                setSpecificBatch(next);
                 setPage(0);
+                emitBankUrlSync({ batch: next });
               }}
               aria-label="Filter question bank by exam batch"
               className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
@@ -1474,6 +1519,7 @@ export function QuestionBankPanel({
                   setActiveTab(tab.id);
                   setSpecificBatch('all');
                   setPage(0);
+                  emitBankUrlSync({ tab: tab.id, batch: 'all' });
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === tab.id
@@ -1499,6 +1545,7 @@ export function QuestionBankPanel({
                   onClick={() => {
                     setReadFilter('all');
                     setPage(0);
+                    emitBankUrlSync({ readFilter: 'all' });
                   }}
                   className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     readFilter === 'all'
@@ -1513,6 +1560,7 @@ export function QuestionBankPanel({
                   onClick={() => {
                     setReadFilter('unread');
                     setPage(0);
+                    emitBankUrlSync({ readFilter: 'unread' });
                   }}
                   className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                     readFilter === 'unread'
@@ -1527,6 +1575,7 @@ export function QuestionBankPanel({
                   onClick={() => {
                     setReadFilter('read');
                     setPage(0);
+                    emitBankUrlSync({ readFilter: 'read' });
                   }}
                   className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                     readFilter === 'read'
@@ -1550,6 +1599,12 @@ export function QuestionBankPanel({
                     setActiveTab('all');
                     setReadFilter('all');
                     setPage(0);
+                    emitBankUrlSync({
+                      subject: 'all',
+                      batch: 'all',
+                      tab: 'all',
+                      readFilter: 'all',
+                    });
                   }}
                   className="md:hidden text-emerald-800 dark:text-white font-semibold underline cursor-pointer"
                 >
@@ -1611,6 +1666,13 @@ export function QuestionBankPanel({
                 setActiveTab('all');
                 setReadFilter('all');
                 setPage(0);
+                emitBankUrlSync({
+                  query: '',
+                  subject: 'all',
+                  batch: 'all',
+                  tab: 'all',
+                  readFilter: 'all',
+                });
               }}
               className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
             >
@@ -1622,6 +1684,7 @@ export function QuestionBankPanel({
               onClick={() => {
                 setActiveTab('all');
                 setPage(0);
+                emitBankUrlSync({ tab: 'all' });
               }}
               className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
             >

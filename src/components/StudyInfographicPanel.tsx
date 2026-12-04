@@ -22,6 +22,8 @@ import type { McqQuestion } from '@/src/types/bcs';
 
 interface StudyInfographicPanelProps {
   infographics: StudyInfographic[];
+  focusedId?: string | null;
+  onFocusInfographic?: (id: string | null) => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
 }
 
@@ -29,6 +31,8 @@ const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
 export function StudyInfographicPanel({
   infographics,
+  focusedId = null,
+  onFocusInfographic,
   onLaunchPracticeSet,
 }: StudyInfographicPanelProps) {
   const { user } = useAuth();
@@ -148,7 +152,19 @@ export function StudyInfographicPanel({
                   <span>{info.mcqs.length} MCQs</span>
                 </div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white leading-snug">
-                  {info.titleBn}
+                  {onFocusInfographic ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onFocusInfographic(focusedId === info.id ? null : info.id)
+                      }
+                      className="text-left hover:underline cursor-pointer"
+                    >
+                      {info.titleBn}
+                    </button>
+                  ) : (
+                    info.titleBn
+                  )}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-white/80">
                   {info.subtitleBn}
@@ -156,6 +172,15 @@ export function StudyInfographicPanel({
               </div>
 
               <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+                {focusedId && onFocusInfographic && (
+                  <button
+                    type="button"
+                    onClick={() => onFocusInfographic(null)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-slate-100 dark:bg-white/[0.08] border border-slate-300 dark:border-white/30 hover:bg-slate-200 dark:hover:bg-white/[0.15] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>All Guides</span>
+                  </button>
+                )}
                 {onLaunchPracticeSet && info.mcqs.length > 0 && (
                   <button
                     type="button"

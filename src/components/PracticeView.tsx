@@ -33,6 +33,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import type { PracticeFilterMode, PracticeRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
   BcsBatchGroup,
@@ -45,7 +46,11 @@ interface PracticeViewProps {
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   initialSubject?: SubjectId | 'all';
-  initialMode?: 'all' | 'bookmarked' | 'mistakes' | 'custom';
+  initialMode?: PracticeFilterMode;
+  initialStyle?: 'mcq' | 'flashcard';
+  initialBatchGroup?: 'all' | BcsBatchGroup;
+  initialQuery?: string;
+  onUrlSync?: (next: PracticeRouteState, options?: { replace?: boolean }) => void;
   launchQuestions?: McqQuestion[] | null;
   launchLabel?: string | null;
   onClearLaunch?: () => void;
@@ -67,18 +72,20 @@ export function PracticeView({
   questionProgress,
   initialSubject = 'all',
   initialMode = 'all',
+  initialStyle = 'mcq',
+  initialBatchGroup = 'all',
+  initialQuery = '',
+  onUrlSync,
   launchQuestions = null,
   launchLabel = null,
   onClearLaunch,
 }: PracticeViewProps) {
   const { user } = useAuth();
-  const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>('mcq');
+  const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>(initialStyle);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
-  const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>('all');
-  const [bankFilter, setBankFilter] = useState<
-    'all' | 'unread' | 'read' | 'bookmarked' | 'mistakes' | 'custom'
-  >(initialMode);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
+  const [bankFilter, setBankFilter] = useState<PracticeFilterMode>(initialMode);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -137,6 +144,35 @@ export function PracticeView({
   useEffect(() => {
     setBankFilter(initialMode);
   }, [initialMode]);
+
+  useEffect(() => {
+    setStudyStyle(initialStyle);
+  }, [initialStyle]);
+
+  useEffect(() => {
+    setBatchFilter(initialBatchGroup);
+  }, [initialBatchGroup]);
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  const emitPracticeUrlSync = (
+    partial: Partial<PracticeRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if ((launchQuestions && launchQuestions.length > 0) || !onUrlSync) return;
+    onUrlSync(
+      {
+        subject: partial.subject ?? subjectFilter,
+        mode: partial.mode ?? bankFilter,
+        style: partial.style ?? studyStyle,
+        batchGroup: partial.batchGroup ?? batchFilter,
+        query: partial.query ?? searchQuery,
+      },
+      options
+    );
+  };
 
   const baseQuestions = useMemo(() => {
     if (launchQuestions && launchQuestions.length > 0) {
@@ -580,7 +616,10 @@ export function PracticeView({
           <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-300/70 dark:border-white/30 rounded-xl sm:rounded-lg">
             <button
               type="button"
-              onClick={() => setStudyStyle('mcq')}
+              onClick={() => {
+                setStudyStyle('mcq');
+                emitPracticeUrlSync({ style: 'mcq' });
+              }}
               className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
                   ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -591,7 +630,10 @@ export function PracticeView({
             </button>
             <button
               type="button"
-              onClick={() => setStudyStyle('flashcard')}
+              onClick={() => {
+                setStudyStyle('flashcard');
+                emitPracticeUrlSync({ style: 'flashcard' });
+              }}
               className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
                   ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -688,7 +730,11 @@ export function PracticeView({
             <div className="flex flex-wrap items-center gap-2.5">
               <select
                 value={subjectFilter}
-                onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
+                onChange={(e) => {
+                  const next = e.target.value as SubjectId | 'all';
+                  setSubjectFilter(next);
+                  emitPracticeUrlSync({ subject: next });
+                }}
                 aria-label="Filter questions by subject"
                 className="px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
@@ -702,7 +748,11 @@ export function PracticeView({
 
               <select
                 value={batchFilter}
-                onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
+                onChange={(e) => {
+                  const next = e.target.value as 'all' | BcsBatchGroup;
+                  setBatchFilter(next);
+                  emitPracticeUrlSync({ batchGroup: next });
+                }}
                 aria-label="Filter questions by BCS cycle"
                 className="px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
@@ -728,7 +778,10 @@ export function PracticeView({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setBankFilter(tab.id)}
+                    onClick={() => {
+                      setBankFilter(tab.id);
+                      emitPracticeUrlSync({ mode: tab.id });
+                    }}
                     className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
                         ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -747,7 +800,11 @@ export function PracticeView({
                 <input
                   type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSearchQuery(next);
+                    emitPracticeUrlSync({ query: next }, { replace: true });
+                  }}
                   placeholder="Search question..."
                   aria-label="Search practice questions"
                   className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"

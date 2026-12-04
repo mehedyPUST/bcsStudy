@@ -24,6 +24,7 @@ import {
   toggleStudyNotePin,
 } from '@/src/lib/bcsStore';
 import { useAuth } from '@/src/contexts/AuthContext';
+import type { NotesRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
   McqQuestion,
@@ -37,6 +38,10 @@ interface NotesViewProps {
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
   initialTab?: 'notes' | 'mistakes' | 'infographics';
+  initialSubject?: SubjectId | 'all';
+  initialQuery?: string;
+  initialInfographicId?: string | null;
+  onUrlSync?: (next: NotesRouteState, options?: { replace?: boolean }) => void;
   onNavigatePractice: (view: AppView, subjectFilter?: SubjectId | 'all', mode?: 'mistakes') => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
 }
@@ -48,13 +53,20 @@ export function NotesView({
   allQuestions,
   questionProgress,
   initialTab = 'notes',
+  initialSubject = 'all',
+  initialQuery = '',
+  initialInfographicId = null,
+  onUrlSync,
   onNavigatePractice,
   onLaunchPracticeSet,
 }: NotesViewProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'notes' | 'mistakes' | 'infographics'>(initialTab);
-  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [focusedInfographicId, setFocusedInfographicId] = useState<string | null>(
+    initialInfographicId
+  );
   const [savedFromMistake, setSavedFromMistake] = useState<Record<string, boolean>>({});
   const [savingMistakeId, setSavingMistakeId] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
@@ -66,6 +78,40 @@ export function NotesView({
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  useEffect(() => {
+    setSubjectFilter(initialSubject);
+  }, [initialSubject]);
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    setFocusedInfographicId(initialInfographicId);
+  }, [initialInfographicId]);
+
+  const emitNotesUrlSync = (
+    partial: Partial<NotesRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if (!onUrlSync) return;
+    const nextTab = partial.tab ?? activeTab;
+    onUrlSync(
+      {
+        tab: nextTab,
+        subject: partial.subject ?? subjectFilter,
+        query: partial.query ?? searchQuery,
+        infographicId:
+          nextTab === 'infographics'
+            ? partial.infographicId !== undefined
+              ? partial.infographicId
+              : focusedInfographicId
+            : null,
+      },
+      options
+    );
+  };
 
   // Note Editor Modal state
   const [editingNoteId, setEditingNoteId] = useState<string | undefined>(undefined);
@@ -246,6 +292,7 @@ export function NotesView({
   const filteredInfographics = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
     return STUDY_INFOGRAPHICS.filter((info) => {
+      if (focusedInfographicId && info.id !== focusedInfographicId) return false;
       if (subjectFilter !== 'all' && info.subjectId !== subjectFilter) return false;
       if (needle) {
         const hay = [
@@ -262,7 +309,7 @@ export function NotesView({
       }
       return true;
     });
-  }, [subjectFilter, searchQuery]);
+  }, [focusedInfographicId, subjectFilter, searchQuery]);
 
   const handleExportMarkdown = () => {
     const lines: string[] = [
@@ -371,7 +418,11 @@ export function NotesView({
           <div className="grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-300/70 dark:border-white/30 rounded-lg overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setActiveTab('notes')}
+              onClick={() => {
+                setActiveTab('notes');
+                setFocusedInfographicId(null);
+                emitNotesUrlSync({ tab: 'notes', infographicId: null });
+              }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
                   ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -382,7 +433,11 @@ export function NotesView({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('mistakes')}
+              onClick={() => {
+                setActiveTab('mistakes');
+                setFocusedInfographicId(null);
+                emitNotesUrlSync({ tab: 'mistakes', infographicId: null });
+              }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
                   ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -393,7 +448,10 @@ export function NotesView({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('infographics')}
+              onClick={() => {
+                setActiveTab('infographics');
+                emitNotesUrlSync({ tab: 'infographics' });
+              }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'infographics'
                   ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
@@ -406,7 +464,11 @@ export function NotesView({
 
           <select
             value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
+            onChange={(e) => {
+              const next = e.target.value as SubjectId | 'all';
+              setSubjectFilter(next);
+              emitNotesUrlSync({ subject: next });
+            }}
             aria-label="Filter notes by subject"
             className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
           >
@@ -424,7 +486,11 @@ export function NotesView({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSearchQuery(next);
+              emitNotesUrlSync({ query: next }, { replace: true });
+            }}
             placeholder={
               activeTab === 'notes'
                 ? 'Search notes...'
@@ -441,6 +507,11 @@ export function NotesView({
       {activeTab === 'infographics' ? (
         <StudyInfographicPanel
           infographics={filteredInfographics}
+          focusedId={focusedInfographicId}
+          onFocusInfographic={(id) => {
+            setFocusedInfographicId(id);
+            emitNotesUrlSync({ tab: 'infographics', infographicId: id });
+          }}
           onLaunchPracticeSet={onLaunchPracticeSet}
         />
       ) : activeTab === 'notes' ? (

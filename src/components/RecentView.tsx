@@ -30,9 +30,13 @@ import {
   getCachedDailyDigestSync,
 } from '@/src/lib/dailyDigestSync';
 import { getDhakaDateKey } from '@/src/lib/validation';
+import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
 import type { McqQuestion, SubjectId } from '@/src/types/bcs';
 
 interface RecentViewProps {
+  initialDate?: string | null;
+  initialSubject?: SubjectId | 'all';
+  onUrlSync?: (next: RecentRouteState, options?: { replace?: boolean }) => void;
   onLaunchPracticeSet: (questions: McqQuestion[], label: string) => void;
   onLaunchModelTest: (questions: McqQuestion[], label: string) => void;
 }
@@ -56,19 +60,37 @@ function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
   };
 }
 
-export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentViewProps) {
+export function RecentView({
+  initialDate = null,
+  initialSubject = 'all',
+  onUrlSync,
+  onLaunchPracticeSet,
+  onLaunchModelTest,
+}: RecentViewProps) {
   const { user, isAdmin } = useAuth();
   const todayKey = getDhakaDateKey();
+  const resolvedInitialDate = initialDate || todayKey;
 
-  const initialCachedToday = useMemo(() => getCachedDailyDigestSync(todayKey), [todayKey]);
+  const initialCachedToday = useMemo(
+    () => (resolvedInitialDate === todayKey ? getCachedDailyDigestSync(todayKey) : null),
+    [resolvedInitialDate, todayKey]
+  );
 
-  const [selectedDate, setSelectedDate] = useState<string>(todayKey);
+  const [selectedDate, setSelectedDate] = useState<string>(resolvedInitialDate);
   const [recentDigests, setRecentDigests] = useState<DailyDigestRecord[]>([]);
   const [digest, setDigest] = useState<DailyDigestRecord | null>(
     initialCachedToday?.digest ?? null
   );
   const [items, setItems] = useState<DailyDigestItemRecord[]>(initialCachedToday?.items ?? []);
-  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
+
+  useEffect(() => {
+    setSelectedDate(initialDate || todayKey);
+  }, [initialDate, todayKey]);
+
+  useEffect(() => {
+    setSubjectFilter(initialSubject);
+  }, [initialSubject]);
 
   const [loading, setLoading] = useState(!initialCachedToday);
   const [collecting, setCollecting] = useState(false);
@@ -331,6 +353,10 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
                     setSubjectFilter('all');
                     setSelectedOptions({});
                     setRevealedIds({});
+                    onUrlSync?.({
+                      date: dateKey === todayKey ? null : dateKey,
+                      subject: 'all',
+                    });
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
@@ -357,7 +383,13 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setSubjectFilter('all')}
+              onClick={() => {
+                setSubjectFilter('all');
+                onUrlSync?.({
+                  date: selectedDate === todayKey ? null : selectedDate,
+                  subject: 'all',
+                });
+              }}
               className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                 subjectFilter === 'all'
                   ? 'bg-slate-900 border-slate-900 dark:bg-white dark:border-white text-white dark:text-black'
@@ -372,7 +404,13 @@ export function RecentView({ onLaunchPracticeSet, onLaunchModelTest }: RecentVie
                 <button
                   key={subId}
                   type="button"
-                  onClick={() => setSubjectFilter(subId)}
+                  onClick={() => {
+                    setSubjectFilter(subId);
+                    onUrlSync?.({
+                      date: selectedDate === todayKey ? null : selectedDate,
+                      subject: subId,
+                    });
+                  }}
                   className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                     subjectFilter === subId
                       ? 'bg-slate-900 border-slate-900 dark:bg-white dark:border-white text-white dark:text-black'
