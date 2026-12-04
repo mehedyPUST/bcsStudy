@@ -40,6 +40,7 @@ import {
   utf8ByteLength,
 } from '@/src/lib/validation';
 import type {
+  AnswerVerificationResult,
   ApprovedUserRecord,
   BankQuestionRecord,
   BcsBatchGroup,
@@ -558,6 +559,60 @@ export async function seedQuestionBankToFirestore(
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `users/${userId}/questionBank`);
   }
+}
+
+export function mergeVerificationIntoExplanation(
+  existingExplanation: string | undefined,
+  verdict: AnswerVerificationResult,
+  dateKey: string
+): string {
+  const cleanExisting = (existingExplanation ?? '').trim();
+  const summary = verdict.summary.trim();
+  const facts = verdict.latestFacts.trim();
+
+  const detailParts: string[] = [];
+  if (summary && !facts.includes(summary)) {
+    detailParts.push(summary);
+  }
+  if (facts) {
+    detailParts.push(facts);
+  }
+
+  const snippet = detailParts.join(' ').trim();
+  if (!snippet) {
+    return truncateUtf8(cleanExisting, FIELD_LIMITS.explanationMaxBytes);
+  }
+
+  if (cleanExisting.includes(snippet)) {
+    return truncateUtf8(cleanExisting, FIELD_LIMITS.explanationMaxBytes);
+  }
+
+  const label = `[সর্বশেষ যাচাই (${dateKey}) · ${verdict.modelUsed}]: `;
+  const clampedAddition = truncateUtf8(`${label}${snippet}`, FIELD_LIMITS.explanationMaxBytes);
+
+  if (!cleanExisting) {
+    return clampedAddition;
+  }
+
+  const separator = '\n\n';
+  const combined = `${cleanExisting}${separator}${clampedAddition}`;
+  if (utf8ByteLength(combined) <= FIELD_LIMITS.explanationMaxBytes) {
+    return combined;
+  }
+
+  const reservedAddition = truncateUtf8(
+    `${label}${snippet}`,
+    Math.min(1800, FIELD_LIMITS.explanationMaxBytes - 40)
+  );
+  const remainingForExisting =
+    FIELD_LIMITS.explanationMaxBytes -
+    utf8ByteLength(separator) -
+    utf8ByteLength(reservedAddition);
+  if (remainingForExisting <= 24) {
+    return reservedAddition;
+  }
+  const trimmedExisting = truncateUtf8(cleanExisting, remainingForExisting);
+  return `${trimmedExisting}${separator}${reservedAddition}`;
 }
 
 export async function saveBankQuestion(

@@ -24,6 +24,7 @@ import {
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
+  mergeVerificationIntoExplanation,
   moveQuestionToTrash,
   recordQuestionAttempt,
   saveBankQuestion,
@@ -103,6 +104,8 @@ export function PracticeView({
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
   const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
   const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -529,6 +532,7 @@ export function PracticeView({
     setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
     setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
     setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
       const token = await user.getIdToken();
       const res = await fetch('/api/groq/verify-answer', {
@@ -590,6 +594,45 @@ export function PracticeView({
       }));
     } finally {
       setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict || addingExplanationId === q.id) return;
+    setAddingExplanationId(q.id);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'BCS Archive',
+        batchGroup: q.batchGroup ?? '45th-50th',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source,
+        updatedNote: q.updatedNote ?? '',
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      if (studyStyle === 'flashcard') {
+        setFlashcardRevealed(true);
+      }
+      setNoteStatus('যাচাইকৃত সর্বশেষ তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।');
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।',
+      }));
+    } finally {
+      setAddingExplanationId(null);
     }
   };
 
@@ -1062,7 +1105,7 @@ export function PracticeView({
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
                   </div>
-                  <div className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] border-t border-emerald-200/90 dark:border-white/25 pt-3">
+                  <div className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] border-t border-emerald-200/90 dark:border-white/25 pt-3 whitespace-pre-line">
                     {activeQuestion.explanation || 'No explanation provided.'}
                   </div>
                   {activeQuestion.updatedNote && (
@@ -1164,7 +1207,7 @@ export function PracticeView({
                     <div className="text-xs font-semibold text-emerald-950 dark:text-white mb-1">
                       Explanation &amp; Context
                     </div>
-                    <p className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7]">
+                    <p className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] whitespace-pre-line">
                       {activeQuestion.explanation ||
                         'No explanation provided for this custom question.'}
                     </p>
@@ -1174,7 +1217,7 @@ export function PracticeView({
                       <div className="text-xs font-semibold text-emerald-900 dark:text-white mb-0.5">
                         Updated Answer Note
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-800 dark:text-white/90 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-800 dark:text-white/90 leading-relaxed whitespace-pre-line">
                         {activeQuestion.updatedNote}
                       </p>
                     </div>
@@ -1191,8 +1234,11 @@ export function PracticeView({
             error={verifyErrors[activeQuestion.id] ?? null}
             applying={applyingVerifyId === activeQuestion.id}
             applied={Boolean(appliedVerifyIds[activeQuestion.id])}
+            addingToExplanation={addingExplanationId === activeQuestion.id}
+            addedToExplanation={Boolean(addedExplanationIds[activeQuestion.id])}
             onRetry={() => void handleCheckLatest(activeQuestion)}
             onApplyUpdate={() => void handleApplyVerification(activeQuestion)}
+            onAddToExplanation={() => void handleAddVerificationToExplanation(activeQuestion)}
           />
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}

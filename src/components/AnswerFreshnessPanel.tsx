@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ExternalLink,
+  FilePlus2,
   Info,
   Loader2,
   RefreshCw,
@@ -22,8 +23,11 @@ interface AnswerFreshnessPanelProps {
   error?: string | null;
   applying?: boolean;
   applied?: boolean;
+  addingToExplanation?: boolean;
+  addedToExplanation?: boolean;
   onRetry: () => void;
   onApplyUpdate?: () => void;
+  onAddToExplanation?: () => void;
 }
 
 export function AnswerFreshnessPanel({
@@ -33,8 +37,11 @@ export function AnswerFreshnessPanel({
   error = null,
   applying = false,
   applied = false,
+  addingToExplanation = false,
+  addedToExplanation = false,
   onRetry,
   onApplyUpdate,
+  onAddToExplanation,
 }: AnswerFreshnessPanelProps) {
   if (!loading && !error && !result) {
     return null;
@@ -151,28 +158,51 @@ export function AnswerFreshnessPanel({
         </div>
       )}
 
-      {(showApply || applied) && (
-        <div className="pt-1 flex items-center justify-end">
-          {applied ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-white">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              হালনাগাদ উত্তর ও নোট আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে
-            </span>
-          ) : (
-            <button
-              type="button"
-              disabled={applying}
-              onClick={onApplyUpdate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 text-white dark:text-black text-xs font-semibold transition-colors cursor-pointer"
-            >
-              {applying ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Save className="w-3.5 h-3.5" />
-              )}
-              <span>প্রশ্ন ব্যাংকে হালনাগাদ সংরক্ষণ করুন</span>
-            </button>
-          )}
+      {(showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
+        <div className="pt-1.5 flex flex-wrap items-center justify-end gap-2">
+          {(Boolean(onAddToExplanation) || addedToExplanation) &&
+            (addedToExplanation ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-white">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                ব্যাখ্যায় যুক্ত হয়েছে
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={addingToExplanation}
+                onClick={onAddToExplanation}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-black border border-emerald-700 dark:border-white hover:bg-emerald-50 dark:hover:bg-white/10 disabled:opacity-50 text-emerald-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                {addingToExplanation ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <FilePlus2 className="w-3.5 h-3.5" />
+                )}
+                <span>{addingToExplanation ? 'যুক্ত হচ্ছে...' : 'ব্যাখ্যায় যুক্ত করুন'}</span>
+              </button>
+            ))}
+
+          {(showApply || applied) &&
+            (applied ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-white">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                হালনাগাদ উত্তর ও নোট আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={applying}
+                onClick={onApplyUpdate}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 text-white dark:text-black text-xs font-semibold transition-colors cursor-pointer"
+              >
+                {applying ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>প্রশ্ন ব্যাংকে হালনাগাদ সংরক্ষণ করুন</span>
+              </button>
+            ))}
         </div>
       )}
     </div>

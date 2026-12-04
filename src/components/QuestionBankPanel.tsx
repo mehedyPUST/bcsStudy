@@ -31,6 +31,7 @@ import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   importQuestionsToFirestore,
+  mergeVerificationIntoExplanation,
   moveQuestionToTrash,
   permanentlyDeleteTrashedQuestion,
   recordQuestionAttempt,
@@ -217,6 +218,8 @@ export function QuestionBankPanel({
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
   const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
   const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
 
   // Add / Edit Question Form state
   const [editorOpen, setEditorOpen] = useState(false);
@@ -657,6 +660,7 @@ export function QuestionBankPanel({
     setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
     setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
     setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
       const token = await user.getIdToken();
       const res = await fetch('/api/groq/verify-answer', {
@@ -716,6 +720,47 @@ export function QuestionBankPanel({
       setActionError(err instanceof Error ? err.message : 'Failed to update question in bank.');
     } finally {
       setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict || addingExplanationId === q.id) return;
+    setAddingExplanationId(q.id);
+    setActionError(null);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'BCS Archive',
+        batchGroup: q.batchGroup ?? '45th-50th',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source,
+        updatedNote: q.updatedNote ?? '',
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+      setFloatingToast({
+        type: 'ok',
+        text: 'যাচাইকৃত সর্বশেষ তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।',
+      });
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।',
+      }));
+    } finally {
+      setAddingExplanationId(null);
     }
   };
 
@@ -1938,12 +1983,14 @@ export function QuestionBankPanel({
                   <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-white/95 leading-[1.72]">
                     <div>
                       <span className="font-semibold text-slate-950 dark:text-white">Explanation: </span>
-                      <span>{q.explanation || 'No explanation provided.'}</span>
+                      <span className="whitespace-pre-line">
+                        {q.explanation || 'No explanation provided.'}
+                      </span>
                     </div>
                     {q.updatedNote && (
                       <div className="pt-2 border-t border-emerald-200/80 dark:border-white/20 text-xs sm:text-[13.5px]">
                         <span className="font-semibold text-emerald-900 dark:text-white">Updated Answer Note: </span>
-                        <span>{q.updatedNote}</span>
+                        <span className="whitespace-pre-line">{q.updatedNote}</span>
                       </div>
                     )}
                   </div>
@@ -1956,8 +2003,11 @@ export function QuestionBankPanel({
                   error={verifyErrors[q.id] ?? null}
                   applying={applyingVerifyId === q.id}
                   applied={Boolean(appliedVerifyIds[q.id])}
+                  addingToExplanation={addingExplanationId === q.id}
+                  addedToExplanation={Boolean(addedExplanationIds[q.id])}
                   onRetry={() => void handleCheckLatest(q)}
                   onApplyUpdate={() => void handleApplyVerification(q)}
+                  onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
                 />
               </article>
             );

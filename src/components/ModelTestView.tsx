@@ -929,7 +929,7 @@ export function ModelTestView({
                           </span>
                         </p>
                       )}
-                      <p className="text-slate-800 dark:text-white/95 pt-1 leading-[1.7]">{q.explanation}</p>
+                      <p className="text-slate-800 dark:text-white/95 pt-1 leading-[1.7] whitespace-pre-line">{q.explanation}</p>
                       {q.updatedNote && (
                         <p className="text-emerald-950 dark:text-white pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                           <span className="font-semibold">Updated Answer Note:</span>{' '}
