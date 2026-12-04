@@ -2,6 +2,8 @@ import type { BcsBatchGroup, McqQuestion, SubjectId } from '@/src/types/bcs';
 
 export const LIVE_MCQ_07_OCT_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_07Oct2022_MCQs_4f8a3ab0.json';
+export const LIVE_MCQ_07_OCT_2022_PDF_PATH =
+  '/assets/aistudio/ll_529f7936.pdf';
 export const LIVE_MCQ_18_NOV_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_18Nov2022_MCQs.json';
 export const LIVE_MCQ_18_NOV_2022_PDF_PATH =
@@ -92,7 +94,7 @@ export function normalizeExtractedLiveMcqJson(
 
   const dateTag = (data.date || '07 October 2022').trim();
   const idPrefix = options.idPrefix || 'livemcq_07oct2022';
-  const batchGroup: BcsBatchGroup = options.batchGroup ?? '45th-50th';
+  const batchGroup: BcsBatchGroup = options.batchGroup ?? 'live-mcq';
   const shortBatch =
     options.shortBatch ??
     (dateTag === '07 October 2022'

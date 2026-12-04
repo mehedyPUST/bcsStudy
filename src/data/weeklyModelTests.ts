@@ -179,8 +179,7 @@ export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
     totalPages: 46,
     totalQuestions: 200,
     fileSizeLabel: '972 KB',
-    sourceUrl:
-      'https://elasticbeanstalk-ap-southeast-1-051040323559.s3.amazonaws.com/livemcq-files/media/uploads/BCS_Weekly_Full_Model_Test_by_Live_MCQ_07_October_2022.pdf',
+    sourceUrl: '/assets/aistudio/ll_529f7936.pdf',
     highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and textbook references.',
     sections: [
       { subjectId: 'bangla', questionRange: 'Q1–35', page: 2 },

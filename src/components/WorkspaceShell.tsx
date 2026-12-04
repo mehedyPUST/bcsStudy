@@ -64,6 +64,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
+  LIVE_MCQ_07_OCT_2022_PDF_PATH,
   LIVE_MCQ_18_NOV_2022_JSON_PATH,
   LIVE_MCQ_18_NOV_2022_PDF_PATH,
   normalizeExtractedLiveMcqJson,
@@ -316,7 +317,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         .catch(() => []),
       fetch(LIVE_MCQ_07_OCT_2022_JSON_PATH)
         .then((res) => (res.ok ? res.json() : null))
-        .then((payload) => normalizeExtractedLiveMcqJson(payload))
+        .then((payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_07oct2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (07 Oct 2022)',
+          })
+        )
         .catch(() => []),
       fetch(LIVE_MCQ_18_NOV_2022_JSON_PATH)
         .then((res) => (res.ok ? res.json() : null))
@@ -1716,19 +1723,30 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       Live MCQ Question Bank
                     </h2>
                     <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
-                      Separate dedicated bank for the Live MCQ Free Weekly Model Test (18 November 2022)
-                      with 200 BCS Preliminary MCQs, full explanations, and visual PDF reference.
+                      Separate dedicated bank for the Live MCQ Free Weekly Model Tests (07 October &amp; 18 November 2022)
+                      with 400 BCS Preliminary MCQs, full explanations, and original PDF references.
                     </p>
                   </div>
-                  <a
-                    href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-black hover:bg-rose-100 dark:hover:bg-white/10 text-xs font-semibold text-rose-900 dark:text-white transition-colors self-start sm:self-auto shrink-0"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Open Original PDF (18 Nov 2022)</span>
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                    <a
+                      href={LIVE_MCQ_07_OCT_2022_PDF_PATH}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-black hover:bg-rose-100 dark:hover:bg-white/10 text-xs font-semibold text-rose-900 dark:text-white transition-colors shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>PDF (07 Oct 2022)</span>
+                    </a>
+                    <a
+                      href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-black hover:bg-rose-100 dark:hover:bg-white/10 text-xs font-semibold text-rose-900 dark:text-white transition-colors shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>PDF (18 Nov 2022)</span>
+                    </a>
+                  </div>
                 </div>
                 <QuestionBankPanel
                   key="live-mcq"

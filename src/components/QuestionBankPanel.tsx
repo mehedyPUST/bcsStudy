@@ -248,7 +248,7 @@ export function QuestionBankPanel({
       : bankScope === 'other'
         ? 'Other Exams Prep'
         : bankScope === 'live-mcq'
-          ? 'Live MCQ (18 Nov 2022)'
+          ? 'Live MCQ Bank'
           : '51st BCS Prep'
   );
   const [pasteRaw, setPasteRaw] = useState('');
@@ -260,7 +260,7 @@ export function QuestionBankPanel({
         : bankScope === 'other'
           ? 'Other Exams Prep'
           : bankScope === 'live-mcq'
-            ? 'Live MCQ (18 Nov 2022)'
+            ? 'Live MCQ Bank'
             : '51st BCS Prep'
     );
     if (compact || !routeState) {
@@ -538,9 +538,9 @@ export function QuestionBankPanel({
       setFGroup('other-exams');
       setFSource('Other Exams Digest');
     } else if (bankScope === 'live-mcq') {
-      setFBatch('Live MCQ (18 Nov 2022)');
+      setFBatch('Live MCQ Bank');
       setFGroup('live-mcq');
-      setFSource('Live MCQ / CrackTech · 18 November 2022');
+      setFSource('Live MCQ / CrackTech');
     } else {
       setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal Bank');
       setFGroup('custom');
@@ -1596,7 +1596,7 @@ export function QuestionBankPanel({
                     : bankScope === 'other'
                       ? 'Search Bank, Primary (DPE), NTRCA, BJS, Bar Council & GK MCQs...'
                       : bankScope === 'live-mcq'
-                        ? 'Search Live MCQ (18 Nov 2022) questions & explanations...'
+                        ? 'Search Live MCQ (07 Oct & 18 Nov 2022) questions & explanations...'
                         : bankScope === 'bcs'
                           ? 'Search 10th–50th BCS MCQs...'
                           : 'Search BCS, PSC, Other Exams & Live MCQ...'
