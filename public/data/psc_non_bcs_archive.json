@@ -50647,5 +50647,4263 @@
     "correctIndex": 1,
     "explanation": "মুদ্রার ২টি এবং ছক্কার ৬টি সম্ভাব্য ফলাফল থাকায় মোট নমুনা বিন্দু = ২ × ৬ = ১২টি।",
     "source": "BPSC Administrative Officer Exam (2019)"
+  },
+  {
+    "id": "psc_nc_3163",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি আয়তক্ষেত্রের দৈর্ঘ্য ও প্রস্থ যথাক্রমে ১৫% ও ২০% বৃদ্ধি করা হলো, আয়তক্ষেত্রের ক্ষেত্রফল কত পরিমাণ বৃদ্ধি পেল?",
+    "options": [
+      "৩৮%",
+      "৩০%",
+      "৩২%",
+      "৩৫%"
+    ],
+    "correctIndex": 0,
+    "explanation": "ক্ষেত্রফল শতকরা বৃদ্ধি = ১৫ + ২০ + (১৫ × ২০)/১০০ = ৩৫ + ৩ = ৩৮%।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3164",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "4 + 7 + 10 + 13 + .................. ধারাটির কোন পদ 304?",
+    "options": [
+      "300",
+      "101",
+      "301",
+      "100"
+    ],
+    "correctIndex": 1,
+    "explanation": "এখানে প্রথম পদ a = 4 ও সাধারণ অন্তর d = 3। n-তম পদ = 4 + (n - 1)×3 = 304 ⇒ 3n + 1 = 304 ⇒ n = 101।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3165",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি কিডনির কার্যকরী একক?",
+    "options": [
+      "নিউরন",
+      "গ্লুকোজ",
+      "নেফ্রন",
+      "মেজর ক্যালিস"
+    ],
+    "correctIndex": 2,
+    "explanation": "কিডনি বা বৃক্কের গাঠনিক ও কার্যকরী একককে নেফ্রন বলে। প্রতিটি বৃক্কে প্রায় ১০–১২ লাখ নেফ্রন থাকে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3166",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The old man died penniless. Here the underlined word ('penniless') is a/an —",
+    "options": [
+      "adverb",
+      "noun",
+      "preposition",
+      "adjective"
+    ],
+    "correctIndex": 3,
+    "explanation": "এখানে 'penniless' শব্দটি subject 'The old man'-এর অবস্থা প্রকাশ করছে, তাই এটি একটি adjective।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3167",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'স্বাধীনতা হীনতায় কে বাঁচিতে চায়?'— চরণটির রচয়িতা কে?",
+    "options": [
+      "রঙ্গলাল সেন",
+      "ঈশ্বরচন্দ্র গুপ্ত",
+      "মাইকেল মধুসূদন দত্ত",
+      "হেমচন্দ্র বন্দ্যোপাধ্যায়"
+    ],
+    "correctIndex": 0,
+    "explanation": "চরণটি রঙ্গলাল বন্দ্যোপাধ্যায় (রঙ্গলাল সেন) রচিত 'পদ্মিনী উপাখ্যান' কাব্যের অন্তর্গত।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3168",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন মাধ্যমে শব্দের বেগ সবচেয়ে বেশি?",
+    "options": [
+      "শূন্য মাধ্যম",
+      "কঠিন মাধ্যম",
+      "বায়ু মাধ্যম",
+      "তরল মাধ্যম"
+    ],
+    "correctIndex": 1,
+    "explanation": "কঠিন মাধ্যমে কণাগুলোর ঘনত্ব ও স্থিতিস্থাপকতা বেশি হওয়ায় শব্দের বেগ সবচেয়ে বেশি হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3169",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পৃথিবীর তলে কোন বস্তুর ভর ১০ কিলোগ্রাম হলে বস্তুর ওজন হবে—",
+    "options": [
+      "৯.৮ নিউটন",
+      "০.৯৮ নিউটন",
+      "৯৮ নিউটন",
+      "৯৮০ নিউটন"
+    ],
+    "correctIndex": 2,
+    "explanation": "ওজন W = mg = ১০ × ৯.৮ = ৯৮ নিউটন।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3170",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বেগম’ পত্রিকার সম্পাদক কে?",
+    "options": [
+      "মালাধর বসু",
+      "রাম রাম বসু",
+      "বেগম রোকেয়া",
+      "সুফিয়া কামাল"
+    ],
+    "correctIndex": 3,
+    "explanation": "১৯৪৭ সালে কলকাতা থেকে প্রকাশিত 'বেগম' পত্রিকার প্রথম সম্পাদক ছিলেন কবি সুফিয়া কামাল (পরবর্তীতে নূরজাহান বেগম)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3171",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'সবুজপত্র' পত্রিকার সম্পাদক কে?",
+    "options": [
+      "প্রমথ চৌধুরী",
+      "ঈশ্বরচন্দ্র গুপ্ত",
+      "কাজী নজরুল ইসলাম",
+      "রবীন্দ্রনাথ ঠাকুর"
+    ],
+    "correctIndex": 0,
+    "explanation": "১৯১৪ সালে প্রমথ চৌধুরীর সম্পাদনায় 'সবুজপত্র' মাসিক পত্রিকা প্রকাশিত হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3172",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের মহাকাশ গবেষণা ও দূর অনুধাবন সংস্থাকে সংক্ষেপে কী বলা হয়?",
+    "options": [
+      "বিটিসিএল",
+      "স্পারসো",
+      "বঙ্গবন্ধু স্যাটেলাইট",
+      "অ্যাটমিক এনার্জি কমিশন"
+    ],
+    "correctIndex": 1,
+    "explanation": "SPARRSO (Space Research and Remote Sensing Organization) বা স্পারসো হলো বাংলাদেশের মহাকাশ গবেষণা ও দূর অনুধাবন সংস্থা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3173",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি সিস্টোল ও একটি ডায়াস্টোলের সমন্বয়ে একটি হৃদস্পন্দন সম্পন্ন করতে সময় লাগে—",
+    "options": [
+      "০.৫ সেকেন্ড",
+      "০.২ সেকেন্ড",
+      "০.৮ সেকেন্ড",
+      "০.৪ সেকেন্ড"
+    ],
+    "correctIndex": 2,
+    "explanation": "মানবদেহে একটি পূর্ণ কার্ডিয়াক চক্র (সিস্টোল ও ডায়াস্টোল) সম্পন্ন হতে প্রায় ০.৮ সেকেন্ড সময় লাগে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3174",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পৃথিবীর তাপমাত্রা গত ১০০ বছরে বৃদ্ধি পেয়েছে—",
+    "options": [
+      "০.৫° সেলসিয়াস",
+      "০.৭° সেলসিয়াস",
+      "০.৮° সেলসিয়াস",
+      "০.৬° সেলসিয়াস"
+    ],
+    "correctIndex": 3,
+    "explanation": "প্রশ্নপত্রের সরকারি উত্তর অনুযায়ী বিগত ১০০ বছরে পৃথিবীর গড় তাপমাত্রা প্রায় ০.৬° সেলসিয়াস বৃদ্ধি পেয়েছে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3175",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘অহরহ’ শব্দটির সন্ধি বিচ্ছেদ কোনটি?",
+    "options": [
+      "অহঃ+অহ",
+      "অহ+রহ",
+      "অহঃ+রহ",
+      "অহ+অহ"
+    ],
+    "correctIndex": 0,
+    "explanation": "বিসর্গ সন্ধির নিয়ম অনুযায়ী অহঃ + অহ = অহরহ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3176",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রাজনীতিবিদ হয়েও সাহিত্যে নোবেল প্রাইজ অর্জন করেন কে?",
+    "options": [
+      "জর্জ ওয়াশিংটন",
+      "উইনস্টন চার্চিল",
+      "হিটলার",
+      "উড্রো উইলসন"
+    ],
+    "correctIndex": 1,
+    "explanation": "ব্রিটিশ প্রধানমন্ত্রী উইনস্টন চার্চিল ১৯৫৩ সালে সাহিত্যে নোবেল পুরস্কার লাভ করেন।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3177",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The plural form of 'criterion' is —",
+    "options": [
+      "criterions",
+      "criteriones",
+      "criteria",
+      "criterias"
+    ],
+    "correctIndex": 2,
+    "explanation": "গ্রিক উৎসজাত 'criterion' শব্দের বহুবচন 'criteria'।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3178",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রক্ত’ শব্দের সঠিক প্রত্যয় কোনটি?",
+    "options": [
+      "রনজ + ত",
+      "রক + ত",
+      "রক + ক্ত",
+      "রঞ্জ্ + ত"
+    ],
+    "correctIndex": 3,
+    "explanation": "‘রক্ত’ শব্দের সঠিক প্রকৃতি-প্রত্যয় হলো √রঞ্জ্ + ত (অথবা রনজ্ + ত)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3179",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি বৃত্তের সমীকরণ?",
+    "options": [
+      "x² + (y - 2)² = 7",
+      "ax² + bx + c = 0",
+      "y² = a(x - 2)",
+      "y² = 2x + 7"
+    ],
+    "correctIndex": 0,
+    "explanation": "(x - h)² + (y - k)² = r² আকারের সমীকরণ বৃত্ত নির্দেশ করে; এখানে x² + (y - 2)² = 7 একটি বৃত্তের সমীকরণ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3180",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন পরিষদের সুপারিশে জাতিসংঘের নতুন সদস্য অন্তর্ভুক্ত করা হয়?",
+    "options": [
+      "ওসি পরিষদ",
+      "নিরাপত্তা পরিষদ",
+      "সাধারণ পরিষদ",
+      "অর্থনৈতিক ও সামাজিক পরিষদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "নিরাপত্তা পরিষদের সুপারিশক্রমে সাধারণ পরিষদের দুই-তৃতীয়াংশ ভোটে জাতিসংঘের নতুন সদস্যপদ প্রদান করা হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3181",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "এক কিলোওয়াট-ঘণ্টা সমান কত?",
+    "options": [
+      "৬.৩ মেগা জুল",
+      "৩.৫ মেগা জুল",
+      "৩.৬ মেগা জুল",
+      "১ মেগা জুল"
+    ],
+    "correctIndex": 2,
+    "explanation": "১ কিলোওয়াট-ঘণ্টা = ১০০০ ওয়াট × ৩৬০০ সেকেন্ড = ৩.৬ × ১০⁶ জুল = ৩.৬ মেগা জুল।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3182",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন সমবৃত্তভূমিক কোণকের ভূমির ব্যাসার্ধ 1/3 মিটার ও উচ্চতা 1 মিটার হলে, কোণটির আয়তন কত?",
+    "options": [
+      "π ঘন মিটার",
+      "π/3 ঘন মিটার",
+      "π/9 ঘন মিটার",
+      "π/27 ঘন মিটার"
+    ],
+    "correctIndex": 3,
+    "explanation": "কোণকের আয়তন = (1/3)πr²h = (1/3) × π × (1/3)² × 1 = π/27 ঘন মিটার।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3183",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি রম্বসের কর্ণ যথাক্রমে ৫ সেন্টিমিটার ও ৪.৫ সেন্টিমিটার। রম্বসের ক্ষেত্রফল কত বর্গ সেন্টিমিটার?",
+    "options": [
+      "১১.২৫",
+      "২.২৫",
+      "২২.৫০",
+      "১২.৫০"
+    ],
+    "correctIndex": 0,
+    "explanation": "রম্বসের ক্ষেত্রফল = (১/২) × কর্ণদ্বয়ের গুণফল = (১/২) × ৫ × ৪.৫ = ১১.২৫ বর্গ সেন্টিমিটার।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3184",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনটি নবায়নযোগ্য শক্তির উৎস?",
+    "options": [
+      "তেল",
+      "সমুদ্রের ঢেউ",
+      "গ্যাস",
+      "কয়লা"
+    ],
+    "correctIndex": 1,
+    "explanation": "সমুদ্রের ঢেউ নবায়নযোগ্য শক্তির উৎস; তেল, গ্যাস ও কয়লা অনবায়নযোগ্য জীবাশ্ম জ্বালানি।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3185",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৫/৭ ও ১০/১১ এর ল.সা.গু কোনটি?",
+    "options": [
+      "৫",
+      "১৫",
+      "১০",
+      "৭৭"
+    ],
+    "correctIndex": 2,
+    "explanation": "ভগ্নাংশের ল.সা.গু = লবের ল.সা.গু / হরের গ.সা.গু = ল.সা.গু(৫, ১০) / গ.সা.গু(৭, ১১) = ১০/১ = ১০।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3186",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন কবির মা-ও একজন কবি ছিলেন?",
+    "options": [
+      "রবীন্দ্রনাথ ঠাকুরের",
+      "সুফিয়া কামালের",
+      "আল মাহমুদের",
+      "জীবনানন্দ দাশের"
+    ],
+    "correctIndex": 3,
+    "explanation": "কবি জীবনানন্দ দাশের মাতা কুসুমকুমারী দাশ ছিলেন একজন প্রখ্যাত কবি ('আদর্শ ছেলে' কবিতার রচয়িতা)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3187",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি রাসায়নিক পরিবর্তন?",
+    "options": [
+      "সালোকসংশ্লেষণ",
+      "গলন",
+      "বাষ্পীভবন",
+      "প্রস্বেদন"
+    ],
+    "correctIndex": 0,
+    "explanation": "সালোকসংশ্লেষণে কার্বন ডাই-অক্সাইড ও পানি থেকে গ্লুকোজ ও অক্সিজেন উৎপন্ন হয়, তাই এটি রাসায়নিক পরিবর্তন।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3188",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি log₁₀x = -4 হয়, তবে x এর মান হবে—",
+    "options": [
+      "0.1",
+      "0.0001",
+      "0.01",
+      "0.001"
+    ],
+    "correctIndex": 1,
+    "explanation": "log₁₀x = -4 ⇒ x = 10⁻⁴ = 1/10000 = 0.0001।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3189",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সুষম খাদ্যে শর্করা, আমিষ ও স্নেহ জাতীয় খাদ্যের অনুপাত হলো—",
+    "options": [
+      "৫ : ২ : ১",
+      "৪ : ৩ : ২",
+      "৪ : ১ : ১",
+      "২ : ১ : ৩"
+    ],
+    "correctIndex": 2,
+    "explanation": "সুষম খাদ্যে শর্করা, আমিষ ও স্নেহ জাতীয় খাদ্যের আদর্শ অনুপাত ৪ : ১ : ১।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3190",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The word 'hospitality' is related to —",
+    "options": [
+      "patient",
+      "pathology",
+      "enjoyment",
+      "entertainment"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Hospitality' অর্থ আতিথেয়তা বা অতিথি আপ্যায়ন/বিনোদন (entertainment of guests)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3191",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় মৌলিক স্বরধ্বনি কয়টি?",
+    "options": [
+      "৭টি",
+      "৮টি",
+      "৯টি",
+      "১০টি"
+    ],
+    "correctIndex": 0,
+    "explanation": "বাংলা ভাষায় মৌলিক স্বরধ্বনি ৭টি— অ, আ, ই, উ, এ, ও এবং অ্যা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3192",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Unless someone helps us we will be done _____. The right word for the gap is —",
+    "options": [
+      "over",
+      "for",
+      "off",
+      "with"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Be done for' একটি phrasal idiom যার অর্থ ধ্বংস হওয়া বা বিপদে পড়া (ruined/doomed)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3193",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পানি নিরপেক্ষ হলে pH এর মান হবে—",
+    "options": [
+      "৮",
+      "৯",
+      "৭",
+      "৬"
+    ],
+    "correctIndex": 2,
+    "explanation": "২৫° সেলসিয়াস তাপমাত্রায় বিশুদ্ধ নিরপেক্ষ পানির pH মান ৭।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3194",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "3 ও 4 এর মধ্যে অমূলদ সংখ্যা কোনটি?",
+    "options": [
+      "√5",
+      "√17",
+      "√20",
+      "√10"
+    ],
+    "correctIndex": 3,
+    "explanation": "3² = 9 এবং 4² = 16; 9 < 10 < 16 হওয়ায় √10 সংখ্যাটি 3 ও 4 এর মধ্যবর্তী অমূলদ সংখ্যা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3195",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনটি তৎসম উপসর্গ নয়?",
+    "options": [
+      "অনা",
+      "প্রতি",
+      "অতি",
+      "অভি"
+    ],
+    "correctIndex": 0,
+    "explanation": "‘অনা’ একটি খাঁটি বাংলা উপসর্গ; ‘প্রতি’, ‘অতি’ ও ‘অভি’ তৎসম (সংস্কৃত) উপসর্গ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3196",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ট্রাপিজিয়ামের সমান্তরাল বাহু দুটি যথাক্রমে ৯ সে.মি. ও ৭ সে.মি. এবং ক্ষেত্রফল ৫৬ বর্গ সে.মি. হলে উচ্চতা কত?",
+    "options": [
+      "৫ সে.মি.",
+      "৭ সে.মি.",
+      "৬ সে.মি.",
+      "৮ সে.মি."
+    ],
+    "correctIndex": 1,
+    "explanation": "ট্রাপিজিয়ামের ক্ষেত্রফল = (১/২) × (৯ + ৭) × h = ৫৬ ⇒ ৮h = ৫৬ ⇒ h = ৭ সে.মি.।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3197",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "An 'oncologist' is one who treats —",
+    "options": [
+      "diseases of kidney",
+      "diseases of stomach",
+      "cancer",
+      "diseases of the eye"
+    ],
+    "correctIndex": 2,
+    "explanation": "Oncologist হলেন ক্যান্সার ও টিউমার রোগের বিশেষজ্ঞ চিকিৎসক।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3198",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনটি অশুদ্ধ?",
+    "options": [
+      "বুদ্ধিজীবী",
+      "অন্তর্লীন",
+      "তেজস্ক্রিয়তা",
+      "উপাচার"
+    ],
+    "correctIndex": 3,
+    "explanation": "শুদ্ধ বানান 'উপচার' (অথবা 'অপচার'); 'উপাচার' বানানটি অশুদ্ধ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3199",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানুষের শ্রাব্যতার সীমা কত?",
+    "options": [
+      "20 Hz থেকে 20000 Hz",
+      "20 Hz থেকে 200 Hz",
+      "20 Hz থেকে 2000 Hz",
+      "20 Hz থেকে 200000 Hz"
+    ],
+    "correctIndex": 0,
+    "explanation": "স্বাভাবিক মানুষের শ্রাব্যতার সীমা ২০ হার্জ থেকে ২০,০০০ হার্জ (20 Hz – 20 kHz)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3200",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্বাভাবিক বয়স্ক লোকের চোখে স্পষ্ট দৃষ্টির ন্যূনতম দূরত্ব কত?",
+    "options": [
+      "৫০ সে.মি.",
+      "২৫ সে.মি.",
+      "১০ সে.মি.",
+      "৫ সে.মি."
+    ],
+    "correctIndex": 1,
+    "explanation": "স্বাভাবিক চোখের নিকটবিন্দু বা স্পষ্ট দৃষ্টির ন্যূনতম দূরত্ব ২৫ সেন্টিমিটার।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3201",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ভারতীয় কোন রাজ্যের সাথে বাংলাদেশের কোনো সীমান্ত নেই?",
+    "options": [
+      "আসাম",
+      "ত্রিপুরা",
+      "নাগাল্যান্ড",
+      "মেঘালয়"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলাদেশের সাথে ভারতের ৫টি রাজ্যের সীমান্ত রয়েছে: পশ্চিমবঙ্গ, আসাম, মেঘালয়, ত্রিপুরা ও মিজোরাম। নাগাল্যান্ডের সাথে কোনো সীমান্ত নেই।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3202",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ভূ-পৃষ্ঠে সবচেয়ে বেশি পাওয়া যায়—",
+    "options": [
+      "কার্বন",
+      "নাইট্রোজেন",
+      "হাইড্রোজেন",
+      "অক্সিজেন"
+    ],
+    "correctIndex": 3,
+    "explanation": "ভূত্বকে বা ভূ-পৃষ্ঠে সর্বাধিক প্রাপ্ত মৌল অক্সিজেন (প্রায় ৪৬.৬%)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3203",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The antonym for the word 'delete' is —",
+    "options": [
+      "insert",
+      "acquit",
+      "contract",
+      "overt"
+    ],
+    "correctIndex": 0,
+    "explanation": "'Delete' (মুছে ফেলা)-এর বিপরীত শব্দ 'insert' (সন্নিবেশ করা বা যুক্ত করা)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3204",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'জুতো' শব্দটি কোন ভাষারীতির?",
+    "options": [
+      "সাধু",
+      "চলিত",
+      "প্রাকৃত",
+      "কোল"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘জুতা’ সাধু/তদ্ভব রূপ এবং ‘জুতো’ চলিত ভাষারীতির রূপ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3205",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বঙ্গবন্ধু শেখ মুজিবুর রহমান টানেল কবে উদ্বোধন করা হয়?",
+    "options": [
+      "২৯ অক্টোবর ২০২৩",
+      "২৭ অক্টোবর ২০২৩",
+      "২৮ অক্টোবর ২০২৩",
+      "২৬ অক্টোবর ২০২৩"
+    ],
+    "correctIndex": 2,
+    "explanation": "কর্ণফুলী নদীর তলদেশে নির্মিত বঙ্গবন্ধু শেখ মুজিবুর রহমান টানেল ২৮ অক্টোবর ২০২৩ উদ্বোধন করা হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3206",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ভারী পানি (Heavy Water) এর সংকেত কোনটি?",
+    "options": [
+      "H₂O₂",
+      "HD₂",
+      "HDO₂",
+      "D₂O"
+    ],
+    "correctIndex": 3,
+    "explanation": "ডিউটেরিয়াম অক্সাইড (D₂O)-কে ভারী পানি বলা হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3207",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ব্রিটিশ প্রিন্স হ্যারির ‘স্মৃতিকথা’ গ্রন্থের নাম কী?",
+    "options": [
+      "Spare",
+      "A Promised Land",
+      "My Life",
+      "What Happened"
+    ],
+    "correctIndex": 0,
+    "explanation": "ব্রিটিশ রাজপুত্র প্রিন্স হ্যারির ২০২৩ সালে প্রকাশিত স্মৃতিকথা গ্রন্থের নাম 'Spare'।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3208",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The handwriting which cannot be clearly read is —",
+    "options": [
+      "eligible",
+      "illegible",
+      "ineligible",
+      "legible"
+    ],
+    "correctIndex": 1,
+    "explanation": "যে হাতের লেখা স্পষ্টভাবে পড়া যায় না তাকে 'illegible' (অস্পষ্ট/দুর্পাঠ্য) বলে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3209",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি x ∈ N : 13 < x < 17 এবং x মৌলিক সংখ্যা হয়, তবে নিচের কোনটি সত্য?",
+    "options": [
+      "{0}",
+      "{∅}",
+      "∅",
+      "{13, 17}"
+    ],
+    "correctIndex": 2,
+    "explanation": "13 ও 17 এর মধ্যে অবস্থিত স্বাভাবিক সংখ্যাগুলো 14, 15, 16— এর কোনোটিই মৌলিক নয়। তাই নির্ণেয় সেট ফাঁকা সেট (∅)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3210",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের সংবিধানের কত অনুচ্ছেদ অনুযায়ী বাংলাদেশ সরকারি কর্ম কমিশন গঠিত হয়?",
+    "options": [
+      "১৩৮",
+      "১৪৭",
+      "১৫০",
+      "১৩৭"
+    ],
+    "correctIndex": 3,
+    "explanation": "বাংলাদেশের সংবিধানের ১৩৭নং অনুচ্ছেদ অনুযায়ী বাংলাদেশ সরকারি কর্ম কমিশন (BPSC) গঠিত হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3211",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'পঙ্কজ’ শব্দটি কোন ধরনের শব্দ?",
+    "options": [
+      "যৌগিক",
+      "রূঢ়ি",
+      "যোগরূঢ়",
+      "কোনোটিই নয়"
+    ],
+    "correctIndex": 2,
+    "explanation": "পঙ্কে জন্মে যা = পঙ্কজ; পঙ্কে জন্ম নেওয়া সবকিছুকে না বুঝিয়ে কেবল পদ্মফুলকে বোঝায় বলে এটি যোগরূঢ় শব্দ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3212",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Morality is dying _____ gradually.",
+    "options": [
+      "down",
+      "out",
+      "by",
+      "for"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Die out' অর্থ ক্রমশ বিলুপ্ত হয়ে যাওয়া বা নিঃশেষ হওয়া।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3213",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "We watched as the sun went down. Here, 'down' is used as a/an —",
+    "options": [
+      "adjective",
+      "preposition",
+      "adverb",
+      "noun"
+    ],
+    "correctIndex": 2,
+    "explanation": "এখানে 'down' শব্দটি 'went' verb-কে modify করছে (কোনো object নেই), তাই এটি adverb।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3214",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যে মূল বা যৌগ ইলেকট্রন দান করে তাকে কী বলে?",
+    "options": [
+      "জারক",
+      "ক্ষারক",
+      "ক্ষারিত",
+      "বিজারক"
+    ],
+    "correctIndex": 3,
+    "explanation": "রাসায়নিক বিক্রিয়ায় যে পদার্থ ইলেকট্রন দান করে তাকে বিজারক (Reducing agent) বলে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3215",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বার্ষিক ৫% মুনাফায় কত টাকার মাসিক সুদ ১০০ টাকা হবে?",
+    "options": [
+      "২৪০০০",
+      "২০০০০",
+      "২২০০০",
+      "২৩০০০"
+    ],
+    "correctIndex": 0,
+    "explanation": "মাসিক সুদ ১০০ টাকা হলে বার্ষিক সুদ = ১২০০ টাকা। আসল P = (I × 100)/(r × n) = (১২০০ × ১০০)/(৫ × ১) = ২৪০০০ টাকা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3216",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The door opens automatically. The verb in the sentence is —",
+    "options": [
+      "transitive",
+      "intransitive",
+      "linking",
+      "modal"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Opens' verb-টির কোনো direct object নেই (automatically একটি adverb), তাই এটি intransitive verb।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3217",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ত্রিভুজের যেকোনো দুইটি মধ্যমা পরস্পর সমান হলে ত্রিভুজটি—",
+    "options": [
+      "সমবাহু ত্রিভুজ",
+      "সমকোণী ত্রিভুজ",
+      "সমদ্বিবাহু ত্রিভুজ",
+      "বিষমবাহু ত্রিভুজ"
+    ],
+    "correctIndex": 2,
+    "explanation": "কোনো ত্রিভুজের দুটি মধ্যমা সমান হলে ত্রিভুজটি সমদ্বিবাহু ত্রিভুজ হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3218",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "তিনটি সংখ্যার অনুপাত ৩ : ৫ : ৬ এবং তাদের বর্গের যোগফল ৬৩০ হলে, বৃহত্তম সংখ্যাটি কত?",
+    "options": [
+      "১২",
+      "২৪",
+      "৩০",
+      "১৮"
+    ],
+    "correctIndex": 3,
+    "explanation": "(3x)² + (5x)² + (6x)² = 630 ⇒ 70x² = 630 ⇒ x² = 9 ⇒ x = 3। বৃহত্তম সংখ্যা = 6 × 3 = 18।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3219",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১ টেরাবাইট সমান—",
+    "options": [
+      "১০২৪ গিগাবাইট",
+      "১০২৪ মেগাবাইট",
+      "১০২৪ ন্যানোবাইট",
+      "১০২৪ কিলোবাইট"
+    ],
+    "correctIndex": 0,
+    "explanation": "১ টেরাবাইট (TB) = ১০২৪ গিগাবাইট (GB)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3220",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জিকা ভাইরাস ছড়ায় কিসের মাধ্যমে?",
+    "options": [
+      "মাছি",
+      "মশা",
+      "পানি",
+      "বাতাস"
+    ],
+    "correctIndex": 1,
+    "explanation": "জিকা ভাইরাস প্রধানত এডিস মশার মাধ্যমে ছড়ায়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3221",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the correct option: I don't know ______ book it is.",
+    "options": [
+      "Who's",
+      "Who",
+      "Whose",
+      "Whom"
+    ],
+    "correctIndex": 2,
+    "explanation": "মালিকানা বোঝাতে noun-এর পূর্বে possessive determiner 'whose' বসে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3222",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "চর্যাপদ আবিষ্কারের সাল—",
+    "options": [
+      "১৯১৬",
+      "১৯১৯",
+      "১৯০৫",
+      "১৯০৭"
+    ],
+    "correctIndex": 3,
+    "explanation": "১৯০৭ সালে মহামহোপাধ্যায় হরপ্রসাদ শাস্ত্রী নেপালের রাজদরবার গ্রন্থাগার থেকে চর্যাপদ আবিষ্কার করেন।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3223",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনটিকে চুম্বকে পরিণত করা যায়?",
+    "options": [
+      "ইস্পাত",
+      "তামা",
+      "পিতল",
+      "স্বর্ণ"
+    ],
+    "correctIndex": 0,
+    "explanation": "ইস্পাত ফেরোচৌম্বক পদার্থ হওয়ায় একে স্থায়ী চুম্বকে পরিণত করা যায়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3224",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'অর্ক' শব্দের সমার্থক শব্দ কোনটি?",
+    "options": [
+      "বায়ু",
+      "প্রভাকর",
+      "সমুদ্র",
+      "আকাশ"
+    ],
+    "correctIndex": 1,
+    "explanation": "'অর্ক' অর্থ সূর্য; এর সমার্থক শব্দ 'প্রভাকর', 'আদিত্য', 'দিবাকর'।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3225",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'খাসমহল' শব্দের 'খাস' উপসর্গটি কোন ভাষা থেকে জাত?",
+    "options": [
+      "ফারসি",
+      "উর্দু",
+      "আরবি",
+      "হিন্দি"
+    ],
+    "correctIndex": 2,
+    "explanation": "'খাস' একটি আরবি উপসর্গ (যেমন: খাসমহল, খাসকামরা)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3226",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The idiom 'a piece of cake' means —",
+    "options": [
+      "a slice of cake",
+      "an experienced person",
+      "valueless act",
+      "a thing that is very easy to do"
+    ],
+    "correctIndex": 3,
+    "explanation": "'A piece of cake' বাগধারাটির অর্থ অত্যন্ত সহজ কাজ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3227",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which one is a masculine gender?",
+    "options": [
+      "ox",
+      "cow",
+      "bitch",
+      "hen"
+    ],
+    "correctIndex": 0,
+    "explanation": "'Ox' (ষাঁড়) হলো masculine gender; বাকিগুলো (cow, bitch, hen) feminine gender।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3228",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন সাংবিধানিক পদে শপথ গ্রহণ প্রয়োজন হয় না?",
+    "options": [
+      "চেয়ারম্যান, সরকারি কর্ম কমিশন",
+      "অ্যাটর্নি জেনারেল",
+      "মহা হিসাব নিরীক্ষক ও নিয়ন্ত্রক",
+      "সরকারি কর্ম কমিশনের সদস্য"
+    ],
+    "correctIndex": 1,
+    "explanation": "বাংলাদেশের সংবিধানের তৃতীয় তফসিল অনুযায়ী অ্যাটর্নি জেনারেল পদে শপথ গ্রহণের বিধান নেই।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3229",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "a³ - 9 + (a + 1)³ রাশিটির একটি উৎপাদক হবে—",
+    "options": [
+      "(a + 1)",
+      "(a - 2)",
+      "(a - 1)",
+      "(a - 3)"
+    ],
+    "correctIndex": 2,
+    "explanation": "a = 1 বসালে রাশিটির মান 1³ - 9 + 2³ = 1 - 9 + 8 = 0 হয়; তাই (a - 1) একটি উৎপাদক।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3230",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পাকিস্তান ও আফগানিস্তানের মধ্যে সীমানা নির্ধারণকারী লাইনকে কী বলা হয়?",
+    "options": [
+      "ম্যাকমোহন লাইন",
+      "ম্যাজিনো লাইন",
+      "র‍্যাডক্লিফ লাইন",
+      "ডুরান্ড লাইন"
+    ],
+    "correctIndex": 3,
+    "explanation": "১৮৯৩ সালে নির্ধারিত ডুরান্ড লাইন (Durand Line) পাকিস্তান ও আফগানিস্তানের সীমারেখা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3231",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের মনোগ্রামে কতটি তারকা আছে?",
+    "options": [
+      "৪টি",
+      "৫টি",
+      "৬টি",
+      "২টি"
+    ],
+    "correctIndex": 0,
+    "explanation": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের মনোগ্রামে মোট ৪টি তারকা রয়েছে যা সংবিধানের ৪টি মূলনীতি নির্দেশ করে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3232",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'আদালত’ শব্দটি কোন ভাষা থেকে জাত?",
+    "options": [
+      "বাংলা",
+      "আরবি",
+      "পর্তুগিজ",
+      "ফারসি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘আদালত’ একটি আরবি ভাষার শব্দ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3233",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'নগর পুড়িলে দেবালয় কি এড়ায়?' কোন কাব্যের পঙ্‌ক্তি?",
+    "options": [
+      "পদ্মাবতী কাব্যের",
+      "শ্রীকৃষ্ণকীর্তন কাব্যের",
+      "মঙ্গল কাব্যের",
+      "চর্যাপদের"
+    ],
+    "correctIndex": 2,
+    "explanation": "পঙ্‌ক্তিটি ভারতচন্দ্র রায়গুণাকর রচিত 'অন্নদামঙ্গল' (মঙ্গল কাব্য) কাব্যের অন্তর্গত।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3234",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Fed' is the past form of the verb —",
+    "options": [
+      "food",
+      "feud",
+      "find",
+      "feed"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Feed' (খাওয়ানো) verb-এর past ও past participle রূপ হলো 'fed'।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3235",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The study of human race is —",
+    "options": [
+      "Anthropology",
+      "Anatomy",
+      "Physiology",
+      "Biology"
+    ],
+    "correctIndex": 0,
+    "explanation": "মানবজাতি ও মানব সমাজের উৎপত্তি ও বিবর্তন বিষয়ক বিজ্ঞানকে Anthropology (নৃবিজ্ঞান) বলে।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3236",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "We had better ____ the schedule of the examination.",
+    "options": [
+      "checked",
+      "check",
+      "checking",
+      "to check"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Had better'-এর পর সর্বদা verb-এর base form (bare infinitive) বসে, তাই 'check' সঠিক।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3237",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঐতিহাসিক ছয় দফা কিসের সাথে তুলনা করা হয়?",
+    "options": [
+      "বিল অব রাইটস",
+      "পিটিশন অব রাইটস",
+      "ম্যাগনাকার্টা",
+      "মুখ্য আইন"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাঙালির মুক্তির সনদ ঐতিহাসিক ছয় দফাকে ব্রিটেনের ম্যাগনাকার্টার (Magna Carta) সাথে তুলনা করা হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3238",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Instead of 'tolerate' we can say —",
+    "options": [
+      "bear up",
+      "bear on",
+      "bear in",
+      "bear with"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Bear with' phrasal verb-টির অর্থ ধৈর্য ধরে সহ্য করা (tolerate)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3239",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জাপান পার্ল হারবার কখন আক্রমণ করে?",
+    "options": [
+      "৭ই ডিসেম্বর ১৯৪১",
+      "২৩ জুন ১৯৪২",
+      "৩ নভেম্বর ১৯৪২",
+      "২৬ জুন ১৯৪৩"
+    ],
+    "correctIndex": 0,
+    "explanation": "দ্বিতীয় বিশ্বযুদ্ধ চলাকালে ১৯৪১ সালের ৭ ডিসেম্বর জাপান যুক্তরাষ্ট্রের পার্ল হারবার নৌঘাঁটিতে আক্রমণ চালায়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3240",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'চক্রবাক' গ্রন্থটি কে রচনা করেছেন?",
+    "options": [
+      "রবীন্দ্রনাথ ঠাকুর",
+      "কাজী নজরুল ইসলাম",
+      "প্রেমেন্দ্র মিত্র",
+      "জীবনানন্দ দাশ"
+    ],
+    "correctIndex": 1,
+    "explanation": "'চক্রবাক' (১৯২৯) কাজী নজরুল ইসলাম রচিত একটি বিখ্যাত কাব্যগ্রন্থ।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3241",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'The Tempest' by Shakespeare is a —",
+    "options": [
+      "novel",
+      "epic",
+      "drama",
+      "book of poetry"
+    ],
+    "correctIndex": 2,
+    "explanation": "'The Tempest' উইলিয়াম শেকসপিয়রের রচিত একটি বিখ্যাত নাটক (drama/romantic comedy)।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3242",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x² - 3x + 2 < 0 অসমতাটির সমাধান কোনটি?",
+    "options": [
+      "-2 < x < -1",
+      "-2 < x ≤ -1",
+      "1 ≤ x ≤ 2",
+      "1 < x < 2"
+    ],
+    "correctIndex": 3,
+    "explanation": "(x - 1)(x - 2) < 0 ⇒ নির্ণেয় সমাধান 1 < x < 2।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3243",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি বৃত্তের ব্যাসার্ধ ১০ সেন্টিমিটার। বৃত্তের পরিধি কত?",
+    "options": [
+      "20π",
+      "10π",
+      "30π",
+      "40π"
+    ],
+    "correctIndex": 0,
+    "explanation": "বৃত্তের পরিধি = 2πr = 2 × π × 10 = 20π সে.মি.।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3244",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x² + x + 1 = 0 সমীকরণের মূল দুটি হবে—",
+    "options": [
+      "বাস্তব ও সমান",
+      "অবাস্তব ও অসমান",
+      "বাস্তব ও অসমান",
+      "বাস্তব ও অমূলদ"
+    ],
+    "correctIndex": 1,
+    "explanation": "নিশ্চায়ক b² - 4ac = 1² - 4(1)(1) = -3 < 0 হওয়ায় সমীকরণটির মূল দুটি অবাস্তব ও অসমান।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3245",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি x + 1/x = 4 হয় তবে, x/(x² - 3x + 1) এর মান কত?",
+    "options": [
+      "2",
+      "-1",
+      "1",
+      "1/2"
+    ],
+    "correctIndex": 2,
+    "explanation": "x + 1/x = 4 ⇒ x² + 1 = 4x ⇒ x² - 3x + 1 = x। অতএব x/(x² - 3x + 1) = x/x = 1।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3246",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "’কারাগারের রোজনামচা’ গ্রন্থটির প্রকাশকাল?",
+    "options": [
+      "২০১৮",
+      "২০১৯",
+      "২০১৫",
+      "২০১৭"
+    ],
+    "correctIndex": 3,
+    "explanation": "বঙ্গবন্ধু শেখ মুজিবুর রহমান রচিত 'কারাগারের রোজনামচা' গ্রন্থটি ২০১৭ সালের ১৭ মার্চ বাংলা একাডেমি থেকে প্রকাশিত হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3247",
+    "subjectId": "science",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঘড়ির কাঁটার গতি কী রকম গতি?",
+    "options": [
+      "পর্যায়বৃত্ত গতি",
+      "রৈখিক গতি",
+      "উপবৃত্তাকার গতি",
+      "স্পন্দন গতি"
+    ],
+    "correctIndex": 0,
+    "explanation": "ঘড়ির কাঁটা নির্দিষ্ট সময় পরপর একই বিন্দু অতিক্রম করে বলে এর গতি পর্যায়বৃত্ত গতি।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3248",
+    "subjectId": "math",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি 3^x + 3^x + 3^x = 3^n হয় তবে, n এর প্রেক্ষিতে x এর মান কত?",
+    "options": [
+      "n + 1",
+      "n - 1",
+      "n + 2",
+      "n - 2"
+    ],
+    "correctIndex": 1,
+    "explanation": "3 × 3^x = 3^n ⇒ 3^(x+1) = 3^n ⇒ x + 1 = n ⇒ x = n - 1।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3249",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The passive form of 'We called him a fool' is —",
+    "options": [
+      "He had been called a fool by us.",
+      "He is called a fool by us.",
+      "He was called a fool by us.",
+      "He has been called a fool by us."
+    ],
+    "correctIndex": 2,
+    "explanation": "Past indefinite tense-এর passive গঠন: Subject + was/were + V3 + complement + by + object।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3250",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জাতীয় ভোক্তা অধিকার সংরক্ষণ অধিদপ্তর কোন মন্ত্রণালয়ের আওতাধীন?",
+    "options": [
+      "শিল্প মন্ত্রণালয়",
+      "খাদ্য মন্ত্রণালয়",
+      "আইন মন্ত্রণালয়",
+      "বাণিজ্য মন্ত্রণালয়"
+    ],
+    "correctIndex": 3,
+    "explanation": "জাতীয় ভোক্তা অধিকার সংরক্ষণ অধিদপ্তর বাণিজ্য মন্ত্রণালয়ের অধীন একটি সংবিধিবদ্ধ সংস্থা।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3251",
+    "subjectId": "english",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What is the noun form of the word 'successful'?",
+    "options": [
+      "success",
+      "successive",
+      "successfully",
+      "succeed"
+    ],
+    "correctIndex": 0,
+    "explanation": "'Successful' (adjective)-এর noun রূপ হলো 'success'।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3252",
+    "subjectId": "international",
+    "bcsBatch": "PSC Home Economist (NIPORT 2024)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Vienna Convention on Diplomatic Relations' কত সালে কার্যকর হয়?",
+    "options": [
+      "১৯৬১ সালে",
+      "১৯৬৪ সালে",
+      "১৯৬২ সালে",
+      "১৯৬৯ সালে"
+    ],
+    "correctIndex": 1,
+    "explanation": "ভিয়েনা কনভেনশন ১৯৬১ সালে স্বাক্ষরিত হয় এবং ১৯৬৪ সালের ২৪ এপ্রিল কার্যকর হয়।",
+    "source": "BPSC Home Economist (NIPORT) Exam (11 Feb 2024)"
+  },
+  {
+    "id": "psc_nc_3253",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঔ বর্ণের উচ্চারণ?",
+    "options": [
+      "ওই",
+      "অই",
+      "ওউ",
+      "আউ"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলা প্রমিত উচ্চারণ অনুযায়ী 'ঔ' যৌগিক স্বরধ্বনির উচ্চারণ 'ওউ'।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3254",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সর্বোচ্চ গলনাঙ্ক বিশিষ্ট ধাতু হলো—",
+    "options": [
+      "প্লাটিনাম",
+      "জারকোনিয়াম",
+      "টাইটানিয়াম",
+      "টাংস্টেন"
+    ],
+    "correctIndex": 3,
+    "explanation": "টাংস্টেন (W) ধাতুর গলনাঙ্ক সবচেয়ে বেশি (প্রায় ৩৪২২° সেলসিয়াস), তাই এটি বৈদ্যুতিক বাল্বের ফিলামেন্টে ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3255",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ইনসুলিন নিঃসৃত হয় কোথা থেকে?",
+    "options": [
+      "অগ্ন্যাশয়",
+      "পিত্তথলি",
+      "লিভার",
+      "পিটুইটারি গ্রন্থি"
+    ],
+    "correctIndex": 0,
+    "explanation": "ইনসুলিন হরমোন অগ্ন্যাশয়ের আইলেটস অব ল্যাঙ্গারহ্যান্সের বিটা কোষ থেকে নিঃসৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3256",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বাংলার মুক্তিসনদ’ নামে পরিচিত কোনটি?",
+    "options": [
+      "৬ দফা",
+      "৭ মার্চের ভাষণ",
+      "লাহোর প্রস্তাব",
+      "কোনোটিই নয়"
+    ],
+    "correctIndex": 0,
+    "explanation": "১৯৬৬ সালের ঐতিহাসিক ৬ দফা কর্মসূচি বাঙালি জাতির 'মুক্তির সনদ' বা ম্যাগনাকার্টা নামে পরিচিত।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3257",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "টেলিফোন লাইনের মধ্য দিয়ে প্রবাহিত হয়—",
+    "options": [
+      "শব্দ শক্তি",
+      "চৌম্বক শক্তি",
+      "তড়িৎ শক্তি",
+      "আলোক শক্তি"
+    ],
+    "correctIndex": 2,
+    "explanation": "টেলিফোন লাইনের তারের মধ্য দিয়ে শব্দ শক্তি তড়িৎ শক্তিতে রূপান্তরিত হয়ে প্রবাহিত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3258",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which one is the correct sentence?",
+    "options": [
+      "Neither of the two women are to be trusted.",
+      "What for is Jashore famous?",
+      "He prevented us going.",
+      "The accident happened at night."
+    ],
+    "correctIndex": 3,
+    "explanation": "রাতের বেলায় বোঝাতে 'at night' বসে। 'Neither of...' এর পর singular verb (is) হয় এবং 'prevent + object + from + V-ing' হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3259",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘জীবন আমার বোন’ উপন্যাসটি লিখেছেন—",
+    "options": [
+      "মাহমুদুল হক",
+      "সেলিনা হোসেন",
+      "হুমায়ূন আহমেদ",
+      "রশীদ হায়দার"
+    ],
+    "correctIndex": 0,
+    "explanation": "মুক্তিযুদ্ধভিত্তিক উপন্যাস 'জীবন আমার বোন'-এর রচয়িতা কথাশিল্পী মাহমুদুল হক।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3260",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "উয়ারী-বটেশ্বর কী কারণে আলোচিত?",
+    "options": [
+      "বাণিজ্য কেন্দ্র",
+      "প্রত্নতাত্ত্বিক খনন কেন্দ্র",
+      "বাণিজ্য সম্পদ প্রাপ্তি",
+      "সাহিত্য চর্চা কেন্দ্র"
+    ],
+    "correctIndex": 1,
+    "explanation": "নরসিংদীর বেলাব উপজেলার উয়ারী-বটেশ্বর বাংলাদেশের একটি প্রাচীন প্রত্নতাত্ত্বিক খনন কেন্দ্র।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3261",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "করোনা কোন ধরনের ভাইরাস?",
+    "options": [
+      "DNA",
+      "mRNA",
+      "RNA",
+      "RNA+DNA"
+    ],
+    "correctIndex": 2,
+    "explanation": "করোনা ভাইরাস একটি একসূত্রক RNA (Single-stranded RNA) ভাইরাস।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3262",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Paradise Lost' is written by —",
+    "options": [
+      "John Keats",
+      "William Shakespeare",
+      "John Donne",
+      "John Milton"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Paradise Lost' জন মিল্টন (John Milton) রচিত একটি বিখ্যাত ইংরেজি মহাকাব্য।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3263",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The team is _____ eleven players.",
+    "options": [
+      "made up of",
+      "made of",
+      "made up",
+      "made"
+    ],
+    "correctIndex": 0,
+    "explanation": "কোনো কিছু নিয়ে গঠিত হওয়া বোঝাতে 'made up of' ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3264",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ভগ্নাংশের লব ও হর উভয় থেকে 1 বিয়োগ করলে ভগ্নাংশটি 2/3 হয়। কিন্তু লব ও হর উভয়ের সঙ্গে 1 যোগ করলে ভগ্নাংশটি 3/4 হয়। ভগ্নাংশটি কত?",
+    "options": [
+      "7/9",
+      "5/7",
+      "3/4",
+      "4/5"
+    ],
+    "correctIndex": 1,
+    "explanation": "ধরি ভগ্নাংশটি 5/7: (5-1)/(7-1) = 4/6 = 2/3 এবং (5+1)/(7+1) = 6/8 = 3/4।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3265",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "অপরাজেয় কথাশিল্পী হলেন—",
+    "options": [
+      "মানিক বন্দ্যোপাধ্যায়",
+      "তারাশঙ্কর বন্দ্যোপাধ্যায়",
+      "শরৎচন্দ্র চট্টোপাধ্যায়",
+      "বিভূতিভূষণ বন্দ্যোপাধ্যায়"
+    ],
+    "correctIndex": 2,
+    "explanation": "শরৎচন্দ্র চট্টোপাধ্যায়ের সাহিত্যিক উপাধি হলো 'অপরাজেয় কথাশিল্পী'।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3266",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঘড়ির কাঁটার গতি কী ধরনের গতি?",
+    "options": [
+      "রৈখিক গতি",
+      "স্পন্দন গতি",
+      "উপবৃত্তাকার গতি",
+      "পর্যায়বৃত্ত গতি"
+    ],
+    "correctIndex": 3,
+    "explanation": "নির্দিষ্ট সময় পরপর একই বিন্দুকে একই দিক থেকে অতিক্রম করায় ঘড়ির কাঁটার গতি পর্যায়বৃত্ত গতি।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3267",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সুদের হার কত হলে ১০০ টাকা সরল সুদে ৮ বছরে দ্বিগুণ হবে?",
+    "options": [
+      "১২.৫%",
+      "১০%",
+      "১৬%",
+      "১০.৫%"
+    ],
+    "correctIndex": 0,
+    "explanation": "আসল ১০০ টাকা দ্বিগুণ হলে সুদ ১০০ টাকা। হার r = (১০০ × ১০০)/(১০০ × ৮) = ১২.৫%।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3268",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'A man of straw' means —",
+    "options": [
+      "doll",
+      "a man of no substance",
+      "a man of substance",
+      "a man lack of money"
+    ],
+    "correctIndex": 1,
+    "explanation": "'A man of straw' অর্থ দুর্বল চরিত্রের বা পদার্থহীন/গুরুত্বহীন ব্যক্তি (a man of no substance)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3269",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "What kind of noun is 'man'?",
+    "options": [
+      "proper",
+      "collective",
+      "common",
+      "material"
+    ],
+    "correctIndex": 2,
+    "explanation": "'Man' দ্বারা সমগ্র মানবজাতি বা যেকোনো একজন মানুষকে সাধারণভাবে বোঝায়, তাই এটি common noun।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3270",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The phrase 'Die in harness' means —",
+    "options": [
+      "die in peace",
+      "die in honour",
+      "die in bed",
+      "die in business"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Die in harness' অর্থ কর্মরত অবস্থায় বা কাজে নিয়োজিত থাকা অবস্থায় মৃত্যুবরণ করা (die in business/while working)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3271",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোন বানানটি শুদ্ধ?",
+    "options": [
+      "বুদ্ধিজীবী",
+      "বুদ্ধিজিবী",
+      "বুদ্ধিজিবি",
+      "বুদ্ধীজীবী"
+    ],
+    "correctIndex": 0,
+    "explanation": "শুদ্ধ বানান 'বুদ্ধিজীবী' (উভয় বর্ণে দীর্ঘ ঈ-কার)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3272",
+    "subjectId": "international",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "২০২৫ সালে আন্তর্জাতিক জলবায়ু সম্মেলন 'COP-30' অনুষ্ঠিত হবে কোন দেশে?",
+    "options": [
+      "স্পেন",
+      "ব্রাজিল",
+      "ইতালি",
+      "মিসর"
+    ],
+    "correctIndex": 1,
+    "explanation": "জাতিসংঘের জলবায়ু পরিবর্তন সম্মেলন COP-30 ২০২৫ সালে ব্রাজিলে অনুষ্ঠিত হওয়ার জন্য নির্ধারিত হয়।",
+    "updatedNote": "২০২৫ সালের নভেম্বরে ব্রাজিলের বেলেম (Belém) শহরে COP-30 জলবায়ু সম্মেলন অনুষ্ঠিত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3273",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বনলতা সেন’ কবিতাটি রচনা করেন—",
+    "options": [
+      "কাজী নজরুল ইসলাম",
+      "রবীন্দ্রনাথ ঠাকুর",
+      "জীবনানন্দ দাশ",
+      "জসীমউদ্দীন"
+    ],
+    "correctIndex": 2,
+    "explanation": "‘বনলতা সেন’ জীবনানন্দ দাশের রচিত একটি কালজয়ী বাংলা কবিতা।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3274",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ণ-ত্ব বিধান অনুযায়ী কোন বানানটি শুদ্ধ?",
+    "options": [
+      "অপরাহ্ন",
+      "অপরান্ন",
+      "অপরাণ্ন",
+      "অপরাহ্ণ"
+    ],
+    "correctIndex": 3,
+    "explanation": "হ্ + ণ = হ্ণ; অপর + অহ্ন = অপরাহ্ণ (মধ্যাহ্ন ও সায়াহ্ন-এর পরে ‘অপরাহ্ণ’ শব্দে ণ হয়)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3275",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘নেজারত’ শব্দটি কোন ভাষা থেকে এসেছে?",
+    "options": [
+      "আরবি",
+      "ফারসি",
+      "চীনা",
+      "ইংরেজি"
+    ],
+    "correctIndex": 0,
+    "explanation": "‘নেজারত’ একটি আরবি ভাষার শব্দ যার অর্থ তত্ত্বাবধান বা কোষাগার/দপ্তর।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3276",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Open the window. Identify the correct passive form:",
+    "options": [
+      "The window should be opened.",
+      "Let the window be opened.",
+      "Let the window be opened by you.",
+      "The window must be opened."
+    ],
+    "correctIndex": 1,
+    "explanation": "মূল verb দিয়ে শুরু হওয়া imperative sentence-এর passive গঠন: Let + object + be + V3।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3277",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পঞ্চাশ বছর পূর্ণ হওয়াকে কী বলে?",
+    "options": [
+      "হীরকজয়ন্তী",
+      "রজতজয়ন্তী",
+      "সুবর্ণজয়ন্তী",
+      "শতাব্দী"
+    ],
+    "correctIndex": 2,
+    "explanation": "২৫ বছর = রজতজয়ন্তী, ৫০ বছর = সুবর্ণজয়ন্তী এবং ৬০ বছর = হীরকজয়ন্তী।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3278",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্ব বিখ্যাত কম্পিউটার নির্মাতা প্রতিষ্ঠান IBM-কে বলা হয়—",
+    "options": [
+      "ব্লু উইন্ডো",
+      "ব্লু হান্টার",
+      "গ্রে ব্লু",
+      "বিগ ব্লু"
+    ],
+    "correctIndex": 3,
+    "explanation": "IBM (International Business Machines) কর্পোরেট লোগো ও রঙের কারণে 'Big Blue' নামে পরিচিত।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3279",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ জাতীয় সংসদের প্রথম অধিবেশন কত তারিখে শুরু হয়?",
+    "options": [
+      "৭ এপ্রিল ১৯৭৩",
+      "৭ এপ্রিল ১৯৭২",
+      "১০ এপ্রিল ১৯৭২",
+      "১০ এপ্রিল ১৯৭৩"
+    ],
+    "correctIndex": 0,
+    "explanation": "৭ মার্চ ১৯৭৩ প্রথম জাতীয় সংসদ নির্বাচনের পর ১৯৭৩ সালের ৭ এপ্রিল জাতীয় সংসদের প্রথম অধিবেশন শুরু হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3280",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৮ জন লোক একটি কাজ ১২ দিনে করতে পারে। দুইজন লোক কমিয়ে দিলে কাজটি শেষ করতে শতকরা কত দিন বেশি লাগবে?",
+    "options": [
+      "২৫%",
+      "(১০০/৩)%",
+      "৫০%",
+      "(২০০/৩)%"
+    ],
+    "correctIndex": 1,
+    "explanation": "৬ জন লোকের সময় লাগে = (৮ × ১২)/৬ = ১৬ দিন; ৪ দিন বেশি লাগে। শতকরা বেশি = (৪/১২) × ১০০ = (১০০/৩)%।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3281",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুগ্ধদানকারী মায়ের জন্য কোন মিনারেল অত্যন্ত জরুরি?",
+    "options": [
+      "জিংক",
+      "আয়োডিন",
+      "ক্যালসিয়াম",
+      "আয়রন"
+    ],
+    "correctIndex": 2,
+    "explanation": "দুগ্ধ উৎপাদন ও মায়ের হাড়ের সুস্থতা বজায় রাখতে দুগ্ধদানকারী মায়ের জন্য ক্যালসিয়াম অত্যন্ত জরুরি।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3282",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গাছ থেকে আমটি মাটিতে পড়ল— এটি কোন ধরনের বলের উদাহরণ?",
+    "options": [
+      "চৌম্বক বল",
+      "তড়িৎ চৌম্বক বল",
+      "নিউক্লীয় বল",
+      "মহাকর্ষ বল"
+    ],
+    "correctIndex": 3,
+    "explanation": "পৃথিবীর আকর্ষণ তথা মহাকর্ষ বলের (অভিকর্ষ বল) প্রভাবে গাছ থেকে আম মাটিতে পড়ে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3283",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Trees have ______ off their leaves.",
+    "options": [
+      "cast",
+      "thrown",
+      "fallen",
+      "put"
+    ],
+    "correctIndex": 0,
+    "explanation": "পাতা ঝরানো অর্থে 'cast off' phrasal verb ব্যবহৃত হয় (cast এর past participle 'cast')।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3284",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The correct sentence is —",
+    "options": [
+      "I wish I was a king.",
+      "I wish I were a king.",
+      "I wish I will be a king.",
+      "I wish I am a king."
+    ],
+    "correctIndex": 1,
+    "explanation": "অবাস্তব কল্পনা বা ইচ্ছা প্রকাশে 'I wish'-এর পর যেকোনো subject-এর সাথে 'were' বসে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3285",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which one is the correct spelling?",
+    "options": [
+      "Seudonim",
+      "Pseudonim",
+      "Pseudonym",
+      "Seudonym"
+    ],
+    "correctIndex": 2,
+    "explanation": "সঠিক বানান 'Pseudonym' (ছদ্মনাম)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3286",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের সংবিধানে এখন পর্যন্ত কতটি সংশোধনী আনা হয়েছে?",
+    "options": [
+      "১৪",
+      "১৫",
+      "১৬",
+      "১৭"
+    ],
+    "correctIndex": 3,
+    "explanation": "২০১৮ সালের ৮ জুলাই পাস হওয়া সংবিধানের ১৭তম সংশোধনী সহ এ পর্যন্ত মোট ১৭টি সংশোধনী আনা হয়েছে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3287",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি বৃত্তের পরিধি ও ক্ষেত্রফল যথাক্রমে 132 cm ও 1386 sq.cm। বৃত্তটির বৃহত্তম জ্যা এর দৈর্ঘ্য কত?",
+    "options": [
+      "42 cm",
+      "66 cm",
+      "21 cm",
+      "24 cm"
+    ],
+    "correctIndex": 0,
+    "explanation": "2πr = 132 ⇒ 2r = 132 × 7 / 22 = 42 cm। বৃত্তের বৃহত্তম জ্যা হলো ব্যাস (2r) = 42 cm।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3288",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘আকাদেমি’ কোন ভাষার শব্দ?",
+    "options": [
+      "ফারসি",
+      "গ্রিক",
+      "ফরাসি",
+      "ইংরেজি"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘আকাদেমি’ (Academy) মূলত গ্রিক ভাষার শব্দ (গ্রিক দার্শনিক প্লেটোর শিক্ষায়তন Akademeia থেকে)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3289",
+    "subjectId": "ict",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিচের কোনটি একটি স্প্রেডশীট সফটওয়্যার?",
+    "options": [
+      "MS Word",
+      "MS PowerPoint",
+      "MS Excel",
+      "MS Outlook"
+    ],
+    "correctIndex": 2,
+    "explanation": "MS Excel হলো একটি জনপ্রিয় স্প্রেডশিট (Spreadsheet) সফটওয়্যার।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3290",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বায়ুমণ্ডলের মোট শক্তির কত শতাংশ সূর্য থেকে আসে?",
+    "options": [
+      "৯৮%",
+      "৯৪%",
+      "৯০%",
+      "৯৯.৯৭%"
+    ],
+    "correctIndex": 3,
+    "explanation": "বায়ুমণ্ডলের মোট শক্তির প্রায় ৯৯.৯৭ শতাংশ সূর্য থেকে আসে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3291",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পারমাণবিক চুল্লিতে তাপ পরিবাহক হিসেবে কোন ধাতু ব্যবহৃত হয়?",
+    "options": [
+      "সোডিয়াম",
+      "পটাসিয়াম",
+      "ম্যাগনেসিয়াম",
+      "কোনোটি নয়"
+    ],
+    "correctIndex": 0,
+    "explanation": "তরল সোডিয়াম ধাতু উচ্চ তাপ পরিবাহিতার কারণে পারমাণবিক চুল্লিতে তাপ পরিবাহক (coolant) হিসেবে ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3292",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মানবদেহে তাপ ও শক্তি উৎপাদন করে কোনটি—",
+    "options": [
+      "ভিটামিন",
+      "স্নেহপদার্থ",
+      "পানি",
+      "খনিজ লবণ"
+    ],
+    "correctIndex": 1,
+    "explanation": "শর্করা, আমিষ ও স্নেহপদার্থ দেহে তাপ ও শক্তি উৎপাদন করে; ভিটামিন, পানি ও খনিজ লবণ শক্তি উৎপন্ন করে না।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3293",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Put the right form of verb — Many flowers (bloom) everyday.",
+    "options": [
+      "has bloomed",
+      "have bloomed",
+      "bloom",
+      "blooms"
+    ],
+    "correctIndex": 2,
+    "explanation": "'Everyday' নিত্যসত্য বা অভ্যাসগত কাজ বোঝায় বলে Present Indefinite tense হবে এবং plural subject 'Many flowers'-এর সাথে 'bloom' বসবে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3294",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "2x² + 350 = 12x + 340 হলে x = কত?",
+    "options": [
+      "4",
+      "8",
+      "2",
+      "5"
+    ],
+    "correctIndex": 3,
+    "explanation": "2x² - 12x + 10 = 0 ⇒ x² - 6x + 5 = 0 ⇒ (x - 5)(x - 1) = 0 ⇒ x = 5 বা 1; প্রদত্ত অপশনে 5 আছে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3295",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একজন ব্যাটসম্যান 21টি বাউন্ডারি ও ওভার বাউন্ডারির মাধ্যমে 96 রান করে। তার বাউন্ডারির সংখ্যা কত?",
+    "options": [
+      "15",
+      "16",
+      "14",
+      "13"
+    ],
+    "correctIndex": 0,
+    "explanation": "ধরি বাউন্ডারি (৪) = xটি এবং ওভার বাউন্ডারি (৬) = (21 - x)টি। 4x + 6(21 - x) = 96 ⇒ 2x = 30 ⇒ x = 15।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3296",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The correct spelling is —",
+    "options": [
+      "playwrite",
+      "playwright",
+      "playright",
+      "playwritee"
+    ],
+    "correctIndex": 1,
+    "explanation": "নাট্যকার অর্থে সঠিক ইংরেজি বানান 'playwright'।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3297",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মৈমনসিংহ গীতিকা’ সংগ্রহ করেন—",
+    "options": [
+      "আশুতোষ ভট্টাচার্য",
+      "আশারাফ সিদ্দিকী",
+      "দীনেশ চন্দ্র সেন",
+      "অমর্ত্য সেন"
+    ],
+    "correctIndex": 2,
+    "explanation": "ড. দীনেশচন্দ্র সেনের সম্পাদনা ও সংগ্রহে 'মৈমনসিংহ গীতিকা' (১৯২৩) প্রকাশিত হয় (মূল সংগ্রাহক চন্দ্রকুমার দে)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3298",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি মুদ্রা 2 বার নিক্ষেপ করলে অন্তত 1 বার Head পড়ার সম্ভাবনা কত?",
+    "options": [
+      "১/২",
+      "২/৩",
+      "১",
+      "৩/৪"
+    ],
+    "correctIndex": 3,
+    "explanation": "মোট নমুনা বিন্দু ৪টি: {HH, HT, TH, TT}। অন্তত ১ বার Head পড়ার অনুকূল ফলাফল ৩টি; সুতরাং সম্ভাবনা ৩/৪।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3299",
+    "subjectId": "international",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "২০২৩ সালে শান্তিতে নোবেলজয়ীর নাম কী?",
+    "options": [
+      "নার্গিস মোহাম্মদী",
+      "খামা আমিনি",
+      "ইয়েন ফসে",
+      "শিরিন এবাদি"
+    ],
+    "correctIndex": 0,
+    "explanation": "ইরানের মানবাধিকারকর্মী নার্গিস মোহাম্মদী ২০২৩ সালে শান্তিতে নোবেল পুরস্কার লাভ করেন।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3300",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Identify the correct sentence:",
+    "options": [
+      "Bread is usually made of wheat.",
+      "Bread is usually made from wheat.",
+      "Bread is usually made with wheat.",
+      "Bread is usually made by wheat."
+    ],
+    "correctIndex": 1,
+    "explanation": "উপাদান সম্পূর্ণরূপে পরিবর্তিত হয়ে নতুন বস্তু তৈরি হলে 'made from' বসে (যেমন গম থেকে রুটি)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3301",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "I am very busy. Here 'very' is —",
+    "options": [
+      "adjective",
+      "noun",
+      "adverb",
+      "interjection"
+    ],
+    "correctIndex": 2,
+    "explanation": "এখানে 'very' শব্দটি 'busy' adjective-টিকে modify করছে, তাই এটি adverb।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3302",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ট্রমা সেন্টার কী?",
+    "options": [
+      "খেলাধুলার উন্নয়নকল্পে নির্মিত প্রশিক্ষণ কেন্দ্র",
+      "শিশুদের জন্য নির্মিত আনন্দভুবন কেন্দ্র",
+      "বৃদ্ধনারীদের জন্য আশ্রয়কেন্দ্র",
+      "দুর্ঘটনা জনিত কারণে আহতদের চিকিৎসার্থে মহাসড়কের পার্শ্বে নির্মিত চিকিৎসাকেন্দ্র"
+    ],
+    "correctIndex": 3,
+    "explanation": "মহাসড়কে দুর্ঘটনায় আহতদের তাৎক্ষণিক জরুরি চিকিৎসা দেওয়ার জন্য নির্মিত বিশেষায়িত চিকিৎসাকেন্দ্রকে ট্রমা সেন্টার বলা হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3303",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বৃক্ষ থেকে পাওয়া সবচেয়ে বড় উপকার হলো অক্সিজেন’— ইংরেজি কোন বাক্যটি সঠিক?",
+    "options": [
+      "The most important benefit that we get from trees is oxygen.",
+      "The important benifit that we get from trees is oxygen.",
+      "The benifit that we get from trees is oxygen.",
+      "The important benifits that we get from trees is oxygen."
+    ],
+    "correctIndex": 0,
+    "explanation": "সঠিক অনুবাদ ও বানান ('benefit' এবং 'most important') শুধু চতুর্থ অপশনে রয়েছে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3304",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রক্তনালীতে রক্ত জমাট না বাঁধার জন্য দায়ী কোনটি?",
+    "options": [
+      "হিস্টামিন",
+      "হেপারিন",
+      "হিমোগ্লোবিন",
+      "লিঙ্কোসাইট"
+    ],
+    "correctIndex": 1,
+    "explanation": "রক্তরসে বিদ্যমান 'হেপারিন' (Heparin) নামক প্রাকৃতিক অ্যান্টিকোয়াগুল্যান্ট রক্তনালীর ভেতরে রক্ত জমাট বাঁধতে দেয় না।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3305",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "5 + 8 + 11 + 14 + ............. ধারাটির কততম পদ 302?",
+    "options": [
+      "60 তম",
+      "70 তম",
+      "100 তম",
+      "90 তম"
+    ],
+    "correctIndex": 2,
+    "explanation": "5 + (n - 1)×3 = 302 ⇒ 3n + 2 = 302 ⇒ 3n = 300 ⇒ n = 100 তম পদ।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3306",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের কৃষিভিত্তিক ইপিজেড কোথায় অবস্থিত?",
+    "options": [
+      "ঢাকা",
+      "চট্টগ্রাম",
+      "বরিশাল",
+      "নীলফামারী"
+    ],
+    "correctIndex": 3,
+    "explanation": "বাংলাদেশের একমাত্র কৃষিভিত্তিক ইপিজেড (উত্তরা ইপিজেড) নীলফামারী জেলায় অবস্থিত।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3307",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যে বিজ্ঞান জীবাশ্ম সম্বন্ধে আলোচনা করে —",
+    "options": [
+      "প্যালিওন্টোলজি",
+      "ফসিওলজি",
+      "মরফোলজি",
+      "ফাইটোজেনি"
+    ],
+    "correctIndex": 0,
+    "explanation": "জীবাশ্ম বা ফসিল সম্পর্কিত বিজ্ঞানকে প্যালিওন্টোলজি (Paleontology) বলা হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3308",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘হালে পানি পাওয়া’— এর অর্থ —",
+    "options": [
+      "বিপদে পড়া",
+      "বিপদমুক্ত হওয়া",
+      "বিপদাপন্ন",
+      "বিপদে ধৈর্য ধরা"
+    ],
+    "correctIndex": 1,
+    "explanation": "'হালে পানি পাওয়া' বাগধারাটির অর্থ বিপদমুক্ত হওয়া বা সুবিধা/সুযোগ পাওয়া।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3309",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Sounding the same but spelt differently:",
+    "options": [
+      "symphonious",
+      "synonyms",
+      "homophonous",
+      "saminynous"
+    ],
+    "correctIndex": 2,
+    "explanation": "সমোচ্চারিত কিন্তু ভিন্ন বানান ও অর্থবিশিষ্ট শব্দকে homophone বা homophonous বলে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3310",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ত্রিভুজের যে কোনো দুটি মধ্যমা পরস্পর সমান হলে ত্রিভুজটি হবে —",
+    "options": [
+      "সমকোণী ত্রিভুজ",
+      "সমবাহু ত্রিভুজ",
+      "বিষমবাহু ত্রিভুজ",
+      "সমদ্বিবাহু ত্রিভুজ"
+    ],
+    "correctIndex": 3,
+    "explanation": "কোনো ত্রিভুজের দুটি মধ্যমা সমান হলে তাদের বিপরীত বাহু দুটিও সমান হয়, অর্থাৎ ত্রিভুজটি সমদ্বিবাহু।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3311",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "I would rather starve _____ beg.",
+    "options": [
+      "than",
+      "to",
+      "and",
+      "on"
+    ],
+    "correctIndex": 0,
+    "explanation": "দুটি কাজের মধ্যে তুলনা করে পছন্দ বোঝাতে 'would rather ... than ...' কাঠামো ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3312",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Break a leg' means —",
+    "options": [
+      "bad luck",
+      "good luck",
+      "to be failed",
+      "to hurt"
+    ],
+    "correctIndex": 1,
+    "explanation": "নাট্যমঞ্চ বা পারফরম্যান্সের আগে 'Break a leg' idiom-টি সৌভাগ্য কামনা (good luck) অর্থে ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3313",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গোয়েন্দা বিভাগে কোন রশ্মি ব্যবহৃত হয়?",
+    "options": [
+      "বেকেরেল রশ্মি",
+      "বিটা রশ্মি",
+      "এক্স রশ্মি",
+      "গামা রশ্মি"
+    ],
+    "correctIndex": 2,
+    "explanation": "চোরাই মাল বা লুকানো বস্তু শনাক্তকরণে গোয়েন্দা বিভাগে এক্স-রে (X-ray) রশ্মি ব্যবহৃত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3314",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "O কেন্দ্র বিশিষ্ট বৃত্তে A বিন্দুতে স্পর্শক AB, ∠AOB = 60° হলে ∠ABO = কত?",
+    "options": [
+      "45°",
+      "35°",
+      "65°",
+      "30°"
+    ],
+    "correctIndex": 3,
+    "explanation": "স্পর্শবিন্দুগামী ব্যাসার্ধ স্পর্শকের ওপর লম্ব হওয়ায় ∠OAB = 90°। তাই ∠ABO = 180° - (90° + 60°) = 30°।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3315",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "log₁₀x = -1 হলে x এর মান কত?",
+    "options": [
+      "0.1",
+      "0.01",
+      "1/10000",
+      "0.001"
+    ],
+    "correctIndex": 0,
+    "explanation": "log₁₀x = -1 ⇒ x = 10⁻¹ = 1/10 = 0.1।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3316",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মনের ভাব প্রকাশের প্রধান বাহন —",
+    "options": [
+      "চিত্র",
+      "ভাষা",
+      "আচরণ",
+      "ইঙ্গিত"
+    ],
+    "correctIndex": 1,
+    "explanation": "মানুষের মনের ভাব প্রকাশের প্রধান ও সর্বশ্রেষ্ঠ বাহন হলো ভাষা।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3317",
+    "subjectId": "science",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "স্ট্রিট ভাইরাস কোন রোগের জীবাণুর নাম?",
+    "options": [
+      "টিটেনাস",
+      "হাম",
+      "রেবিস",
+      "যক্ষ্মা"
+    ],
+    "correctIndex": 2,
+    "explanation": "জলাতঙ্ক বা রেবিস (Rabies) রোগের ভাইরাসকে স্ট্রিট ভাইরাস (Street virus) বলা হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3318",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "পারমাণবিক ক্লাবের তালিকায় বিশ্বের কততম দেশ হিসেবে বাংলাদেশ যুক্ত হলো?",
+    "options": [
+      "৩১ তম",
+      "৩৪ তম",
+      "৩৫ তম",
+      "৩৩ তম"
+    ],
+    "correctIndex": 3,
+    "explanation": "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্রের ইউরেনিয়াম জ্বালানি গ্রহণের মাধ্যমে বাংলাদেশ বিশ্বের ৩৩তম পারমাণবিক শক্তি ব্যবহারকারী দেশ হিসেবে পারমাণবিক ক্লাবে যুক্ত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3319",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মর্সিয়া’ শব্দটির উৎপত্তি কোন ভাষা থেকে?",
+    "options": [
+      "ফারসি",
+      "আরবি",
+      "তুর্কি",
+      "হিন্দি"
+    ],
+    "correctIndex": 0,
+    "explanation": "প্রশ্নপত্রের সরকারি উত্তর অনুযায়ী 'মর্সিয়া' শব্দটি ফারসি (মূলত আরবি মারসিয়া থেকে ফারসি হয়ে বাংলায় এসেছে)।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3320",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বন্দী শিবির থেকে’ — কাব্য গ্রন্থটির কবি —",
+    "options": [
+      "হাসান হাফিজুর রহমান",
+      "শামসুর রাহমান",
+      "আব্দুল গণি হাজারী",
+      "আব্দুল গাফফার চৌধুরী"
+    ],
+    "correctIndex": 1,
+    "explanation": "মুক্তিযুদ্ধভিত্তিক কাব্যগ্রন্থ 'বন্দী শিবির থেকে' (১৯৭২) কবি শামসুর রাহমানের রচনা।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3321",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৬, ১৭, ৪৯, ১৪৪, ............ পরবর্তী সংখ্যাটি কত?",
+    "options": [
+      "২৯",
+      "৩৫৬",
+      "৪২৮",
+      "৪০৮"
+    ],
+    "correctIndex": 2,
+    "explanation": "পার্থক্যগুলো ১১, ৩২, ৯৫ (×৩ - ১) বা পদ = ৩×পূর্ববর্তী পদ - (১, ২, ৩, ৪): ৬×৩-১=১৭, ১৭×৩-২=৪৯, ৪৯×৩-৩=১৪৪, ১৪৪×৩-৪ = ৪২৮।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3322",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুইটি সংখ্যার গ.সা.গু 11 ও ল.সা.গু 7700। একটি সংখ্যা 275 হলে অপর সংখ্যাটি কত?",
+    "options": [
+      "318",
+      "283",
+      "279",
+      "308"
+    ],
+    "correctIndex": 3,
+    "explanation": "অপর সংখ্যা = (গ.সা.গু × ল.সা.গু) / প্রদত্ত সংখ্যা = (11 × 7700) / 275 = 308।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3323",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি কোণের দ্বিগুণ 60° হলে তার পূরক কোণ কত?",
+    "options": [
+      "60°",
+      "15°",
+      "20°",
+      "30°"
+    ],
+    "correctIndex": 0,
+    "explanation": "কোণটির মান = 60°/2 = 30°। অতএব 30°-এর পূরক কোণ = 90° - 30° = 60°।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3324",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘তুমি এতক্ষণ কী কী করেছ’? এ বাক্যে ‘কী’ কোন পদ?",
+    "options": [
+      "বিশেষণ",
+      "সর্বনাম",
+      "অব্যয়",
+      "ক্রিয়া"
+    ],
+    "correctIndex": 1,
+    "explanation": "এখানে প্রশ্নবোধক 'কী কী' বিশেষ্যের পরিবর্তে ব্যবহৃত হওয়ায় এটি প্রশ্নবাচক সর্বনাম পদ।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3325",
+    "subjectId": "international",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "BIMSTEC এর সর্বশেষ সদস্য দেশ কোন দুটি?",
+    "options": [
+      "নেপাল ও শ্রীলংকা",
+      "নেপাল ও থাইল্যান্ড",
+      "নেপাল ও ভুটান",
+      "নেপাল ও পাকিস্তান"
+    ],
+    "correctIndex": 2,
+    "explanation": "২০০৪ সালে নেপাল ও ভুটান সর্বশেষ সদস্য হিসেবে BIMSTEC-এ যোগ দেয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3326",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ঝিনুক’ শব্দের অর্থ—",
+    "options": [
+      "উপল",
+      "সলিল",
+      "শৈল",
+      "শুক্তি"
+    ],
+    "correctIndex": 3,
+    "explanation": "‘ঝিনুক’ শব্দের সমার্থক শব্দ হলো 'শুক্তি'।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3327",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "রবীন্দ্রনাথ ঠাকুরের রাজনৈতিক উপন্যাসের নাম —",
+    "options": [
+      "গোরা",
+      "পথের দাবী",
+      "পল্লী সমাজ",
+      "শ্রীকান্ত"
+    ],
+    "correctIndex": 0,
+    "explanation": "'গোরা' (১৯১০) রবীন্দ্রনাথ ঠাকুরের একটি বিখ্যাত রাজনৈতিক ও সামাজিক উপন্যাস; বাকিগুলো শরৎচন্দ্র চট্টোপাধ্যায়ের।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3328",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঢাকা সর্বপ্রথম বাংলার রাজধানী হয় কোন সালে?",
+    "options": [
+      "১৬০৮",
+      "১৬১০",
+      "১৬০৯",
+      "১৬১২"
+    ],
+    "correctIndex": 1,
+    "explanation": "মুঘল সুবেদার ইসলাম খান ১৬১০ সালে রাজমহল থেকে ঢাকায় বাংলার রাজধানী স্থানান্তর করেন এবং নাম রাখেন জাহাঙ্গীরনগর।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3329",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বিশ্বের সর্বাধিক কার্বন নিঃসরণকারী দেশ কোনটি?",
+    "options": [
+      "যুক্তরাষ্ট্র",
+      "ভারত",
+      "চীন",
+      "জাপান"
+    ],
+    "correctIndex": 2,
+    "explanation": "বর্তমানে বিশ্বে সর্বাধিক কার্বন ডাই-অক্সাইড নিঃসরণকারী দেশ হলো চীন।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3330",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে জাতীয় সংগীত ‘আমার সোনার বাংলা’ এর উল্লেখ করা হয়েছে?",
+    "options": [
+      "৩ নং",
+      "৫ নং",
+      "৬ নং",
+      "৪ নং"
+    ],
+    "correctIndex": 3,
+    "explanation": "বাংলাদেশের সংবিধানের ৪(১) নং অনুচ্ছেদে প্রজাতন্ত্রের জাতীয় সংগীত হিসেবে 'আমার সোনার বাংলা'-র প্রথম দশ চরণের উল্লেখ আছে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3331",
+    "subjectId": "english",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Mr. Rahim had his car _____ with only BDT.500.",
+    "options": [
+      "washed",
+      "wash",
+      "washing",
+      "to wash"
+    ],
+    "correctIndex": 0,
+    "explanation": "Causative verb 'have/had'-এর পর বস্তুবাচক object থাকলে মূল verb-এর past participle (V3) অর্থাৎ 'washed' বসে।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3332",
+    "subjectId": "international",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "আন্তর্জাতিক অভিবাসন সংস্থা (IOM) এর সদর দপ্তর কোথায়?",
+    "options": [
+      "বাসেল, সুইজারল্যান্ড",
+      "জেনেভা, সুইজারল্যান্ড",
+      "ব্রাসেলস, বেলজিয়াম",
+      "ব্রাসিলিয়া, ব্রাজিল"
+    ],
+    "correctIndex": 1,
+    "explanation": "আন্তর্জাতিক অভিবাসন সংস্থা (IOM)-এর সদর দপ্তর সুইজারল্যান্ডের জেনেভায় অবস্থিত।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3333",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা সাতটি স্বরধ্বনির মধ্যে কোন তিনটি বিবৃত?",
+    "options": [
+      "অ, ই, উ",
+      "আ, ঈ, ঊ",
+      "অ্যা, আ, অ",
+      "অ, এ, অ্যা"
+    ],
+    "correctIndex": 2,
+    "explanation": "মুখবিবর বেশি খোলা থাকে বলে বাংলা স্বরধ্বনির মধ্যে 'অ্যা, আ, অ' বিবৃত/অর্ধবিবৃত স্বরধ্বনি হিসেবে বিবেচিত হয়।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3334",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি ছাতা ৩৭৮ টাকা বিক্রয়ে যত ক্ষতি হয় ৪৫০ টাকা বিক্রয়ে তার তিন গুণ লাভ হয়। ক্রয়মূল্য কত?",
+    "options": [
+      "৩৬৯ টাকা",
+      "৩৯৮ টাকা",
+      "৬৯৩ টাকা",
+      "৩৯৬ টাকা"
+    ],
+    "correctIndex": 3,
+    "explanation": "ধরি ক্ষতি x টাকা; ৪৫০ - (৩৭৮ + x) = ৩x ⇒ ৪x = ৭২ ⇒ x = ১৮। ক্রয়মূল্য = ৩৭৮ + ১৮ = ৩৯৬ টাকা।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3335",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বঙ্গবন্ধুর ৭ মার্চের ভাষণের উপর ভিত্তি করে নির্মিত চলচ্চিত্রের নাম কী?",
+    "options": [
+      "দ্য স্পিচ",
+      "ভয়েস অব লিবার্টি",
+      "ওরা ১১ জন",
+      "স্টপ জেনোসাইড"
+    ],
+    "correctIndex": 0,
+    "explanation": "ফাখরুল আরেফীন খান নির্মিত 'দ্য স্পিচ' (The Speech) প্রামাণ্যচিত্রটি ৭ মার্চের ভাষণের ওপর ভিত্তি করে নির্মিত।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3336",
+    "subjectId": "math",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "(x² + 1)² = 3x² হলে x³ + (1/x³) এর মান কত?",
+    "options": [
+      "√3",
+      "0",
+      "3√3",
+      "1"
+    ],
+    "correctIndex": 1,
+    "explanation": "x² + 1 = √3x ⇒ x + 1/x = √3। অতএব x³ + 1/x³ = (√3)³ - 3√3 = 3√3 - 3√3 = 0।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3337",
+    "subjectId": "international",
+    "bcsBatch": "PSC Assistant Custodian (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গ্রীনপিস কী?",
+    "options": [
+      "বনরক্ষাকারী স্লোগান",
+      "পরিবেশ রক্ষাকারী প্রযুক্তি",
+      "পরিবেশ আন্দোলন গ্রুপ",
+      "সবুজ বিপ্লব"
+    ],
+    "correctIndex": 2,
+    "explanation": "গ্রীনপিস (Greenpeace) হলো ১৯৭১ সালে কানাডায় প্রতিষ্ঠিত একটি আন্তর্জাতিক পরিবেশবাদী আন্দোলন গ্রুপ।",
+    "source": "BPSC Assistant Custodian Exam (20 Nov 2023)"
+  },
+  {
+    "id": "psc_nc_3338",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'There is no rose but thorn'— এর বাংলা অনুবাদ—",
+    "options": [
+      "কাঁটা আছে গোলাপ নেই",
+      "গোলাপে কাঁটা নেই",
+      "সেখানে কোনো গোলাপ নেই কিছু কাঁটা আছে",
+      "দুঃখ বিনা সুখ লাভ হয় কি মহীতে?"
+    ],
+    "correctIndex": 3,
+    "explanation": "'There is no rose without a thorn' প্রবাদটির ভাবানুবাদ 'দুঃখ বিনা সুখ লাভ হয় কি মহীতে?'।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3339",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "One and a half mangoes _____ enough.",
+    "options": [
+      "is",
+      "are",
+      "has",
+      "were"
+    ],
+    "correctIndex": 0,
+    "explanation": "'One and a half + plural noun' সমষ্টিগত একক পরিমাণ নির্দেশ করলে singular verb ('is') বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3340",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "log√3(81) = ?",
+    "options": [
+      "4",
+      "8",
+      "27√3",
+      "1/8"
+    ],
+    "correctIndex": 1,
+    "explanation": "81 = 3⁴ = (√3)⁸; অতএব log√3((√3)⁸) = 8।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3341",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘রেইনকোট’ কার লেখা ছোটগল্প?",
+    "options": [
+      "হুমায়ূন আহমেদ",
+      "আলাউদ্দিন আল আজাদ",
+      "আখতারুজ্জামান ইলিয়াস",
+      "হাসান আজিজুল হক"
+    ],
+    "correctIndex": 2,
+    "explanation": "‘রেইনকোট’ (১৯৯৫) আখতারুজ্জামান ইলিয়াস রচিত একটি বিখ্যাত মুক্তিযুদ্ধভিত্তিক প্রতীকী ছোটগল্প।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3342",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Paediatric' relates to the treatment of —",
+    "options": [
+      "Woman",
+      "Adults",
+      "Old people",
+      "Children"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Paediatric' শব্দটি শিশুচিকিৎসা (medical care of children) সম্পর্কিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3343",
+    "subjectId": "science",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "অক্সিজেনের আবিষ্কারক কে?",
+    "options": [
+      "যোসেফ প্রিস্টলি",
+      "জর্জেস",
+      "ভ্যানহেলমন্ট",
+      "ক্যাভেন্ডিস"
+    ],
+    "correctIndex": 0,
+    "explanation": "১৭৭৪ সালে ইংরেজ বিজ্ঞানী যোসেফ প্রিস্টলি (Joseph Priestley) অক্সিজেন গ্যাস আবিষ্কার করেন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3344",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "যদি a^p = b, b^q = c এবং c^r = a হয় তবে pqr = কত?",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanation": "a = c^r = (b^q)^r = ((a^p)^q)^r = a^(pqr) ⇒ pqr = 1।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3345",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ন্যাটোর সদস্য নয় কোন দেশটি?",
+    "options": [
+      "ইতালি",
+      "তুরস্ক",
+      "সুইজারল্যান্ড",
+      "ইংল্যান্ড"
+    ],
+    "correctIndex": 2,
+    "explanation": "নিরপেক্ষ নীতি অনুসরণকারী দেশ সুইজারল্যান্ড ন্যাটো (NATO)-র সদস্য নয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3346",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কমনওয়েলথভুক্ত কোন দেশ আয়তনে সবচেয়ে বড়?",
+    "options": [
+      "অস্ট্রেলিয়া",
+      "ভারত",
+      "দক্ষিণ আফ্রিকা",
+      "কানাডা"
+    ],
+    "correctIndex": 3,
+    "explanation": "কমনওয়েলথভুক্ত দেশগুলোর মধ্যে আয়তনে বৃহত্তম দেশ কানাডা (৯৯.৮৫ লক্ষ বর্গ কিমি)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3347",
+    "subjectId": "science",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "লেবুতে কোন এসিড আছে?",
+    "options": [
+      "সাইট্রিক এসিড",
+      "টারটারিক এসিড",
+      "এসিটিক এসিড",
+      "ম্যালিক এসিড"
+    ],
+    "correctIndex": 0,
+    "explanation": "লেবু ও কমলা জাতীয় টক ফলে প্রচুর পরিমাণে সাইট্রিক এসিড থাকে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3348",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x : y এর ব্যাস্তানুপাত হবে—",
+    "options": [
+      "y : (1/x)",
+      "y : x",
+      "√y : (1/√x)",
+      "(1/x) : (1/y)"
+    ],
+    "correctIndex": 1,
+    "explanation": "x : y অনুপাতের পূর্বরাশি ও উত্তররাশি স্থান বিনিময় করলে ব্যস্তানুপাত হয় y : x।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3349",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বেগম রোকেয়ার রচনা কোনটি?",
+    "options": [
+      "ভাষা ও সাহিত্য",
+      "লালসালু",
+      "অবরোধবাসিনী",
+      "নীলদর্পণ"
+    ],
+    "correctIndex": 2,
+    "explanation": "'অবরোধবাসিনী' (১৯৩১) বেগম রোকেয়া সাখাওয়াত হোসেন রচিত একটি প্রখ্যাত নকশাধর্মী গদ্যগ্রন্থ।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3350",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধানের কত নম্বর অনুচ্ছেদে ধর্মীয় স্বাধীনতা নিশ্চিত করা হয়েছে?",
+    "options": [
+      "২৩",
+      "১২",
+      "৪৩",
+      "৪১"
+    ],
+    "correctIndex": 3,
+    "explanation": "সংবিধানের ৪১ নম্বর অনুচ্ছেদে প্রত্যেক নাগরিকের ধর্মীয় স্বাধীনতা (ধর্ম অবলম্বন, পালন ও প্রচারের অধিকার) নিশ্চিত করা হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3351",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বীর মুক্তিযোদ্ধার ইংরেজি প্রতিশব্দ কী?",
+    "options": [
+      "Heroic Freedom Fighter",
+      "Brave Freedom Fighter",
+      "Great Freedom Fighter",
+      "Courageous Freedom Fighter"
+    ],
+    "correctIndex": 0,
+    "explanation": "সরকারি প্রজ্ঞাপন অনুযায়ী 'বীর মুক্তিযোদ্ধা'-এর নির্ধারিত ইংরেজি প্রতিশব্দ 'Heroic Freedom Fighter'।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3352",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "I have a pain _____ my leg.",
+    "options": [
+      "on",
+      "in",
+      "with",
+      "into"
+    ],
+    "correctIndex": 1,
+    "explanation": "শরীরের কোনো অংশের ভেতরে ব্যথা বোঝাতে 'pain in' ব্যবহৃত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3353",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘পায়ের আওয়াজ পাওয়া যায়’ গ্রন্থের রচয়িতা কে?",
+    "options": [
+      "সৈয়দ ওয়ালীউল্লাহ",
+      "সেলিম আল দীন",
+      "সৈয়দ শামসুল হক",
+      "মামুনুর রশীদ"
+    ],
+    "correctIndex": 2,
+    "explanation": "মুক্তিযুদ্ধভিত্তিক কাব্যনাটক 'পায়ের আওয়াজ পাওয়া যায়' (১৯৭৬) সৈয়দ শামসুল হকের রচনা।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3354",
+    "subjectId": "science",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বায়ুমণ্ডলে শতকরা কতভাগ কার্বন-ডাই অক্সাইড বিদ্যমান?",
+    "options": [
+      "০.৩",
+      "০.৪১",
+      "০.৮০",
+      "০.০৩"
+    ],
+    "correctIndex": 3,
+    "explanation": "বায়ুমণ্ডলে কার্বন ডাই-অক্সাইডের পরিমাণ শতকরা প্রায় ০.০৩% (আধুনিক হিসাবে প্রায় ০.০৪%)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3355",
+    "subjectId": "science",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনটি স্তন্যপায়ী প্রাণী?",
+    "options": [
+      "ডলফিন",
+      "হাঙ্গর",
+      "ব্যাঙ",
+      "ঈগল"
+    ],
+    "correctIndex": 0,
+    "explanation": "ডলফিন ও তিমি জলজ হলেও এরা স্তন্যপায়ী (Mammal) শ্রেণির প্রাণী।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3356",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জনসংখ্যার ঘনত্ব পরিমাপের সূত্র কোনটি?",
+    "options": [
+      "DP = (TR/TP)",
+      "DP = (TP/TA)",
+      "DP = (TD/TR)",
+      "DP = (TD/TA)"
+    ],
+    "correctIndex": 1,
+    "explanation": "জনসংখ্যার ঘনত্ব (Density of Population, DP) = মোট জনসংখ্যা (TP) / মোট আয়তন (TA)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3357",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "নিউজিল্যান্ডের রাজধানী —",
+    "options": [
+      "অকল্যান্ড",
+      "আমস্টারডাম",
+      "ওয়েলিংটন",
+      "ম্যানিলা"
+    ],
+    "correctIndex": 2,
+    "explanation": "নিউজিল্যান্ডের রাজধানী ওয়েলিংটন; অকল্যান্ড হলো দেশটির বৃহত্তম শহর।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3358",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The correct passive form of the sentence — Who can do it?",
+    "options": [
+      "By whom it can be done?",
+      "What can be done by you?",
+      "Whom can be done?",
+      "By whom can it be done?"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Who' থাকলে passive-এ 'By whom' + auxiliary verb (can) + subject (it) + be + V3 বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3359",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "He is deficient _____ learning.",
+    "options": [
+      "in",
+      "on",
+      "into",
+      "with"
+    ],
+    "correctIndex": 0,
+    "explanation": "কোনো বিষয়ে ঘাটতি বা দুর্বলতা বোঝাতে appropriate preposition 'deficient in' বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3360",
+    "subjectId": "geography",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সিডর (SIDR) শব্দের অর্থ কী?",
+    "options": [
+      "Cyclone",
+      "Eye",
+      "Ear",
+      "Wind"
+    ],
+    "correctIndex": 1,
+    "explanation": "সিংহলি শব্দ 'সিডর' (Sidr)-এর অর্থ 'চোখ' (Eye)। ২০০৭ সালের ঘূর্ণিঝড়টির নামকরণ করেছিল শ্রীলঙ্কা।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3361",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘আরেক ফাল্গুন’ উপন্যাসের প্রেক্ষাপট কী?",
+    "options": [
+      "মুক্তিযুদ্ধ",
+      "গণ-অভ্যুত্থান",
+      "ভাষা আন্দোলন",
+      "গণ-আন্দোলন"
+    ],
+    "correctIndex": 2,
+    "explanation": "জহির রায়হান রচিত 'আরেক ফাল্গুন' (১৯৬৯) বাংলা ভাষা আন্দোলনের (১৯৫৫ সালের ২১শে ফেব্রুয়ারি উদযাপন) পটভূমিতে রচিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3362",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের স্বাধীনতার সুবর্ণজয়ন্তী বছর কোনটি?",
+    "options": [
+      "২০২০",
+      "২০২২",
+      "২০২৩",
+      "২০২১"
+    ],
+    "correctIndex": 3,
+    "explanation": "১৯৭১ থেকে ২০২১ সালে বাংলাদেশের স্বাধীনতার ৫০ বছর বা সুবর্ণজয়ন্তী পালিত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3363",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "FLY শব্দটির বর্ণগুলো একত্রে নিয়ে কত প্রকারে সাজানো যায়?",
+    "options": [
+      "৬",
+      "১",
+      "৩",
+      "৯"
+    ],
+    "correctIndex": 0,
+    "explanation": "FLY শব্দে ৩টি ভিন্ন বর্ণ আছে; তাই বিন্যাস সংখ্যা = 3! = 3 × 2 × 1 = 6।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3364",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় বিরাম চিহ্নের প্রবর্তন করেন কে?",
+    "options": [
+      "প্রমথ চৌধুরী",
+      "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+      "রবীন্দ্রনাথ ঠাকুর",
+      "উইলিয়াম কেরি"
+    ],
+    "correctIndex": 1,
+    "explanation": "ঈশ্বরচন্দ্র বিদ্যাসাগর ১৮৪৭ সালে তাঁর 'বেতাল পঞ্চবিংশতি' গ্রন্থে বাংলা গদ্যে প্রথম যতি বা বিরাম চিহ্নের সার্থক প্রয়োগ করেন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3365",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "অপরিবর্তনীয় পদ কোনটি?",
+    "options": [
+      "বিশেষ্য",
+      "সর্বনাম",
+      "অব্যয়",
+      "ক্রিয়া"
+    ],
+    "correctIndex": 2,
+    "explanation": "বচন, লিঙ্গ, কারক বা বিভক্তি ভেদে যে পদের কোনো রূপান্তর হয় না তাকে অব্যয় পদ বলে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3366",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "২৫ ফুট লম্বা একটি বাঁশকে এমনভাবে কাটা হলো যেন ছোট অংশটি বড় অংশের ১/৪ হয়। ছোট অংশটির দৈর্ঘ্য কত ফুট?",
+    "options": [
+      "৪ ফুট",
+      "৬ ফুট",
+      "৮ ফুট",
+      "৫ ফুট"
+    ],
+    "correctIndex": 3,
+    "explanation": "ধরি বড় অংশ = x ফুট ও ছোট অংশ = x/4 ফুট। x + x/4 = 25 ⇒ 5x/4 = 25 ⇒ x = 20 ফুট। ছোট অংশ = 20/4 = 5 ফুট।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3367",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "২৬০° পরিমাপের কোণকে কী কোণ বলে?",
+    "options": [
+      "প্রবৃদ্ধ কোণ",
+      "সম্পূরক কোণ",
+      "পূরক কোণ",
+      "স্থূল কোণ"
+    ],
+    "correctIndex": 0,
+    "explanation": "১৮০° থেকে বড় এবং ৩৬০° থেকে ছোট কোণকে প্রবৃদ্ধ কোণ (Reflex angle) বলে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3368",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "x + y = 6 হলে xy এর বৃহত্তম মান কত?",
+    "options": [
+      "7",
+      "9",
+      "10",
+      "12"
+    ],
+    "correctIndex": 1,
+    "explanation": "x = y = 3 হলে xy-এর মান সর্বোচ্চ হয়: 3 × 3 = 9।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3369",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "একটি বর্গাকৃতির ক্ষেত্রের পরিসীমা ৪৪ মিটার হলে এর ক্ষেত্রফল কত?",
+    "options": [
+      "৮৮ বর্গ মি.",
+      "১২০ ব.মি.",
+      "১২১ ব.মি.",
+      "১৩২ ব.মি."
+    ],
+    "correctIndex": 2,
+    "explanation": "বর্গের এক বাহু = ৪৪/৪ = ১১ মিটার। অতএব ক্ষেত্রফল = ১১² = ১২১ বর্গ মিটার।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3370",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "1 + 3 + 5 + ......... + (2n - 1) ধারাটির যোগফল হবে—",
+    "options": [
+      "(2n - 1)²",
+      "n(n + 1)/2",
+      "{n(n + 1)/2}²",
+      "n²"
+    ],
+    "correctIndex": 3,
+    "explanation": "প্রথম n সংখ্যক বিজোড় স্বাভাবিক সংখ্যার সমষ্টি = n²।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3371",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মার্কিন যুক্তরাষ্ট্রের প্রতিরক্ষা সদর দপ্তর ‘পেন্টাগন’ কোথায় অবস্থিত?",
+    "options": [
+      "ভার্জিনিয়া",
+      "নিউইয়র্ক",
+      "ফ্লোরিডা",
+      "শিকাগো"
+    ],
+    "correctIndex": 0,
+    "explanation": "যুক্তরাষ্ট্রের প্রতিরক্ষা সদর দপ্তর পেন্টাগন ভার্জিনিয়া অঙ্গরাজ্যের আর্লিংটনে অবস্থিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3372",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "সম্প্রতি কোন দেশ বিশ্বের সবচেয়ে গভীর ও বৃহত্তম পাতাল ট্রেনের স্টেশন চালু করে?",
+    "options": [
+      "জাপান",
+      "চীন",
+      "যুক্তরাষ্ট্র",
+      "ইতালি"
+    ],
+    "correctIndex": 1,
+    "explanation": "চীনের চংকিং শহরের হংইয়ানচুন (Hongyancun) মেট্রো স্টেশন বিশ্বের সবচেয়ে গভীর পাতাল ট্রেন স্টেশন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3373",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষায় প্রকাশিত প্রথম দৈনিক পত্রিকার নাম—",
+    "options": [
+      "সমাচার দর্পণ",
+      "দিক-দর্শন",
+      "সংবাদ প্রভাকর",
+      "বঙ্গদর্শন"
+    ],
+    "correctIndex": 2,
+    "explanation": "ঈশ্বরচন্দ্র গুপ্তের সম্পাদনায় ১৮৩৯ সালে 'সংবাদ প্রভাকর' বাংলা ভাষায় প্রথম দৈনিক পত্রিকা হিসেবে প্রকাশিত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3374",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "আন্তর্জাতিক T20 ক্রিকেটে প্রথম সেঞ্চুরিয়ান কে?",
+    "options": [
+      "বিরাট কোহলি",
+      "এবিডি ভিলিয়ার্স",
+      "মার্টিন গাপটিল",
+      "ক্রিস গেইল"
+    ],
+    "correctIndex": 3,
+    "explanation": "২০০৭ সালের টি-টোয়েন্টি বিশ্বকাপে দক্ষিণ আফ্রিকার বিপক্ষে ওয়েস্ট ইন্ডিজের ক্রিস গেইল আন্তর্জাতিক টি-টোয়েন্টিতে প্রথম শতক করেন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3375",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জো বাইডেন কততম মার্কিন প্রেসিডেন্ট হিসেবে দায়িত্বভার গ্রহণ করেন?",
+    "options": [
+      "৪৬তম",
+      "৪৪তম",
+      "৪৭তম",
+      "৪৮তম"
+    ],
+    "correctIndex": 0,
+    "explanation": "জো বাইডেন ২০২১ সালের ২০ জানুয়ারি যুক্তরাষ্ট্রের ৪৬তম প্রেসিডেন্ট হিসেবে দায়িত্ব গ্রহণ করেন।",
+    "updatedNote": "২০২৫ সালের ২০ জানুয়ারি ডোনাল্ড ট্রাম্প যুক্তরাষ্ট্রের ৪৭তম প্রেসিডেন্ট হিসেবে শপথ গ্রহণ করেন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3376",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "চর্যাপদের কবি কারা?",
+    "options": [
+      "চণ্ডীদাস, বিদ্যাপতি, জ্ঞানদাস",
+      "লুইপা, ভুসুকুপা, শবরপা",
+      "কৃত্তিবাস, কাশীরাম, আলাওল",
+      "বিজয়গুপ্ত, মালাধর বসু, দ্বিজমাধব"
+    ],
+    "correctIndex": 1,
+    "explanation": "লুইপা, কাহ্নপা, ভুসুকুপা, শবরপা প্রমুখ বৌদ্ধ সিদ্ধাচার্যগণ চর্যাপদের পদসমূহ রচনা করেন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3377",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The indirect form of — He said, 'Let me have some milk.'",
+    "options": [
+      "He asked to have some milk.",
+      "He wanted to have some milk.",
+      "He wished that he might have some milk.",
+      "He prayed to have some milk."
+    ],
+    "correctIndex": 2,
+    "explanation": "'Let me...' দ্বারা ব্যক্তিগত ইচ্ছা প্রকাশ করলে indirect speech-এ 'wished that ... might' ব্যবহৃত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3378",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The verb of the word 'Public' is —",
+    "options": [
+      "publish",
+      "proclaim",
+      "publicly",
+      "publicize"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Public' শব্দটির সরাসরি derived verb হলো 'publicize' (প্রচার করা)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3379",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ঘড়িতে যখন ৬টা বেজে ৩০ মিনিট তখন ঘণ্টা ও মিনিটের কাঁটার মধ্যবর্তী কোণ কত?",
+    "options": [
+      "১৫°",
+      "২৫°",
+      "২৮°",
+      "২০°"
+    ],
+    "correctIndex": 0,
+    "explanation": "মধ্যবর্তী কোণ = |(60H - 11M)/2| = |(60×6 - 11×30)/2| = |(360 - 330)/2| = 15°।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3380",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বিপদে মোরে রক্ষা করো’ — এখানে 'বিপদে' কোন কারকে কোন বিভক্তি?",
+    "options": [
+      "কর্মকারকে ৭মী",
+      "অপাদান কারকে ৭মী",
+      "করণ কারকে ৭মী",
+      "অধিকরণ কারকে ৭মী"
+    ],
+    "correctIndex": 1,
+    "explanation": "বিপদ থেকে রক্ষা করার (ভীতি বা পরিত্রাণ) অর্থে 'বিপদে' অপাদান কারকে ৭মী (এ) বিভক্তি।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3381",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "মুজিবনগর সরকারের মন্ত্রিসভার সদস্য কতজন ছিলেন?",
+    "options": [
+      "১০ জন",
+      "৮ জন",
+      "৬ জন",
+      "৪ জন"
+    ],
+    "correctIndex": 2,
+    "explanation": "১৯৭১ সালের ১০ এপ্রিল গঠিত মুজিবনগর সরকারের মন্ত্রিসভার সদস্য সংখ্যা ছিল ৬ জন।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3382",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কেন্দ্রীয় শহীদ মিনারের স্থপতি কে ছিলেন?",
+    "options": [
+      "নিতুন কুণ্ডু",
+      "শামীম শিকদার",
+      "আমিনুল ইসলাম",
+      "হামিদুর রহমান"
+    ],
+    "correctIndex": 3,
+    "explanation": "কেন্দ্রীয় শহীদ মিনারের মূল নকশাকার ও স্থপতি ছিলেন শিল্পী হামিদুর রহমান (সহযোগী নভেরা আহমেদ)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3383",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৭ই মার্চ ভবন কোথায় অবস্থিত?",
+    "options": [
+      "ঢাকা বিশ্ববিদ্যালয়",
+      "খুলনা বিশ্ববিদ্যালয়",
+      "জগন্নাথ বিশ্ববিদ্যালয়",
+      "রাজশাহী বিশ্ববিদ্যালয়"
+    ],
+    "correctIndex": 0,
+    "explanation": "৭ই মার্চ ভবন ঢাকা বিশ্ববিদ্যালয়ের রোকেয়া হলে অবস্থিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3384",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Choose the correct spelling:",
+    "options": [
+      "Etiquate",
+      "Etiquette",
+      "Etiket",
+      "Eticate"
+    ],
+    "correctIndex": 1,
+    "explanation": "সঠিক ইংরেজি বানান 'Etiquette' (শিষ্টাচার)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3385",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The word 'Nuptial' is related to:",
+    "options": [
+      "Night",
+      "Neptune",
+      "Marriage",
+      "Seen"
+    ],
+    "correctIndex": 2,
+    "explanation": "'Nuptial' শব্দটি বিবাহ (marriage/wedding) সম্পর্কিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3386",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা লিপির উৎস কী?",
+    "options": [
+      "সংস্কৃত লিপি",
+      "আরবি লিপি",
+      "চীনা লিপি",
+      "ব্রাহ্মী লিপি"
+    ],
+    "correctIndex": 3,
+    "explanation": "প্রাচীন ভারতীয় ব্রাহ্মী লিপির কুটিল/গৌড়ীয় রূপ থেকে বাংলা লিপির উদ্ভব হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3387",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "FIFA World Cup 2022 (কাতার) অংশগ্রহণকারী দেশের সংখ্যা কত?",
+    "options": [
+      "৩২টি",
+      "৩০টি",
+      "৩৪টি",
+      "২৮টি"
+    ],
+    "correctIndex": 0,
+    "explanation": "২০২২ সালের কাতার ফিফা ফুটবল বিশ্বকাপে মোট ৩২টি দেশ অংশগ্রহণ করেছিল।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3388",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The phrase 'make good' means:",
+    "options": [
+      "To help others",
+      "To compensate",
+      "To do good works",
+      "To gain something"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Make good' idiom-টির অর্থ ক্ষতিপূরণ দেওয়া (to compensate for loss or damage)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3389",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "My uncle arrived while I _____ the dinner.",
+    "options": [
+      "would cook",
+      "had cooked",
+      "was cooking",
+      "cooking"
+    ],
+    "correctIndex": 2,
+    "explanation": "অতীতে একটি কাজ চলমান থাকা অবস্থায় আরেকটি কাজ ঘটলে চলমান কাজটিতে Past Continuous tense ('was cooking') বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3390",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Which gender is the word 'shrew'?",
+    "options": [
+      "common",
+      "masculine",
+      "neuter",
+      "feminine"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Shrew' (কলহপ্রিয়া নারী অর্থে) feminine gender হিসেবে ব্যবহৃত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3391",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘অপমান’ শব্দের 'অপ' উপসর্গটি কোন অর্থে ব্যবহৃত?",
+    "options": [
+      "বিপরীত",
+      "নিকৃষ্ট",
+      "বিকৃত",
+      "অভাব"
+    ],
+    "correctIndex": 0,
+    "explanation": "এখানে 'অপ' উপসর্গটি 'মান'-এর বিপরীত অর্থ ('অপমান') প্রকাশ করতে ব্যবহৃত হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3392",
+    "subjectId": "science",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "গাছে ফল ধরতে ও পাকতে দেরি হয় কিসের অভাবে?",
+    "options": [
+      "ফসফরাস",
+      "বোরন",
+      "ম্যাগনেসিয়াম",
+      "সালফার"
+    ],
+    "correctIndex": 1,
+    "explanation": "প্রশ্নপত্রের সরকারি উত্তর অনুযায়ী বোরন (অথবা ফসফরাস) অভাবে উদ্ভিদের ফুল-ফল ধারণ ও পরিপক্বতায় বিলম্ব ঘটে; প্রদত্ত উত্তরে ক) বোরন গৃহীত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3393",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The Himalayas is _____ the north of India.",
+    "options": [
+      "in",
+      "on",
+      "to",
+      "into"
+    ],
+    "correctIndex": 2,
+    "explanation": "কোনো স্থানের সীমানার বাইরে দিক বোঝাতে preposition 'to' বসে (to the north of India); সীমানার ভেতরে হলে 'in' এবং সীমান্ত ঘেঁষে হলে 'on' হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3394",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "a² - b² ও a³ + b³ এর গ. সা. গু—",
+    "options": [
+      "a - b",
+      "a³ + b³",
+      "a² - b²",
+      "a + b"
+    ],
+    "correctIndex": 3,
+    "explanation": "a² - b² = (a + b)(a - b) এবং a³ + b³ = (a + b)(a² - ab + b²); সাধারণ উৎপাদক (গ.সা.গু) = (a + b)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3395",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "'Cowards die many times before their death'. This extract is taken from Shakespeare's —",
+    "options": [
+      "Julius Caesar",
+      "Macbeth",
+      "Hamlet",
+      "Othello"
+    ],
+    "correctIndex": 0,
+    "explanation": "উক্তিটি উইলিয়াম শেকসপিয়রের 'Julius Caesar' নাটকের অন্তর্গত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3396",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The verb of the word 'Hallucination' is —",
+    "options": [
+      "hallucinating",
+      "hallucinate",
+      "hallucine",
+      "hallucinogen"
+    ],
+    "correctIndex": 1,
+    "explanation": "'Hallucination' (noun)-এর verb রূপ হলো 'hallucinate'।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3397",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Put an appropriate preposition: Call ______ a doctor.",
+    "options": [
+      "on",
+      "at",
+      "in",
+      "of"
+    ],
+    "correctIndex": 2,
+    "explanation": "'Call in' অর্থ ডেকে আনা (চিকিৎসক বা বিশেষজ্ঞ ডেকে পাঠানো অর্থে 'call in a doctor')।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3398",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘গাজী মিয়াঁ’ কার ছদ্মনাম?",
+    "options": [
+      "কায়কোবাদ",
+      "ইসমাইল হোসেন সিরাজী",
+      "নজিবুর রহমান",
+      "মীর মশাররফ হোসেন"
+    ],
+    "correctIndex": 3,
+    "explanation": "মীর মশাররফ হোসেনের ছদ্মনাম ছিল 'গাজী মিয়াঁ' (এছাড়া উদাসীন পথিক ও জমীদার)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3399",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "In 'A Tale of Two Cities': Two cities refer to:",
+    "options": [
+      "London and Paris",
+      "London and Washington",
+      "Dhaka and London",
+      "London and Rome"
+    ],
+    "correctIndex": 0,
+    "explanation": "চার্লস ডিকেন্সের 'A Tale of Two Cities' উপন্যাসে দুটি শহর বলতে লন্ডন ও প্যারিসকে বোঝানো হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3400",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘স্বর্গের সিঁড়ি’ বাগধারাটির অর্থ—",
+    "options": [
+      "স্বর্গ লাভের উপায়",
+      "সাফল্য লাভের উপায়",
+      "স্বর্গে যাওয়ার পথ",
+      "অলীক কল্পনা"
+    ],
+    "correctIndex": 1,
+    "explanation": "‘স্বর্গের সিঁড়ি’ বাগধারাটির অর্থ সাফল্য বা সৌভাগ্য লাভের উপায়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3401",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘সূর্য’ শব্দের প্রতিশব্দ বা সমার্থক শব্দ কোনটি?",
+    "options": [
+      "সুধাংশু",
+      "শশাংক",
+      "আদিত্য",
+      "বিধূ"
+    ],
+    "correctIndex": 2,
+    "explanation": "'আদিত্য' সূর্যের সমার্থক শব্দ; সুধাংশু, শশাঙ্ক ও বিধু চাঁদের সমার্থক।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3402",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশ জাতীয় সংসদের প্রতীক —",
+    "options": [
+      "দোয়েল",
+      "পদ্মফুল",
+      "বাঘ",
+      "শাপলা"
+    ],
+    "correctIndex": 3,
+    "explanation": "বাংলাদেশ জাতীয় সংসদের সরকারি প্রতীক হলো শাপলা (পানিতে ভাসমান শাপলা)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3403",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "লাফ > ফাল— এটি কিসের উদাহরণ?",
+    "options": [
+      "বর্ণ বিপর্যয়",
+      "অপিনিহিতি",
+      "সমীভবন",
+      "বিপ্রকর্ষ"
+    ],
+    "correctIndex": 0,
+    "explanation": "শব্দের মধ্যে দুটি ব্যঞ্জনধ্বনি পরস্পর স্থান পরিবর্তন করলে তাকে ধ্বনি বিপর্যয় বা বর্ণ বিপর্যয় বলে (যেমন: লাফ > ফাল, পিশাচ > পিচাশ)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3404",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Use an article: He is ______ MBBS.",
+    "options": [
+      "a",
+      "an",
+      "the",
+      "no article"
+    ],
+    "correctIndex": 1,
+    "explanation": "সংক্ষিপ্ত শব্দ 'MBBS' উচ্চারণের শুরুতে vowel sound ('এম') আসে বলে এর পূর্বে 'an' বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3405",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুইটি সরলরেখা পরস্পর সমাপতিত হলে সমাধান সংখ্যা কত?",
+    "options": [
+      "সমাধান নেই",
+      "দুইটি",
+      "অসংখ্য",
+      "একটি"
+    ],
+    "correctIndex": 2,
+    "explanation": "দুটি সরলরেখা পরস্পর সমাপতিত (coincident) হলে তাদের অসংখ্য সাধারণ বিন্দু থাকে, তাই সমাধান সংখ্যা অসংখ্য।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3406",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৯০ কোন সংখ্যার ৭৫% ?",
+    "options": [
+      "১০০",
+      "১৪০",
+      "১৬০",
+      "১২০"
+    ],
+    "correctIndex": 3,
+    "explanation": "ধরি সংখ্যাটি x; x এর ৭৫% = ৯০ ⇒ (৭৫/১০০)x = ৯০ ⇒ x = (৯০ × ১০০)/৭৫ = ১২০।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3407",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "I triumphed _____ troubles.",
+    "options": [
+      "over",
+      "against",
+      "upon",
+      "up"
+    ],
+    "correctIndex": 0,
+    "explanation": "বাধা বা প্রতিবন্ধকতার ওপর জয়লাভ করা অর্থে 'triumph over' বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3408",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘মম একহাতে বাঁকা বাঁশের বাঁশরী আর হাতে রণতূর্য’ নজরুলের কোন কবিতার চরণ?",
+    "options": [
+      "প্রলয়োল্লাস",
+      "বিদ্রোহী",
+      "চৈতী হাওয়া",
+      "ধূমকেতু"
+    ],
+    "correctIndex": 1,
+    "explanation": "বিখ্যাত চরণটি কাজী নজরুল ইসলামের 'বিদ্রোহী' (১৯২১) কবিতার অন্তর্গত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3409",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "জেনেভা কনভেনশন কত সালে স্বাক্ষরিত হয়?",
+    "options": [
+      "১৯৪৫",
+      "১৯৪৭",
+      "১৯৪৯",
+      "১৯৫৪"
+    ],
+    "correctIndex": 2,
+    "explanation": "আন্তর্জাতিক মানবিক আইনের ভিত্তি জেনেভা কনভেনশন ১৯৪৯ সালের ১২ আগস্ট স্বাক্ষরিত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3410",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "দুই অংকের একটি সংখ্যার অংক দুটি পরস্পর স্থান বিনিময় করলে তাদের মান পূর্ববর্তী মানের চেয়ে ১৮ কম হয়। সংখ্যাটির অংকদ্বয়ের যোগফল ৪ হলে সংখ্যা দুইটি কত?",
+    "options": [
+      "১৩, ৩১",
+      "১৩, ২২",
+      "৩১, ২২",
+      "কোনোটিই নয়"
+    ],
+    "correctIndex": 0,
+    "explanation": "৩১ থেকে ১৩ বিয়োগ করলে ১৮ হয় এবং অংকদ্বয়ের যোগফল ৩ + ১ = ৪; সুতরাং সংখ্যা দুটি ১৩ ও ৩১।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3411",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "২০২১ সালে শান্তিতে নোবেল পুরস্কার লাভ করেন —",
+    "options": [
+      "মারিয়া রেসা",
+      "দিমিত্রি মুরাকব",
+      "পিটার হ্যান্ডকে",
+      "ক ও খ উভয়ই"
+    ],
+    "correctIndex": 3,
+    "explanation": "মতপ্রকাশের স্বাধীনতা রক্ষায় ২০২১ সালে ফিলিপাইনের মারিয়া রেসা এবং রাশিয়ার দিমিত্রি মুরাতভ যৌথভাবে শান্তিতে নোবেল পুরস্কার পান।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3412",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "আদমশুমারি ও গৃহগণনার বর্তমান নাম কী?",
+    "options": [
+      "জনসংখ্যাশুমারী ও গৃহগণনা",
+      "লোকশুমারী ও গৃহগণনা",
+      "জনশুমারী ও গৃহগণনা",
+      "কোনোটিই নয়"
+    ],
+    "correctIndex": 2,
+    "explanation": "বাংলাদেশের ষষ্ঠ আদমশুমারি থেকে এর নাম পরিবর্তন করে 'জনশুমারি ও গৃহগণনা' রাখা হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3413",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "ইউরোপীয় ইউনিয়নের সদর দপ্তর —",
+    "options": [
+      "প্যারিস",
+      "লন্ডন",
+      "ব্রাসেলস",
+      "রোম"
+    ],
+    "correctIndex": 2,
+    "explanation": "ইউরোপীয় ইউনিয়ন (EU)-এর সদর দপ্তর বেলজিয়ামের রাজধানী ব্রাসেলসে অবস্থিত।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3414",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘বিরত’ এর বিপরীত শব্দ —",
+    "options": [
+      "আরত",
+      "না-রত",
+      "নিবৃত",
+      "নিরত"
+    ],
+    "correctIndex": 3,
+    "explanation": "'বিরত' (ক্ষান্ত বা থামা)-এর বিপরীত শব্দ হলো 'নিরত' (ব্যস্ত বা নিয়োজিত)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3415",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "An appropriate translation of the sentence — সে কি গতকাল এসেছিল?",
+    "options": [
+      "Did he come yesterday?",
+      "Did he came yesterday?",
+      "Had he came yesterday?",
+      "Has he come yesterday?"
+    ],
+    "correctIndex": 0,
+    "explanation": "'Yesterday' থাকলে Past Indefinite tense হয় এবং প্রশ্নবোধক বাক্যে 'Did'-এর পর মূল verb-এর base form ('come') বসে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3416",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "The active form of 'The door should be kept shut' is:",
+    "options": [
+      "Shut the door.",
+      "You should shut the door.",
+      "Let us shut the door.",
+      "Let the door be shut."
+    ],
+    "correctIndex": 1,
+    "explanation": "'Should be kept shut' modal auxiliary-যুক্ত passive বাক্যের স্বাভাবিক active রূপ হলো 'You should shut the door.' (উপদেশ/নির্দেশার্থক কাঠামো)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3417",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলা ভাষাকে দেশের দ্বিতীয় ভাষার মর্যাদা দিয়েছে —",
+    "options": [
+      "লাইবেরিয়া",
+      "সিয়েরালিওন",
+      "পর্তুগাল",
+      "কোনোটিই নয়"
+    ],
+    "correctIndex": 1,
+    "explanation": "২০০২ সালে পশ্চিম আফ্রিকার দেশ সিয়েরালিওন বাংলা ভাষাকে তাদের অন্যতম সরকারি/দ্বিতীয় ভাষার মর্যাদা দেয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3418",
+    "subjectId": "bangladesh",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "বাংলাদেশের একমাত্র কৃত্রিম হ্রদ কোন নদীতে বাঁধ দিয়ে তৈরি করা হয়েছে?",
+    "options": [
+      "সাঙ্গু",
+      "তিস্তা",
+      "পদ্মা",
+      "কর্ণফুলী"
+    ],
+    "correctIndex": 3,
+    "explanation": "রাঙামাটির কাপ্তাইয়ে কর্ণফুলী নদীতে বাঁধ দিয়ে বাংলাদেশের একমাত্র কৃত্রিম হ্রদ 'কাপ্তাই হ্রদ' সৃষ্টি করা হয়েছে।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3419",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘তার বয়স বেড়েছে কিন্তু বুদ্ধি বাড়েনি’ — এটি কোন ধরনের বাক্য?",
+    "options": [
+      "যৌগিক বাক্য",
+      "সরল বাক্য",
+      "মিশ্র বাক্য",
+      "সাধারণ বাক্য"
+    ],
+    "correctIndex": 0,
+    "explanation": "দুটি স্বাধীন বাক্য 'কিন্তু' সংকোচক অব্যয় দ্বারা যুক্ত হওয়ায় এটি যৌগিক বাক্য।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3420",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কোনো একটি অংক A অথবা B করতে পারার সম্ভাবনা যথাক্রমে ০.৪ এবং ০.৫। অংকটি সমাধান হবার সম্ভাবনা কত?",
+    "options": [
+      "০.৪",
+      "০.৭",
+      "০.৫",
+      "০.৯"
+    ],
+    "correctIndex": 1,
+    "explanation": "সম্ভাবনা = ১ - (১ - ০.৪)(১ - ০.৫) = ১ - (০.৬ × ০.৫) = ১ - ০.৩ = ০.৭।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3421",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "১ থেকে ১০০ পর্যন্ত সংখ্যার যোগফল কত?",
+    "options": [
+      "৫৫০০",
+      "৫০০৫",
+      "৫০৫০",
+      "৫০০০"
+    ],
+    "correctIndex": 2,
+    "explanation": "n(n + 1)/2 = (১০০ × ১০১)/২ = ৫০ × ১০১ = ৫০৫০।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3422",
+    "subjectId": "english",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "Who among the following is not a novelist?",
+    "options": [
+      "Charles Dickens",
+      "Thomas Hardy",
+      "Virginia Woolf",
+      "W.B. Yeats"
+    ],
+    "correctIndex": 3,
+    "explanation": "W. B. Yeats মূলত একজন প্রখ্যাত আইরিশ কবি ও নাট্যকার; অন্য তিনজন প্রখ্যাত ঔপন্যাসিক।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3423",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "০.০০০০০১ × (২/৫) = ?",
+    "options": [
+      "০.০০০০০০৪",
+      "০.০০০০০২",
+      "০.০০০০০৪",
+      "০.০০০০০০৫"
+    ],
+    "correctIndex": 0,
+    "explanation": "০.০০০০০১ × ০.৪ = ০.০০০০০০৪ (দশমিকের পর ৭ ঘর)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3424",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "sinθ = 3/5, 0 < θ < (π/2) হলে tanθ = ?",
+    "options": [
+      "4/5",
+      "3/4",
+      "5/4",
+      "4/3"
+    ],
+    "correctIndex": 1,
+    "explanation": "sinθ = 3/5 হলে cosθ = √(1 - 9/25) = 4/5। অতএব tanθ = sinθ/cosθ = (3/5)/(4/5) = 3/4।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3425",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘ছেলে-মেয়ে’ কোন প্রকার দ্বন্দ্ব সমাস?",
+    "options": [
+      "অলুক দ্বন্দ্ব",
+      "একশেষ দ্বন্দ্ব",
+      "সাধারণ দ্বন্দ্ব",
+      "সমার্থক দ্বন্দ্ব"
+    ],
+    "correctIndex": 2,
+    "explanation": "‘ছেলে ও মেয়ে = ছেলে-মেয়ে’ (ব্যাসবাক্যের উভয় পদের অর্থ প্রাধান্য পায় এবং কোনো বিভক্তি লোপ পায় না এমন সাধারণ মিলনার্থক/বিপরীতার্থক দ্বন্দ্ব)।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3426",
+    "subjectId": "bangla",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "‘শেষের কবিতা’ রবীন্দ্রনাথ ঠাকুর রচিত একটি—",
+    "options": [
+      "কবিতার নাম",
+      "গল্পসংকলনের নাম",
+      "কবিতা সংকলনের নাম",
+      "উপন্যাসের নাম"
+    ],
+    "correctIndex": 3,
+    "explanation": "‘শেষের কবিতা’ (১৯২৯) রবীন্দ্রনাথ ঠাকুর রচিত একটি বিখ্যাত রোমান্টিক উপন্যাস।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3427",
+    "subjectId": "math",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "৬, ৮, ১০ এর গাণিতিক গড় ৭, ৯ এবং কোন সংখ্যার গাণিতিক গড়ের সমান?",
+    "options": [
+      "৮",
+      "৫",
+      "৬",
+      "১০"
+    ],
+    "correctIndex": 0,
+    "explanation": "৬ + ৮ + ১০ = ২৪; তাই ৭ + ৯ + x = ২৪ ⇒ x = ২৪ - ১৬ = ৮।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
+  },
+  {
+    "id": "psc_nc_3428",
+    "subjectId": "international",
+    "bcsBatch": "PSC Staff Officer (2023)",
+    "batchGroup": "psc-non-cadre",
+    "question": "কমনওয়েলথ গেমস অনুষ্ঠিত হয় —",
+    "options": [
+      "২ বছর পরপর",
+      "৪ বছর পরপর",
+      "৩ বছর পরপর",
+      "৫ বছর পরপর"
+    ],
+    "correctIndex": 1,
+    "explanation": "কমনওয়েলথ গেমস প্রতি ৪ বছর পরপর অনুষ্ঠিত হয়।",
+    "source": "BPSC Staff Officer Exam (26 Oct 2023)"
   }
 ]
