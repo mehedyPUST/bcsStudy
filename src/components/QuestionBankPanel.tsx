@@ -195,6 +195,11 @@ export function QuestionBankPanel({
   const [syncBusy, setSyncBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
+  const [floatingToast, setFloatingToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null
+  );
 
   // Groq AI answer freshness verification
   const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
@@ -246,6 +251,23 @@ export function QuestionBankPanel({
           : '51st BCS Prep'
     );
   }, [bankScope]);
+
+  useEffect(() => {
+    if (!floatingToast) return;
+    const timer = window.setTimeout(() => setFloatingToast(null), 4200);
+    return () => window.clearTimeout(timer);
+  }, [floatingToast]);
+
+  useEffect(() => {
+    if (!editorOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !savingForm) {
+        setEditorOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editorOpen, savingForm]);
 
   useEffect(() => {
     if (!confirmDialog) return;
@@ -500,13 +522,17 @@ export function QuestionBankPanel({
         isCustom: editingQuestion ? Boolean(editingQuestion.isCustom) : true,
         existsInDb: Boolean(editingQuestion?.inDatabase),
       });
+      const msg = editingQuestion
+        ? 'Question updated successfully.'
+        : 'New question saved to your bank.';
       setEditorOpen(false);
       setEditingQuestion(null);
-      setActionMessage(
-        editingQuestion ? 'Question updated in Cloud Database.' : 'New question saved to Cloud Database.'
-      );
+      setActionMessage(msg);
+      setFloatingToast({ type: 'ok', text: msg });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to save question.');
+      const msg = err instanceof Error ? err.message : 'Failed to save question.';
+      setActionError(msg);
+      setFloatingToast({ type: 'err', text: msg });
     } finally {
       setSavingForm(false);
     }
@@ -897,8 +923,10 @@ export function QuestionBankPanel({
   };
 
   const handleSaveToNotes = async (q: McqQuestion) => {
-    if (!user) return;
+    if (!user || savingNoteId === q.id) return;
+    setSavingNoteId(q.id);
     setActionError(null);
+    setActionMessage(null);
     try {
       const answerLabel = OPTION_LABELS[q.correctIndex] ?? 'A';
       const contentLines = [
@@ -913,9 +941,16 @@ export function QuestionBankPanel({
         content: contentLines.join('\n\n'),
         pinned: false,
       });
-      setActionMessage('Saved question and explanation to Revision Notes.');
+      setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+      const msg = 'Saved question & answer to Revision Notes.';
+      setActionMessage(msg);
+      setFloatingToast({ type: 'ok', text: msg });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not save to Revision Notes.');
+      const msg = err instanceof Error ? err.message : 'Could not save to Revision Notes.';
+      setActionError(msg);
+      setFloatingToast({ type: 'err', text: msg });
+    } finally {
+      setSavingNoteId(null);
     }
   };
 
@@ -1012,15 +1047,15 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className="bg-white dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden"
+      className="bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden"
     >
       {/* Header & Enterprise Actions */}
-      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
+      <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
         <div>
           <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
             {bankHeadingTitle}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-white/60 mt-1 font-mono-tabular">
+          <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
             {scopedQuestions.length.toLocaleString()} verified questions ({totalPaperCount} exam papers)
             {bankScope === 'all' && (
               <>
@@ -1041,11 +1076,11 @@ export function QuestionBankPanel({
           <button
             type="button"
             onClick={() => setShowAllAnswers((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showAllAnswers ? (
               <>
-                <EyeOff className="w-3.5 h-3.5 text-slate-500 dark:text-white/65" />
+                <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" />
                 <span>Quiz Mode</span>
               </>
             ) : (
@@ -1241,172 +1276,7 @@ export function QuestionBankPanel({
         </div>
       </div>
 
-      {/* Inline Add / Edit Form */}
-      {editorOpen && (
-        <form
-          onSubmit={handleSaveQuestion}
-          className="px-6 py-5 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-4"
-        >
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-              {editingQuestion
-                ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
-                : 'Add New Question to Firestore Database'}
-            </h4>
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-            >
-              Cancel
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Subject</span>
-              <select
-                value={fSubject}
-                onChange={(e) => setFSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              >
-                {BCS_SUBJECTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.nameBn} ({s.nameEn})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">BCS Batch Label</span>
-              <input
-                type="text"
-                required
-                value={fBatch}
-                onChange={(e) => setFBatch(e.target.value)}
-                placeholder="e.g. 46th BCS / 47th–50th Updated"
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Cycle Group</span>
-              <select
-                value={fGroup}
-                onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              >
-                <option value="45th-50th">45th–50th BCS</option>
-                <option value="35th-44th">35th–44th BCS</option>
-                <option value="10th-34th">10th–34th BCS</option>
-                <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
-                <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                <option value="custom">Personal Bank</option>
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Source Reference</span>
-              <input
-                type="text"
-                value={fSource}
-                onChange={(e) => setFSource(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-          </div>
-
-          <label className="block">
-            <span className="text-xs font-medium text-slate-600 dark:text-white/75">Question Text</span>
-            <textarea
-              required
-              rows={2}
-              value={fQuestion}
-              onChange={(e) => setFQuestion(e.target.value)}
-              placeholder="Write question prompt in Bangla or English..."
-              className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-            />
-          </label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {[
-              { label: 'Option ক (A)', val: fOpt0, set: setFOpt0 },
-              { label: 'Option খ (B)', val: fOpt1, set: setFOpt1 },
-              { label: 'Option গ (C)', val: fOpt2, set: setFOpt2 },
-              { label: 'Option ঘ (D)', val: fOpt3, set: setFOpt3 },
-            ].map((item) => (
-              <label key={item.label} className="block">
-                <span className="text-xs font-medium text-slate-600 dark:text-white/75">{item.label}</span>
-                <input
-                  type="text"
-                  required
-                  value={item.val}
-                  onChange={(e) => item.set(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-                />
-              </label>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Correct Answer</span>
-              <select
-                value={fCorrect}
-                onChange={(e) => setFCorrect(Number(e.target.value))}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              >
-                <option value={0}>Option ক (A)</option>
-                <option value={1}>Option খ (B)</option>
-                <option value={2}>Option গ (C)</option>
-                <option value={3}>Option ঘ (D)</option>
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Explanation</span>
-              <input
-                type="text"
-                value={fExplanation}
-                onChange={(e) => setFExplanation(e.target.value)}
-                placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">
-                Updated Answer Note (Optional)
-              </span>
-              <input
-                type="text"
-                value={fUpdatedNote}
-                onChange={(e) => setFUpdatedNote(e.target.value)}
-                placeholder="Updated fact if previous BCS answer changed..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-          </div>
-
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={savingForm}
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
-            >
-              {savingForm ? 'Saving to DB...' : editingQuestion ? 'Save Changes' : 'Save to Database'}
-            </button>
-          </div>
-        </form>
-      )}
+      {/* Add / Edit Question Form moved to centered Modal Dialog at bottom so it always opens in-viewport */}
 
       {/* Bulk Text / Web-Copy Importer */}
       {pasteOpen && (
@@ -1503,11 +1373,11 @@ export function QuestionBankPanel({
       )}
 
       {/* Search & Filter Controls */}
-      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 space-y-3">
+      <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20 space-y-3">
         <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2 flex-1">
             <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-500 dark:text-white/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
@@ -1525,7 +1395,7 @@ export function QuestionBankPanel({
                         : 'Search BCS, PSC & Other Exams MCQs...'
                 }
                 aria-label="Search question bank"
-                className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white dark:placeholder:text-white/40 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               />
             </div>
 
@@ -1535,8 +1405,8 @@ export function QuestionBankPanel({
               aria-label="Toggle bank filters"
               className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
                 mobileFiltersOpen || activeFilterCount > 0
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                  : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-white border-slate-300/90 text-slate-800 dark:bg-black dark:border-white/35 dark:text-white'
               }`}
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -1557,7 +1427,7 @@ export function QuestionBankPanel({
                 setPage(0);
               }}
               aria-label="Filter question bank by subject"
-              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             >
               <option value="all">All 10 Subjects</option>
               {BCS_SUBJECTS.map((s) => (
@@ -1574,7 +1444,7 @@ export function QuestionBankPanel({
                 setPage(0);
               }}
               aria-label="Filter question bank by exam batch"
-              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-200 dark:border-white/25 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              className="px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             >
               <option value="all">
                 {bankScope === 'psc' || activeTab === 'psc-non-cadre'
@@ -1595,7 +1465,7 @@ export function QuestionBankPanel({
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
-          <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar`}>
+          <div className={`${mobileFiltersOpen ? 'flex' : 'hidden md:flex'} items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg overflow-x-auto no-scrollbar`}>
             {bankTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -1605,10 +1475,10 @@ export function QuestionBankPanel({
                   setSpecificBatch('all');
                   setPage(0);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                    : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                    : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
@@ -1622,7 +1492,7 @@ export function QuestionBankPanel({
               <div
                 role="group"
                 aria-label="Filter questions by read status"
-                className="inline-flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg"
+                className="inline-flex items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg"
               >
                 <button
                   type="button"
@@ -1630,10 +1500,10 @@ export function QuestionBankPanel({
                     setReadFilter('all');
                     setPage(0);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     readFilter === 'all'
-                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   All
@@ -1644,10 +1514,10 @@ export function QuestionBankPanel({
                     setReadFilter('unread');
                     setPage(0);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                     readFilter === 'unread'
-                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   Unread ({unreadCount.toLocaleString()})
@@ -1658,10 +1528,10 @@ export function QuestionBankPanel({
                     setReadFilter('read');
                     setPage(0);
                   }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                     readFilter === 'read'
-                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                      : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   Read ({readCount.toLocaleString()})
@@ -1669,7 +1539,7 @@ export function QuestionBankPanel({
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-500 dark:text-white/60 whitespace-nowrap">
+            <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-white/80 whitespace-nowrap">
               <span>{filteredQuestions.length} matching questions</span>
               {activeFilterCount > 0 && (
                 <button
@@ -1780,14 +1650,14 @@ export function QuestionBankPanel({
               >
                 {/* Unboxed Metadata Line + Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs text-slate-500 dark:text-white/60 flex flex-wrap items-center gap-y-1">
-                    <span className="font-mono-tabular font-semibold text-slate-700 dark:text-white">
+                  <div className="text-xs text-slate-600 dark:text-white/75 flex flex-wrap items-center gap-y-1">
+                    <span className="font-mono-tabular font-semibold text-slate-800 dark:text-white">
                       #{String(globalNumber).padStart(2, '0')}
                     </span>
                     {q.bcsBatch && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-medium text-slate-800 dark:text-white">{q.bcsBatch}</span>
+                        <span className="font-semibold text-slate-800 dark:text-white">{q.bcsBatch}</span>
                       </>
                     )}
                     <span className="mx-2" aria-hidden="true">·</span>
@@ -1797,7 +1667,7 @@ export function QuestionBankPanel({
                     {q.updatedNote && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-medium text-emerald-800 dark:text-white">Updated Answer</span>
+                        <span className="font-semibold text-emerald-800 dark:text-white">Updated Answer</span>
                       </>
                     )}
                     {isRead && activeTab !== 'trash' && (
@@ -1823,7 +1693,7 @@ export function QuestionBankPanel({
                         <button
                           type="button"
                           onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-white bg-white dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-50 dark:hover:bg-white/10 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-white bg-white dark:bg-black border border-rose-300 dark:border-white/40 hover:bg-rose-50 dark:hover:bg-white/10 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Delete Forever</span>
@@ -1835,7 +1705,7 @@ export function QuestionBankPanel({
                           type="button"
                           onClick={() => void handleCheckLatest(q)}
                           disabled={Boolean(verifyLoading[q.id])}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] border border-emerald-200/80 dark:border-white/35 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-white bg-emerald-50/90 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/15 border border-emerald-300/80 dark:border-white/40 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
@@ -1847,7 +1717,7 @@ export function QuestionBankPanel({
                             onClick={() =>
                               setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                             }
-                            className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                            className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/15 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                           >
                             {isRevealed ? 'Hide' : 'Answer'}
                           </button>
@@ -1860,8 +1730,8 @@ export function QuestionBankPanel({
                           aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
                           className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                             isRead
-                              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.08]'
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                              : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
                           }`}
                         >
                           {isRead ? (
@@ -1874,19 +1744,34 @@ export function QuestionBankPanel({
 
                         <button
                           type="button"
-                          onClick={() => handleSaveToNotes(q)}
+                          onClick={() => void handleSaveToNotes(q)}
+                          disabled={savingNoteId === q.id}
                           aria-label="Save question to Revision Notes"
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                            savedNoteIds[q.id]
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                              : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                          }`}
                         >
-                          <FilePlus2 className="w-3 h-3" />
-                          <span>Note</span>
+                          {savedNoteIds[q.id] ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <FilePlus2 className="w-3 h-3" />
+                          )}
+                          <span>
+                            {savingNoteId === q.id
+                              ? 'Saving...'
+                              : savedNoteIds[q.id]
+                                ? 'Noted'
+                                : 'Note'}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => openEditForm(q)}
                           aria-label="Edit question in database"
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/15 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Edit</span>
@@ -1898,8 +1783,8 @@ export function QuestionBankPanel({
                           aria-label="Bookmark question"
                           className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                             progress?.bookmarked
-                              ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
-                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.08]'
+                              ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                              : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
                           }`}
                         >
                           <Bookmark className="w-3 h-3" />
@@ -1911,7 +1796,7 @@ export function QuestionBankPanel({
                           onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
                           aria-label="Delete question and move to Trash"
                           title="Move to Trash"
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-rose-700 dark:hover:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:border-rose-200 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white/85 hover:text-rose-700 dark:hover:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:border-rose-300 dark:hover:border-white/70 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Delete</span>
@@ -1922,7 +1807,7 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-white leading-[1.65]">
+                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-white leading-[1.68]">
                   {q.question}
                 </h4>
 
@@ -1933,17 +1818,17 @@ export function QuestionBankPanel({
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40 dark:bg-black dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.06]';
+                      'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-black dark:border-white/35 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.08]';
                     if (isRevealed) {
                       if (isCorrect) {
                         optClass =
                           'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
+                          'bg-rose-50 border-rose-600 text-rose-950 dark:bg-white/[0.10] dark:border-2 dark:border-white dark:text-white';
                       } else {
                         optClass =
-                          'bg-slate-50 border-slate-200 text-slate-500 dark:bg-black dark:border-white/15 dark:text-white/50';
+                          'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white/80';
                       }
                     }
 
@@ -1958,13 +1843,13 @@ export function QuestionBankPanel({
                           <span
                             className={`font-mono-tabular text-sm font-semibold shrink-0 ${
                               isRevealed && isCorrect
-                                ? 'text-slate-500 dark:text-black/75'
-                                : 'text-slate-500 dark:text-white/60'
+                                ? 'text-emerald-800 dark:text-black/80'
+                                : 'text-slate-600 dark:text-white/75'
                             }`}
                           >
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
+                          <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.65]">
                             {opt}
                           </span>
                         </div>
@@ -1987,14 +1872,14 @@ export function QuestionBankPanel({
 
                 {/* Explanation & Updated Note */}
                 {isRevealed && (
-                  <div className="p-4 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-700 dark:text-white/80 leading-[1.7]">
+                  <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-white/95 leading-[1.72]">
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white">Explanation: </span>
+                      <span className="font-semibold text-slate-950 dark:text-white">Explanation: </span>
                       <span>{q.explanation || 'No explanation provided.'}</span>
                     </div>
                     {q.updatedNote && (
-                      <div className="pt-2 border-t border-slate-200 dark:border-white/15 text-xs sm:text-[13.5px]">
-                        <span className="font-semibold text-emerald-800 dark:text-white">Updated Answer Note: </span>
+                      <div className="pt-2 border-t border-emerald-200/80 dark:border-white/20 text-xs sm:text-[13.5px]">
+                        <span className="font-semibold text-emerald-900 dark:text-white">Updated Answer Note: </span>
                         <span>{q.updatedNote}</span>
                       </div>
                     )}
@@ -2019,8 +1904,8 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50 dark:bg-black border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-3 sm:gap-4">
-          <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
+        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/20 flex items-center justify-between gap-3 sm:gap-4">
+          <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/80">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
             {filteredQuestions.length}
@@ -2031,13 +1916,13 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={safePage === 0}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
             </button>
 
-            <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 px-1">
+            <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/90 px-1">
               {safePage + 1} / {totalPages}
             </span>
 
@@ -2045,7 +1930,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={safePage >= totalPages - 1}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -2146,6 +2031,226 @@ export function QuestionBankPanel({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Centered Add / Edit Question Modal Dialog */}
+      {editorOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 dark:bg-black/85 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!savingForm) setEditorOpen(false);
+          }}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bank-editor-title"
+            onSubmit={handleSaveQuestion}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-white dark:bg-black border border-slate-300 dark:border-white/40 rounded-2xl p-4 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/20">
+              <h4
+                id="bank-editor-title"
+                className="font-display text-base font-bold text-slate-950 dark:text-white"
+              >
+                {editingQuestion
+                  ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
+                  : 'Add New Question to Bank'}
+              </h4>
+              <button
+                type="button"
+                disabled={savingForm}
+                aria-label="Close editor"
+                onClick={() => setEditorOpen(false)}
+                className="w-8 h-8 rounded-lg text-slate-500 dark:text-white/75 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {actionError && (
+              <div className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-white/10 dark:text-white dark:border-white/40">
+                {actionError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Subject</span>
+                <select
+                  value={fSubject}
+                  onChange={(e) => setFSubject(e.target.value as SubjectId)}
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  {BCS_SUBJECTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nameBn} ({s.nameEn})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Batch / Paper Label</span>
+                <input
+                  type="text"
+                  required
+                  value={fBatch}
+                  onChange={(e) => setFBatch(e.target.value)}
+                  placeholder="e.g. 46th BCS / PSC Non-Cadre"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Cycle Group</span>
+                <select
+                  value={fGroup}
+                  onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value="45th-50th">45th–50th BCS</option>
+                  <option value="35th-44th">35th–44th BCS</option>
+                  <option value="10th-34th">10th–34th BCS</option>
+                  <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
+                  <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
+                  <option value="custom">Personal Bank</option>
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Source Reference</span>
+                <input
+                  type="text"
+                  value={fSource}
+                  onChange={(e) => setFSource(e.target.value)}
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Question Text</span>
+              <textarea
+                required
+                rows={3}
+                value={fQuestion}
+                onChange={(e) => setFQuestion(e.target.value)}
+                placeholder="Write question prompt in Bangla or English..."
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white leading-relaxed"
+              />
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { label: 'Option ক (A)', val: fOpt0, set: setFOpt0 },
+                { label: 'Option খ (B)', val: fOpt1, set: setFOpt1 },
+                { label: 'Option গ (C)', val: fOpt2, set: setFOpt2 },
+                { label: 'Option ঘ (D)', val: fOpt3, set: setFOpt3 },
+              ].map((item) => (
+                <label key={item.label} className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">{item.label}</span>
+                  <input
+                    type="text"
+                    required
+                    value={item.val}
+                    onChange={(e) => item.set(e.target.value)}
+                    className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Correct Answer</span>
+                <select
+                  value={fCorrect}
+                  onChange={(e) => setFCorrect(Number(e.target.value))}
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value={0}>Option ক (A)</option>
+                  <option value={1}>Option খ (B)</option>
+                  <option value={2}>Option গ (C)</option>
+                  <option value={3}>Option ঘ (D)</option>
+                </select>
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">
+                  Updated Answer Note (Optional)
+                </span>
+                <input
+                  type="text"
+                  value={fUpdatedNote}
+                  onChange={(e) => setFUpdatedNote(e.target.value)}
+                  placeholder="Updated fact if previous BCS/PSC answer changed..."
+                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Explanation</span>
+              <textarea
+                rows={3}
+                value={fExplanation}
+                onChange={(e) => setFExplanation(e.target.value)}
+                placeholder="Core rule or historical explanation..."
+                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-slate-950 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white leading-relaxed"
+              />
+            </label>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-white/20">
+              <button
+                type="button"
+                disabled={savingForm}
+                onClick={() => setEditorOpen(false)}
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingForm}
+                className="min-h-[40px] sm:min-h-0 px-5 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              >
+                {savingForm ? 'Saving...' : editingQuestion ? 'Save Changes' : 'Save Question'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Floating Feedback Toast */}
+      {floatingToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
+            floatingToast.type === 'err'
+              ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-black dark:border-white dark:text-white'
+              : 'bg-emerald-950 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {floatingToast.type === 'ok' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            )}
+            <span className="truncate">{floatingToast.text}</span>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setFloatingToast(null)}
+            className="opacity-80 hover:opacity-100 cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
     </section>

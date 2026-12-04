@@ -204,7 +204,7 @@
 .dark .bcs-card-rose {
   background-color: #000000;
   background-image: none;
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.32);
   box-shadow: none;
 }
 
@@ -214,8 +214,8 @@
 .dark .bcs-card-sky:hover,
 .dark .bcs-card-violet:hover,
 .dark .bcs-card-rose:hover {
-  border-color: rgba(255, 255, 255, 0.52);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 .scrollbar-subtle::-webkit-scrollbar {

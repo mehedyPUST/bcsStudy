@@ -17,6 +17,14 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
+  markLocalStudyNoteDeleted,
+  patchLocalStudyNotePin,
+  removeLocalBankOverride,
+  removeLocalStudyNoteEntry,
+  upsertLocalStudyNote,
+  writeLocalBankOverride,
+} from '@/src/lib/localWorkspaceFallback';
+import {
   removeLocalQuestionFlag,
   writeLocalQuestionFlag,
 } from '@/src/lib/questionFlags';
@@ -29,6 +37,7 @@ import {
   isValidDateKey,
   isValidDocumentId,
   truncateUtf8,
+  utf8ByteLength,
 } from '@/src/lib/validation';
 import type {
   ApprovedUserRecord,
@@ -595,7 +604,8 @@ export async function saveBankQuestion(
 
   try {
     const ref = doc(db, 'users', userId, 'questionBank', id);
-    if (input.existsInDb) {
+    const snap = input.id ? await getDoc(ref) : null;
+    if (snap?.exists()) {
       await updateDoc(ref, {
         subjectId: input.subjectId,
         bcsBatch: cleanBatch,
@@ -627,8 +637,29 @@ export async function saveBankQuestion(
         updatedAt: serverTimestamp(),
       });
     }
+    removeLocalBankOverride(userId, id);
     return id;
   } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      writeLocalBankOverride(userId, {
+        id,
+        userId,
+        questionId: id,
+        subjectId: input.subjectId,
+        bcsBatch: cleanBatch,
+        batchGroup: input.batchGroup,
+        question: cleanQuestion,
+        options: cleanOptions,
+        correctIndex: safeCorrectIndex,
+        explanation: cleanExplanation,
+        source: cleanSource,
+        updatedNote: cleanUpdatedNote,
+        isCustom: input.isCustom,
+        createdAt: null,
+        updatedAt: null,
+      });
+      return id;
+    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -772,38 +803,36 @@ export async function saveStudyNote(
     content: string;
     pinned: boolean;
   }
-): Promise<void> {
-  const cleanTitle = assertValidString(
-    input.title,
-    'Note title',
-    FIELD_LIMITS.noteTitleMinBytes,
-    FIELD_LIMITS.noteTitleMaxBytes
-  );
-  const cleanContent = assertValidString(
-    input.content,
-    'Note content',
-    FIELD_LIMITS.noteContentMinBytes,
-    FIELD_LIMITS.noteContentMaxBytes
-  );
+): Promise<string> {
+  const trimmedTitle = input.title.trim();
+  if (utf8ByteLength(trimmedTitle) < FIELD_LIMITS.noteTitleMinBytes) {
+    throw new Error('Note title cannot be empty.');
+  }
+  const cleanTitle = truncateUtf8(trimmedTitle, FIELD_LIMITS.noteTitleMaxBytes);
 
-  if (input.id) {
-    const path = `users/${userId}/studyNotes/${input.id}`;
-    try {
-      await updateDoc(doc(db, 'users', userId, 'studyNotes', input.id), {
+  const trimmedContent = input.content.trim();
+  if (utf8ByteLength(trimmedContent) < FIELD_LIMITS.noteContentMinBytes) {
+    throw new Error('Note content cannot be empty.');
+  }
+  const cleanContent = truncateUtf8(trimmedContent, FIELD_LIMITS.noteContentMaxBytes);
+
+  const targetId =
+    input.id && isValidDocumentId(input.id, 128) ? input.id : generateSafeId('note');
+  const path = `users/${userId}/studyNotes/${targetId}`;
+  const ref = doc(db, 'users', userId, 'studyNotes', targetId);
+
+  try {
+    const snap = input.id ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, {
         subjectId: input.subjectId,
         title: cleanTitle,
         content: cleanContent,
         pinned: input.pinned,
         updatedAt: serverTimestamp(),
       });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, path);
-    }
-  } else {
-    const id = generateSafeId('note');
-    const path = `users/${userId}/studyNotes/${id}`;
-    try {
-      await setDoc(doc(db, 'users', userId, 'studyNotes', id), {
+    } else {
+      await setDoc(ref, {
         userId,
         subjectId: input.subjectId,
         title: cleanTitle,
@@ -812,24 +841,51 @@ export async function saveStudyNote(
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, path);
     }
+    removeLocalStudyNoteEntry(userId, targetId);
+    return targetId;
+  } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      upsertLocalStudyNote(userId, {
+        id: targetId,
+        userId,
+        subjectId: input.subjectId,
+        title: cleanTitle,
+        content: cleanContent,
+        pinned: input.pinned,
+        createdAt: null,
+        updatedAt: null,
+      });
+      return targetId;
+    }
+    handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, path);
   }
 }
 
 export async function toggleStudyNotePin(
   userId: string,
   noteId: string,
-  pinned: boolean
+  pinned: boolean,
+  fallbackBase?: StudyNoteRecord
 ): Promise<void> {
   const path = `users/${userId}/studyNotes/${noteId}`;
+  const ref = doc(db, 'users', userId, 'studyNotes', noteId);
   try {
-    await updateDoc(doc(db, 'users', userId, 'studyNotes', noteId), {
-      pinned,
-      updatedAt: serverTimestamp(),
-    });
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        pinned,
+        updatedAt: serverTimestamp(),
+      });
+      removeLocalStudyNoteEntry(userId, noteId);
+    } else {
+      patchLocalStudyNotePin(userId, noteId, pinned, fallbackBase);
+    }
   } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      patchLocalStudyNotePin(userId, noteId, pinned, fallbackBase);
+      return;
+    }
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
@@ -841,7 +897,12 @@ export async function deleteStudyNote(
   const path = `users/${userId}/studyNotes/${noteId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studyNotes', noteId));
+    markLocalStudyNoteDeleted(userId, noteId);
   } catch (error) {
+    if (isRulePermissionDenied(error)) {
+      markLocalStudyNoteDeleted(userId, noteId);
+      return;
+    }
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }

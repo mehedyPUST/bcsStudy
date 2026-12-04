@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   FilePlus2,
@@ -82,6 +83,11 @@ export function ModelTestView({
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{
+    kind: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -254,25 +260,57 @@ export function ModelTestView({
     return () => window.clearInterval(interval);
   }, [phase]);
 
-  const handleSaveQuestionNote = async (q: McqQuestion) => {
-    if (!user || savedNoteIds[q.id]) return;
-    const label = OPTION_LABELS[q.correctIndex] ?? 'A';
-    const content = [
-      `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
-      `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
-      q.explanation ? `Explanation: ${q.explanation}` : '',
-      q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+  useEffect(() => {
+    if (!actionNotice) return;
+    const timer = window.setTimeout(() => setActionNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [actionNotice]);
 
-    await saveStudyNote(user.uid, {
-      subjectId: q.subjectId,
-      title: q.question.slice(0, 90),
-      content,
-      pinned: false,
-    });
-    setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+  const handleSaveQuestionNote = async (q: McqQuestion) => {
+    if (!user || savedNoteIds[q.id] || savingNoteId === q.id) return;
+    setSavingNoteId(q.id);
+    try {
+      const label = OPTION_LABELS[q.correctIndex] ?? 'A';
+      const content = [
+        `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
+        `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
+        q.explanation ? `Explanation: ${q.explanation}` : '',
+        q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      await saveStudyNote(user.uid, {
+        subjectId: q.subjectId,
+        title: q.question.slice(0, 90),
+        content,
+        pinned: false,
+      });
+      setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+      setActionNotice({
+        kind: 'success',
+        text: 'Saved question & explanation to Revision Notes.',
+      });
+    } catch (err) {
+      setActionNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not save question to Revision Notes.',
+      });
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
+  const handleDeleteModelTest = async (testId: string) => {
+    if (!user) return;
+    try {
+      await deleteModelTestResult(user.uid, testId);
+    } catch (err) {
+      setActionNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not delete model test record.',
+      });
+    }
   };
 
   if (phase === 'running' && examQuestions.length > 0) {
@@ -284,15 +322,15 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-6">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+        <div className="sticky top-0 z-20 bg-white/95 dark:bg-black/95 backdrop-blur-md border border-slate-300 dark:border-white/35 rounded-2xl sm:rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-4 shadow-xs dark:shadow-none flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
           <div className="min-w-0">
-            <div className="hidden sm:block text-xs text-slate-500 dark:text-white/65">
+            <div className="hidden sm:block text-xs text-slate-600 dark:text-white/75 font-medium">
               BCS Negative Marking: +1.00 right · -0.50 wrong
             </div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
-              Q{activeIdx + 1} <span className="text-slate-400 dark:text-white/50 font-normal">/ {examQuestions.length}</span>
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white leading-tight">
+              Q{activeIdx + 1} <span className="text-slate-500 dark:text-white/65 font-normal">/ {examQuestions.length}</span>
             </h2>
-            <div className="sm:hidden text-[11px] font-mono-tabular text-slate-500 dark:text-white/60">
+            <div className="sm:hidden text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
               +1 / -0.50 · {answeredTotal} done
             </div>
           </div>
@@ -305,8 +343,8 @@ export function ModelTestView({
               aria-expanded={mobileOmrOpen}
               className={`lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                 mobileOmrOpen
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                  : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-slate-100 border-slate-300 text-slate-800 dark:bg-black dark:border-white/35 dark:text-white'
               }`}
             >
               {mobileOmrOpen ? <X className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
@@ -316,8 +354,8 @@ export function ModelTestView({
             <div
               className={`inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
                 secondsLeft < 60
-                  ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-white dark:border-white dark:text-black'
-                  : 'bg-slate-50 border-slate-200 text-slate-900 dark:bg-black dark:border-white/25 dark:text-white'
+                  ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-white dark:border-white dark:text-black'
+                  : 'bg-slate-100 border-slate-300 text-slate-950 dark:bg-black dark:border-white/35 dark:text-white'
               }`}
             >
               <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -342,12 +380,12 @@ export function ModelTestView({
 
         {/* Mobile Quick OMR Drawer */}
         {mobileOmrOpen && (
-          <div className="lg:hidden bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-4 shadow-lg dark:shadow-none space-y-3">
+          <div className="lg:hidden bg-white dark:bg-black border border-slate-300 dark:border-white/35 rounded-2xl p-4 shadow-lg dark:shadow-none space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold text-slate-700 dark:text-white/80">
+              <h4 className="text-xs font-semibold text-slate-800 dark:text-white/90">
                 Jump to Question (OMR Palette)
               </h4>
-              <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-white/60">
+              <span className="text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
                 {answeredTotal} answered · {flaggedTotal} flagged
               </span>
             </div>
@@ -364,14 +402,14 @@ export function ModelTestView({
                       setActiveIdx(idx);
                       setMobileOmrOpen(false);
                     }}
-                    className={`h-10 text-xs font-mono-tabular font-medium rounded-xl border transition-colors cursor-pointer ${
+                    className={`h-10 text-xs font-mono-tabular font-semibold rounded-xl border transition-colors cursor-pointer ${
                       isCurrent
                         ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black'
                         : isQFlagged
-                        ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white'
+                        ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-2 dark:border-white dark:bg-black dark:text-white'
                         : isAnswered
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white'
-                        : 'border-slate-200 bg-white text-slate-600 dark:border-white/20 dark:bg-black dark:text-white/70'
+                        ? 'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-white/60 dark:bg-white/20 dark:text-white'
+                        : 'border-slate-300 bg-white text-slate-700 dark:border-white/30 dark:bg-black dark:text-white/80'
                     }`}
                   >
                     {idx + 1}
@@ -406,18 +444,20 @@ export function ModelTestView({
                 }
               }
             }}
-            className="lg:col-span-8 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
+            className="lg:col-span-8 bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xs text-slate-500 dark:text-white/60">
-                <span>{SUBJECT_MAP[activeQ.subjectId]?.nameBn}</span>
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">
+                <span className="text-emerald-800 dark:text-white font-semibold">
+                  {SUBJECT_MAP[activeQ.subjectId]?.nameBn}
+                </span>
                 {activeQ.bcsBatch && (
                   <>
-                    <span className="mx-2" aria-hidden="true">·</span>
+                    <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
                     <span>{activeQ.bcsBatch}</span>
                   </>
                 )}
-                <span className="mx-2" aria-hidden="true">·</span>
+                <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
                 <span>{activeQ.source}</span>
               </div>
 
@@ -428,8 +468,8 @@ export function ModelTestView({
                 }
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   isFlagged
-                    ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-white dark:border-white dark:text-black'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
+                    ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white/90 dark:hover:bg-white/[0.1]'
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -437,7 +477,7 @@ export function ModelTestView({
               </button>
             </div>
 
-            <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 dark:text-white leading-[1.65]">
+            <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-950 dark:text-white leading-[1.65]">
               {activeQ.question}
             </h3>
 
@@ -456,15 +496,15 @@ export function ModelTestView({
                     }
                     className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${
                       selected
-                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black'
-                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white dark:hover:bg-white/[0.06]'
+                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                        : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-50 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <span
                       className={`font-mono-tabular text-sm font-semibold shrink-0 ${
                         selected
-                          ? 'text-slate-500 dark:text-black/75'
-                          : 'text-slate-500 dark:text-white/60'
+                          ? 'text-emerald-800 dark:text-black/80'
+                          : 'text-slate-600 dark:text-white/75'
                       }`}
                     >
                       ({OPTION_LABELS[idx]})
@@ -477,12 +517,12 @@ export function ModelTestView({
               })}
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="pt-4 border-t border-slate-200 dark:border-white/20 flex items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 disabled={activeIdx === 0}
                 onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-medium text-slate-700 dark:text-white border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-800 dark:text-white border border-slate-300 dark:border-white/35 rounded-xl sm:rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.1] disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 Previous
               </button>
@@ -497,7 +537,7 @@ export function ModelTestView({
                       return next;
                     })
                   }
-                  className="min-h-[48px] sm:min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer shrink-0"
+                  className="min-h-[48px] sm:min-h-[44px] px-3 py-2 text-xs font-medium text-slate-700 dark:text-white/80 hover:text-slate-950 dark:hover:text-white cursor-pointer shrink-0"
                 >
                   Clear
                 </button>
@@ -514,14 +554,14 @@ export function ModelTestView({
                 Next
               </button>
             </div>
-            <p className="sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45">
+            <p className="sm:hidden text-center text-[11px] text-slate-600 dark:text-white/75">
               Tip: Swipe left or right to switch questions
             </p>
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
-            <h4 className="text-xs font-semibold text-slate-700 dark:text-white/80 mb-3">
+          <div className="lg:col-span-4 bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
+            <h4 className="text-xs font-semibold text-slate-800 dark:text-white/90 mb-3">
               OMR Question Palette
             </h4>
             <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
@@ -534,14 +574,14 @@ export function ModelTestView({
                     key={q.id}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
-                    className={`h-9 text-xs font-mono-tabular font-medium rounded-lg border transition-colors cursor-pointer ${
+                    className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
                         ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-black'
                         : isQFlagged
-                        ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-2 dark:border-white dark:bg-black dark:text-white'
+                        ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-2 dark:border-white dark:bg-black dark:text-white'
                         : isAnswered
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-white/50 dark:bg-white/20 dark:text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/20 dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06]'
+                        ? 'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-white/60 dark:bg-white/20 dark:text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/30 dark:bg-black dark:text-white/85 dark:hover:bg-white/[0.1]'
                     }`}
                   >
                     {idx + 1}
@@ -549,7 +589,7 @@ export function ModelTestView({
                 );
               })}
             </div>
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between text-xs text-slate-500 dark:text-white/65 font-mono-tabular">
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/20 flex items-center justify-between text-xs text-slate-600 dark:text-white/75 font-mono-tabular">
               <span>Answered: {answeredTotal}</span>
               <span>Flagged: {flaggedTotal}</span>
               <span>Skipped: {examQuestions.length - answeredTotal}</span>
@@ -595,13 +635,41 @@ export function ModelTestView({
 
     return (
       <div className="space-y-6">
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/15">
+        {actionNotice && (
+          <div
+            role={actionNotice.kind === 'error' ? 'alert' : 'status'}
+            className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+              actionNotice.kind === 'error'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-white/[0.08] dark:border-white/50 dark:text-white'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-white/[0.08] dark:border-white/40 dark:text-white'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {actionNotice.kind === 'error' ? (
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              )}
+              <span>{actionNotice.text}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionNotice(null)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-white/20">
             <div>
-              <p className="text-xs text-emerald-800 dark:text-white/75 font-medium">
+              <p className="text-xs text-emerald-800 dark:text-white/85 font-semibold">
                 Model Test Submitted · Time {formatTimer(elapsedSeconds)}
               </p>
-              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-1">
+              <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-white mt-1">
                 Exam Scorecard &amp; Subject Breakdown
               </h2>
             </div>
@@ -617,32 +685,32 @@ export function ModelTestView({
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
             <div className="col-span-2 sm:col-span-1">
-              <div className="text-xs text-slate-500 dark:text-white/60">Net BCS Score</div>
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">Net BCS Score</div>
               <div className="font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-white mt-1">
                 {score} / {examQuestions.length}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500 dark:text-white/60">Correct (+1)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1">
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">Correct (+1)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-950 dark:text-white mt-1">
                 {correctCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500 dark:text-white/60">Penalty Lost (-0.50)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-white/90 mt-1">
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">Penalty Lost (-0.50)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-white/95 mt-1">
                 -{penalty} ({wrongCount})
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500 dark:text-white/60">Skipped (0)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-600 dark:text-white/75 mt-1">
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">Skipped (0)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-700 dark:text-white/85 mt-1">
                 {skippedCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500 dark:text-white/60">Accuracy</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-slate-900 dark:text-white mt-1">
+              <div className="text-xs text-slate-600 dark:text-white/75 font-medium">Accuracy</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-slate-950 dark:text-white mt-1">
                 {accuracy}%
               </div>
             </div>
@@ -651,24 +719,24 @@ export function ModelTestView({
 
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
-          <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
-            <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/20">
+              <h3 className="text-sm font-semibold text-slate-950 dark:text-white">
                 Subject-Wise Score Breakdown
               </h3>
             </div>
-            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/15">
+            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/20">
               {subjectStats.map((row) => (
                 <div key={row.sub.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-medium text-sm text-slate-900 dark:text-white truncate">
+                    <div className="font-medium text-sm text-slate-950 dark:text-white truncate">
                       {row.sub.nameBn}
                     </div>
-                    <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/65 mt-0.5">
+                    <div className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 mt-0.5">
                       +{row.right} · -{row.wrong} · {row.skipped} skip
                     </div>
                   </div>
-                  <div className="font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white shrink-0">
+                  <div className="font-mono-tabular text-sm font-semibold text-slate-950 dark:text-white shrink-0">
                     {row.net} / {row.total}
                   </div>
                 </div>
@@ -677,28 +745,28 @@ export function ModelTestView({
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
-                    <th className="py-2.5 px-6 font-medium">Subject</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Right</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Wrong</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Skipped</th>
-                    <th className="py-2.5 px-6 font-medium text-right">Net Score</th>
+                  <tr className="border-b border-slate-200 dark:border-white/20 text-xs text-slate-600 dark:text-white/75 bg-slate-100/70 dark:bg-white/[0.04]">
+                    <th className="py-2.5 px-6 font-semibold">Subject</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Right</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Wrong</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Skipped</th>
+                    <th className="py-2.5 px-6 font-semibold text-right">Net Score</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
                   {subjectStats.map((row) => (
                     <tr key={row.sub.id}>
-                      <td className="py-3 px-6 font-medium text-slate-900 dark:text-white">{row.sub.nameBn}</td>
+                      <td className="py-3 px-6 font-medium text-slate-950 dark:text-white">{row.sub.nameBn}</td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-emerald-800 dark:text-white">
                         {row.right}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-white/85">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-white/90">
                         {row.wrong}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-600 dark:text-white/75">
                         {row.skipped}
                       </td>
-                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-slate-900 dark:text-white">
+                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-slate-950 dark:text-white">
                         {row.net} / {row.total}
                       </td>
                     </tr>
@@ -710,10 +778,10 @@ export function ModelTestView({
         )}
 
         {/* Answer Review Filters & List */}
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Solution Review</h3>
-            <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto">
+        <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 bg-slate-100/70 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-slate-950 dark:text-white">Solution Review</h3>
+            <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-300/70 dark:border-white/30 rounded-lg overflow-x-auto">
               {(
                 [
                   { id: 'all', label: `All (${examQuestions.length})` },
@@ -729,10 +797,10 @@ export function ModelTestView({
                   key={tab.id}
                   type="button"
                   onClick={() => setReviewFilter(tab.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     reviewFilter === tab.id
-                      ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
+                      : 'text-slate-700 font-medium dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -742,26 +810,28 @@ export function ModelTestView({
           </div>
 
           {reviewedItems.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500 dark:text-white/60">
+            <div className="p-8 text-center text-xs text-slate-600 dark:text-white/75">
               No questions in this review category.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-white/15">
+            <div className="divide-y divide-slate-200 dark:divide-white/20">
               {reviewedItems.map(({ q, idx }) => {
                 const chosen = answers[q.id];
                 const isCorrect = chosen === q.correctIndex;
                 const isSkipped = chosen === undefined;
+                const isSavingNote = savingNoteId === q.id;
+                const isNoted = Boolean(savedNoteIds[q.id]);
                 return (
                   <div key={q.id} className="p-6 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="text-xs text-slate-500 dark:text-white/60">
-                        <span className="font-mono-tabular">Q{idx + 1}</span>
-                        <span className="mx-2" aria-hidden="true">·</span>
-                        <span>{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                      <div className="text-xs text-slate-600 dark:text-white/75 font-medium">
+                        <span className="font-mono-tabular text-slate-800 dark:text-white font-semibold">Q{idx + 1}</span>
+                        <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
+                        <span className="text-emerald-800 dark:text-white font-semibold">{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
                         {flaggedIds[q.id] && (
                           <>
-                            <span className="mx-2" aria-hidden="true">·</span>
-                            <span className="text-amber-800 dark:text-white font-medium">Flagged</span>
+                            <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
+                            <span className="text-amber-800 dark:text-white font-semibold">Flagged</span>
                           </>
                         )}
                       </div>
@@ -769,22 +839,33 @@ export function ModelTestView({
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => handleSaveQuestionNote(q)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-white/80 hover:text-emerald-900 dark:hover:text-white border border-slate-200 dark:border-white/25 rounded-md cursor-pointer"
+                          disabled={isSavingNote || isNoted}
+                          onClick={() => void handleSaveQuestionNote(q)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-md transition-colors cursor-pointer disabled:cursor-default ${
+                            isNoted
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                              : 'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/[0.1] hover:text-emerald-950 dark:hover:text-white'
+                          }`}
                         >
                           <FilePlus2 className="w-3 h-3" />
-                          <span>{savedNoteIds[q.id] ? 'Saved to Notes' : 'Save to Notes'}</span>
+                          <span>
+                            {isSavingNote
+                              ? 'Saving...'
+                              : isNoted
+                                ? 'Saved to Notes'
+                                : 'Save to Notes'}
+                          </span>
                         </button>
 
                         {isSkipped ? (
-                          <span className="text-xs font-medium text-slate-500 dark:text-white/60">Skipped (0.00)</span>
+                          <span className="text-xs font-semibold text-slate-600 dark:text-white/75">Skipped (0.00)</span>
                         ) : isCorrect ? (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-white">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Correct (+1.00)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white/85">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white/95">
                             <XCircle className="w-3.5 h-3.5" />
                             Wrong (-0.50)
                           </span>
@@ -792,28 +873,28 @@ export function ModelTestView({
                       </div>
                     </div>
 
-                    <h4 className="text-base sm:text-[17px] font-semibold text-slate-900 dark:text-white leading-[1.6]">
+                    <h4 className="text-base sm:text-[17px] font-semibold text-slate-950 dark:text-white leading-[1.65]">
                       {q.question}
                     </h4>
 
-                    <div className="text-[13.5px] sm:text-sm space-y-1.5">
-                      <p className="text-emerald-900 dark:text-white">
+                    <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/25 text-[13.5px] sm:text-sm space-y-1.5">
+                      <p className="text-emerald-950 dark:text-white">
                         <span className="font-semibold">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
-                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
+                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
                           {q.options[q.correctIndex]}
                         </span>
                       </p>
                       {!isSkipped && !isCorrect && (
-                        <p className="text-rose-800 dark:text-white/80">
+                        <p className="text-rose-800 dark:text-white/90">
                           <span className="font-semibold">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
                           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
                             {q.options[chosen]}
                           </span>
                         </p>
                       )}
-                      <p className="text-slate-600 dark:text-white/75 pt-1 leading-[1.7]">{q.explanation}</p>
+                      <p className="text-slate-800 dark:text-white/95 pt-1 leading-[1.7]">{q.explanation}</p>
                       {q.updatedNote && (
-                        <p className="text-emerald-900 dark:text-white/85 pt-1 leading-relaxed text-xs sm:text-[13.5px]">
+                        <p className="text-emerald-950 dark:text-white pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                           <span className="font-semibold">Updated Answer Note:</span>{' '}
                           {q.updatedNote}
                         </p>
@@ -832,18 +913,46 @@ export function ModelTestView({
   return (
     <div className="space-y-4 sm:space-y-8">
       <div className="hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+        <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-white">
           Timed BCS &amp; PSC Model Test Simulator
         </h2>
-        <p className="text-sm text-slate-600 dark:text-white/75 mt-1">
+        <p className="text-sm text-slate-700 dark:text-white/80 mt-1">
           Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative
           marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring.
         </p>
       </div>
 
+      {actionNotice && (
+        <div
+          role={actionNotice.kind === 'error' ? 'alert' : 'status'}
+          className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+            actionNotice.kind === 'error'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-white/[0.08] dark:border-white/50 dark:text-white'
+              : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-white/[0.08] dark:border-white/40 dark:text-white'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2">
+            {actionNotice.kind === 'error' ? (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span>{actionNotice.text}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setActionNotice(null)}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Custom Filtered Pool Banner */}
       {usingCustomLaunch && launchQuestions && (
-        <div className="bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/30 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-emerald-50 dark:bg-white/[0.06] border border-emerald-300 dark:border-white/35 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-emerald-950 dark:text-white">
             <span className="font-semibold">Question Bank Test Pool Ready:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Set'}</span>
@@ -854,7 +963,7 @@ export function ModelTestView({
             <button
               type="button"
               onClick={onClearLaunch}
-              className="text-xs font-medium text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer"
             >
               Switch to Standard Configurator
             </button>
@@ -863,7 +972,7 @@ export function ModelTestView({
       )}
 
       {/* Test Configurator */}
-      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 space-y-6">
+      <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl p-6 space-y-6 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -891,16 +1000,16 @@ export function ModelTestView({
                 onClick={() => setMode(item.id)}
                 className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
                   mode === item.id
-                    ? 'border-emerald-700 bg-emerald-50/50 text-slate-900 dark:border-white dark:bg-white dark:text-black'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 dark:border-white/25 dark:bg-black dark:hover:bg-white/[0.06] dark:text-white'
+                    ? 'border-emerald-700 bg-emerald-50/65 text-slate-950 dark:border-white dark:bg-white dark:text-black'
+                    : 'border-slate-300 bg-white hover:bg-slate-100/70 text-slate-950 dark:border-white/30 dark:bg-black dark:hover:bg-white/[0.08] dark:text-white'
                 }`}
               >
                 <div className="text-sm font-semibold">{item.title}</div>
                 <div
                   className={`text-xs mt-1 ${
                     mode === item.id
-                      ? 'text-slate-500 dark:text-black/75'
-                      : 'text-slate-500 dark:text-white/65'
+                      ? 'text-slate-700 dark:text-black/80'
+                      : 'text-slate-600 dark:text-white/75'
                   }`}
                 >
                   {item.desc}
@@ -912,7 +1021,7 @@ export function ModelTestView({
 
         {/* Quick Duration & Size Presets */}
         <div className="space-y-2">
-          <div className="text-xs font-medium text-slate-500 dark:text-white/65">Quick Presets</div>
+          <div className="text-xs font-semibold text-slate-700 dark:text-white/80">Quick Presets</div>
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
             {[
               { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
@@ -924,7 +1033,7 @@ export function ModelTestView({
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset.q, preset.m)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 bg-slate-50 dark:bg-black hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/25 rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-slate-100/80 dark:bg-black hover:bg-slate-200/80 dark:hover:bg-white/[0.1] border border-slate-300 dark:border-white/35 rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -935,14 +1044,14 @@ export function ModelTestView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {!usingCustomLaunch && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Exam Cycle / Stream</span>
+              <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Exam Cycle / Stream</span>
               <select
                 value={batchFilter}
                 onChange={(e) => {
                   setBatchFilter(e.target.value as 'all' | BcsBatchGroup);
                   setSpecificBatch('all');
                 }}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -956,7 +1065,7 @@ export function ModelTestView({
 
           {!usingCustomLaunch && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Exact Past Paper</span>
+              <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Exact Past Paper</span>
               <select
                 value={specificBatch}
                 onChange={(e) => {
@@ -970,7 +1079,7 @@ export function ModelTestView({
                     }
                   }
                 }}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">
                   {batchFilter === 'psc-non-cadre'
@@ -990,11 +1099,11 @@ export function ModelTestView({
 
           {!usingCustomLaunch && mode === 'subject_test' && (
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Select Subject</span>
+              <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Select Subject</span>
               <select
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1007,7 +1116,7 @@ export function ModelTestView({
           )}
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-600 dark:text-white/75">
+            <span className="text-xs font-semibold text-slate-700 dark:text-white/85">
               Questions (Available: {availablePool.length})
             </span>
             <input
@@ -1016,25 +1125,25 @@ export function ModelTestView({
               max={Math.max(1, availablePool.length)}
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-medium text-slate-600 dark:text-white/75">Time Limit (Minutes)</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Time Limit (Minutes)</span>
             <input
               type="number"
               min={1}
               max={180}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </label>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-200 dark:border-white/15">
-          <div className="text-xs text-slate-500 dark:text-white/65">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-200 dark:border-white/20">
+          <div className="text-xs text-slate-600 dark:text-white/75 font-medium">
             {availablePool.length === 0
               ? 'No questions in this selection yet. Practice questions or switch mode.'
               : `Ready with ${Math.min(questionCount, availablePool.length)} questions · ${durationMinutes} min timer`}
@@ -1052,29 +1161,29 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History Table */}
-      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl overflow-hidden">
-        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/15 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Past Model Test History</h3>
-          <span className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
+      <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl sm:rounded-xl overflow-hidden shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-white/20 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-950 dark:text-white">Past Model Test History</h3>
+          <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75">
             {modelTests.length} attempts
           </span>
         </div>
 
         {modelTests.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500 dark:text-white/60">
+          <div className="p-8 text-center text-xs text-slate-600 dark:text-white/75">
             Completed model test scores and accuracy logs will appear here.
           </div>
         ) : (
           <>
             {/* Mobile History Cards */}
-            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/15">
+            <div className="sm:hidden divide-y divide-slate-200 dark:divide-white/20">
               {modelTests.map((mt) => (
                 <div key={mt.id} className="p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-medium text-sm text-slate-900 dark:text-white truncate">
+                    <div className="font-medium text-sm text-slate-950 dark:text-white truncate">
                       {mt.title}
                     </div>
-                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-white/65 flex flex-wrap items-center gap-x-2">
+                    <div className="text-[11px] font-mono-tabular text-slate-600 dark:text-white/75 flex flex-wrap items-center gap-x-2">
                       <span className="font-semibold text-emerald-800 dark:text-white">
                         {mt.score}/{mt.totalQuestions}
                       </span>
@@ -1087,8 +1196,8 @@ export function ModelTestView({
                   <button
                     type="button"
                     aria-label="Delete model test record"
-                    onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white cursor-pointer shrink-0"
+                    onClick={() => void handleDeleteModelTest(mt.id)}
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 dark:text-white/75 hover:text-rose-700 dark:hover:text-white cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1099,40 +1208,40 @@ export function ModelTestView({
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/60 bg-slate-50 dark:bg-black">
-                    <th className="py-2.5 px-6 font-medium">Test Session</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Right / Wrong</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Net Score</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Time</th>
-                    <th className="py-2.5 px-6 font-medium text-right">Remove</th>
+                  <tr className="border-b border-slate-200 dark:border-white/20 text-xs text-slate-600 dark:text-white/75 bg-slate-100/70 dark:bg-white/[0.04]">
+                    <th className="py-2.5 px-6 font-semibold">Test Session</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Right / Wrong</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Net Score</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Time</th>
+                    <th className="py-2.5 px-6 font-semibold text-right">Remove</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-white/15 text-sm">
                   {modelTests.map((mt) => (
-                    <tr key={mt.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.05]">
+                    <tr key={mt.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.06]">
                       <td className="py-3 px-6">
-                        <div className="font-medium text-slate-900 dark:text-white">{mt.title}</div>
-                        <div className="text-xs text-slate-500 dark:text-white/60">
+                        <div className="font-medium text-slate-950 dark:text-white">{mt.title}</div>
+                        <div className="text-xs text-slate-600 dark:text-white/70">
                           {mt.createdAt
                             ? mt.createdAt.toDate().toLocaleDateString()
                             : 'Just now'}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-700 dark:text-white/80">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-800 dark:text-white/90">
                         {mt.correctCount} / {mt.wrongCount}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-white">
                         {mt.score} / {mt.totalQuestions}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-500 dark:text-white/60">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-slate-600 dark:text-white/75">
                         {formatTimer(mt.durationSeconds)}
                       </td>
                       <td className="py-3 px-6 text-right">
                         <button
                           type="button"
                           aria-label="Delete model test record"
-                          onClick={() => user && deleteModelTestResult(user.uid, mt.id)}
-                          className="text-slate-400 dark:text-white/50 hover:text-rose-600 dark:hover:text-white p-1 cursor-pointer"
+                          onClick={() => void handleDeleteModelTest(mt.id)}
+                          className="text-slate-600 dark:text-white/75 hover:text-rose-700 dark:hover:text-white p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

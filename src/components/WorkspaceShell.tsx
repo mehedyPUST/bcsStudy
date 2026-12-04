@@ -57,6 +57,11 @@ import {
 } from '@/src/lib/bcsStore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
+  readLocalWorkspaceFallback,
+  subscribeLocalWorkspaceFallback,
+  type LocalWorkspaceFallbackState,
+} from '@/src/lib/localWorkspaceFallback';
+import {
   readLocalQuestionFlags,
   subscribeLocalQuestionFlags,
   type LocalQuestionFlags,
@@ -245,6 +250,11 @@ function WorkspaceContent() {
   const [localQuestionFlags, setLocalQuestionFlags] = useState<
     Record<string, LocalQuestionFlags>
   >({});
+  const [localFallback, setLocalFallback] = useState<LocalWorkspaceFallbackState>({
+    bankOverrides: {},
+    studyNotes: [],
+    deletedNoteIds: [],
+  });
 
   const seededForUidRef = useRef<string | null>(null);
   const dailyCheckUidRef = useRef<string | null>(null);
@@ -308,11 +318,13 @@ function WorkspaceContent() {
       setTasks([]);
       setSessions([]);
       setLocalQuestionFlags({});
+      setLocalFallback({ bankOverrides: {}, studyNotes: [], deletedNoteIds: [] });
       seededForUidRef.current = null;
       return;
     }
 
     setLocalQuestionFlags(readLocalQuestionFlags(user.uid));
+    setLocalFallback(readLocalWorkspaceFallback(user.uid));
 
     const bankPath = `users/${user.uid}/questionBank`;
     const bankQuery = query(
@@ -377,6 +389,7 @@ function WorkspaceContent() {
         'createdAt'
       ),
       subscribeLocalQuestionFlags(user.uid, setLocalQuestionFlags),
+      subscribeLocalWorkspaceFallback(user.uid, setLocalFallback),
     ];
 
     return () => {
@@ -460,6 +473,29 @@ function WorkspaceContent() {
       }
     });
 
+    const localOverrideExtra: McqQuestion[] = [];
+    Object.values(localFallback.bankOverrides).forEach((bq) => {
+      const mapped: McqQuestion = {
+        id: bq.id,
+        subjectId: bq.subjectId,
+        question: bq.question,
+        options: bq.options,
+        correctIndex: bq.correctIndex,
+        explanation: bq.explanation,
+        source: bq.source,
+        bcsBatch: bq.bcsBatch,
+        batchGroup: bq.batchGroup,
+        updatedNote: bq.updatedNote || undefined,
+        isCustom: bq.isCustom,
+        inDatabase: dbById.has(bq.id),
+      };
+      const wasExisting = dbById.has(bq.id);
+      dbById.set(bq.id, mapped);
+      if (!wasExisting && bq.isCustom) {
+        localOverrideExtra.push(mapped);
+      }
+    });
+
     const legacyCustom: McqQuestion[] = customQuestions
       .filter((cq) => !dbById.has(cq.id))
       .map((cq) => ({
@@ -481,18 +517,43 @@ function WorkspaceContent() {
     );
 
     const curatedIds = new Set(CURATED_MCQ_BANK.map((q) => q.id));
-    const extraCustomDb = customFromDb.filter((q) => !curatedIds.has(q.id));
+    const customMap = new Map<string, McqQuestion>();
+    [...localOverrideExtra, ...customFromDb].forEach((q) => {
+      if (!curatedIds.has(q.id)) {
+        customMap.set(q.id, dbById.get(q.id) ?? q);
+      }
+    });
+    const extraCustomDb = Array.from(customMap.values());
+    const archiveIds = new Set(archiveQuestions.map((q) => q.id));
+    const filteredExtraCustom = extraCustomDb.filter((q) => !archiveIds.has(q.id));
+
     const customAndCuratedIds = new Set<string>([
       ...curatedIds,
-      ...extraCustomDb.map((q) => q.id),
+      ...filteredExtraCustom.map((q) => q.id),
       ...legacyCustom.map((q) => q.id),
     ]);
     const archiveMerged: McqQuestion[] = archiveQuestions
       .filter((q) => !customAndCuratedIds.has(q.id))
       .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
 
-    return [...extraCustomDb, ...legacyCustom, ...curatedMerged, ...archiveMerged];
-  }, [bankQuestions, customQuestions, archiveQuestions]);
+    return [...filteredExtraCustom, ...legacyCustom, ...curatedMerged, ...archiveMerged];
+  }, [bankQuestions, localFallback.bankOverrides, customQuestions, archiveQuestions]);
+
+  const mergedNotes: StudyNoteRecord[] = useMemo(() => {
+    const deletedSet = new Set(localFallback.deletedNoteIds);
+    const byId = new Map<string, StudyNoteRecord>();
+    notes.forEach((n) => {
+      if (!deletedSet.has(n.id)) {
+        byId.set(n.id, n);
+      }
+    });
+    localFallback.studyNotes.forEach((ln) => {
+      if (!deletedSet.has(ln.id)) {
+        byId.set(ln.id, ln);
+      }
+    });
+    return Array.from(byId.values());
+  }, [notes, localFallback.studyNotes, localFallback.deletedNoteIds]);
 
   const questionProgressMap = useMemo(() => {
     const subjectById = new Map<string, SubjectId>();
@@ -686,15 +747,15 @@ function WorkspaceContent() {
           isMobile ? 'px-2.5 py-2 text-[14px]' : 'px-[11px] py-[7px] text-[13.5px]'
         } ${
           isActive
-            ? 'text-emerald-900 dark:text-white font-semibold'
-            : 'text-slate-600 dark:text-white/75 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/75 dark:hover:bg-white/[0.07]'
+            ? 'text-emerald-950 dark:text-white font-semibold'
+            : 'text-slate-700 dark:text-white/85 font-medium hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/85 dark:hover:bg-white/[0.08]'
         }`}
       >
         {isActive && (
           <motion.span
             layoutId={isMobile ? 'bcs-sidebar-active-mobile' : 'bcs-sidebar-active-desktop'}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="absolute inset-0 rounded-xl bg-emerald-500/12 border border-emerald-500/25 dark:bg-white/[0.12] dark:border-white/40"
+            className="absolute inset-0 rounded-xl bg-emerald-500/14 border border-emerald-500/35 dark:bg-white/[0.14] dark:border-white/50"
             aria-hidden="true"
           />
         )}
@@ -703,13 +764,13 @@ function WorkspaceContent() {
           <span
             className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
               isActive
-                ? 'bg-emerald-500/15 border-emerald-500/30 dark:bg-white dark:border-white'
+                ? 'bg-emerald-500/15 border-emerald-500/35 dark:bg-white dark:border-white'
                 : `${chip.box} shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none`
             }`}
           >
             <Icon
               className={`w-4 h-4 shrink-0 ${
-                isActive ? 'text-emerald-700 dark:text-black' : chip.icon
+                isActive ? 'text-emerald-800 dark:text-black' : chip.icon
               }`}
               aria-hidden="true"
             />
@@ -733,8 +794,8 @@ function WorkspaceContent() {
           <span
             className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
               item.id === 'notes'
-                ? 'text-amber-700 dark:text-white'
-                : 'text-slate-400 dark:text-white/60'
+                ? 'text-amber-800 dark:text-white'
+                : 'text-slate-600 dark:text-white/75'
             }`}
           >
             {badge}
@@ -760,10 +821,10 @@ function WorkspaceContent() {
           return (
             <div
               key={grp.id}
-              className={idx > 0 ? 'pt-2.5 border-t border-slate-200/75 dark:border-white/15' : ''}
+              className={idx > 0 ? 'pt-2.5 border-t border-slate-200/85 dark:border-white/20' : ''}
             >
               {isMobile ? (
-                <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/50 truncate">
+                <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-white/65 truncate">
                   {grp.label}
                 </div>
               ) : (
@@ -776,7 +837,7 @@ function WorkspaceContent() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/50 truncate whitespace-nowrap">
+                    <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-white/65 truncate whitespace-nowrap">
                       {grp.label}
                     </div>
                   </div>
@@ -866,10 +927,10 @@ function WorkspaceContent() {
                 {activeNavLabel}
               </motion.h1>
             </AnimatePresence>
-            <span className="lg:hidden text-[11px] text-slate-500 dark:text-white/60 font-mono-tabular truncate leading-tight">
+            <span className="lg:hidden text-[11px] text-slate-600 dark:text-white/75 font-mono-tabular truncate leading-tight">
               {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
             </span>
-            <span className="hidden lg:inline text-xs text-slate-400 dark:text-white/55 font-mono-tabular whitespace-nowrap">
+            <span className="hidden lg:inline text-xs text-slate-600 dark:text-white/75 font-mono-tabular whitespace-nowrap">
               {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
             </span>
           </div>
@@ -984,7 +1045,7 @@ function WorkspaceContent() {
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-white/60 truncate whitespace-nowrap">
+                <div className="text-[11px] text-slate-600 dark:text-white/75 truncate whitespace-nowrap">
                   {profile?.targetBcs ?? '47th BCS'}
                 </div>
               </div>
@@ -999,7 +1060,7 @@ function WorkspaceContent() {
               onClick={signOutUser}
               title={sidebarCollapsed ? 'Sign out' : undefined}
               aria-label={sidebarCollapsed ? 'Sign out' : undefined}
-              className="w-full h-9 px-3 rounded-xl border border-slate-200/80 dark:border-white/20 bg-white dark:bg-black hover:bg-rose-50 dark:hover:bg-white/10 hover:border-rose-200 dark:hover:border-white/50 hover:text-rose-700 dark:hover:text-white text-xs font-medium text-slate-600 dark:text-white/80 flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full h-9 px-3 rounded-xl border border-slate-300/80 dark:border-white/30 bg-white dark:bg-black hover:bg-rose-50 dark:hover:bg-white/10 hover:border-rose-300 dark:hover:border-white/60 hover:text-rose-700 dark:hover:text-white text-xs font-medium text-slate-700 dark:text-white/90 flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span
@@ -1336,7 +1397,7 @@ function WorkspaceContent() {
             )}
             {activeView === 'notes' && (
               <NotesView
-                notes={notes}
+                notes={mergedNotes}
                 allQuestions={allQuestions}
                 questionProgress={questionProgressMap}
                 initialTab={notesInitialTab}

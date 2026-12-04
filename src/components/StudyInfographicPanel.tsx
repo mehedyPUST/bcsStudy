@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   FilePlus2,
   Play,
   RotateCcw,
+  X,
   XCircle,
 } from 'lucide-react';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
@@ -35,10 +37,15 @@ export function StudyInfographicPanel({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState<Record<string, boolean>>({});
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({});
+  const [sheetNotice, setSheetNotice] = useState<{
+    kind: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const handleSaveSheetToNotes = async (info: StudyInfographic) => {
     if (!user || savingId === info.id) return;
     setSavingId(info.id);
+    setSheetNotice(null);
     try {
       const factsBlock = info.quickFacts.map((r) => `- ${r.label}: ${r.value}`).join('\n');
       const highlightsBlock = info.examHighlights.map((h) => `- ${h}`).join('\n');
@@ -58,6 +65,15 @@ export function StudyInfographicPanel({
         pinned: true,
       });
       setSavedNotesMap((prev) => ({ ...prev, [info.id]: true }));
+      setSheetNotice({
+        kind: 'success',
+        text: 'Saved infographic fact sheet to Revision Notes.',
+      });
+    } catch (err) {
+      setSheetNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not save fact sheet to Revision Notes.',
+      });
     } finally {
       setSavingId(null);
     }
@@ -65,11 +81,11 @@ export function StudyInfographicPanel({
 
   if (infographics.length === 0) {
     return (
-      <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-10 text-center">
-        <p className="text-sm font-medium text-slate-900 dark:text-white">
+      <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl p-10 text-center">
+        <p className="text-sm font-semibold text-slate-950 dark:text-white">
           No study infographics match this subject or search filter
         </p>
-        <p className="text-xs text-slate-500 dark:text-white/60 mt-1">
+        <p className="text-xs text-slate-600 dark:text-white/75 mt-1.5">
           Try selecting All Subjects or Bangladesh Affairs to browse high-yield visual guides.
         </p>
       </div>
@@ -78,6 +94,33 @@ export function StudyInfographicPanel({
 
   return (
     <div className="space-y-6">
+      {sheetNotice && (
+        <div
+          role={sheetNotice.kind === 'error' ? 'alert' : 'status'}
+          className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+            sheetNotice.kind === 'error'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-white/[0.08] dark:border-white/50 dark:text-white'
+              : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-white/[0.08] dark:border-white/40 dark:text-white'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2">
+            {sheetNotice.kind === 'error' ? (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span>{sheetNotice.text}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setSheetNotice(null)}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       {infographics.map((info) => {
         const subject = SUBJECT_MAP[info.subjectId];
         const answeredCount = info.mcqs.filter((q) => selectedAnswers[q.id] !== undefined).length;
@@ -88,12 +131,12 @@ export function StudyInfographicPanel({
         return (
           <article
             key={info.id}
-            className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl overflow-hidden"
+            className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl overflow-hidden shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none"
           >
             {/* Header & Primary Study Actions */}
-            <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-white/65">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-white/75 font-medium">
                   <span className="font-semibold text-emerald-800 dark:text-white">
                     {subject?.nameBn ?? info.subjectId}
                   </span>
@@ -104,10 +147,10 @@ export function StudyInfographicPanel({
                   <span aria-hidden="true">·</span>
                   <span>{info.mcqs.length} MCQs</span>
                 </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-white leading-snug">
                   {info.titleBn}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-white/75">
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-white/80">
                   {info.subtitleBn}
                 </p>
               </div>
@@ -127,8 +170,12 @@ export function StudyInfographicPanel({
                 <button
                   type="button"
                   disabled={savingId === info.id || savedNotesMap[info.id]}
-                  onClick={() => handleSaveSheetToNotes(info)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                  onClick={() => void handleSaveSheetToNotes(info)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default ${
+                    savedNotesMap[info.id]
+                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                      : 'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/[0.1]'
+                  }`}
                 >
                   <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
@@ -144,7 +191,7 @@ export function StudyInfographicPanel({
                   href={info.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/[0.1] rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Original Post</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -183,30 +230,30 @@ export function StudyInfographicPanel({
                   </div>
 
                   {/* At-a-Glance Fact Sheet Table */}
-                  <div className="rounded-xl border border-slate-200 dark:border-white/25 overflow-hidden">
-                    <div className="px-4 py-3 bg-slate-50 dark:bg-black border-b border-slate-200 dark:border-white/20">
-                      <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <div className="rounded-xl border border-slate-300 dark:border-white/30 overflow-hidden">
+                    <div className="px-4 py-3 bg-slate-100/75 dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/20">
+                      <h4 className="text-sm font-semibold text-slate-950 dark:text-white">
                         একনজরে জিয়াউর রহমান
                       </h4>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-sm">
                         <thead>
-                          <tr className="border-b border-slate-200 dark:border-white/15 text-xs text-slate-500 dark:text-white/65 bg-slate-50/60 dark:bg-black">
-                            <th className="py-2 px-4 font-medium w-[36%]">বিষয়</th>
-                            <th className="py-2 px-4 font-medium">তথ্য</th>
+                          <tr className="border-b border-slate-200 dark:border-white/20 text-xs text-slate-600 dark:text-white/75 bg-slate-50 dark:bg-white/[0.02]">
+                            <th className="py-2 px-4 font-semibold w-[36%]">বিষয়</th>
+                            <th className="py-2 px-4 font-semibold">তথ্য</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200/80 dark:divide-white/15">
                           {info.quickFacts.map((row) => (
                             <tr
                               key={row.label}
-                              className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]"
+                              className="hover:bg-slate-50/80 dark:hover:bg-white/[0.05]"
                             >
-                              <td className="py-2.5 px-4 font-medium text-slate-700 dark:text-white/80 align-top">
+                              <td className="py-2.5 px-4 font-semibold text-slate-800 dark:text-white/90 align-top">
                                 {row.label}
                               </td>
-                              <td className="py-2.5 px-4 text-slate-900 dark:text-white align-top leading-relaxed">
+                              <td className="py-2.5 px-4 text-slate-950 dark:text-white align-top leading-relaxed">
                                 {row.value}
                               </td>
                             </tr>
@@ -219,18 +266,18 @@ export function StudyInfographicPanel({
 
                 {/* Right Column: Structured Revision Guide & Timeline */}
                 <div className="xl:col-span-7 space-y-6">
-                  <p className="text-[15px] text-slate-700 dark:text-white/90 leading-[1.8]">
+                  <p className="text-[15px] text-slate-800 dark:text-white/95 leading-[1.8]">
                     {info.summary}
                   </p>
 
-                  <div className="divide-y divide-slate-200 dark:divide-white/15 border-t border-b border-slate-200 dark:border-white/15">
+                  <div className="divide-y divide-slate-200 dark:divide-white/20 border-t border-b border-slate-200 dark:border-white/20">
                     {info.sections.map((section, idx) => (
                       <section key={section.id} className="py-4 space-y-2.5">
-                        <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                        <h4 className="font-display text-base font-bold text-slate-950 dark:text-white">
                           0{idx + 1}. {section.title}
                         </h4>
                         {section.body && (
-                          <p className="text-[14.5px] text-slate-700 dark:text-white/85 leading-[1.8]">
+                          <p className="text-[14.5px] text-slate-800 dark:text-white/90 leading-[1.8]">
                             {section.body}
                           </p>
                         )}
@@ -239,12 +286,12 @@ export function StudyInfographicPanel({
                             {section.timeline.map((step) => (
                               <div
                                 key={step.period}
-                                className="p-3 rounded-lg border border-slate-200 dark:border-white/20 bg-slate-50/60 dark:bg-black"
+                                className="p-3 rounded-lg border border-slate-300 dark:border-white/30 bg-slate-50 dark:bg-white/[0.04]"
                               >
-                                <dt className="text-xs font-semibold font-mono-tabular text-emerald-800 dark:text-white">
+                                <dt className="text-xs font-semibold font-mono-tabular text-emerald-900 dark:text-white">
                                   {step.period}
                                 </dt>
-                                <dd className="text-[13.5px] text-slate-700 dark:text-white/80 mt-1 leading-relaxed">
+                                <dd className="text-[13.5px] text-slate-800 dark:text-white/90 mt-1 leading-relaxed">
                                   {step.event}
                                 </dd>
                               </div>
@@ -252,7 +299,7 @@ export function StudyInfographicPanel({
                           </dl>
                         )}
                         {section.bullets && (
-                          <ul className="space-y-1.5 text-[14.5px] text-slate-700 dark:text-white/85 leading-[1.75] list-disc pl-5">
+                          <ul className="space-y-1.5 text-[14.5px] text-slate-800 dark:text-white/90 leading-[1.75] list-disc pl-5">
                             {section.bullets.map((bullet) => (
                               <li key={bullet}>{bullet}</li>
                             ))}
@@ -263,11 +310,11 @@ export function StudyInfographicPanel({
                   </div>
 
                   {/* Exam Highlights */}
-                  <div className="rounded-xl border border-emerald-200/90 dark:border-white/25 bg-emerald-50/50 dark:bg-black p-4 sm:p-5 space-y-2.5">
+                  <div className="rounded-xl border border-emerald-300 dark:border-white/30 bg-emerald-50/70 dark:bg-white/[0.06] p-4 sm:p-5 space-y-2.5">
                     <h4 className="font-display text-sm sm:text-base font-bold text-emerald-950 dark:text-white">
                       পরীক্ষায় আসা গুরুত্বপূর্ণ তথ্য
                     </h4>
-                    <ul className="space-y-1.5 text-[14px] text-slate-800 dark:text-white/85 leading-[1.7] list-disc pl-5">
+                    <ul className="space-y-1.5 text-[14px] text-slate-900 dark:text-white/95 leading-[1.7] list-disc pl-5">
                       {info.examHighlights.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
@@ -278,8 +325,8 @@ export function StudyInfographicPanel({
 
               {/* Quick FAQ Accordion */}
               {info.faqs.length > 0 && (
-                <section className="pt-2 border-t border-slate-200 dark:border-white/15 space-y-3">
-                  <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <section className="pt-2 border-t border-slate-200 dark:border-white/20 space-y-3">
+                  <h4 className="font-display text-base font-bold text-slate-950 dark:text-white">
                     দ্রুত রিভিশন প্রশ্নোত্তর (FAQ)
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -289,22 +336,22 @@ export function StudyInfographicPanel({
                       return (
                         <div
                           key={key}
-                          className="rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black overflow-hidden"
+                          className="rounded-xl border border-slate-300 dark:border-white/30 bg-white dark:bg-black overflow-hidden"
                         >
                           <button
                             type="button"
                             onClick={() => setFaqOpen((prev) => ({ ...prev, [key]: !isOpen }))}
-                            className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04] cursor-pointer"
+                            className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-sm font-semibold text-slate-950 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.06] cursor-pointer"
                           >
                             <span>{faq.question}</span>
                             {isOpen ? (
-                              <ChevronUp className="w-4 h-4 shrink-0 text-slate-400 dark:text-white/60" />
+                              <ChevronUp className="w-4 h-4 shrink-0 text-slate-600 dark:text-white/75" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 shrink-0 text-slate-400 dark:text-white/60" />
+                              <ChevronDown className="w-4 h-4 shrink-0 text-slate-600 dark:text-white/75" />
                             )}
                           </button>
                           {isOpen && (
-                            <p className="px-4 pb-3.5 text-[13.5px] text-slate-600 dark:text-white/75 leading-relaxed">
+                            <p className="px-4 pb-3.5 text-[13.5px] text-slate-800 dark:text-white/90 leading-relaxed">
                               {faq.answer}
                             </p>
                           )}
@@ -316,13 +363,13 @@ export function StudyInfographicPanel({
               )}
 
               {/* Interactive Self-Test MCQs */}
-              <section className="pt-4 border-t border-slate-200 dark:border-white/15 space-y-4">
+              <section className="pt-4 border-t border-slate-200 dark:border-white/20 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                    <h4 className="font-display text-base font-bold text-slate-950 dark:text-white">
                       জিয়াউর রহমান সম্পর্কে MCQ অনুশীলন ({info.mcqs.length}টি প্রশ্ন)
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-white/65 mt-0.5 font-mono-tabular">
+                    <p className="text-xs text-slate-600 dark:text-white/75 mt-0.5 font-mono-tabular">
                       Answered {answeredCount}/{info.mcqs.length} · Score {correctCount}/
                       {info.mcqs.length}
                     </p>
@@ -341,7 +388,7 @@ export function StudyInfographicPanel({
                             return next;
                           });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.08] rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/[0.1] rounded-lg cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Reset Quiz</span>
@@ -351,7 +398,7 @@ export function StudyInfographicPanel({
                       <button
                         type="button"
                         onClick={() => onLaunchPracticeSet(info.mcqs, info.titleEn)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-300 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open in Practice Desk</span>
@@ -369,11 +416,11 @@ export function StudyInfographicPanel({
                     return (
                       <div
                         key={q.id}
-                        className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-3"
+                        className="p-4 sm:p-5 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <h5 className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
-                            <span className="font-mono-tabular text-slate-500 dark:text-white/60 mr-1.5">
+                          <h5 className="text-[15px] sm:text-base font-semibold text-slate-950 dark:text-white leading-relaxed">
+                            <span className="font-mono-tabular text-slate-600 dark:text-white/75 mr-1.5">
                               {qIdx + 1}.
                             </span>
                             {q.question}
@@ -382,7 +429,7 @@ export function StudyInfographicPanel({
                             <span
                               className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                                 isCorrect
-                                  ? 'text-emerald-700 dark:text-white'
+                                  ? 'text-emerald-800 dark:text-white'
                                   : 'text-rose-700 dark:text-white'
                               }`}
                             >
@@ -407,17 +454,17 @@ export function StudyInfographicPanel({
                             const correctThis = q.correctIndex === optIdx;
 
                             let optionCls =
-                              'bg-white dark:bg-black border-slate-200 dark:border-white/25 text-slate-800 dark:text-white hover:border-slate-400 dark:hover:border-white/60';
+                              'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-900 dark:text-white hover:border-emerald-600 dark:hover:border-white';
                             if (isAnswered) {
                               if (correctThis) {
                                 optionCls =
                                   'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold';
                               } else if (selectedThis) {
                                 optionCls =
-                                  'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-white/70 dark:text-white line-through';
+                                  'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
                               } else {
                                 optionCls =
-                                  'bg-white dark:bg-black border-slate-200/70 dark:border-white/15 text-slate-400 dark:text-white/45';
+                                  'bg-slate-100/80 dark:bg-black border-slate-300/80 dark:border-white/25 text-slate-700 dark:text-white/80';
                               }
                             }
 
@@ -443,8 +490,8 @@ export function StudyInfographicPanel({
                         </div>
 
                         {isAnswered && (
-                          <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-white/75 pt-2 border-t border-slate-100 dark:border-white/15 leading-relaxed">
-                            <span className="font-semibold text-slate-900 dark:text-white">
+                          <p className="text-xs sm:text-[13.5px] text-slate-800 dark:text-white/90 pt-2 border-t border-slate-200 dark:border-white/20 leading-relaxed">
+                            <span className="font-semibold text-slate-950 dark:text-white">
                               ব্যাখ্যা:{' '}
                             </span>
                             {q.explanation}

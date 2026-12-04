@@ -242,6 +242,26 @@ export function OverviewView({
     [allQuestions]
   );
 
+  const handleToggleTask = async (task: StudyTaskRecord) => {
+    if (!user) return;
+    setTaskError(null);
+    try {
+      await toggleStudyTask(user.uid, task.id, !task.completed);
+    } catch (err) {
+      setTaskError(err instanceof Error ? err.message : 'Failed to update task.');
+    }
+  };
+
+  const handleDeleteTask = async (taskId: string) => {
+    if (!user) return;
+    setTaskError(null);
+    try {
+      await deleteStudyTask(user.uid, taskId);
+    } catch (err) {
+      setTaskError(err instanceof Error ? err.message : 'Failed to delete task.');
+    }
+  };
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !newTaskTitle.trim()) return;
@@ -349,7 +369,7 @@ export function OverviewView({
               onClick={handleExportReport}
               aria-label="Export Readiness Report"
               title="Export Readiness Report"
-              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/95 dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Export Readiness Report</span>
@@ -360,7 +380,7 @@ export function OverviewView({
               onClick={openGoalEditor}
               aria-label="Edit Target & Goal"
               title="Edit Target & Goal"
-              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/90 dark:bg-black border border-slate-200/90 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 text-xs font-medium text-slate-700 dark:text-white bg-white/95 dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl shadow-2xs dark:shadow-none transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Edit Target &amp; Goal</span>
@@ -372,7 +392,7 @@ export function OverviewView({
       {/* Mobile Icon-Based Workspace Launcher Grid */}
       <section
         aria-label="Workspace Apps"
-        className="no-print lg:hidden rounded-2xl border border-slate-200/85 dark:border-white/25 bg-white/95 dark:bg-black p-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none"
+        className="no-print lg:hidden rounded-2xl border border-slate-300/90 dark:border-white/30 bg-white/95 dark:bg-black p-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none"
       >
         <div className="grid grid-cols-3 gap-2.5">
           {[
@@ -501,42 +521,42 @@ export function OverviewView({
       {editingGoal && (
         <form
           onSubmit={handleSaveGoals}
-          className="no-print bg-white dark:bg-black border border-slate-200/90 dark:border-white/25 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm dark:shadow-none"
+          className="no-print bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm dark:shadow-none"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Personal BCS Target Settings</h3>
             <button
               type="button"
               onClick={() => setEditingGoal(false)}
-              className="text-xs text-slate-500 dark:text-white/65 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+              className="text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Cancel
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/80">Your Name</span>
+              <span className="text-xs font-medium text-slate-700 dark:text-white/85">Your Name</span>
               <input
                 type="text"
                 required
                 value={goalDisplayName}
                 onChange={(e) => setGoalDisplayName(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/80">Target BCS Cycle</span>
+              <span className="text-xs font-medium text-slate-700 dark:text-white/85">Target BCS Cycle</span>
               <input
                 type="text"
                 required
                 value={goalTargetBcs}
                 onChange={(e) => setGoalTargetBcs(e.target.value)}
                 placeholder="e.g. 47th BCS"
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/80">Daily Goal (minutes)</span>
+              <span className="text-xs font-medium text-slate-700 dark:text-white/85">Daily Goal (minutes)</span>
               <input
                 type="number"
                 min={15}
@@ -544,16 +564,16 @@ export function OverviewView({
                 required
                 value={goalMinutes}
                 onChange={(e) => setGoalMinutes(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/80">Target Exam Date</span>
+              <span className="text-xs font-medium text-slate-700 dark:text-white/85">Target Exam Date</span>
               <input
                 type="date"
                 value={goalExamDate}
                 onChange={(e) => setGoalExamDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
               />
             </label>
           </div>
@@ -577,16 +597,16 @@ export function OverviewView({
           delay={0.02}
           className="border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-white/75 leading-snug">
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-white/85 leading-snug">
             <span>200-Mark Readiness</span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-emerald-500/20 dark:shadow-none bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-black dark:border dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-emerald-500/20 dark:shadow-none bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-black dark:border dark:border-white/30 flex items-center justify-center shrink-0">
               <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-700 dark:text-white">
-            {stats.projectedScore200} <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-white/60">/ 200</span>
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-800 dark:text-white">
+            {stats.projectedScore200} <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-white/70">/ 200</span>
           </div>
-          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-white/75 tabular-nums leading-snug">
             {stats.masteredTopics}/{stats.totalTopics} units ({stats.syllabusPct}%)
           </div>
         </SurfaceCard>
@@ -596,16 +616,16 @@ export function OverviewView({
           delay={0.05}
           className="border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-white/75 leading-snug">
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-white/85 leading-snug">
             <span>Practice Accuracy</span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-blue-500/20 dark:shadow-none bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-black dark:border dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-blue-500/20 dark:shadow-none bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-black dark:border dark:border-white/30 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-700 dark:text-white">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-800 dark:text-white">
             {stats.accuracyPct}%
           </div>
-          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-white/75 tabular-nums leading-snug">
             {stats.totalAttempts} attempts · {stats.bookmarkedCount} saved
           </div>
         </SurfaceCard>
@@ -615,16 +635,16 @@ export function OverviewView({
           delay={0.08}
           className="border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-white/75 leading-snug">
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-white/85 leading-snug">
             <span>Today&apos;s Focus</span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-amber-500/20 dark:shadow-none bg-gradient-to-br from-amber-500 to-orange-600 dark:bg-none dark:bg-black dark:border dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-amber-500/20 dark:shadow-none bg-gradient-to-br from-amber-500 to-orange-600 dark:bg-none dark:bg-black dark:border dark:border-white/30 flex items-center justify-center shrink-0">
               <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700 dark:text-white">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-800 dark:text-white">
             {stats.todayMinutes}m
           </div>
-          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+          <div className="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-white/75 tabular-nums leading-snug">
             {stats.activeWeekDays}/7d streak · Goal {dailyGoal}m
           </div>
         </SurfaceCard>
@@ -634,16 +654,16 @@ export function OverviewView({
           delay={0.11}
           className="border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-xl sm:rounded-2xl p-3.5 sm:p-4"
         >
-          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-white/75 leading-snug">
+          <div className="flex items-start sm:items-center justify-between gap-2 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-white/85 leading-snug">
             <span>Question Banks</span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-purple-500/20 dark:shadow-none bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-black dark:border dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-[10px] shadow-sm shadow-purple-500/20 dark:shadow-none bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-black dark:border dark:border-white/30 flex items-center justify-center shrink-0">
               <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-700 dark:text-white">
+          <div className="mt-2 sm:mt-2.5 text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-purple-800 dark:text-white">
             {allQuestions.length.toLocaleString()}
           </div>
-          <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65 tabular-nums leading-snug">
+          <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-white/75 tabular-nums leading-snug">
             <button
               type="button"
               onClick={() => onNavigate('question-bank')}
@@ -676,16 +696,16 @@ export function OverviewView({
       </section>
 
       {/* Unified 4-Column Study Pulse Strip (2x2 on mobile) */}
-      <section className="no-print rounded-xl sm:rounded-2xl border border-slate-200/85 dark:border-white/25 bg-white/95 dark:bg-black backdrop-blur-xl ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none grid grid-cols-2 xl:grid-cols-4 overflow-hidden">
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-r border-b xl:border-b-0 border-slate-200/75 dark:border-white/15">
+      <section className="no-print rounded-xl sm:rounded-2xl border border-slate-300/90 dark:border-white/30 bg-white/95 dark:bg-black backdrop-blur-xl ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none grid grid-cols-2 xl:grid-cols-4 overflow-hidden">
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-r border-b xl:border-b-0 border-slate-200 dark:border-white/25">
           <div>
-            <div className="text-[11px] sm:text-xs text-slate-600 dark:text-white/75 font-medium">Syllabus Mastery</div>
+            <div className="text-[11px] sm:text-xs text-slate-700 dark:text-white/80 font-medium">Syllabus Mastery</div>
             <div className="mt-1 sm:mt-1.5 text-sm sm:text-base font-bold font-mono-tabular text-slate-900 dark:text-white">
               {stats.masteredTopics}{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-white/60">/ {stats.totalTopics} units</span>
+              <span className="text-[11px] sm:text-xs font-normal text-slate-600 dark:text-white/70">/ {stats.totalTopics} units</span>
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 h-1.5 rounded-full bg-slate-100 dark:bg-white/15 overflow-hidden">
+          <div className="mt-2 sm:mt-2.5 h-1.5 rounded-full bg-slate-200 dark:bg-white/20 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 dark:bg-none dark:bg-white rounded-full transition-all"
               style={{ width: `${stats.syllabusPct}%` }}
@@ -693,15 +713,15 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-b xl:border-b-0 xl:border-r border-slate-200/75 dark:border-white/15">
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-b xl:border-b-0 xl:border-r border-slate-200 dark:border-white/25">
           <div>
-            <div className="text-[11px] sm:text-xs text-slate-600 dark:text-white/75 font-medium">Daily Target Pace</div>
+            <div className="text-[11px] sm:text-xs text-slate-700 dark:text-white/80 font-medium">Daily Target Pace</div>
             <div className="mt-1 sm:mt-1.5 text-sm sm:text-base font-bold font-mono-tabular text-slate-900 dark:text-white">
               {stats.todayMinutes}m{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-white/60">/ {dailyGoal}m</span>
+              <span className="text-[11px] sm:text-xs font-normal text-slate-600 dark:text-white/70">/ {dailyGoal}m</span>
             </div>
           </div>
-          <div className="mt-2 sm:mt-2.5 h-1.5 rounded-full bg-slate-100 dark:bg-white/15 overflow-hidden">
+          <div className="mt-2 sm:mt-2.5 h-1.5 rounded-full bg-slate-200 dark:bg-white/20 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-amber-500 to-orange-500 dark:bg-none dark:bg-white rounded-full transition-all"
               style={{ width: `${dailyProgressPct}%` }}
@@ -709,9 +729,9 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-r border-slate-200/75 dark:border-white/15">
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between border-r border-slate-200 dark:border-white/25">
           <div>
-            <div className="text-[11px] sm:text-xs text-slate-600 dark:text-white/75 font-medium">Mistake Vault</div>
+            <div className="text-[11px] sm:text-xs text-slate-700 dark:text-white/80 font-medium">Mistake Vault</div>
             <div
               className={`mt-1 sm:mt-1.5 text-sm sm:text-base font-bold font-mono-tabular ${
                 stats.mistakeCount > 0 ? 'text-rose-700 dark:text-white' : 'text-emerald-700 dark:text-white'
@@ -723,7 +743,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={() => onNavigate('practice', 'all', 'mistakes')}
-            className="mt-1.5 sm:mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-white/80 hover:text-emerald-700 dark:hover:text-white cursor-pointer w-fit"
+            className="mt-1.5 sm:mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-white/85 hover:text-emerald-700 dark:hover:text-white cursor-pointer w-fit"
           >
             <span>{stats.mistakeCount > 0 ? 'Drill missed' : 'Practice desk'}</span>
             <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
@@ -732,13 +752,13 @@ export function OverviewView({
 
         <div className="p-3.5 sm:p-4 flex flex-col justify-between">
           <div>
-            <div className="text-[11px] sm:text-xs text-slate-600 dark:text-white/75 font-medium">Statutory Updates</div>
+            <div className="text-[11px] sm:text-xs text-slate-700 dark:text-white/80 font-medium">Statutory Updates</div>
             <div className="mt-1 sm:mt-1.5 text-sm sm:text-base font-bold font-mono-tabular text-slate-900 dark:text-white">
               {stats.updatedAnswerCount}{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-white/60">keys</span>
+              <span className="text-[11px] sm:text-xs font-normal text-slate-600 dark:text-white/70">keys</span>
             </div>
           </div>
-          <div className="mt-1.5 sm:mt-2 text-[11px] text-slate-500 dark:text-white/65 font-mono-tabular truncate">
+          <div className="mt-1.5 sm:mt-2 text-[11px] text-slate-600 dark:text-white/75 font-mono-tabular truncate">
             {stats.lowConfidenceCount} low-confidence units
           </div>
         </div>
@@ -751,16 +771,16 @@ export function OverviewView({
           onClick={() => onNavigate('practice', stats.prioritySubject.id)}
           className="group bcs-card-amber rounded-xl border text-left p-3.5 sm:p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-1.5 sm:gap-2 hover:-translate-y-0.5 active:scale-[0.99]"
         >
-          <div className="flex items-center justify-between gap-2 text-xs text-amber-800 dark:text-white/80 font-medium">
+          <div className="flex items-center justify-between gap-2 text-xs text-amber-800 dark:text-white/90 font-medium">
             <span>Priority Subject Gap</span>
-            <span className="w-8 h-8 rounded-[10px] bg-amber-100/85 dark:bg-black border border-amber-200/80 dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-[10px] bg-amber-100/85 dark:bg-black border border-amber-200/80 dark:border-white/30 flex items-center justify-center shrink-0">
               <FileCheck2 className="w-4 h-4 text-amber-700 dark:text-white" aria-hidden="true" />
             </span>
           </div>
           <div className="text-base font-bold text-slate-900 dark:text-white truncate">
             {stats.prioritySubject.nameBn}
           </div>
-          <div className="text-xs text-slate-600 dark:text-white/70 font-medium group-hover:text-amber-800 dark:group-hover:text-white transition-colors font-mono-tabular">
+          <div className="text-xs text-slate-700 dark:text-white/80 font-medium group-hover:text-amber-800 dark:group-hover:text-white transition-colors font-mono-tabular">
             {stats.prioritySubject.marks} marks weight · Practice subject →
           </div>
         </button>
@@ -774,15 +794,15 @@ export function OverviewView({
         >
           <div
             className={`flex items-center justify-between gap-2 text-xs font-medium ${
-              stats.mistakeCount > 0 ? 'text-rose-700 dark:text-white/80' : 'text-teal-700 dark:text-white/80'
+              stats.mistakeCount > 0 ? 'text-rose-700 dark:text-white/90' : 'text-teal-700 dark:text-white/90'
             }`}
           >
             <span>Mistake Vault Drill</span>
             <span
               className={`w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 ${
                 stats.mistakeCount > 0
-                  ? 'bg-rose-100/85 border-rose-200/80 dark:bg-black dark:border-white/25'
-                  : 'bg-teal-100/85 border-teal-200/80 dark:bg-black dark:border-white/25'
+                  ? 'bg-rose-100/85 border-rose-200/80 dark:bg-black dark:border-white/30'
+                  : 'bg-teal-100/85 border-teal-200/80 dark:bg-black dark:border-white/30'
               }`}
             >
               <AlertCircle
@@ -794,7 +814,7 @@ export function OverviewView({
           <div className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white">
             {stats.mistakeCount} missed MCQs
           </div>
-          <div className="text-xs text-slate-600 dark:text-white/70 font-medium transition-colors group-hover:dark:text-white">
+          <div className="text-xs text-slate-700 dark:text-white/80 font-medium transition-colors group-hover:dark:text-white">
             {stats.mistakeCount > 0
               ? 'Convert mistakes into marks →'
               : 'Zero pending mistakes · Open drill →'}
@@ -806,16 +826,16 @@ export function OverviewView({
           onClick={() => onNavigate('model-test')}
           className="group bcs-card-sky rounded-xl border text-left p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2 hover:-translate-y-0.5"
         >
-          <div className="flex items-center justify-between gap-2 text-xs text-blue-700 dark:text-white/80 font-medium">
+          <div className="flex items-center justify-between gap-2 text-xs text-blue-700 dark:text-white/90 font-medium">
             <span>Negative-Marked Exam Desk</span>
-            <span className="w-8 h-8 rounded-[10px] bg-blue-100/85 dark:bg-black border border-blue-200/80 dark:border-white/25 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-[10px] bg-blue-100/85 dark:bg-black border border-blue-200/80 dark:border-white/30 flex items-center justify-center shrink-0">
               <Timer className="w-4 h-4 text-blue-600 dark:text-white" aria-hidden="true" />
             </span>
           </div>
           <div className="text-base font-bold font-mono-tabular text-slate-900 dark:text-white">
             200 Qs · 120 Min
           </div>
-          <div className="text-xs text-slate-600 dark:text-white/70 font-medium group-hover:text-blue-700 dark:group-hover:text-white transition-colors">
+          <div className="text-xs text-slate-700 dark:text-white/80 font-medium group-hover:text-blue-700 dark:group-hover:text-white transition-colors">
             Launch full or past BCS simulation →
           </div>
         </button>
@@ -835,13 +855,13 @@ export function OverviewView({
 
       {/* Main Bento Split: 10-Subject Readiness Matrix + Daily Checklist */}
       <div className="no-print grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-        <div className="xl:col-span-7 bg-white dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl overflow-hidden shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col">
-          <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/20 flex items-center justify-between gap-3">
+        <div className="xl:col-span-7 bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl overflow-hidden shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-white/25 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Subject Readiness (200 Marks)
               </h3>
-              <p className="text-xs text-slate-500 dark:text-white/65 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-white/75 mt-0.5">
                 Official mark weight, bank volume, syllabus mastery, and subject accuracy.
               </p>
             </div>
@@ -855,7 +875,7 @@ export function OverviewView({
           </div>
 
           {/* Mobile Card List (Zero horizontal scroll) */}
-          <div className="md:hidden divide-y divide-slate-200/75 dark:divide-white/15">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-white/20">
             {BCS_SUBJECTS.map((sub) => {
               const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
               const subDone = subTopics.filter((t) => {
@@ -883,18 +903,18 @@ export function OverviewView({
                       <span className="font-semibold text-sm text-slate-900 dark:text-white truncate">
                         {sub.nameBn}
                       </span>
-                      <span className="font-mono-tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/80 shrink-0">
+                      <span className="font-mono-tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/15 text-slate-700 dark:text-white/90 shrink-0">
                         {sub.marks}m
                       </span>
                     </div>
-                    <div className="flex items-center gap-2.5 text-[11px] font-mono-tabular text-slate-500 dark:text-white/65">
+                    <div className="flex items-center gap-2.5 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
                       <span>{subjectBankCounts[sub.id] ?? 0} Qs</span>
                       <span aria-hidden="true">·</span>
                       <span>{subDone}/{subTopics.length} units</span>
                       <span aria-hidden="true">·</span>
                       <span>Acc {subAcc}</span>
                     </div>
-                    <div className="h-1 w-full max-w-[180px] rounded-full bg-slate-100 dark:bg-white/15 overflow-hidden">
+                    <div className="h-1 w-full max-w-[180px] rounded-full bg-slate-200 dark:bg-white/20 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-emerald-600 dark:bg-white transition-all"
                         style={{ width: `${topicPct}%` }}
@@ -904,7 +924,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={() => onNavigate('practice', sub.id)}
-                    className="h-9 px-3 rounded-xl bg-emerald-50 dark:bg-white/10 border border-emerald-200/80 dark:border-white/25 text-xs font-semibold text-emerald-800 dark:text-white active:scale-95 transition-transform shrink-0 cursor-pointer"
+                    className="h-9 px-3 rounded-xl bg-emerald-50 dark:bg-white/10 border border-emerald-200 dark:border-white/30 text-xs font-semibold text-emerald-800 dark:text-white active:scale-95 transition-transform shrink-0 cursor-pointer"
                   >
                     Practice
                   </button>
@@ -916,16 +936,16 @@ export function OverviewView({
           <div className="hidden md:block overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200/80 dark:border-white/20 text-xs text-slate-500 dark:text-white/65 bg-slate-50/80 dark:bg-black">
-                  <th className="py-2.5 px-5 font-medium">Subject</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Marks</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Bank Qs</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Topics</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Accuracy</th>
-                  <th className="py-2.5 px-5 font-medium text-right">Action</th>
+                <tr className="border-b border-slate-200 dark:border-white/25 text-xs text-slate-600 dark:text-white/75 bg-slate-50 dark:bg-white/[0.04]">
+                  <th className="py-2.5 px-5 font-semibold">Subject</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Marks</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Bank Qs</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Topics</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Accuracy</th>
+                  <th className="py-2.5 px-5 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/75 dark:divide-white/15 text-sm">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/20 text-sm">
                 {BCS_SUBJECTS.map((sub) => {
                   const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
                   const subDone = subTopics.filter((t) => {
@@ -942,21 +962,21 @@ export function OverviewView({
                     subAttempts > 0 ? `${Math.round((subCorrect / subAttempts) * 100)}%` : '—';
 
                   return (
-                    <tr key={sub.id} className="hover:bg-slate-50/75 dark:hover:bg-white/[0.06] transition-colors">
+                    <tr key={sub.id} className="hover:bg-slate-50/85 dark:hover:bg-white/[0.06] transition-colors">
                       <td className="py-3 px-5">
                         <div className="font-medium text-slate-900 dark:text-white">{sub.nameBn}</div>
-                        <div className="text-xs text-slate-500 dark:text-white/65">{sub.nameEn}</div>
+                        <div className="text-xs text-slate-600 dark:text-white/75">{sub.nameEn}</div>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/85">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/90">
                         {sub.marks}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/85">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/90">
                         {subjectBankCounts[sub.id] ?? 0}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/85">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/90">
                         {subDone}/{subTopics.length}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/85">
+                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-white/90">
                         {subAcc}
                       </td>
                       <td className="py-3 px-5 text-right">
@@ -977,27 +997,27 @@ export function OverviewView({
         </div>
 
         {/* Daily Study Checklist */}
-        <div className="xl:col-span-5 bg-white dark:bg-black border border-slate-200/85 dark:border-white/25 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/20">
+        <div className="xl:col-span-5 bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-white/25">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Daily Study Checklist</h3>
-            <p className="text-xs text-slate-500 dark:text-white/65 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-white/75 mt-0.5">
               Plan today&apos;s chapters, constitutional articles, and revisions.
             </p>
           </div>
 
-          <form onSubmit={handleAddTask} className="p-4 border-b border-slate-200/80 dark:border-white/20 space-y-2.5">
+          <form onSubmit={handleAddTask} className="p-4 border-b border-slate-200 dark:border-white/25 space-y-2.5">
             <input
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               placeholder="e.g. Revise Articles 26–47 of Constitution"
-              className="w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/45 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
             />
             <div className="flex items-center gap-2">
               <select
                 value={newTaskSubject}
                 onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
-                className="flex-1 px-2.5 py-2 text-xs border border-slate-200 dark:border-white/25 rounded-xl bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/30"
+                className="flex-1 px-2.5 py-2 text-xs border border-slate-300 dark:border-white/35 rounded-xl bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white/40"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -1017,9 +1037,9 @@ export function OverviewView({
             {taskError && <p className="text-xs text-rose-700 dark:text-white">{taskError}</p>}
           </form>
 
-          <div className="flex-1 divide-y divide-slate-200/75 dark:divide-white/15 max-h-[440px] overflow-y-auto scrollbar-subtle">
+          <div className="flex-1 divide-y divide-slate-200 dark:divide-white/20 max-h-[440px] overflow-y-auto scrollbar-subtle">
             {tasks.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500 dark:text-white/65">
+              <div className="p-6 text-center text-xs text-slate-600 dark:text-white/75">
                 No study tasks yet. Add your first target above to organize today&apos;s study
                 block.
               </div>
@@ -1029,29 +1049,29 @@ export function OverviewView({
                 return (
                   <div
                     key={task.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/75 dark:hover:bg-white/[0.06] transition-colors"
+                    className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/85 dark:hover:bg-white/[0.06] transition-colors"
                   >
                     <button
                       type="button"
-                      onClick={() => user && toggleStudyTask(user.uid, task.id, !task.completed)}
+                      onClick={() => void handleToggleTask(task)}
                       className="min-h-[44px] py-1 flex items-start gap-2.5 text-left flex-1 cursor-pointer"
                     >
                       {task.completed ? (
                         <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-white mt-0.5 shrink-0" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-400 dark:text-white/50 mt-0.5 shrink-0" />
+                        <Square className="w-4 h-4 text-slate-500 dark:text-white/65 mt-0.5 shrink-0" />
                       )}
                       <div>
                         <p
                           className={`text-sm leading-snug ${
                             task.completed
-                              ? 'line-through text-slate-400 dark:text-white/45'
-                              : 'text-slate-800 dark:text-white'
+                              ? 'line-through text-slate-500 dark:text-white/60'
+                              : 'text-slate-900 dark:text-white'
                           }`}
                         >
                           {task.title}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">
+                        <p className="text-xs text-slate-600 dark:text-white/70 mt-0.5">
                           {subject?.shortCode ?? task.subjectId}
                           {task.dueDate ? ` · ${task.dueDate}` : ''}
                         </p>
@@ -1060,8 +1080,8 @@ export function OverviewView({
                     <button
                       type="button"
                       aria-label="Delete task"
-                      onClick={() => user && deleteStudyTask(user.uid, task.id)}
-                      className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/55 hover:text-rose-600 dark:hover:text-white hover:bg-rose-50 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                      onClick={() => void handleDeleteTask(task.id)}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-white/65 hover:text-rose-700 dark:hover:text-white hover:bg-rose-50 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>

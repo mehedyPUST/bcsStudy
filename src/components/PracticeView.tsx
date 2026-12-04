@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Edit3,
   FilePlus2,
   Layers,
   Plus,
@@ -83,7 +84,10 @@ export function PracticeView({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
+  const [noteError, setNoteError] = useState<string | null>(null);
   const [pendingTrashQuestion, setPendingTrashQuestion] = useState<McqQuestion | null>(null);
   const [trashBusy, setTrashBusy] = useState(false);
   const [readBusyId, setReadBusyId] = useState<string | null>(null);
@@ -108,6 +112,23 @@ export function PracticeView({
   const [cSource, setCSource] = useState('Personal Digest Note');
   const [formBusy, setFormBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Edit Question Modal state
+  const [editingQuestion, setEditingQuestion] = useState<McqQuestion | null>(null);
+  const [editSubject, setEditSubject] = useState<SubjectId>('bangla');
+  const [editBatch, setEditBatch] = useState('');
+  const [editBatchGroup, setEditBatchGroup] = useState<BcsBatchGroup>('custom');
+  const [editQuestionText, setEditQuestionText] = useState('');
+  const [editOpt0, setEditOpt0] = useState('');
+  const [editOpt1, setEditOpt1] = useState('');
+  const [editOpt2, setEditOpt2] = useState('');
+  const [editOpt3, setEditOpt3] = useState('');
+  const [editCorrect, setEditCorrect] = useState(0);
+  const [editExplanation, setEditExplanation] = useState('');
+  const [editSource, setEditSource] = useState('');
+  const [editUpdatedNote, setEditUpdatedNote] = useState('');
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   useEffect(() => {
     setSubjectFilter(initialSubject);
@@ -167,6 +188,7 @@ export function PracticeView({
     setSelectedOption(null);
     setFlashcardRevealed(false);
     setNoteStatus(null);
+    setNoteError(null);
   }, [subjectFilter, batchFilter, bankFilter, searchQuery, launchQuestions]);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
@@ -226,6 +248,7 @@ export function PracticeView({
       setSelectedOption(null);
       setFlashcardRevealed(false);
       setNoteStatus(null);
+      setNoteError(null);
     }
   }, [safeIndex, filteredQuestions.length]);
 
@@ -235,6 +258,7 @@ export function PracticeView({
       setSelectedOption(null);
       setFlashcardRevealed(false);
       setNoteStatus(null);
+      setNoteError(null);
     }
   }, [safeIndex]);
 
@@ -253,6 +277,7 @@ export function PracticeView({
         setCurrentIndex(safeIndex + 1);
         setFlashcardRevealed(false);
         setNoteStatus(null);
+        setNoteError(null);
       }
     } finally {
       setSavingAttempt(false);
@@ -260,29 +285,100 @@ export function PracticeView({
   };
 
   const handleSaveToNotes = async () => {
-    if (!user || !activeQuestion) return;
-    const label = OPTION_LABELS[activeQuestion.correctIndex] ?? 'A';
-    const content = [
-      `Question (${activeQuestion.bcsBatch ?? activeQuestion.source}): ${activeQuestion.question}`,
-      `Correct Answer: (${label}) ${activeQuestion.options[activeQuestion.correctIndex]}`,
-      activeQuestion.explanation ? `Explanation: ${activeQuestion.explanation}` : '',
-      activeQuestion.updatedNote ? `Updated Note: ${activeQuestion.updatedNote}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+    if (!user || !activeQuestion || savingNoteId === activeQuestion.id) return;
+    setSavingNoteId(activeQuestion.id);
+    setNoteError(null);
+    setNoteStatus(null);
+    try {
+      const label = OPTION_LABELS[activeQuestion.correctIndex] ?? 'A';
+      const content = [
+        `Question (${activeQuestion.bcsBatch ?? activeQuestion.source}): ${activeQuestion.question}`,
+        `Correct Answer: (${label}) ${activeQuestion.options[activeQuestion.correctIndex]}`,
+        activeQuestion.explanation ? `Explanation: ${activeQuestion.explanation}` : '',
+        activeQuestion.updatedNote ? `Updated Note: ${activeQuestion.updatedNote}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
 
-    await saveStudyNote(user.uid, {
-      subjectId: activeQuestion.subjectId,
-      title: activeQuestion.question.slice(0, 90),
-      content,
-      pinned: false,
-    });
-    setNoteStatus('Saved to Revision Notes.');
+      await saveStudyNote(user.uid, {
+        subjectId: activeQuestion.subjectId,
+        title: activeQuestion.question.slice(0, 90),
+        content,
+        pinned: false,
+      });
+      setSavedNoteIds((prev) => ({ ...prev, [activeQuestion.id]: true }));
+      setNoteStatus('Saved question & explanation to Revision Notes.');
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not save question to Revision Notes.');
+    } finally {
+      setSavingNoteId(null);
+    }
   };
+
+  const openEditModal = (q: McqQuestion) => {
+    setEditingQuestion(q);
+    setEditSubject(q.subjectId);
+    setEditBatch(q.bcsBatch ?? (q.isCustom ? 'My Bank' : 'BCS Archive'));
+    setEditBatchGroup(q.batchGroup ?? 'custom');
+    setEditQuestionText(q.question);
+    setEditOpt0(q.options[0] ?? '');
+    setEditOpt1(q.options[1] ?? '');
+    setEditOpt2(q.options[2] ?? '');
+    setEditOpt3(q.options[3] ?? '');
+    setEditCorrect(q.correctIndex);
+    setEditExplanation(q.explanation ?? '');
+    setEditSource(q.source ?? '');
+    setEditUpdatedNote(q.updatedNote ?? '');
+    setEditError(null);
+  };
+
+  const handleSaveEditQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !editingQuestion || editBusy) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingQuestion.id,
+        subjectId: editSubject,
+        bcsBatch: editBatch,
+        batchGroup: editBatchGroup,
+        question: editQuestionText,
+        options: [editOpt0, editOpt1, editOpt2, editOpt3],
+        correctIndex: editCorrect,
+        explanation: editExplanation,
+        source: editSource,
+        updatedNote: editUpdatedNote,
+        isCustom: Boolean(editingQuestion.isCustom),
+        existsInDb: Boolean(editingQuestion.inDatabase),
+      });
+      setEditingQuestion(null);
+      setNoteStatus('Question edits saved cleanly.');
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Could not save question edits.');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!showAddForm && !editingQuestion) return;
+    const onEsc = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape') return;
+      if (editingQuestion && !editBusy) {
+        setEditingQuestion(null);
+      } else if (showAddForm && !formBusy) {
+        setShowAddForm(false);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [showAddForm, editingQuestion, editBusy, formBusy]);
 
   // Keyboard shortcuts for rapid practice
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showAddForm || editingQuestion || pendingTrashQuestion) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -317,6 +413,9 @@ export function PracticeView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    showAddForm,
+    editingQuestion,
+    pendingTrashQuestion,
     activeQuestion,
     studyStyle,
     selectedOption,
@@ -468,24 +567,24 @@ export function PracticeView({
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
         <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-white">
             BCS MCQ Practice &amp; Rapid Flashcards
           </h2>
-          <p className="text-sm text-slate-600 dark:text-white/75 mt-1">
+          <p className="text-sm text-slate-700 dark:text-white/80 mt-1">
             Practice subject-wise questions, flip rapid recall flashcards, and save key explanations
             to your revision notes.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-black dark:border dark:border-white/25 rounded-xl sm:rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-300/70 dark:border-white/30 rounded-xl sm:rounded-lg">
             <button
               type="button"
               onClick={() => setStudyStyle('mcq')}
-              className={`min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
-                  ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                  : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
+                  : 'text-slate-700 font-medium dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               MCQ
@@ -493,10 +592,10 @@ export function PracticeView({
             <button
               type="button"
               onClick={() => setStudyStyle('flashcard')}
-              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
-                  ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                  : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
+                  : 'text-slate-700 font-medium dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -512,8 +611,8 @@ export function PracticeView({
                 aria-expanded={mobileFiltersOpen}
                 className={`lg:hidden relative inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mobileFiltersOpen || activeFilterCount > 0
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                    : 'bg-white border-slate-200 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-300 text-slate-800 dark:bg-black dark:border-white/35 dark:text-white'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -536,19 +635,22 @@ export function PracticeView({
               }}
               aria-label="Shuffle questions"
               title="Shuffle questions"
-              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl active:scale-95 transition-transform shrink-0 cursor-pointer"
+              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 rounded-xl active:scale-95 transition-transform shrink-0 cursor-pointer"
             >
               <Shuffle className="w-4 h-4" />
             </button>
 
             <button
               type="button"
-              onClick={() => setShowAddForm((prev) => !prev)}
+              onClick={() => {
+                setFormError(null);
+                setShowAddForm(true);
+              }}
               className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span className="sm:hidden">{showAddForm ? 'Close' : 'Add'}</span>
-              <span className="hidden sm:inline">{showAddForm ? 'Close Form' : 'Add Custom MCQ'}</span>
+              <span className="sm:hidden">Add</span>
+              <span className="hidden sm:inline">Add Custom MCQ</span>
             </button>
           </div>
         </div>
@@ -556,7 +658,7 @@ export function PracticeView({
 
       {/* Launched Filtered Banner */}
       {launchQuestions && launchQuestions.length > 0 && (
-        <div className="bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/30 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-emerald-50 dark:bg-white/[0.06] border border-emerald-300 dark:border-white/35 rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-emerald-950 dark:text-white">
             <span className="font-semibold">Focused Question Set:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Bank'}</span>
@@ -567,7 +669,7 @@ export function PracticeView({
             <button
               type="button"
               onClick={onClearLaunch}
-              className="text-xs font-medium text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-emerald-900 dark:text-white hover:underline whitespace-nowrap cursor-pointer"
             >
               Return to Full Bank
             </button>
@@ -575,132 +677,12 @@ export function PracticeView({
         </div>
       )}
 
-      {/* Add Custom MCQ Form */}
-      {showAddForm && (
-        <form
-          onSubmit={handleCreateQuestion}
-          className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-6 space-y-4"
-        >
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-            Save Personal MCQ to Your Bank
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Subject</span>
-              <select
-                value={cSubject}
-                onChange={(e) => setCSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              >
-                {BCS_SUBJECTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.nameBn} ({s.nameEn})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Source Reference</span>
-              <input
-                type="text"
-                value={cSource}
-                onChange={(e) => setCSource(e.target.value)}
-                placeholder="e.g. 44th BCS / MP3 Digest"
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-          </div>
-
-          <label className="block">
-            <span className="text-xs font-medium text-slate-600 dark:text-white/75">Question Text</span>
-            <textarea
-              required
-              rows={2}
-              value={cQuestion}
-              onChange={(e) => setCQuestion(e.target.value)}
-              placeholder="Write the MCQ question in Bangla or English..."
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-            />
-          </label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              { val: cOpt0, set: setCOpt0, label: 'Option ক (A)' },
-              { val: cOpt1, set: setCOpt1, label: 'Option খ (B)' },
-              { val: cOpt2, set: setCOpt2, label: 'Option গ (C)' },
-              { val: cOpt3, set: setCOpt3, label: 'Option ঘ (D)' },
-            ].map((opt, idx) => (
-              <label key={opt.label} className="block">
-                <span className="text-xs font-medium text-slate-600 dark:text-white/75">{opt.label}</span>
-                <input
-                  type="text"
-                  required
-                  value={opt.val}
-                  onChange={(e) => opt.set(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-                />
-                <span className="sr-only">Index {idx}</span>
-              </label>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">Correct Answer</span>
-              <select
-                value={cCorrect}
-                onChange={(e) => setCCorrect(Number(e.target.value))}
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              >
-                <option value={0}>Option ক (A)</option>
-                <option value={1}>Option খ (B)</option>
-                <option value={2}>Option গ (C)</option>
-                <option value={3}>Option ঘ (D)</option>
-              </select>
-            </label>
-
-            <label className="block sm:col-span-2">
-              <span className="text-xs font-medium text-slate-600 dark:text-white/75">
-                Explanation / Short Note
-              </span>
-              <input
-                type="text"
-                value={cExplanation}
-                onChange={(e) => setCExplanation(e.target.value)}
-                placeholder="Key fact or mnemonic to remember..."
-                className="mt-1 w-full px-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-              />
-            </label>
-          </div>
-
-          {formError && <p className="text-xs text-rose-700 dark:text-white">{formError}</p>}
-
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setShowAddForm(false)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={formBusy}
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
-            >
-              {formBusy ? 'Saving...' : 'Save Question'}
-            </button>
-          </div>
-        </form>
-      )}
-
       {/* Filter Bar (Collapsible on Mobile) */}
       {!(launchQuestions && launchQuestions.length > 0) && (
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-3.5 sm:p-4 space-y-3`}
+          } bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl sm:rounded-xl p-3.5 sm:p-4 space-y-3 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -708,7 +690,7 @@ export function PracticeView({
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value as SubjectId | 'all')}
                 aria-label="Filter questions by subject"
-                className="px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -722,7 +704,7 @@ export function PracticeView({
                 value={batchFilter}
                 onChange={(e) => setBatchFilter(e.target.value as 'all' | BcsBatchGroup)}
                 aria-label="Filter questions by BCS cycle"
-                className="px-3 py-2 text-sm border border-slate-200 dark:border-white/25 rounded-lg bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                className="px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -732,7 +714,7 @@ export function PracticeView({
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>
 
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-black dark:border dark:border-white/25 rounded-lg overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-white/[0.08] border border-slate-300/70 dark:border-white/30 rounded-lg overflow-x-auto no-scrollbar">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -747,10 +729,10 @@ export function PracticeView({
                     key={tab.id}
                     type="button"
                     onClick={() => setBankFilter(tab.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
-                        ? 'bg-white text-slate-900 dark:text-black shadow-sm dark:shadow-none'
-                        : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-white dark:text-black dark:shadow-none'
+                        : 'text-slate-700 font-medium dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -761,14 +743,14 @@ export function PracticeView({
 
             <div className="flex items-center gap-2">
               <div className="relative flex-1 sm:w-56">
-                <Search className="w-4 h-4 text-slate-400 dark:text-white/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-500 dark:text-white/65 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search question..."
                   aria-label="Search practice questions"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                 />
               </div>
 
@@ -781,7 +763,7 @@ export function PracticeView({
                   setFlashcardRevealed(false);
                 }}
                 title="Shuffle question order"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/[0.1] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Shuffle</span>
@@ -794,7 +776,7 @@ export function PracticeView({
       {/* Counter & Quick Jump Bar */}
       {filteredQuestions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-white/60">
+          <div className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 font-medium">
             Question {safeIndex + 1} of {filteredQuestions.length}
             {shuffledSeed > 0 && (
               <>
@@ -802,7 +784,7 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={() => setShuffledSeed(0)}
-                  className="text-emerald-800 dark:text-white hover:underline cursor-pointer"
+                  className="text-emerald-800 dark:text-white font-semibold hover:underline cursor-pointer"
                 >
                   Restore ordered list
                 </button>
@@ -810,7 +792,7 @@ export function PracticeView({
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-white/60">
+          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-white/75 font-medium">
             <span>Jump to #</span>
             <input
               type="number"
@@ -826,7 +808,7 @@ export function PracticeView({
                 }
               }}
               aria-label="Jump to question number"
-              className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-200 dark:border-white/25 rounded-md bg-white dark:bg-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-white/35 rounded-md bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
             />
           </div>
         </div>
@@ -834,11 +816,11 @@ export function PracticeView({
 
       {/* Question Card */}
       {!activeQuestion ? (
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl p-10 text-center">
-          <p className="text-sm font-medium text-slate-900 dark:text-white">
+        <div className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-xl p-10 text-center">
+          <p className="text-sm font-semibold text-slate-950 dark:text-white">
             No questions found in this filter
           </p>
-          <p className="text-xs text-slate-500 dark:text-white/60 mt-1">
+          <p className="text-xs text-slate-600 dark:text-white/75 mt-1.5">
             Switch to All Questions, clear your search, or add your own custom MCQ above.
           </p>
         </div>
@@ -865,23 +847,25 @@ export function PracticeView({
               }
             }
           }}
-          className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
+          className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.06)] dark:shadow-none"
         >
-          {/* Unboxed Metadata Line */}
+          {/* Metadata & Action Bar */}
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="text-xs text-slate-500 dark:text-white/60">
-              <span>{SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}</span>
+            <div className="text-xs text-slate-600 dark:text-white/75 font-medium">
+              <span className="text-emerald-800 dark:text-white font-semibold">
+                {SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}
+              </span>
               {activeQuestion.bcsBatch && (
                 <>
-                  <span className="mx-2" aria-hidden="true">·</span>
-                  <span className="font-medium text-slate-700 dark:text-white">{activeQuestion.bcsBatch}</span>
+                  <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
+                  <span className="font-semibold text-slate-800 dark:text-white">{activeQuestion.bcsBatch}</span>
                 </>
               )}
-              <span className="mx-2" aria-hidden="true">·</span>
+              <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
               <span>{activeQuestion.source}</span>
               {activeProgress && activeProgress.attempts > 0 && (
                 <>
-                  <span className="mx-2" aria-hidden="true">·</span>
+                  <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
                   <span className="font-mono-tabular">
                     {activeProgress.correctCount}/{activeProgress.attempts} right
                   </span>
@@ -889,8 +873,8 @@ export function PracticeView({
               )}
               {activeProgress?.isRead && (
                 <>
-                  <span className="mx-2" aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-700 dark:text-white">Read</span>
+                  <span className="mx-2 text-slate-400 dark:text-white/45" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-800 dark:text-white">Read</span>
                 </>
               )}
             </div>
@@ -900,7 +884,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => void handleCheckLatest(activeQuestion)}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-white bg-emerald-50/75 dark:bg-black border border-emerald-200 dark:border-white/35 hover:bg-emerald-100/80 dark:hover:bg-white/[0.08] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-white bg-emerald-50 dark:bg-white/[0.08] border border-emerald-300 dark:border-white/35 hover:bg-emerald-100 dark:hover:bg-white/[0.15] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{verifyLoading[activeQuestion.id] ? 'Checking...' : 'Check Latest'}</span>
@@ -908,11 +892,32 @@ export function PracticeView({
 
               <button
                 type="button"
-                onClick={handleSaveToNotes}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-white/80 bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] hover:text-emerald-900 dark:hover:text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                disabled={savingNoteId === activeQuestion.id}
+                onClick={() => void handleSaveToNotes()}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                  savedNoteIds[activeQuestion.id]
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                    : 'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-700 dark:text-white/90 hover:bg-slate-100 dark:hover:bg-white/[0.1] hover:text-emerald-950 dark:hover:text-white'
+                }`}
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
-                <span>Save to Notes</span>
+                <span>
+                  {savingNoteId === activeQuestion.id
+                    ? 'Saving...'
+                    : savedNoteIds[activeQuestion.id]
+                      ? 'Saved to Notes'
+                      : 'Save to Notes'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openEditModal(activeQuestion)}
+                aria-label="Edit question"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white/90 bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Edit</span>
               </button>
 
               <button
@@ -923,8 +928,8 @@ export function PracticeView({
                 aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.isRead
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white/90 dark:hover:bg-white/[0.1]'
                 }`}
               >
                 <BookOpenCheck className="w-3.5 h-3.5" />
@@ -937,8 +942,8 @@ export function PracticeView({
                 aria-label="Bookmark question"
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
-                    ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-white dark:border-white dark:text-black'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-black dark:border-white/25 dark:text-white/80 dark:hover:bg-white/[0.06]'
+                    ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-white dark:border-white dark:text-black'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white/90 dark:hover:bg-white/[0.1]'
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -949,7 +954,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => setPendingTrashQuestion(activeQuestion)}
                 aria-label="Delete question to trash"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-white/75 hover:text-rose-700 dark:hover:text-white border border-slate-200 dark:border-white/25 hover:border-rose-200 dark:hover:border-white/60 rounded-lg cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-white/85 hover:text-rose-700 dark:hover:text-white border border-slate-300 dark:border-white/35 hover:border-rose-300 dark:hover:border-white/60 hover:bg-rose-50 dark:hover:bg-white/[0.1] rounded-lg cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>
@@ -958,13 +963,21 @@ export function PracticeView({
           </div>
 
           {noteStatus && (
-            <div className="px-3.5 py-2 text-xs text-emerald-900 dark:text-white bg-emerald-50 dark:bg-black border border-emerald-200 dark:border-white/35 rounded-lg">
-              {noteStatus}
+            <div className="px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:text-white bg-emerald-50 dark:bg-white/[0.08] border border-emerald-300 dark:border-white/40 rounded-lg flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{noteStatus}</span>
+            </div>
+          )}
+
+          {noteError && (
+            <div className="px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-white bg-rose-50 dark:bg-white/[0.08] border border-rose-300 dark:border-white/45 rounded-lg flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{noteError}</span>
             </div>
           )}
 
           {/* Prompt */}
-          <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-900 dark:text-white leading-[1.65]">
+          <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-950 dark:text-white leading-[1.65]">
             {activeQuestion.question}
           </h3>
 
@@ -974,29 +987,29 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={() => setFlashcardRevealed(true)}
-                  className="w-full py-10 px-6 border border-dashed border-slate-300 dark:border-white/35 rounded-xl bg-slate-50 dark:bg-black hover:bg-slate-100/80 dark:hover:bg-white/[0.06] text-center transition-colors cursor-pointer"
+                  className="w-full py-10 px-6 border border-dashed border-slate-400 dark:border-white/45 rounded-xl bg-slate-100/70 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-center transition-colors cursor-pointer"
                 >
-                  <span className="block text-sm font-semibold text-slate-800 dark:text-white">
+                  <span className="block text-sm font-semibold text-slate-900 dark:text-white">
                     Recall answer mentally, then click or press Space to reveal
                   </span>
-                  <span className="block text-xs text-slate-500 dark:text-white/65 mt-1">
+                  <span className="block text-xs text-slate-600 dark:text-white/75 mt-1">
                     Active recall strengthens retention for BCS factual MCQs
                   </span>
                 </button>
               ) : (
-                <div className="p-5 bg-emerald-50/60 dark:bg-black border border-emerald-200 dark:border-white/40 rounded-xl space-y-4">
+                <div className="p-5 bg-emerald-50/75 dark:bg-white/[0.06] border border-emerald-300 dark:border-white/40 rounded-xl space-y-4">
                   <div>
-                    <div className="text-xs font-semibold text-emerald-800 dark:text-white/75">Correct Answer</div>
-                    <div className="font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white leading-[1.6] mt-1.5">
+                    <div className="text-xs font-semibold text-emerald-900 dark:text-white/85">Correct Answer</div>
+                    <div className="font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-950 dark:text-white leading-[1.6] mt-1.5">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
                   </div>
-                  <div className="text-[14px] sm:text-[15px] text-slate-700 dark:text-white/85 leading-[1.7] border-t border-emerald-200/80 dark:border-white/15 pt-3">
+                  <div className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7] border-t border-emerald-200/90 dark:border-white/25 pt-3">
                     {activeQuestion.explanation || 'No explanation provided.'}
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="text-xs text-emerald-950 dark:text-white/85 border-t border-emerald-200/80 dark:border-white/15 pt-3">
+                    <div className="text-xs text-emerald-950 dark:text-white border-t border-emerald-200/90 dark:border-white/25 pt-3">
                       <span className="font-semibold">Updated Answer Note: </span>
                       {activeQuestion.updatedNote}
                     </div>
@@ -1006,7 +1019,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-rose-800 dark:text-white bg-white dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-50 dark:hover:bg-white/[0.06] rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-white dark:bg-black border border-rose-300 dark:border-white/35 hover:bg-rose-50 dark:hover:bg-white/[0.1] rounded-lg cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1034,17 +1047,17 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-white border-slate-200 text-slate-800 hover:border-emerald-600 hover:bg-emerald-50/40 dark:bg-black dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.06]';
+                    'bg-white border-slate-300 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/50 dark:bg-black dark:border-white/35 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.08]';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
-                        'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-white dark:border-white dark:text-black';
+                        'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold dark:bg-white dark:border-white dark:text-black';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
-                        'bg-rose-50 border-rose-500 text-rose-950 dark:bg-black dark:border-2 dark:border-white dark:text-white';
+                        'bg-rose-50 border-rose-500 text-rose-950 font-medium dark:bg-black dark:border-2 dark:border-white dark:text-white';
                     } else {
                       styleClass =
-                        'bg-slate-50 border-slate-200 text-slate-500 dark:bg-black dark:border-white/15 dark:text-white/50';
+                        'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white/80';
                     }
                   }
 
@@ -1060,8 +1073,8 @@ export function PracticeView({
                         <span
                           className={`font-mono-tabular text-sm font-semibold shrink-0 ${
                             revealed && isCorrect
-                              ? 'text-slate-500 dark:text-black/75'
-                              : 'text-slate-500 dark:text-white/60'
+                              ? 'text-emerald-800 dark:text-black/80'
+                              : 'text-slate-600 dark:text-white/75'
                           }`}
                         >
                           ({OPTION_LABELS[idx]})
@@ -1089,22 +1102,22 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="p-4 sm:p-5 bg-slate-50 dark:bg-black border border-slate-200 dark:border-white/25 rounded-xl space-y-2.5">
+                <div className="p-4 sm:p-5 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl space-y-2.5">
                   <div>
-                    <div className="text-xs font-semibold text-slate-700 dark:text-white mb-1">
+                    <div className="text-xs font-semibold text-emerald-950 dark:text-white mb-1">
                       Explanation &amp; Context
                     </div>
-                    <p className="text-[14px] sm:text-[15px] text-slate-700 dark:text-white/80 leading-[1.7]">
+                    <p className="text-[14px] sm:text-[15px] text-slate-800 dark:text-white/95 leading-[1.7]">
                       {activeQuestion.explanation ||
                         'No explanation provided for this custom question.'}
                     </p>
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="pt-2.5 border-t border-slate-200 dark:border-white/15">
-                      <div className="text-xs font-semibold text-emerald-800 dark:text-white mb-0.5">
+                    <div className="pt-2.5 border-t border-emerald-200/80 dark:border-white/20">
+                      <div className="text-xs font-semibold text-emerald-900 dark:text-white mb-0.5">
                         Updated Answer Note
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-white/80 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-800 dark:text-white/90 leading-relaxed">
                         {activeQuestion.updatedNote}
                       </p>
                     </div>
@@ -1126,18 +1139,18 @@ export function PracticeView({
           />
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}
-          <div className="pt-4 border-t border-slate-200 dark:border-white/15 flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-white/20 flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handlePrev}
               disabled={safeIndex === 0}
-              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/[0.1] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
             </button>
 
-            <span className="hidden md:inline text-xs text-slate-400 dark:text-white/50">
+            <span className="hidden md:inline text-xs text-slate-600 dark:text-white/75 font-medium">
               {studyStyle === 'mcq'
                 ? 'Shortcuts: 1–4 Answer · ←/→ Navigate · S Save'
                 : 'Shortcuts: Space Reveal · ←/→ Navigate · S Save'}
@@ -1153,9 +1166,337 @@ export function PracticeView({
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-          <p className="sm:hidden text-center text-[11px] text-slate-400 dark:text-white/45">
+          <p className="sm:hidden text-center text-[11px] text-slate-600 dark:text-white/75">
             Tip: Swipe left or right to switch questions
           </p>
+        </div>
+      )}
+
+      {/* Add Custom MCQ Modal */}
+      {showAddForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-black/80 backdrop-blur-[2px]"
+          onClick={() => !formBusy && setShowAddForm(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="practice-add-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-black border border-slate-300 dark:border-white/35 shadow-2xl dark:shadow-none"
+          >
+            <form onSubmit={handleCreateQuestion} className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/20">
+                <h3
+                  id="practice-add-title"
+                  className="text-base sm:text-lg font-bold text-slate-950 dark:text-white"
+                >
+                  Save Personal MCQ to Your Bank
+                </h3>
+                <button
+                  type="button"
+                  disabled={formBusy}
+                  onClick={() => setShowAddForm(false)}
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-white/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Subject</span>
+                  <select
+                    value={cSubject}
+                    onChange={(e) => setCSubject(e.target.value as SubjectId)}
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  >
+                    {BCS_SUBJECTS.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nameBn} ({s.nameEn})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Source Reference</span>
+                  <input
+                    type="text"
+                    value={cSource}
+                    onChange={(e) => setCSource(e.target.value)}
+                    placeholder="e.g. 44th BCS / MP3 Digest"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Question Text</span>
+                <textarea
+                  required
+                  rows={2}
+                  value={cQuestion}
+                  onChange={(e) => setCQuestion(e.target.value)}
+                  placeholder="Write the MCQ question in Bangla or English..."
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { val: cOpt0, set: setCOpt0, label: 'Option ক (A)' },
+                  { val: cOpt1, set: setCOpt1, label: 'Option খ (B)' },
+                  { val: cOpt2, set: setCOpt2, label: 'Option গ (C)' },
+                  { val: cOpt3, set: setCOpt3, label: 'Option ঘ (D)' },
+                ].map((opt, idx) => (
+                  <label key={opt.label} className="block">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-white/85">{opt.label}</span>
+                    <input
+                      type="text"
+                      required
+                      value={opt.val}
+                      onChange={(e) => opt.set(e.target.value)}
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                    />
+                    <span className="sr-only">Index {idx}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Correct Answer</span>
+                  <select
+                    value={cCorrect}
+                    onChange={(e) => setCCorrect(Number(e.target.value))}
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  >
+                    <option value={0}>Option ক (A)</option>
+                    <option value={1}>Option খ (B)</option>
+                    <option value={2}>Option গ (C)</option>
+                    <option value={3}>Option ঘ (D)</option>
+                  </select>
+                </label>
+
+                <label className="block sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">
+                    Explanation / Short Note
+                  </span>
+                  <input
+                    type="text"
+                    value={cExplanation}
+                    onChange={(e) => setCExplanation(e.target.value)}
+                    placeholder="Key fact or mnemonic to remember..."
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+              </div>
+
+              {formError && (
+                <div className="p-3 rounded-lg bg-rose-50 dark:bg-white/[0.08] border border-rose-300 dark:border-white/45 text-xs text-rose-900 dark:text-white flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-white/20">
+                <button
+                  type="button"
+                  disabled={formBusy}
+                  onClick={() => setShowAddForm(false)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={formBusy}
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                >
+                  {formBusy ? 'Saving...' : 'Save Question'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Question Modal */}
+      {editingQuestion && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-black/80 backdrop-blur-[2px]"
+          onClick={() => !editBusy && setEditingQuestion(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="practice-edit-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-black border border-slate-300 dark:border-white/35 shadow-2xl dark:shadow-none"
+          >
+            <form onSubmit={handleSaveEditQuestion} className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/20">
+                <div>
+                  <h3
+                    id="practice-edit-title"
+                    className="text-base sm:text-lg font-bold text-slate-950 dark:text-white"
+                  >
+                    Edit Question &amp; Answer
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-white/75 mt-0.5">
+                    Update the question text, answer key, or explanation note in your bank.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={editBusy}
+                  onClick={() => setEditingQuestion(null)}
+                  aria-label="Close edit modal"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-white/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Subject</span>
+                  <select
+                    value={editSubject}
+                    onChange={(e) => setEditSubject(e.target.value as SubjectId)}
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  >
+                    {BCS_SUBJECTS.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nameBn} ({s.nameEn})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Cycle / Exam</span>
+                  <input
+                    type="text"
+                    value={editBatch}
+                    onChange={(e) => setEditBatch(e.target.value)}
+                    placeholder="e.g. 46th BCS"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Source</span>
+                  <input
+                    type="text"
+                    value={editSource}
+                    onChange={(e) => setEditSource(e.target.value)}
+                    placeholder="e.g. PSC Official / Digest"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Question Text</span>
+                <textarea
+                  required
+                  rows={2}
+                  value={editQuestionText}
+                  onChange={(e) => setEditQuestionText(e.target.value)}
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { val: editOpt0, set: setEditOpt0, label: 'Option ক (A)' },
+                  { val: editOpt1, set: setEditOpt1, label: 'Option খ (B)' },
+                  { val: editOpt2, set: setEditOpt2, label: 'Option গ (C)' },
+                  { val: editOpt3, set: setEditOpt3, label: 'Option ঘ (D)' },
+                ].map((opt) => (
+                  <label key={opt.label} className="block">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-white/85">{opt.label}</span>
+                    <input
+                      type="text"
+                      required
+                      value={opt.val}
+                      onChange={(e) => opt.set(e.target.value)}
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">Correct Answer</span>
+                  <select
+                    value={editCorrect}
+                    onChange={(e) => setEditCorrect(Number(e.target.value))}
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 rounded-lg bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  >
+                    <option value={0}>Option ক (A)</option>
+                    <option value={1}>Option খ (B)</option>
+                    <option value={2}>Option গ (C)</option>
+                    <option value={3}>Option ঘ (D)</option>
+                  </select>
+                </label>
+
+                <label className="block sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-white/85">
+                    Updated Fact / Amendment Note
+                  </span>
+                  <input
+                    type="text"
+                    value={editUpdatedNote}
+                    onChange={(e) => setEditUpdatedNote(e.target.value)}
+                    placeholder="Optional statutory or current-affairs update..."
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-white/85">
+                  Explanation &amp; Memory Hook
+                </span>
+                <textarea
+                  rows={2}
+                  value={editExplanation}
+                  onChange={(e) => setEditExplanation(e.target.value)}
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </label>
+
+              {editError && (
+                <div className="p-3 rounded-lg bg-rose-50 dark:bg-white/[0.08] border border-rose-300 dark:border-white/45 text-xs text-rose-900 dark:text-white flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{editError}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-white/20">
+                <button
+                  type="button"
+                  disabled={editBusy}
+                  onClick={() => setEditingQuestion(null)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editBusy}
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                >
+                  {editBusy ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -1171,23 +1512,23 @@ export function PracticeView({
             aria-labelledby="practice-delete-title"
             aria-describedby="practice-delete-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-black border border-slate-200 dark:border-white/30 shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-black border border-slate-300 dark:border-white/35 shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-xl border border-rose-200 dark:border-white/30 bg-rose-50 dark:bg-white/10 text-rose-700 dark:text-white flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-xl border border-rose-300 dark:border-white/35 bg-rose-50 dark:bg-white/10 text-rose-700 dark:text-white flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="space-y-1">
                   <h3
                     id="practice-delete-title"
-                    className="text-base font-bold text-slate-900 dark:text-white"
+                    className="text-base font-bold text-slate-950 dark:text-white"
                   >
                     Move Question to Trash?
                   </h3>
                   <p
                     id="practice-delete-desc"
-                    className="text-xs sm:text-sm text-slate-600 dark:text-white/75 leading-relaxed"
+                    className="text-xs sm:text-sm text-slate-700 dark:text-white/80 leading-relaxed"
                   >
                     This removes the question from active Practice, Model Tests, and Question Bank.
                     You can restore it anytime from Question Bank → Trash.
@@ -1199,13 +1540,13 @@ export function PracticeView({
                 disabled={trashBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setPendingTrashQuestion(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-white/60 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-white/75 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/20 text-xs sm:text-sm text-slate-800 dark:text-white/90 line-clamp-3">
+            <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] border border-slate-300 dark:border-white/25 text-xs sm:text-sm text-slate-900 dark:text-white/95 line-clamp-3">
               {pendingTrashQuestion.question}
             </div>
 
@@ -1214,7 +1555,7 @@ export function PracticeView({
                 type="button"
                 disabled={trashBusy}
                 onClick={() => setPendingTrashQuestion(null)}
-                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
               >
                 Cancel
               </button>

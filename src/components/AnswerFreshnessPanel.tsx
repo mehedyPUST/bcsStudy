@@ -74,10 +74,10 @@ export function AnswerFreshnessPanel({
   const isOutdated = result.status === 'outdated';
 
   const containerStyle = isUpToDate
-    ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950 dark:border-white/30 dark:bg-black dark:text-white'
+    ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-white/35 dark:bg-white/[0.06] dark:text-white'
     : isOutdated
-      ? 'border-amber-300 bg-amber-50/75 text-amber-950 dark:border-white/60 dark:bg-black dark:text-white'
-      : 'border-sky-200 bg-sky-50/65 text-sky-950 dark:border-white/30 dark:bg-black dark:text-white';
+      ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-white/60 dark:bg-white/[0.06] dark:text-white'
+      : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-white/35 dark:bg-white/[0.06] dark:text-white';
 
   const badgeText = isUpToDate
     ? 'Latest Verified Answer'
@@ -105,7 +105,7 @@ export function AnswerFreshnessPanel({
           <span>{badgeText}</span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] opacity-75">
+        <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-white/80">
           <span className="inline-flex items-center gap-1">
             <Sparkles className="w-3 h-3" />
             {result.modelUsed}
@@ -113,7 +113,7 @@ export function AnswerFreshnessPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="underline hover:opacity-100 cursor-pointer"
+            className="underline hover:text-slate-950 dark:hover:text-white cursor-pointer"
           >
             Re-check
           </button>
@@ -121,10 +121,10 @@ export function AnswerFreshnessPanel({
       </div>
 
       <p className="text-[13.5px] sm:text-sm font-medium leading-[1.65]">{result.summary}</p>
-      <p className="text-[13.5px] sm:text-sm leading-[1.65] opacity-90">{result.latestFacts}</p>
+      <p className="text-[13.5px] sm:text-sm leading-[1.65] text-slate-800 dark:text-white/90">{result.latestFacts}</p>
 
       {suggestedChanged && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-white/85 dark:bg-black border border-amber-200/80 dark:border-white/35 text-slate-900 dark:text-white">
+        <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-black border border-amber-300 dark:border-white/40 text-slate-900 dark:text-white">
           <span className="font-semibold text-amber-900 dark:text-white">Suggested Latest Option: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[result.suggestedCorrectIndex]}){' '}
@@ -135,14 +135,14 @@ export function AnswerFreshnessPanel({
 
       {result.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="font-semibold opacity-80">Sources:</span>
+          <span className="font-semibold text-slate-700 dark:text-white/85">Sources:</span>
           {result.sources.map((src) => (
             <a
               key={src.url}
               href={src.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 dark:bg-black border border-slate-200/80 dark:border-white/25 text-[11px] font-medium text-slate-700 dark:text-white hover:text-emerald-800 dark:hover:border-white hover:border-emerald-300 transition-colors max-w-[220px] truncate"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-black border border-slate-300 dark:border-white/35 text-[11px] font-medium text-slate-800 dark:text-white hover:text-emerald-800 dark:hover:border-white hover:border-emerald-400 transition-colors max-w-[220px] truncate"
             >
               <span className="truncate">{src.title}</span>
               <ExternalLink className="w-2.5 h-2.5 shrink-0" />
