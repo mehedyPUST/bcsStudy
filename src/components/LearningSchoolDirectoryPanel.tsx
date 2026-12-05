@@ -266,11 +266,11 @@ export function LearningSchoolDirectoryPanel({
           </span>
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
-              Learning School Public Archive &amp; Resources
+              Other Exams Archive — Papers, Subjects &amp; Chapters
             </div>
             <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
               {LEARNING_SCHOOL_META.stats.totalPapers} Exam Papers ·{' '}
-              {otherPool.length.toLocaleString()} Job MCQs ·{' '}
+              {otherPool.length.toLocaleString()} Merged MCQs ·{' '}
               {LEARNING_SCHOOL_SUBJECTS.length} Subjects · {LEARNING_SCHOOL_CHAPTERS.length} Chapters
             </div>
           </div>

@@ -40,12 +40,12 @@ export interface LearningSchoolChapterEntry {
 export const LEARNING_SCHOOL_META = {
   syncedAt: '2026-12-04',
   stats: {
-    totalPapers: 172,
-    totalOtherExamMcqs: 11821,
+    totalPapers: 171,
+    totalOtherExamMcqs: 27555,
     subjectsCount: 19,
     chaptersCount: 40,
   },
-  organization: 'Learning School Archive',
+  organization: 'Other Exams Archive',
 } as const;
 
 export const LEARNING_SCHOOL_SUBJECTS: LearningSchoolSubjectEntry[] = [
