@@ -44,6 +44,7 @@ import { PracticeView } from '@/src/components/PracticeView';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { RecentView } from '@/src/components/RecentView';
+import { SiteFooter } from '@/src/components/SiteFooter';
 import { StudyLogView } from '@/src/components/StudyLogView';
 import { SubjectBlogsView } from '@/src/components/SubjectBlogsView';
 import { SyllabusView } from '@/src/components/SyllabusView';
@@ -1628,20 +1629,20 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       </div>
 
       {/* GRID 2: Top-Right Workspace Header */}
-      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[56px] lg:h-[60px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-3 sm:px-5 flex items-center justify-between gap-2.5 z-30">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[60px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2.5 z-30">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
             <button
               type="button"
               onClick={() => handleNavigate('overview')}
               aria-label="Back to Overview"
               title="Back to Overview"
-              className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-slate-50/90 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-slate-50/90 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
           ) : (
-            <span className="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+            <span className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
@@ -1670,12 +1671,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.14 }}
-                className="font-display font-bold lg:font-semibold text-slate-900 dark:text-[#E8EDEB] truncate text-[15px] sm:text-base lg:text-sm tracking-tight leading-tight"
+                className="font-display font-bold lg:font-semibold text-slate-900 dark:text-[#E8EDEB] truncate text-sm sm:text-base lg:text-sm tracking-tight leading-tight"
               >
                 {activeNavLabel}
               </motion.h1>
             </AnimatePresence>
-            <span className="lg:hidden text-[11px] text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate leading-tight">
+            <span className="lg:hidden text-[10px] sm:text-[11px] text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate leading-tight">
               {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
             </span>
             <span className="hidden lg:inline text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular whitespace-nowrap">
@@ -1684,7 +1685,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1724,7 +1725,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onClick={() => handleNavigate('practice', 'all', 'mistakes')}
                 aria-label={`${mistakeCount} mistakes to review`}
                 title={`${mistakeCount} mistakes to review`}
-                className="lg:hidden relative w-9 h-9 rounded-xl border border-amber-200/90 dark:border-[#78350F] bg-amber-50/90 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-amber-700 dark:text-[#FFC010] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+                className="lg:hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-amber-200/90 dark:border-[#78350F] bg-amber-50/90 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-amber-700 dark:text-[#FFC010] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
               >
                 <AlertCircle className="w-4 h-4" aria-hidden="true" />
                 <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 dark:bg-[#FFC010] text-white dark:text-[#001E2B] text-[9px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-white dark:ring-[#0B2230]">
@@ -1743,7 +1744,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             </>
           )}
 
-          <div className="lg:hidden flex items-center gap-1.5">
+          <div className="lg:hidden flex items-center gap-1 sm:gap-1.5">
             <ThemeToggle variant="icon" />
             <PWAInstallButton variant="icon" />
             <button
@@ -1751,7 +1752,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               onClick={() => handleNavigate('model-test')}
               aria-label="Start Model Test"
               title="Start Model Test"
-              className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 shrink-0 cursor-pointer"
             >
               <Timer className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -1774,7 +1775,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             aria-label="Open workspace apps"
             title="Workspace Apps"
             onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden relative w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none active:scale-95 transition-transform cursor-pointer shrink-0"
+            className="lg:hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none active:scale-95 transition-transform cursor-pointer shrink-0"
           >
             {initials}
             {isAdmin && pendingRequestCount > 0 && (
@@ -2343,12 +2344,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       with 400 BCS Preliminary MCQs, full explanations, and original PDF references.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                  <div className="bcs-slide-bar gap-2 sm:flex-wrap self-start sm:self-auto shrink-0">
                     <a
                       href={LIVE_MCQ_07_OCT_2022_PDF_PATH}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors whitespace-nowrap shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5 dark:text-[#FB7185]" aria-hidden="true" />
                       <span>PDF (07 Oct 2022)</span>
@@ -2357,7 +2358,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors whitespace-nowrap shrink-0"
                     >
                       <ExternalLink className="w-3.5 h-3.5 dark:text-[#FB7185]" aria-hidden="true" />
                       <span>PDF (18 Nov 2022)</span>
@@ -2477,6 +2478,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               />
             )}
             </motion.div>
+
+            <SiteFooter
+              variant="workspace"
+              activeView={activeView}
+              targetBcs={profile?.targetBcs ?? '47th BCS'}
+              totalQuestions={allQuestions.length}
+              onNavigate={(view) => handleNavigate(view)}
+              onScrollTop={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+            />
           </div>
         </div>
       </main>

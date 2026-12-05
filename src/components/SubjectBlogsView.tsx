@@ -373,9 +373,9 @@ function BlogInlineQuiz({
   const explanationVisible = showExplanation || revealed;
 
   return (
-    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 space-y-3 font-sans">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-1 min-w-0 flex-1">
+    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 flex flex-col gap-3 font-sans">
+      <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-2">
+        <div className="order-1 sm:order-none space-y-1 min-w-0 flex-1">
           <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0]">
             অনুশীলনী প্রশ্ন{mcqQuestion.source ? ` · ${mcqQuestion.source}` : ''}
           </div>
@@ -384,7 +384,7 @@ function BlogInlineQuiz({
           </p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-1 shrink-0">
+        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setShowExplanation((v) => !v)}
@@ -427,7 +427,7 @@ function BlogInlineQuiz({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className="order-2 sm:order-none grid grid-cols-1 sm:grid-cols-2 gap-2">
         {mcqQuestion.options.map((opt, idx) => {
           const isPicked = selectedIdx === idx;
           const isCorrectOption = mcqQuestion.correctIndex === idx;
@@ -467,7 +467,7 @@ function BlogInlineQuiz({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div className="order-3 sm:order-none flex flex-wrap items-center justify-between gap-2 pt-1">
         <button
           type="button"
           onClick={() => setRevealed((v) => !v)}
@@ -485,38 +485,40 @@ function BlogInlineQuiz({
         )}
       </div>
 
-      {explanationVisible && (mcqQuestion.explanation || mcqQuestion.updatedNote) && (
-        <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/80 dark:border-[#00684A] space-y-1.5 text-xs sm:text-[13.5px] text-slate-800 dark:text-[#E3FCF7] leading-relaxed">
-          {mcqQuestion.explanation && (
-            <p>
-              <span className="font-semibold text-slate-950 dark:text-[#00ED64]">ব্যাখ্যা: </span>
-              <RichTextWithLinks text={mcqQuestion.explanation} kind="link" />
-            </p>
-          )}
-          {mcqQuestion.updatedNote && (
-            <p className="pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
-              <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
-                Updated Note:{' '}
-              </span>
-              <RichTextWithLinks text={mcqQuestion.updatedNote} kind="link" />
-            </p>
-          )}
-        </div>
-      )}
+      <div className="order-5 sm:order-none space-y-3 empty:hidden">
+        {explanationVisible && (mcqQuestion.explanation || mcqQuestion.updatedNote) && (
+          <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/80 dark:border-[#00684A] space-y-1.5 text-xs sm:text-[13.5px] text-slate-800 dark:text-[#E3FCF7] leading-relaxed">
+            {mcqQuestion.explanation && (
+              <p>
+                <span className="font-semibold text-slate-950 dark:text-[#00ED64]">ব্যাখ্যা: </span>
+                <RichTextWithLinks text={mcqQuestion.explanation} kind="link" />
+              </p>
+            )}
+            {mcqQuestion.updatedNote && (
+              <p className="pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
+                <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                  Updated Note:{' '}
+                </span>
+                <RichTextWithLinks text={mcqQuestion.updatedNote} kind="link" />
+              </p>
+            )}
+          </div>
+        )}
 
-      <AnswerFreshnessPanel
-        question={mcqQuestion}
-        result={verifyResult}
-        loading={verifyLoading}
-        error={verifyError}
-        applying={applyingVerify}
-        applied={appliedVerify}
-        addingToExplanation={addingExplanation}
-        addedToExplanation={addedExplanation}
-        onRetry={() => void handleCheckLatest()}
-        onApplyUpdate={() => void handleApplyVerification()}
-        onAddToExplanation={() => void handleAddToExplanation()}
-      />
+        <AnswerFreshnessPanel
+          question={mcqQuestion}
+          result={verifyResult}
+          loading={verifyLoading}
+          error={verifyError}
+          applying={applyingVerify}
+          applied={appliedVerify}
+          addingToExplanation={addingExplanation}
+          addedToExplanation={addedExplanation}
+          onRetry={() => void handleCheckLatest()}
+          onApplyUpdate={() => void handleApplyVerification()}
+          onAddToExplanation={() => void handleAddToExplanation()}
+        />
+      </div>
 
       <McqEditorModal
         open={editOpen}
@@ -903,8 +905,8 @@ export function SubjectBlogsView({
         </div>
 
         {/* Reader Top Action Bar */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-200/90 dark:border-[#1C3442]">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200/90 dark:border-[#1C3442]">
+          <div className="bcs-slide-bar sm:flex-wrap gap-2 w-full sm:w-auto min-w-0">
             <button
               type="button"
               onClick={closePost}
@@ -926,7 +928,7 @@ export function SubjectBlogsView({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto">
             {/* Font comfort control */}
             <div
               role="group"
@@ -1590,7 +1592,7 @@ export function SubjectBlogsView({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="bcs-slide-bar md:flex-wrap gap-2 w-full lg:w-auto">
           <div
             role="group"
             aria-label="Filter blogs by read status"

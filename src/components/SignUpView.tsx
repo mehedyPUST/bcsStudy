@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
+import { SiteFooter } from '@/src/components/SiteFooter';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -85,29 +86,30 @@ export function SignUpView() {
     <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-2 sm:p-4 lg:p-6 flex flex-col">
       <div className="max-w-[1040px] mx-auto w-full flex-1 flex flex-col gap-6">
         {/* Top Bar */}
-        <header className="w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-[#00ED64] dark:to-[#00684A] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
-              <GraduationCap className="w-5 h-5" aria-hidden="true" />
+        <header className="w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-[#00ED64] dark:to-[#00684A] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block font-display text-base font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] leading-tight whitespace-nowrap">
+              <span className="block font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] leading-tight whitespace-nowrap truncate">
                 BCS Prep Desk
               </span>
-              <span className="block text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] leading-tight whitespace-nowrap">
+              <span className="hidden sm:block text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] leading-tight whitespace-nowrap truncate">
                 Gmail Access Request
               </span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <ThemeToggle variant="compact" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to Home</span>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Home</span>
+              <span className="hidden sm:inline">Back to Home</span>
             </Link>
             <button
               type="button"
@@ -120,16 +122,23 @@ export function SignUpView() {
                 }
               }}
               disabled={signingIn}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>
+              <span className="sm:hidden">
+                {user && accessStatus === 'approved'
+                  ? 'Open'
+                  : signingIn
+                    ? '...'
+                    : 'Sign in'}
+              </span>
+              <span className="hidden sm:inline">
                 {user && accessStatus === 'approved'
                   ? 'Open Workspace'
                   : signingIn
                     ? 'Connecting...'
                     : 'Sign in with Google'}
               </span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -413,6 +422,8 @@ export function SignUpView() {
             </div>
           </div>
         </main>
+
+        <SiteFooter variant="compact" showHomeLink />
       </div>
     </div>
   );

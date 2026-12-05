@@ -625,7 +625,7 @@ export function NotesView({
       {/* Tabs & Filters */}
       <div className="no-print bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-300/70 dark:border-[#1C3442] rounded-lg overflow-x-auto no-scrollbar">
+          <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-300/70 dark:border-[#1C3442] rounded-lg">
             <button
               type="button"
               onClick={() => {
@@ -680,7 +680,7 @@ export function NotesView({
               emitNotesUrlSync({ subject: next });
             }}
             aria-label="Filter notes by subject"
-            className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
           >
             <option value="all">All Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -829,9 +829,9 @@ export function NotesView({
               const isSaved = Boolean(savedFromMistake[q.id]);
               const isExplanationOpen = !mistakeHiddenExplanations[q.id];
               return (
-                <div key={q.id} className="p-4 sm:p-6 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+                <div key={q.id} className="p-4 sm:p-6 flex flex-col gap-3">
+                  <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+                    <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
                       <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
                         {SUBJECT_MAP[q.subjectId]?.nameBn}
                       </span>
@@ -848,7 +848,7 @@ export function NotesView({
                       </span>
                     </div>
 
-                    <div className="no-print flex flex-wrap items-center gap-1.5">
+                    <div className="no-print order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                       <button
                         type="button"
                         onClick={() =>
@@ -915,45 +915,47 @@ export function NotesView({
                       </button>
                     </div>
                   </div>
-                  <h4 className="text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
+                  <h4 className="order-2 sm:order-none text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
                     <ShonarBanglaText text={q.question} />
                   </h4>
-                  {isExplanationOpen && (
-                    <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] space-y-2">
-                      <p className="text-sm text-emerald-950 dark:text-[#E3FCF7]">
-                        <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span>{' '}
-                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
-                          ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
-                          <ShonarBanglaText text={q.options[q.correctIndex]} />
-                        </span>
-                      </p>
-                      {q.explanation && (
-                        <p className="text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.7]">
-                          <RichTextWithLinks text={q.explanation} kind="link" />
+                  <div className="order-4 sm:order-none space-y-3 empty:hidden">
+                    {isExplanationOpen && (
+                      <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] space-y-2">
+                        <p className="text-sm text-emerald-950 dark:text-[#E3FCF7]">
+                          <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span>{' '}
+                          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
+                            ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
+                            <ShonarBanglaText text={q.options[q.correctIndex]} />
+                          </span>
                         </p>
-                      )}
-                      {q.updatedNote && (
-                        <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#E3FCF7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
-                          <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
-                          <RichTextWithLinks text={q.updatedNote} kind="link" />
-                        </p>
-                      )}
-                    </div>
-                  )}
+                        {q.explanation && (
+                          <p className="text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.7]">
+                            <RichTextWithLinks text={q.explanation} kind="link" />
+                          </p>
+                        )}
+                        {q.updatedNote && (
+                          <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#E3FCF7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
+                            <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
+                            <RichTextWithLinks text={q.updatedNote} kind="link" />
+                          </p>
+                        )}
+                      </div>
+                    )}
 
-                  <AnswerFreshnessPanel
-                    question={q}
-                    result={verifyResults[q.id]}
-                    loading={Boolean(verifyLoading[q.id])}
-                    error={verifyErrors[q.id] ?? null}
-                    applying={applyingVerifyId === q.id}
-                    applied={Boolean(appliedVerifyIds[q.id])}
-                    addingToExplanation={addingExplanationId === q.id}
-                    addedToExplanation={Boolean(addedExplanationIds[q.id])}
-                    onRetry={() => void handleCheckLatest(q)}
-                    onApplyUpdate={() => void handleApplyVerification(q)}
-                    onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
-                  />
+                    <AnswerFreshnessPanel
+                      question={q}
+                      result={verifyResults[q.id]}
+                      loading={Boolean(verifyLoading[q.id])}
+                      error={verifyErrors[q.id] ?? null}
+                      applying={applyingVerifyId === q.id}
+                      applied={Boolean(appliedVerifyIds[q.id])}
+                      addingToExplanation={addingExplanationId === q.id}
+                      addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                      onRetry={() => void handleCheckLatest(q)}
+                      onApplyUpdate={() => void handleApplyVerification(q)}
+                      onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                    />
+                  </div>
                 </div>
               );
             })}

@@ -392,7 +392,7 @@ export function StudyInfographicPanel({
                 </p>
               </div>
 
-              <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+              <div className="no-print bcs-slide-bar sm:flex-wrap gap-2 w-full lg:w-auto shrink-0">
                 {focusedId && onFocusInfographic && (
                   <button
                     type="button"
@@ -621,7 +621,7 @@ export function StudyInfographicPanel({
                     </p>
                   </div>
 
-                  <div className="no-print flex items-center gap-2">
+                  <div className="no-print bcs-slide-bar sm:flex-wrap gap-2 w-full sm:w-auto shrink-0">
                     {answeredCount > 0 && (
                       <button
                         type="button"
@@ -634,7 +634,7 @@ export function StudyInfographicPanel({
                             return next;
                           });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Reset Quiz</span>
@@ -644,7 +644,7 @@ export function StudyInfographicPanel({
                       <button
                         type="button"
                         onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-300 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-300 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open in Practice Desk</span>
@@ -742,7 +742,7 @@ export function StudyInfographicPanel({
                           </div>
 
                           {/* Question CRUD & Verification Bar */}
-                          <div className="no-print flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/80 dark:border-[#1C3442]">
+                          <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-[#1C3442]">
                             <button
                               type="button"
                               onClick={() =>

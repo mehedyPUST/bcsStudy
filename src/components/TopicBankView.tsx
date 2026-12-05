@@ -929,7 +929,7 @@ export function TopicBankView({
 
           {/* Subtopic Chapter Quick Pills Bar */}
           {activeModule && activeModule.subtopics.length > 0 && (
-            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-[#1C3442] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-[#1C3442] bcs-slide-bar gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1139,7 +1139,7 @@ export function TopicBankView({
 
             {/* Search & Filter Controls */}
             <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733]/70 space-y-3">
-              <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+              <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 min-w-0">
                 <div className="relative flex-1 min-w-0">
                   <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -1166,7 +1166,7 @@ export function TopicBankView({
                     emitTopicUrlSync({ subtopicId: next });
                   }}
                   aria-label="Filter by constitution chapter or subtopic"
-                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
                   <option value="all">
                     সব ভাগ ও অধ্যায় ({moduleDisplayTotal.toLocaleString()})
@@ -1179,11 +1179,11 @@ export function TopicBankView({
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
                 <div
                   role="group"
                   aria-label="Filter topic questions by progress"
-                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg"
+                  className="bcs-slide-bar md:flex-wrap w-full md:w-auto gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg"
                 >
                   {(
                     [
@@ -1316,11 +1316,11 @@ export function TopicBankView({
               return (
                 <article
                   key={q.id}
-                  className={`p-4 sm:p-6 space-y-3.5 sm:space-y-4 transition-colors ${rowSurfaceClass}`}
+                  className={`p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 transition-colors ${rowSurfaceClass}`}
                 >
-                  {/* Metadata Line + Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
+                  {/* Metadata Line + Actions (top-right on sm+, actions move below question on mobile) */}
+                  <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+                    <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
                       <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
                         #{String(globalNumber).padStart(2, '0')}
                       </span>
@@ -1360,7 +1360,7 @@ export function TopicBankView({
                       )}
                     </div>
 
-                    <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+                    <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                       {readFilter === 'trash' ? (
                         <>
                           <button
@@ -1492,12 +1492,12 @@ export function TopicBankView({
                   </div>
 
                   {/* Question Prompt */}
-                  <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
+                  <h4 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
                     <ShonarBanglaText text={q.question} />
                   </h4>
 
                   {/* 4 Options Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
                     {q.options.map((opt, optIdx) => {
                       const isCorrect = q.correctIndex === optIdx;
                       const isPicked = picked === optIdx;
@@ -1557,49 +1557,51 @@ export function TopicBankView({
                     })}
                   </div>
 
-                  {/* Explanation & Updated Note */}
-                  {isRevealed && (
-                    <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E8EDEB] leading-[1.72]">
-                      <div>
-                        <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
-                          ব্যাখ্যা:{' '}
-                        </span>
-                        <span className="whitespace-pre-line">
-                          {q.explanation ? (
-                            <RichTextWithLinks text={q.explanation} kind="link" />
-                          ) : (
-                            'কোনো ব্যাখ্যা যুক্ত করা হয়নি।'
-                          )}
-                        </span>
-                      </div>
-                      {q.updatedNote && (
-                        <div className="pt-2 border-t border-emerald-200/80 dark:border-[#00684A] text-xs sm:text-[13.5px]">
-                          <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">
-                            হালনাগাদ তথ্য:{' '}
+                  {/* Explanation & Updated Note + Freshness */}
+                  <div className="order-5 sm:order-none space-y-3.5 sm:space-y-4 empty:hidden">
+                    {isRevealed && (
+                      <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E8EDEB] leading-[1.72]">
+                        <div>
+                          <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                            ব্যাখ্যা:{' '}
                           </span>
-                          <RichTextWithLinks
-                            text={q.updatedNote}
-                            kind="link"
-                            className="whitespace-pre-line"
-                          />
+                          <span className="whitespace-pre-line">
+                            {q.explanation ? (
+                              <RichTextWithLinks text={q.explanation} kind="link" />
+                            ) : (
+                              'কোনো ব্যাখ্যা যুক্ত করা হয়নি।'
+                            )}
+                          </span>
                         </div>
-                      )}
-                    </div>
-                  )}
+                        {q.updatedNote && (
+                          <div className="pt-2 border-t border-emerald-200/80 dark:border-[#00684A] text-xs sm:text-[13.5px]">
+                            <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">
+                              হালনাগাদ তথ্য:{' '}
+                            </span>
+                            <RichTextWithLinks
+                              text={q.updatedNote}
+                              kind="link"
+                              className="whitespace-pre-line"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-                  <AnswerFreshnessPanel
-                    question={mcqForPanel}
-                    result={verifyResults[q.id]}
-                    loading={Boolean(verifyLoading[q.id])}
-                    error={verifyErrors[q.id] ?? null}
-                    applying={applyingVerifyId === q.id}
-                    applied={Boolean(appliedVerifyIds[q.id])}
-                    addingToExplanation={addingExplanationId === q.id}
-                    addedToExplanation={Boolean(addedExplanationIds[q.id])}
-                    onRetry={() => void handleCheckLatest(q)}
-                    onApplyUpdate={() => void handleApplyVerification(q)}
-                    onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
-                  />
+                    <AnswerFreshnessPanel
+                      question={mcqForPanel}
+                      result={verifyResults[q.id]}
+                      loading={Boolean(verifyLoading[q.id])}
+                      error={verifyErrors[q.id] ?? null}
+                      applying={applyingVerifyId === q.id}
+                      applied={Boolean(appliedVerifyIds[q.id])}
+                      addingToExplanation={addingExplanationId === q.id}
+                      addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                      onRetry={() => void handleCheckLatest(q)}
+                      onApplyUpdate={() => void handleApplyVerification(q)}
+                      onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                    />
+                  </div>
                 </article>
               );
             })}

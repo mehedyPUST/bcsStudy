@@ -38,7 +38,7 @@ export function PWAInstallButton({
           onClick={handleClick}
           aria-label={label}
           title={label}
-          className="w-9 h-9 rounded-xl border border-emerald-200 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/55 text-emerald-700 dark:text-[#00ED64] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-emerald-200 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/55 text-emerald-700 dark:text-[#00ED64] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
         </button>

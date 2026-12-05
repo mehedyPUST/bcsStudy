@@ -276,14 +276,14 @@ export function LearningSchoolDirectoryPanel({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => {
               setActiveTab('papers');
               setExpanded((prev) => (prev && activeTab === 'papers' ? false : true));
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               expanded && activeTab === 'papers'
                 ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
                 : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
@@ -298,7 +298,7 @@ export function LearningSchoolDirectoryPanel({
               setActiveTab('taxonomy');
               setExpanded((prev) => (prev && activeTab === 'taxonomy' ? false : true));
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               expanded && activeTab === 'taxonomy'
                 ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
                 : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
@@ -312,7 +312,7 @@ export function LearningSchoolDirectoryPanel({
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
             aria-label={expanded ? 'Collapse Learning School directory' : 'Expand Learning School directory'}
-            className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -341,7 +341,7 @@ export function LearningSchoolDirectoryPanel({
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="bcs-slide-bar lg:flex-wrap gap-1.5 w-full lg:w-auto">
                   {(['all', 'ministry', 'bank', 'judicial', 'ntrca', 'primary', 'bcs'] as const).map(
                     (trk) => {
                       const count = trk === 'all' ? papers.length : trackCounts[trk];
@@ -354,7 +354,7 @@ export function LearningSchoolDirectoryPanel({
                             setTrackFilter(trk);
                             setPaperPage(0);
                           }}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                               : 'bg-white text-slate-700 border-slate-300/80 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'

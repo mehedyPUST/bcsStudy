@@ -851,8 +851,8 @@ export function RecentView({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 w-full lg:w-auto shrink-0">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 w-full lg:w-auto shrink-0 min-w-0">
+            <div className="bcs-slide-bar sm:flex-wrap gap-2 w-full">
               {mcqPool.length > 0 && (
                 <>
                   <button
@@ -860,7 +860,7 @@ export function RecentView({
                     onClick={() =>
                       onLaunchPracticeSet(mcqPool, `সাম্প্রতিক বিষয়াবলি (${selectedDate})`)
                     }
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
                     <span>প্র্যাকটিস সেট</span>
@@ -870,7 +870,7 @@ export function RecentView({
                     onClick={() =>
                       onLaunchModelTest(mcqPool, `সাম্প্রতিক মক টেস্ট (${selectedDate})`)
                     }
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-xs font-semibold text-white dark:text-[#001E2B] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-xs font-semibold text-white dark:text-[#001E2B] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Timer className="w-3.5 h-3.5" />
                     <span>মক টেস্ট</span>
@@ -879,7 +879,7 @@ export function RecentView({
                     type="button"
                     disabled={savingDateDigest}
                     onClick={() => void handleSaveCurrentDateDigest()}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#034640] disabled:opacity-50 text-xs font-semibold text-emerald-900 dark:text-[#E3FCF7] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#034640] disabled:opacity-50 text-xs font-semibold text-emerald-900 dark:text-[#E3FCF7] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Save className="w-3.5 h-3.5 dark:text-[#00ED64]" />
                     <span>{savingDateDigest ? 'সেভ হচ্ছে…' : 'এই তারিখে সেভ'}</span>
@@ -888,7 +888,7 @@ export function RecentView({
                     type="button"
                     disabled={bulkSavingBank}
                     onClick={() => void handleSaveAllToBank()}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <BookmarkPlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
                     <span>{bulkSavingBank ? 'সেভ হচ্ছে…' : 'সব ব্যাংকে সেভ'}</span>
@@ -897,7 +897,7 @@ export function RecentView({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
               <select
                 value={focusArea}
                 onChange={(e) => {
@@ -905,7 +905,7 @@ export function RecentView({
                   setFocusArea(nextFocus);
                 }}
                 aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
-                className="flex-1 sm:flex-initial h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {FOCUS_AREA_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -935,7 +935,7 @@ export function RecentView({
 
         {/* Date Selector & Quick Score */}
         <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-w-0">
+          <div className="bcs-slide-bar gap-1.5 pb-0.5 min-w-0">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-[#8899A0] mr-1 shrink-0">
               <Calendar className="w-3.5 h-3.5" />
               <span>তারিখ আর্কাইভ:</span>
@@ -1028,7 +1028,7 @@ export function RecentView({
                   value={topicFilter}
                   onChange={(e) => setTopicFilter(e.target.value)}
                   aria-label="Filter by topic tag"
-                  className="h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full sm:w-auto max-w-full min-w-0 h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">সব টপিক ({items.length})</option>
                   {availableTopics.map((tag) => (
@@ -1041,7 +1041,7 @@ export function RecentView({
             </div>
 
             {availableSubjects.length > 1 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="bcs-slide-bar gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -1198,11 +1198,11 @@ export function RecentView({
                   idx % 2 === 0
                     ? 'bg-white dark:bg-[#0B2230]'
                     : 'bg-slate-100/60 dark:bg-[#112733]/70'
-                } border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.05)] dark:shadow-none`}
+                } border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.05)] dark:shadow-none`}
               >
-                {/* Metadata & Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
+                {/* Metadata (top on mobile, top-left on desktop) & Actions (below options on mobile, top-right on desktop) */}
+                <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
+                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
                     <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
                       #{String(idx + 1).padStart(2, '0')}
                     </span>
@@ -1237,7 +1237,7 @@ export function RecentView({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <div className="order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                     {!showAllAnswers && (
                       <button
                         type="button"
@@ -1318,12 +1318,12 @@ export function RecentView({
                 </div>
 
                 {/* Question */}
-                <h3 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-[1.65]">
+                <h3 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-[1.65]">
                   <ShonarBanglaText text={item.question} />
                 </h3>
 
                 {/* 4 Options with Shonar Bangla Font */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
                   {item.options.map((opt, optIdx) => {
                     const isCorrect = item.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
@@ -1385,29 +1385,31 @@ export function RecentView({
                   })}
                 </div>
 
-                {/* Explanation */}
-                {isRevealed && item.explanation && (
-                  <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/70 border border-emerald-200/90 dark:border-[#00684A] rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
-                    <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
-                      বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}
-                    </span>
-                    <RichTextWithLinks text={item.explanation} kind="link" />
-                  </div>
-                )}
+                {/* Explanation & Freshness */}
+                <div className="order-5 sm:order-none space-y-4 empty:hidden">
+                  {isRevealed && item.explanation && (
+                    <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/70 border border-emerald-200/90 dark:border-[#00684A] rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
+                      <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                        বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}
+                      </span>
+                      <RichTextWithLinks text={item.explanation} kind="link" />
+                    </div>
+                  )}
 
-                <AnswerFreshnessPanel
-                  question={toMcqQuestion(item)}
-                  result={verifyResults[item.id]}
-                  loading={Boolean(verifyLoading[item.id])}
-                  error={verifyErrors[item.id] ?? null}
-                  applying={applyingVerifyId === item.id}
-                  applied={Boolean(appliedVerifyIds[item.id])}
-                  addingToExplanation={addingExplanationId === item.id}
-                  addedToExplanation={Boolean(addedExplanationIds[item.id])}
-                  onRetry={() => void handleCheckLatest(item)}
-                  onApplyUpdate={() => void handleApplyVerification(item)}
-                  onAddToExplanation={() => void handleAddVerificationToExplanation(item)}
-                />
+                  <AnswerFreshnessPanel
+                    question={toMcqQuestion(item)}
+                    result={verifyResults[item.id]}
+                    loading={Boolean(verifyLoading[item.id])}
+                    error={verifyErrors[item.id] ?? null}
+                    applying={applyingVerifyId === item.id}
+                    applied={Boolean(appliedVerifyIds[item.id])}
+                    addingToExplanation={addingExplanationId === item.id}
+                    addedToExplanation={Boolean(addedExplanationIds[item.id])}
+                    onRetry={() => void handleCheckLatest(item)}
+                    onApplyUpdate={() => void handleApplyVerification(item)}
+                    onAddToExplanation={() => void handleAddVerificationToExplanation(item)}
+                  />
+                </div>
               </article>
             );
           })}

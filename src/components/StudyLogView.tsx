@@ -140,9 +140,9 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
         <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Deep Study Timer</h3>
-            <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg">
+            <div className="bcs-slide-bar gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg">
               {[25, 50, 90].map((m) => (
                 <button
                   key={m}
@@ -178,7 +178,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               value={timerSubject}
               onChange={(e) => setTimerSubject(e.target.value as SubjectId)}
               aria-label="Study timer subject"
-              className="px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             >
               {BCS_SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -241,7 +241,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <select
                 value={manualSubject}
                 onChange={(e) => setManualSubject(e.target.value as SubjectId)}
-                className="sm:col-span-2 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>

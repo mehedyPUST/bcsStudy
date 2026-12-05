@@ -248,7 +248,7 @@ export function SyllabusView({
               emitSyllabusUrlSync({ subject: next });
             }}
             aria-label="Filter by subject"
-            className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
           >
             <option value="all">All 10 Subjects (200 Marks)</option>
             {BCS_SUBJECTS.map((s) => (
@@ -258,7 +258,7 @@ export function SyllabusView({
             ))}
           </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg overflow-x-auto no-scrollbar">
+          <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg">
             <button
               type="button"
               onClick={() => {
@@ -353,7 +353,7 @@ export function SyllabusView({
                 key={topic.id}
                 className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/85 dark:hover:bg-[#112733]/70 transition-colors"
               >
-                <div className="max-w-2xl">
+                <div className="max-w-2xl min-w-0">
                   <div className="text-xs text-slate-600 dark:text-[#8899A0] mb-1">
                     <span className="dark:text-[#00ED64] font-medium">{sub.nameEn}</span>
                     <span className="mx-2" aria-hidden="true">·</span>
@@ -392,7 +392,7 @@ export function SyllabusView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
                     {/* Status Dropdown */}
                     <select
                       value={status}
@@ -405,7 +405,7 @@ export function SyllabusView({
                         )
                       }
                       aria-label={`Status for ${topic.title}`}
-                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer ${
+                      className={`flex-1 sm:flex-initial min-w-0 max-w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer ${
                         status === 'mastered'
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#00ED64]'
                           : status === 'revised'

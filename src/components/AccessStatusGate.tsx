@@ -13,6 +13,7 @@ import {
   UserPlus,
   XCircle,
 } from 'lucide-react';
+import { SiteFooter } from '@/src/components/SiteFooter';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -71,10 +72,11 @@ export function AccessStatusGate() {
   };
 
   return (
-    <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-4 sm:p-6 flex items-center justify-center">
-      <div className="max-w-lg w-full space-y-4">
-        <div className="flex items-center justify-between px-1 gap-2">
-          <div className="flex items-center gap-2.5">
+    <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-3 sm:p-6 flex flex-col justify-between gap-6">
+      <div className="flex-1 flex items-center justify-center">
+        <div className="max-w-lg w-full space-y-4">
+          <div className="flex items-center justify-between px-1 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-[#00ED64] dark:to-[#00684A] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm dark:shadow-none">
               <GraduationCap className="w-5 h-5" aria-hidden="true" />
             </span>
@@ -340,6 +342,10 @@ export function AccessStatusGate() {
             </form>
           </div>
         )}
+        </div>
+      </div>
+      <div className="max-w-3xl w-full mx-auto">
+        <SiteFooter variant="compact" showHomeLink showSignUpLink />
       </div>
     </div>
   );

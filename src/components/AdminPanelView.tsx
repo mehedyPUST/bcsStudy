@@ -359,7 +359,7 @@ export function AdminPanelView({
       {/* Sign-Up Requests Moderation Queue */}
       <section className="bg-white dark:bg-[#0B2230] rounded-2xl border border-slate-200/85 dark:border-[#1C3442] shadow-2xs dark:shadow-none overflow-hidden">
         <div className="px-4 sm:px-5 py-4 border-b border-slate-200/75 dark:border-[#1C3442] flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="bcs-slide-bar md:flex-wrap gap-1.5 w-full md:w-auto">
             {(
               [
                 { id: 'pending', label: `Pending (${counts.pending})` },
@@ -374,7 +374,7 @@ export function AdminPanelView({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B]'
                       : 'bg-slate-100 dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
@@ -468,7 +468,7 @@ export function AdminPanelView({
                       className="h-9 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
                     />
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {req.status !== 'approved' && (
                         <button
                           type="button"

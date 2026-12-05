@@ -1627,7 +1627,7 @@ export function QuestionBankPanel({
               className={
                 !compact
                   ? 'no-print grid grid-cols-2 gap-2 md:flex md:items-center md:flex-wrap md:overflow-visible'
-                  : 'no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible'
+                  : 'no-print bcs-slide-bar gap-2 pb-0.5 sm:flex-wrap sm:overflow-visible'
               }
             >
               <button
@@ -1970,8 +1970,8 @@ export function QuestionBankPanel({
 
           {/* Search & Filter Controls */}
           <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] space-y-3">
-            <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
-              <div className="flex items-center gap-2 flex-1">
+            <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 min-w-0">
+              <div className="flex items-center gap-2 flex-1 min-w-0">
                 <div className="relative flex-1 min-w-0">
                   <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -2028,7 +2028,7 @@ export function QuestionBankPanel({
                     : mobileFiltersOpen
                       ? 'grid grid-cols-1 sm:grid-cols-2'
                       : 'hidden md:flex'
-                } gap-2.5 sm:gap-3`}
+                } gap-2.5 sm:gap-3 min-w-0`}
               >
                 <select
                   value={subjectFilter}
@@ -2039,7 +2039,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ subject: next });
                   }}
                   aria-label="Filter question bank by subject"
-                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">All 10 Subjects</option>
                   {BCS_SUBJECTS.map((s) => (
@@ -2058,7 +2058,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ batch: next });
                   }}
                   aria-label="Filter question bank by exam batch"
-                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">
                     {bankScope === 'psc' || activeTab === 'psc-non-cadre'
@@ -2080,15 +2080,15 @@ export function QuestionBankPanel({
               </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
               <div
                 className={`${
                   !compact
-                    ? 'flex flex-wrap'
+                    ? 'bcs-slide-bar md:flex-wrap'
                     : mobileFiltersOpen
-                      ? 'flex'
-                      : 'hidden md:flex'
-                } items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg no-scrollbar`}
+                      ? 'bcs-slide-bar md:flex-wrap'
+                      : 'hidden md:flex md:flex-wrap'
+                } gap-1 p-1 w-full lg:w-auto bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg`}
               >
                 {bankTabs.map((tab) => (
                   <button
@@ -2112,12 +2112,12 @@ export function QuestionBankPanel({
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 w-full lg:w-auto min-w-0 shrink-0">
                 {activeTab !== 'trash' && (
                   <div
                     role="group"
                     aria-label="Filter questions by read status"
-                    className="inline-flex items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg"
+                    className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg"
                   >
                     <button
                       type="button"
@@ -2468,11 +2468,11 @@ export function QuestionBankPanel({
             return (
               <article
                 key={q.id}
-                className={`p-4 sm:p-6 space-y-3.5 sm:space-y-4 transition-colors ${rowSurfaceClass}`}
+                className={`p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 transition-colors ${rowSurfaceClass}`}
               >
-                {/* Unboxed Metadata Line + Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1">
+                {/* Unboxed Metadata Line + Actions (top-right on sm+, actions move below question on mobile) */}
+                <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1">
                     <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
                       #{String(globalNumber).padStart(2, '0')}
                     </span>
@@ -2500,7 +2500,7 @@ export function QuestionBankPanel({
                     )}
                   </div>
 
-                  <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+                  <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                     {activeTab === 'trash' ? (
                       <>
                         <button
@@ -2629,12 +2629,12 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
+                <h4 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
                   <ShonarBanglaText text={q.question} />
                 </h4>
 
                 {/* 4 Options Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
                   {q.options.map((opt, optIdx) => {
                     const isCorrect = q.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
@@ -2692,41 +2692,43 @@ export function QuestionBankPanel({
                   })}
                 </div>
 
-                {/* Explanation & Updated Note */}
-                {isRevealed && (
-                  <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
-                    <div>
-                      <span className="font-semibold text-slate-950 dark:text-[#00ED64]">Explanation: </span>
-                      <span className="whitespace-pre-line">
-                        {q.explanation ? (
-                          <RichTextWithLinks text={q.explanation} kind="link" />
-                        ) : (
-                          'No explanation provided.'
-                        )}
-                      </span>
-                    </div>
-                    {q.updatedNote && (
-                      <div className="pt-2 border-t border-emerald-200/80 dark:border-[#00684A] text-xs sm:text-[13.5px]">
-                        <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">Updated Answer Note: </span>
-                        <RichTextWithLinks text={q.updatedNote} kind="link" className="whitespace-pre-line" />
+                {/* Explanation & Updated Note + Freshness */}
+                <div className="order-5 sm:order-none space-y-3.5 sm:space-y-4 empty:hidden">
+                  {isRevealed && (
+                    <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
+                      <div>
+                        <span className="font-semibold text-slate-950 dark:text-[#00ED64]">Explanation: </span>
+                        <span className="whitespace-pre-line">
+                          {q.explanation ? (
+                            <RichTextWithLinks text={q.explanation} kind="link" />
+                          ) : (
+                            'No explanation provided.'
+                          )}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                )}
+                      {q.updatedNote && (
+                        <div className="pt-2 border-t border-emerald-200/80 dark:border-[#00684A] text-xs sm:text-[13.5px]">
+                          <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">Updated Answer Note: </span>
+                          <RichTextWithLinks text={q.updatedNote} kind="link" className="whitespace-pre-line" />
+                        </div>
+                      )}
+                    </div>
+                  )}
 
-                <AnswerFreshnessPanel
-                  question={q}
-                  result={verifyResults[q.id]}
-                  loading={Boolean(verifyLoading[q.id])}
-                  error={verifyErrors[q.id] ?? null}
-                  applying={applyingVerifyId === q.id}
-                  applied={Boolean(appliedVerifyIds[q.id])}
-                  addingToExplanation={addingExplanationId === q.id}
-                  addedToExplanation={Boolean(addedExplanationIds[q.id])}
-                  onRetry={() => void handleCheckLatest(q)}
-                  onApplyUpdate={() => void handleApplyVerification(q)}
-                  onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
-                />
+                  <AnswerFreshnessPanel
+                    question={q}
+                    result={verifyResults[q.id]}
+                    loading={Boolean(verifyLoading[q.id])}
+                    error={verifyErrors[q.id] ?? null}
+                    applying={applyingVerifyId === q.id}
+                    applied={Boolean(appliedVerifyIds[q.id])}
+                    addingToExplanation={addingExplanationId === q.id}
+                    addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                    onRetry={() => void handleCheckLatest(q)}
+                    onApplyUpdate={() => void handleApplyVerification(q)}
+                    onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                  />
+                </div>
               </article>
             );
           })}

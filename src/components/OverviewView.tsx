@@ -417,7 +417,7 @@ export function OverviewView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="bcs-slide-bar md:flex-wrap gap-2 w-full md:w-auto shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('recent')}
@@ -1108,11 +1108,11 @@ export function OverviewView({
               placeholder="e.g. Revise Articles 26–47 of Constitution"
               className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <select
                 value={newTaskSubject}
                 onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
-                className="flex-1 px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-xl bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="flex-1 min-w-0 max-w-full px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-xl bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
