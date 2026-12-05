@@ -5,11 +5,14 @@ import {
   BookmarkPlus,
   Calendar,
   CheckCircle2,
+  Eye,
+  EyeOff,
   FilePlus2,
   Globe,
   Loader2,
   Play,
   RefreshCw,
+  Search,
   Sparkles,
   Timer,
   XCircle,
@@ -32,6 +35,7 @@ import {
 import {
   ensureDailyDigestForToday,
   getCachedDailyDigestSync,
+  type RecentFocusArea,
 } from '@/src/lib/dailyDigestSync';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
@@ -47,6 +51,13 @@ interface RecentViewProps {
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
+const FOCUS_AREA_OPTIONS: Array<{ id: RecentFocusArea; label: string }> = [
+  { id: 'mixed', label: 'সমন্বিত (সব বিষয়)' },
+  { id: 'bangladesh_economy', label: 'বাংলাদেশ ও অর্থনীতি' },
+  { id: 'international_diplomacy', label: 'আন্তর্জাতিক ও কূটনীতি' },
+  { id: 'science_environment', label: 'বিজ্ঞান, প্রযুক্তি ও জলবায়ু' },
+];
+
 function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
   return {
     id: `recent_${item.digestDate}_${item.id}`,
@@ -55,10 +66,10 @@ function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
     options: item.options,
     correctIndex: item.correctIndex,
     explanation: item.explanation,
-    source: item.sourceTitle || 'Daily AI Current Affairs',
+    source: item.sourceTitle || 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
     bcsBatch: `Recent (${item.digestDate})`,
     batchGroup: '45th-50th',
-    updatedNote: item.topicTag ? `Topic: ${item.topicTag}` : undefined,
+    updatedNote: item.topicTag ? `টপিক: ${item.topicTag}` : undefined,
     isCustom: false,
     inDatabase: false,
   };
@@ -76,17 +87,21 @@ export function RecentView({
   const resolvedInitialDate = initialDate || todayKey;
 
   const initialCachedToday = useMemo(
-    () => (resolvedInitialDate === todayKey ? getCachedDailyDigestSync(todayKey) : null),
+    () => (resolvedInitialDate === todayKey ? getCachedDailyDigestSync(todayKey, 'mixed') : null),
     [resolvedInitialDate, todayKey]
   );
 
   const [selectedDate, setSelectedDate] = useState<string>(resolvedInitialDate);
+  const [focusArea, setFocusArea] = useState<RecentFocusArea>('mixed');
   const [recentDigests, setRecentDigests] = useState<DailyDigestRecord[]>([]);
   const [digest, setDigest] = useState<DailyDigestRecord | null>(
     initialCachedToday?.digest ?? null
   );
   const [items, setItems] = useState<DailyDigestItemRecord[]>(initialCachedToday?.items ?? []);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
+  const [topicFilter, setTopicFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
 
   useEffect(() => {
     setSelectedDate(initialDate || todayKey);
@@ -118,14 +133,18 @@ export function RecentView({
   }, []);
 
   const loadForDate = useCallback(
-    async (dateKey: string, manualReload = false) => {
+    async (
+      dateKey: string,
+      manualReload = false,
+      targetFocus: RecentFocusArea = 'mixed'
+    ) => {
       if (!user) return;
       setError(null);
       setStatusNotice(null);
 
       if (dateKey === todayKey) {
         if (!manualReload) {
-          const cachedSync = getCachedDailyDigestSync(dateKey);
+          const cachedSync = getCachedDailyDigestSync(dateKey, targetFocus);
           if (cachedSync) {
             setDigest(cachedSync.digest);
             setItems(cachedSync.items);
@@ -151,16 +170,17 @@ export function RecentView({
           const result = await ensureDailyDigestForToday(
             user.uid,
             () => user.getIdToken(),
-            { forceReload: manualReload, isAdmin }
+            { forceReload: manualReload, isAdmin, focusArea: targetFocus }
           );
           setDigest(result.digest);
           setItems(result.items);
+          setTopicFilter('all');
           setRulesNotice(Boolean(result.rulesPendingDeploy));
           if (manualReload) {
-            setStatusNotice(`Reloaded fresh BCS current affairs questions for ${dateKey}.`);
+            setStatusNotice(`${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত হয়েছে।`);
           } else if (result.collectedNow) {
             setStatusNotice(
-              `Collected today's (${dateKey}) BCS current affairs MCQs — saved for the rest of today.`
+              `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও সংরক্ষিত হয়েছে।`
             );
           }
           if (result.firestoreSynced) {
@@ -168,7 +188,9 @@ export function RecentView({
           }
         } catch (err) {
           setError(
-            err instanceof Error ? err.message : 'Could not collect today’s BCS current affairs.'
+            err instanceof Error
+              ? err.message
+              : 'আজকের সাম্প্রতিক বিষয়াবলি সংগ্রহ করা যায়নি।'
           );
         } finally {
           setLoading(false);
@@ -180,19 +202,22 @@ export function RecentView({
           const res = await fetchDailyDigestByDate(dateKey);
           setDigest(res.digest);
           setItems(res.items);
+          setTopicFilter('all');
         } catch (err) {
-          setError(err instanceof Error ? err.message : 'Failed to load archived daily digest.');
+          setError(
+            err instanceof Error ? err.message : 'পূর্ববর্তী দিনের ডাইজেস্ট লোড করা যায়নি।'
+          );
         } finally {
           setLoading(false);
         }
       }
     },
-    [user, todayKey, loadHistory]
+    [user, todayKey, isAdmin, loadHistory]
   );
 
   useEffect(() => {
-    void loadForDate(selectedDate, false);
-  }, [selectedDate, loadForDate]);
+    void loadForDate(selectedDate, false, focusArea);
+  }, [selectedDate, focusArea, loadForDate]);
 
   const availableSubjects = useMemo(() => {
     const ids = new Set<SubjectId>();
@@ -200,10 +225,36 @@ export function RecentView({
     return Array.from(ids);
   }, [items]);
 
+  const availableTopics = useMemo(() => {
+    const tags = new Set<string>();
+    items.forEach((item) => {
+      if (item.topicTag?.trim()) tags.add(item.topicTag.trim());
+    });
+    return Array.from(tags);
+  }, [items]);
+
   const filteredItems = useMemo(() => {
-    if (subjectFilter === 'all') return items;
-    return items.filter((item) => item.subjectId === subjectFilter);
-  }, [items, subjectFilter]);
+    const needle = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (subjectFilter !== 'all' && item.subjectId !== subjectFilter) return false;
+      if (topicFilter !== 'all' && item.topicTag.trim() !== topicFilter) return false;
+      if (needle) {
+        const subj = SUBJECT_MAP[item.subjectId]?.nameBn ?? '';
+        const hay = [
+          item.question,
+          item.explanation,
+          item.topicTag,
+          item.sourceTitle,
+          subj,
+          ...item.options,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [items, subjectFilter, topicFilter, searchQuery]);
 
   const mcqPool = useMemo(() => filteredItems.map(toMcqQuestion), [filteredItems]);
 
@@ -233,15 +284,15 @@ export function RecentView({
         options: item.options,
         correctIndex: item.correctIndex,
         explanation: item.explanation,
-        source: item.sourceTitle || 'Daily Current Affairs',
-        updatedNote: `Collected ${item.digestDate} · ${item.topicTag}`,
+        source: item.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+        updatedNote: `সংগ্রহ তারিখ ${item.digestDate} · ${item.topicTag}`,
         isCustom: true,
         existsInDb: Boolean(savedBankIds[item.id]),
       });
       setSavedBankIds((prev) => ({ ...prev, [item.id]: true }));
-      setStatusNotice('Saved current affairs MCQ to your personal Question Bank.');
+      setStatusNotice('প্রশ্নটি আপনার ব্যক্তিগত প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save question to bank.');
+      setError(err instanceof Error ? err.message : 'প্রশ্ন ব্যাংকে সংরক্ষণ করা যায়নি।');
     }
   };
 
@@ -252,19 +303,19 @@ export function RecentView({
     try {
       await saveStudyNote(user.uid, {
         subjectId: item.subjectId,
-        title: `[Recent ${item.digestDate}] ${item.question.slice(0, 75)}`,
+        title: `[সাম্প্রতিক ${item.digestDate}] ${item.question.slice(0, 75)}`,
         content: [
-          `Question: ${item.question}`,
-          `Answer: (${OPTION_LABELS[item.correctIndex]}) ${item.options[item.correctIndex]}`,
-          `Explanation: ${item.explanation || 'N/A'}`,
-          `Source: ${item.sourceTitle}${item.sourceUrl ? ` (${item.sourceUrl})` : ''}`,
-        ].join('\n'),
+          `প্রশ্ন: ${item.question}`,
+          `সঠিক উত্তর: (${OPTION_LABELS[item.correctIndex]}) ${item.options[item.correctIndex]}`,
+          `ব্যাখ্যা: ${item.explanation || 'প্রযোজ্য নয়'}`,
+          `সূত্র: ${item.sourceTitle}${item.sourceUrl ? ` (${item.sourceUrl})` : ''}`,
+        ].join('\n\n'),
         pinned: true,
       });
       setSavedNoteIds((prev) => ({ ...prev, [item.id]: true }));
-      setStatusNotice('Saved MCQ & explanation to Revision Notes.');
+      setStatusNotice('প্রশ্ন ও ব্যাখ্যা Revision Notes-এ সংরক্ষিত হয়েছে।');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save revision note.');
+      setError(err instanceof Error ? err.message : 'Revision Notes-এ সংরক্ষণ করা যায়নি।');
     } finally {
       setSavingNoteId(null);
     }
@@ -275,66 +326,106 @@ export function RecentView({
     return Array.from(keys).sort((a, b) => b.localeCompare(a));
   }, [todayKey, recentDigests]);
 
+  const summaryLines = useMemo(() => {
+    const raw =
+      digest?.summary ||
+      'বাংলাদেশ ও আন্তর্জাতিক অঙ্গনের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলি বিসিএস প্রিলিমিনারি উপযোগী বাংলা MCQ ও ব্যাখ্যাসহ সংকলিত হয়েছে।';
+    return raw
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }, [digest?.summary]);
+
   return (
     <div className="space-y-5">
       {/* Header Banner */}
       <section className="bg-white dark:bg-black border border-slate-300/90 dark:border-white/30 rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-amber-800 dark:text-white font-semibold">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-black border border-amber-300/80 dark:border-white/35">
-                <Globe className="w-3.5 h-3.5" />
-                <span>Daily Internet Analysis · Once Per Day</span>
+          <div className="space-y-2 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-white/75 font-medium">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-white">
+                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>সাম্প্রতিক তথ্য ও বিশ্লেষণ (বাংলা)</span>
               </span>
-              <span className="font-mono-tabular text-slate-600 dark:text-white/75 font-medium">
-                Dhaka Date: {selectedDate}
-              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono-tabular">ঢাকা তারিখ: {selectedDate}</span>
+              {items.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">{items.length}টি বিসিএস MCQ</span>
+                </>
+              )}
             </div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              {digest?.title || `Recent BCS Current Affairs (${selectedDate})`}
+
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white [text-wrap:balance]">
+              {digest?.title || `বিসিএস সাম্প্রতিক বিষয়াবলি (${selectedDate})`}
             </h2>
-            <p className="text-sm text-slate-700 dark:text-white/85 leading-relaxed max-w-3xl">
-              {digest?.summary ||
-                'High-yield Bangladesh and international news analyzed once daily into BCS Preliminary MCQ format.'}
-            </p>
+
+            <div className="space-y-1 text-sm text-slate-700 dark:text-white/85 leading-relaxed max-w-3xl">
+              {summaryLines.map((line, idx) => (
+                <p key={idx}>{line}</p>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
-            {mcqPool.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onLaunchPracticeSet(mcqPool, `Recent Affairs (${selectedDate})`)
-                  }
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-white/10 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer"
-                >
-                  <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
-                  <span>Practice Set</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onLaunchModelTest(mcqPool, `Recent Affairs Test (${selectedDate})`)
-                  }
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 text-xs font-semibold text-white dark:text-black transition-colors cursor-pointer"
-                >
-                  <Timer className="w-3.5 h-3.5" />
-                  <span>Mock Test</span>
-                </button>
-              </>
-            )}
+          <div className="flex flex-col gap-2 w-full lg:w-auto shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
+              {mcqPool.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLaunchPracticeSet(mcqPool, `সাম্প্রতিক বিষয়াবলি (${selectedDate})`)
+                    }
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-white/10 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
+                    <span>প্র্যাকটিস সেট</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLaunchModelTest(mcqPool, `সাম্প্রতিক মক টেস্ট (${selectedDate})`)
+                    }
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 text-xs font-semibold text-white dark:text-black transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Timer className="w-3.5 h-3.5" />
+                    <span>মক টেস্ট</span>
+                  </button>
+                </>
+              )}
+            </div>
 
             {selectedDate === todayKey && (
-              <button
-                type="button"
-                disabled={collecting}
-                onClick={() => void loadForDate(todayKey, true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-white/35 bg-amber-50 dark:bg-black hover:bg-amber-100 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-white transition-colors cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`} />
-                <span>{collecting ? 'Reloading...' : 'Reload Questions'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={focusArea}
+                  onChange={(e) => {
+                    const nextFocus = e.target.value as RecentFocusArea;
+                    setFocusArea(nextFocus);
+                    setSelectedOptions({});
+                    setRevealedIds({});
+                  }}
+                  aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
+                  className="flex-1 sm:flex-initial h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  {FOCUS_AREA_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  disabled={collecting}
+                  onClick={() => void loadForDate(todayKey, true, focusArea)}
+                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-white/35 bg-amber-50 dark:bg-black hover:bg-amber-100 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`} />
+                  <span>{collecting ? 'সংগ্রহ হচ্ছে…' : 'নতুন বাংলা প্রশ্ন'}</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -344,7 +435,7 @@ export function RecentView({
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-white/75 mr-1 shrink-0">
               <Calendar className="w-3.5 h-3.5" />
-              <span>Archive:</span>
+              <span>আর্কাইভ:</span>
             </span>
             {dateChoices.map((dateKey) => {
               const active = selectedDate === dateKey;
@@ -355,6 +446,7 @@ export function RecentView({
                   onClick={() => {
                     setSelectedDate(dateKey);
                     setSubjectFilter('all');
+                    setTopicFilter('all');
                     setSelectedOptions({});
                     setRevealedIds({});
                     onUrlSync?.({
@@ -368,63 +460,119 @@ export function RecentView({
                       : 'bg-slate-100 border-slate-300/80 dark:bg-black dark:border-white/30 text-slate-700 dark:text-white/80 hover:bg-slate-200/75 dark:hover:bg-white/10'
                   }`}
                 >
-                  {dateKey === todayKey ? `Today (${dateKey})` : dateKey}
+                  {dateKey === todayKey ? `আজ (${dateKey})` : dateKey}
                 </button>
               );
             })}
           </div>
 
           {items.length > 0 && (
-            <div className="text-xs font-mono-tabular text-slate-700 dark:text-white/80 shrink-0">
-              Attempted: <strong className="dark:text-white">{answeredCount}/{items.length}</strong> · Right:{' '}
-              <strong className="text-emerald-800 dark:text-white">{correctCount}</strong>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/80">
+                উত্তর দিয়েছেন: <strong className="dark:text-white">{answeredCount}/{items.length}</strong> · সঠিক:{' '}
+                <strong className="text-emerald-800 dark:text-white">{correctCount}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllAnswers((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer whitespace-nowrap"
+              >
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>কুইজ মোড</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" aria-hidden="true" />
+                    <span>সব উত্তর দেখুন</span>
+                  </>
+                )}
+              </button>
             </div>
           )}
         </div>
 
-        {/* Subject Filter Tabs */}
-        {availableSubjects.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              onClick={() => {
-                setSubjectFilter('all');
-                onUrlSync?.({
-                  date: selectedDate === todayKey ? null : selectedDate,
-                  subject: 'all',
-                });
-              }}
-              className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
-                subjectFilter === 'all'
-                  ? 'bg-slate-900 border-slate-900 dark:bg-white dark:border-white text-white dark:text-black'
-                  : 'bg-slate-100 border-slate-300/80 dark:bg-black dark:border-white/30 text-slate-700 dark:text-white/80 hover:bg-slate-200/70 dark:hover:bg-white/10'
-              }`}
-            >
-              All Topics ({items.length})
-            </button>
-            {availableSubjects.map((subId) => {
-              const count = items.filter((i) => i.subjectId === subId).length;
-              return (
+        {/* Search, Subject Filter & Topic Filter */}
+        {items.length > 0 && (
+          <div className="space-y-2.5 pt-2 border-t border-slate-200/80 dark:border-white/15">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="w-4 h-4 text-slate-400 dark:text-white/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="প্রশ্ন, টপিক বা ব্যাখ্যা খুঁজুন…"
+                  aria-label="Search recent affairs MCQs"
+                  className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-white/30 bg-slate-50/70 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                />
+              </div>
+
+              {availableTopics.length > 1 && (
+                <select
+                  value={topicFilter}
+                  onChange={(e) => setTopicFilter(e.target.value)}
+                  aria-label="Filter by topic tag"
+                  className="h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value="all">সব টপিক ({items.length})</option>
+                  {availableTopics.map((tag) => (
+                    <option key={tag} value={tag}>
+                      {tag}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {availableSubjects.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button
-                  key={subId}
                   type="button"
                   onClick={() => {
-                    setSubjectFilter(subId);
+                    setSubjectFilter('all');
                     onUrlSync?.({
                       date: selectedDate === todayKey ? null : selectedDate,
-                      subject: subId,
+                      subject: 'all',
                     });
                   }}
                   className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
-                    subjectFilter === subId
+                    subjectFilter === 'all'
                       ? 'bg-slate-900 border-slate-900 dark:bg-white dark:border-white text-white dark:text-black'
                       : 'bg-slate-100 border-slate-300/80 dark:bg-black dark:border-white/30 text-slate-700 dark:text-white/80 hover:bg-slate-200/70 dark:hover:bg-white/10'
                   }`}
                 >
-                  {SUBJECT_MAP[subId]?.nameBn ?? subId} ({count})
+                  সব বিষয় ({items.length})
                 </button>
-              );
-            })}
+                {availableSubjects.map((subId) => {
+                  const count = items.filter((i) => i.subjectId === subId).length;
+                  return (
+                    <button
+                      key={subId}
+                      type="button"
+                      onClick={() => {
+                        setSubjectFilter(subId);
+                        onUrlSync?.({
+                          date: selectedDate === todayKey ? null : selectedDate,
+                          subject: subId,
+                        });
+                      }}
+                      className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                        subjectFilter === subId
+                          ? 'bg-slate-900 border-slate-900 dark:bg-white dark:border-white text-white dark:text-black'
+                          : 'bg-slate-100 border-slate-300/80 dark:bg-black dark:border-white/30 text-slate-700 dark:text-white/80 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {SUBJECT_MAP[subId]?.nameBn ?? subId} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -433,12 +581,10 @@ export function RecentView({
       {rulesNotice && (
         <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-black border border-amber-200 dark:border-white/30 text-xs text-amber-950 dark:text-white space-y-1">
           <div className="font-semibold">
-            Showing live daily MCQs (Firestore <code>/dailyDigests</code> rules not published yet)
+            লাইভ বাংলা সাম্প্রতিক ডাইজেস্ট প্রদর্শিত হচ্ছে (Firestore <code>/dailyDigests</code> নিয়ম পেন্ডিং)
           </div>
           <p className="text-amber-900 dark:text-white/75 leading-relaxed">
-            Today&apos;s MCQs are cached on the server once per day. To persist multi-day digests in
-            Firestore, publish the updated <code>firestore.rules</code> file in Firebase Console →
-            Firestore Database → Rules.
+            আজকের বাংলা প্রশ্নগুলো সার্ভার ও আপনার ব্রাউজারে সংরক্ষিত আছে।
           </p>
         </div>
       )}
@@ -453,16 +599,16 @@ export function RecentView({
       {error && (
         <div className="p-4 rounded-xl bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/40 text-xs text-rose-900 dark:text-white flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="font-semibold">Unable to load daily current affairs</p>
+            <p className="font-semibold">সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
             <p className="text-rose-800 dark:text-white/80">{error}</p>
           </div>
           <button
             type="button"
-            onClick={() => void loadForDate(selectedDate, false)}
+            onClick={() => void loadForDate(selectedDate, false, focusArea)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-white text-rose-800 dark:text-black border border-rose-200 dark:border-white font-semibold hover:bg-rose-100/60 dark:hover:bg-white/90 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Try Again
+            আবার চেষ্টা করুন
           </button>
         </div>
       )}
@@ -473,29 +619,30 @@ export function RecentView({
           <Loader2 className="w-7 h-7 animate-spin text-emerald-700 dark:text-white mx-auto" />
           <div className="text-sm font-semibold text-slate-900 dark:text-white">
             {collecting
-              ? 'Analyzing today’s live Bangladesh & Global news for BCS...'
-              : 'Loading daily BCS current affairs digest...'}
+              ? 'আজকের বাংলাদেশ ও বিশ্বের সাম্প্রতিক সংবাদ বিশ্লেষণ করে বাংলায় বিসিএস প্রশ্ন তৈরি হচ্ছে…'
+              : 'সাম্প্রতিক বাংলা প্রশ্ন লোড হচ্ছে…'}
           </div>
           <p className="text-xs text-slate-500 dark:text-white/65 max-w-md mx-auto">
             {collecting
-              ? 'This runs once per day and saves the generated MCQs to Firestore for instant access throughout the day.'
-              : 'Fetching cached daily MCQs.'}
+              ? 'প্রতিদিন বাংলাদেশ, অর্থনীতি, আন্তর্জাতিক, বিজ্ঞান ও সূচক থেকে ১৫টি সমৃদ্ধ বাংলা MCQ প্রস্তুত করা হয়।'
+              : 'সংরক্ষিত ডাইজেস্ট আনা হচ্ছে।'}
           </p>
         </div>
       ) : filteredItems.length === 0 && !error ? (
         <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-10 text-center space-y-2">
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
-            No daily current affairs MCQs recorded for {selectedDate}
+            {selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি
           </p>
           <p className="text-xs text-slate-500 dark:text-white/65">
-            Select Today ({todayKey}) to view or collect today’s BCS digest.
+            ফিল্টার রিসেট করুন অথবা আজকের ({todayKey}) প্রশ্ন দেখুন।
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredItems.map((item, idx) => {
             const picked = selectedOptions[item.id];
-            const isRevealed = Boolean(revealedIds[item.id]) || picked !== undefined;
+            const isRevealed =
+              showAllAnswers || Boolean(revealedIds[item.id]) || picked !== undefined;
             const subject = SUBJECT_MAP[item.subjectId];
             const safeUrl =
               item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) ? item.sourceUrl : '';
@@ -520,7 +667,9 @@ export function RecentView({
                       {subject?.nameBn ?? item.subjectId}
                     </span>
                     <span className="mx-2" aria-hidden="true">·</span>
-                    <span className="font-medium text-slate-700 dark:text-white/85">{item.topicTag}</span>
+                    <span className="font-medium text-slate-700 dark:text-white/85">
+                      {item.topicTag}
+                    </span>
                     {safeUrl ? (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
@@ -545,21 +694,23 @@ export function RecentView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRevealedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                      }
-                      className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black hover:text-slate-950 dark:hover:bg-white/10 border border-slate-300 dark:border-white/35 rounded-lg cursor-pointer"
-                    >
-                      {isRevealed ? 'Hide' : 'Answer'}
-                    </button>
+                    {!showAllAnswers && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                        }
+                        className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black hover:text-slate-950 dark:hover:bg-white/10 border border-slate-300 dark:border-white/35 rounded-lg cursor-pointer whitespace-nowrap"
+                      >
+                        {isRevealed ? 'লুকান' : 'উত্তর'}
+                      </button>
+                    )}
 
                     <button
                       type="button"
                       disabled={savingNoteId === item.id}
                       onClick={() => void handleSaveToNote(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 ${
+                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap ${
                         savedNoteIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
                           : 'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-700 dark:text-white hover:text-emerald-900 dark:hover:bg-white/10'
@@ -568,24 +719,24 @@ export function RecentView({
                       <FilePlus2 className="w-3 h-3" />
                       <span>
                         {savingNoteId === item.id
-                          ? 'Saving...'
+                          ? 'সেভ হচ্ছে…'
                           : savedNoteIds[item.id]
-                            ? 'Noted'
-                            : 'Note'}
+                            ? 'নোট হয়েছে'
+                            : 'নোট'}
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => void handleSaveToBank(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer ${
+                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer whitespace-nowrap ${
                         savedBankIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-white dark:border-white dark:text-black'
                           : 'bg-white dark:bg-black border-slate-300 dark:border-white/35 text-slate-700 dark:text-white hover:text-emerald-900 dark:hover:bg-white/10'
                       }`}
                     >
                       <BookmarkPlus className="w-3 h-3" />
-                      <span>{savedBankIds[item.id] ? 'In Bank' : 'Save to Bank'}</span>
+                      <span>{savedBankIds[item.id] ? 'ব্যাংকে আছে' : 'ব্যাংকে সেভ'}</span>
                     </button>
                   </div>
                 </div>
@@ -642,13 +793,13 @@ export function RecentView({
                         {isRevealed && isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0">
                             <CheckCircle2 className="w-4 h-4" />
-                            <span>Correct</span>
+                            <span>সঠিক</span>
                           </span>
                         )}
                         {isRevealed && isPicked && !isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0">
                             <XCircle className="w-4 h-4" />
-                            <span>Wrong</span>
+                            <span>ভুল</span>
                           </span>
                         )}
                       </button>
@@ -658,8 +809,10 @@ export function RecentView({
 
                 {/* Explanation */}
                 {isRevealed && item.explanation && (
-                  <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-white/90 leading-[1.7]">
-                    <span className="font-semibold text-slate-950 dark:text-white">BCS Context: </span>
+                  <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-white/90 leading-[1.72]">
+                    <span className="font-semibold text-slate-950 dark:text-white">
+                      বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}
+                    </span>
                     <RichTextWithLinks text={item.explanation} kind="link" />
                   </div>
                 )}

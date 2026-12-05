@@ -7,6 +7,22 @@ export interface NewsHeadlineItem {
 
 const TRUSTED_RSS_FEEDS: Array<{ source: string; url: string }> = [
   {
+    source: 'প্রথম আলো (Prothom Alo)',
+    url: 'https://www.prothomalo.com/feed',
+  },
+  {
+    source: 'বিবিসি বাংলা (BBC Bangla)',
+    url: 'https://feeds.bbci.co.uk/bengali/rss.xml',
+  },
+  {
+    source: 'গুগল নিউজ বাংলাদেশ (বাংলা)',
+    url: 'https://news.google.com/rss/search?q=%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6+%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%A8%E0%A7%80%E0%A6%A4%E0%A6%BF+OR+%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95+OR+%E0%A6%9A%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF+OR+%E0%A6%B8%E0%A6%B0%E0%A6%95%E0%A6%BE%E0%A6%B0&hl=bn&gl=BD&ceid=BD:bn',
+  },
+  {
+    source: 'গুগল নিউজ আন্তর্জাতিক (বাংলা)',
+    url: 'https://news.google.com/rss/search?q=%E0%A6%9C%E0%A6%BE%E0%A6%A4%E0%A6%BF%E0%A6%B8%E0%A6%82%E0%A6%98+OR+%E0%A6%B8%E0%A6%AE%E0%A7%8D%E0%A6%AE%E0%A7%87%E0%A6%B2%E0%A6%A8+OR+%E0%A6%AA%E0%A7%81%E0%A6%B0%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A6%BE%E0%A6%B0+OR+%E0%A6%AC%E0%A7%88%E0%A6%B6%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%95&hl=bn&gl=BD&ceid=BD:bn',
+  },
+  {
     source: 'Google News (Bangladesh)',
     url: 'https://news.google.com/rss/search?q=Bangladesh+government+OR+economy+OR+Bangladesh+Bank+OR+treaty&hl=en-US&gl=BD&ceid=BD:en',
   },
@@ -17,10 +33,6 @@ const TRUSTED_RSS_FEEDS: Array<{ source: string; url: string }> = [
   {
     source: 'BBC World News',
     url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-  },
-  {
-    source: 'Google News (World)',
-    url: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en',
   },
 ];
 
@@ -80,7 +92,7 @@ export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
     }
   }
 
-  return combined.slice(0, 20);
+  return combined.slice(0, 36);
 }
 
 export async function fetchWebSearchForQuestion(questionText: string): Promise<NewsHeadlineItem[]> {
@@ -93,7 +105,7 @@ export async function fetchWebSearchForQuestion(questionText: string): Promise<N
   if (!cleaned) return [];
 
   try {
-    const searchUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(cleaned)}&hl=en-US&gl=BD&ceid=BD:en`;
+    const searchUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(cleaned)}&hl=bn&gl=BD&ceid=BD:bn`;
     const res = await fetch(searchUrl, {
       headers: {
         'User-Agent': 'BCSPrepDesk/1.0 (+fact-check)',
