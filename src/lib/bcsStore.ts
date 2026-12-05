@@ -1841,6 +1841,69 @@ export async function listUserDailyDigests(
   }
 }
 
+export async function deleteUserDailyDigestFromFirestore(
+  userId: string,
+  dateKey: string,
+  focusArea: RecentFocusArea = 'mixed'
+): Promise<void> {
+  if (!isValidDateKey(dateKey)) {
+    throw new Error('Invalid date key for daily digest.');
+  }
+  const digestId = makeUserDailyDigestId(dateKey, focusArea);
+  if (!isValidDocumentId(digestId, 80)) {
+    throw new Error('Invalid daily digest identifier.');
+  }
+  const digestRef = doc(db, 'users', userId, 'dailyDigests', digestId);
+  const path = `users/${userId}/dailyDigests/${digestId}`;
+
+  try {
+    const existingSnap = await getDoc(digestRef);
+    const oldItems = await getDocs(
+      query(
+        collection(db, 'users', userId, 'dailyDigests', digestId, 'items'),
+        where('userId', '==', userId)
+      )
+    );
+    if (!existingSnap.exists() && oldItems.empty) {
+      return;
+    }
+    const batch = writeBatch(db);
+    oldItems.docs.forEach((d) => batch.delete(d.ref));
+    if (existingSnap.exists()) {
+      batch.delete(digestRef);
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deleteSharedDailyDigestFromFirestore(dateKey: string): Promise<void> {
+  if (!isValidDateKey(dateKey)) {
+    throw new Error('Invalid date key for daily digest.');
+  }
+  const digestRef = doc(db, 'dailyDigests', dateKey);
+  const path = `dailyDigests/${dateKey}`;
+
+  try {
+    const existingSnap = await getDoc(digestRef);
+    const oldItems = await getDocs(
+      query(collection(db, 'dailyDigests', dateKey, 'items'), where('digestDate', '==', dateKey))
+    );
+    if (!existingSnap.exists() && oldItems.empty) {
+      return;
+    }
+    const batch = writeBatch(db);
+    oldItems.docs.forEach((d) => batch.delete(d.ref));
+    if (existingSnap.exists()) {
+      batch.delete(digestRef);
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 export async function saveUserDailyDigestToFirestore(
   userId: string,
   input: {
@@ -1960,14 +2023,6 @@ export async function saveUserDailyDigestToFirestore(
     });
 
     await batch.commit();
-    await syncMongoAction('saveDailyDigest', {
-      dateKey: input.dateKey,
-      focusArea: input.focusArea,
-      title: safeTitle,
-      summary: safeSummary,
-      modelUsed: safeModel,
-      items: validItems,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

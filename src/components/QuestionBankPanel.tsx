@@ -319,15 +319,30 @@ export function QuestionBankPanel({
     }
   }, [bankScope, compact]);
 
+  const routeTab = routeState?.tab;
+  const routeReadFilter = routeState?.readFilter;
+  const routeBatch = routeState?.batch;
+  const routeSubject = routeState?.subject;
+  const routeQuery = routeState?.query;
+
   useEffect(() => {
-    if (compact || !routeState) return;
-    setActiveTab(routeState.tab);
-    setReadFilter(routeState.readFilter);
-    setSpecificBatch(routeState.batch);
-    setSubjectFilter(routeState.subject);
-    setSearchQuery(routeState.query);
+    if (
+      compact ||
+      routeTab === undefined ||
+      routeReadFilter === undefined ||
+      routeBatch === undefined ||
+      routeSubject === undefined ||
+      routeQuery === undefined
+    ) {
+      return;
+    }
+    setActiveTab(routeTab);
+    setReadFilter(routeReadFilter);
+    setSpecificBatch(routeBatch);
+    setSubjectFilter(routeSubject);
+    setSearchQuery(routeQuery);
     setPage(0);
-  }, [compact, routeState]);
+  }, [compact, routeTab, routeReadFilter, routeBatch, routeSubject, routeQuery]);
 
   const emitBankUrlSync = (
     partial: Partial<BankRouteState>,
@@ -1116,7 +1131,7 @@ export function QuestionBankPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${bankScope === 'psc' ? 'psc' : bankScope === 'other' ? 'other-exams' : bankScope === 'live-mcq' ? 'live-mcq' : 'bcs'}-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `${bankScope === 'psc' ? 'psc' : bankScope === 'other' ? 'other-exams' : bankScope === 'live-mcq' ? 'live-mcq' : 'bcs'}-question-bank-${getDhakaDateKey()}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();

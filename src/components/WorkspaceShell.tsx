@@ -95,6 +95,7 @@ import {
   timestampToIsoString,
   type MongoWorkspacePayload,
 } from '@/src/lib/mongoSync';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import {
   buildWorkspacePathAndTitle,
   createDefaultWorkspaceRoute,
@@ -1525,10 +1526,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   );
 
   const todayFocusMinutes = useMemo(() => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getDhakaDateKey();
     return mergedSessions.reduce((total, ses) => {
       if (!ses.createdAt) return total;
-      return ses.createdAt.toDate().toISOString().slice(0, 10) === todayStr
+      return getDhakaDateKey(ses.createdAt.toDate()) === todayStr
         ? total + ses.minutes
         : total;
     }, 0);

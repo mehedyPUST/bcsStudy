@@ -6,6 +6,8 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
+  deleteSharedDailyDigestFromFirestore,
+  deleteUserDailyDigestFromFirestore,
   fetchDailyDigestByDate,
   fetchUserDailyDigest,
   saveDailyDigestToFirestore,
@@ -492,6 +494,62 @@ export async function saveExistingDigestForDate(
 
   writeMemoryDigestCache(digest.dateKey, focusArea, payload);
   return payload;
+}
+
+export async function deleteDigestForDate(
+  userId: string,
+  dateKey: string,
+  focusArea: RecentFocusArea = 'mixed',
+  isAdmin = false
+): Promise<{
+  firestoreSynced: boolean;
+  mongoSynced: boolean;
+  rulesPendingDeploy: boolean;
+}> {
+  if (!isValidDateKey(dateKey)) {
+    throw new Error('Invalid date key for daily digest.');
+  }
+
+  clientMemoryCache.delete(cacheKey(dateKey, focusArea));
+
+  let userDeleted = false;
+  let sharedDeleted = false;
+  let rulesPendingDeploy = false;
+
+  try {
+    await deleteUserDailyDigestFromFirestore(userId, dateKey, focusArea);
+    userDeleted = true;
+  } catch (err) {
+    if (isFirestorePermissionDenied(err)) {
+      rulesPendingDeploy = true;
+    } else {
+      throw err;
+    }
+  }
+
+  const mongoRes = await syncMongoAction('deleteDailyDigest', {
+    dateKey,
+    focusArea,
+  });
+
+  if (focusArea === 'mixed' && isAdmin) {
+    try {
+      await deleteSharedDailyDigestFromFirestore(dateKey);
+      sharedDeleted = true;
+    } catch (err) {
+      if (isFirestorePermissionDenied(err)) {
+        rulesPendingDeploy = true;
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  return {
+    firestoreSynced: userDeleted || sharedDeleted,
+    mongoSynced: mongoRes.ok && mongoRes.configured,
+    rulesPendingDeploy: !userDeleted && rulesPendingDeploy,
+  };
 }
 
 export async function ensureDailyDigestForDate(

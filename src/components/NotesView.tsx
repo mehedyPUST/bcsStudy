@@ -539,7 +539,7 @@ export function NotesView({
   const handleExportMarkdown = () => {
     const lines: string[] = [
       '# BCS Prep Desk — Revision Notes',
-      `Exported: ${new Date().toISOString().slice(0, 10)}`,
+      `Exported: ${getDhakaDateKey()}`,
       '',
     ];
     filteredNotes.forEach((n, i) => {
@@ -556,7 +556,7 @@ export function NotesView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `bcs-revision-notes-${new Date().toISOString().slice(0, 10)}.md`;
+    link.download = `bcs-revision-notes-${getDhakaDateKey()}.md`;
     document.body.appendChild(link);
     link.click();
     link.remove();

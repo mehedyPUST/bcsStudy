@@ -273,6 +273,7 @@ export function ModelTestView({
   const handleSubmitExam = async () => {
     if (!user || submitting || phase !== 'running') return;
     setSubmitting(true);
+    setActionNotice(null);
     try {
       const { answeredCount, correctCount, wrongCount, score } = computeScore();
       const title = usingCustomLaunch
@@ -295,7 +296,7 @@ export function ModelTestView({
         durationSeconds: elapsedSeconds,
       });
 
-      await Promise.all(
+      const attemptResults = await Promise.allSettled(
         examQuestions.map((q) => {
           const chosen = answers[q.id];
           if (chosen === undefined) return Promise.resolve();
@@ -309,7 +310,23 @@ export function ModelTestView({
         })
       );
 
+      const failedAttempts = attemptResults.filter((r) => r.status === 'rejected').length;
+      if (failedAttempts > 0) {
+        setActionNotice({
+          kind: 'error',
+          text: `Test result saved, but ${failedAttempts} question progress record(s) failed to sync.`,
+        });
+      }
+
       setPhase('summary');
+    } catch (err) {
+      setActionNotice({
+        kind: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Could not submit your model test. Please try again.',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -334,7 +351,7 @@ export function ModelTestView({
   }, [phase]);
 
   useEffect(() => {
-    if (!actionNotice) return;
+    if (!actionNotice || actionNotice.kind === 'error') return;
     const timer = window.setTimeout(() => setActionNotice(null), 4000);
     return () => window.clearTimeout(timer);
   }, [actionNotice]);
@@ -705,6 +722,34 @@ export function ModelTestView({
             />
           </div>
         </div>
+
+        {actionNotice && (
+          <div
+            role={actionNotice.kind === 'error' ? 'alert' : 'status'}
+            className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+              actionNotice.kind === 'error'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2D1419] dark:border-[#FB7185]/70 dark:text-[#FFE4E6]'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#E3FCF7]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {actionNotice.kind === 'error' ? (
+                <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#FB7185]" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#00ED64]" />
+              )}
+              <span>{actionNotice.text}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionNotice(null)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#112733] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Mobile Quick OMR Drawer */}
         {mobileOmrOpen && (

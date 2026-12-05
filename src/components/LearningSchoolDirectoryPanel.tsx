@@ -138,6 +138,7 @@ export function LearningSchoolDirectoryPanel({
   const deferredPaperSearch = useDeferredValue(paperSearch);
   const [trackFilter, setTrackFilter] = useState<'all' | LearningSchoolTrack>('all');
   const [paperPage, setPaperPage] = useState(0);
+  const papersInFlightRef = React.useRef(false);
 
   const [selectedCollection, setSelectedCollection] = useState<{
     kind: 'subject' | 'chapter';
@@ -146,11 +147,12 @@ export function LearningSchoolDirectoryPanel({
   } | null>(null);
 
   useEffect(() => {
-    if (!expanded || papersLoaded || papersLoading) return;
+    if (!expanded || papersLoaded || papersInFlightRef.current) return;
     let cancelled = false;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 15000);
 
+    papersInFlightRef.current = true;
     setPapersLoading(true);
     setPapersError(null);
 
@@ -174,15 +176,17 @@ export function LearningSchoolDirectoryPanel({
       })
       .finally(() => {
         window.clearTimeout(timer);
+        papersInFlightRef.current = false;
         if (!cancelled) setPapersLoading(false);
       });
 
     return () => {
       cancelled = true;
+      papersInFlightRef.current = false;
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [expanded, papersLoaded, papersLoading, papersRetryTick]);
+  }, [expanded, papersLoaded, papersRetryTick]);
 
   const otherPool = useMemo(() => {
     if (!expanded && isControlled) return [];

@@ -726,6 +726,17 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: true, configured: true });
       }
 
+      case 'deleteDailyDigest': {
+        const dateKey = requireSafeString(body.dateKey);
+        if (!isValidDateKey(dateKey)) {
+          throw new Error('INVALID_PAYLOAD: Invalid dateKey.');
+        }
+        const focusArea = requireFocusArea(body.focusArea, 'mixed');
+        const digestId = `${dateKey}__${focusArea}`;
+        await db.collection('user_daily_digests').deleteOne({ userId, digestId });
+        return NextResponse.json({ ok: true, configured: true });
+      }
+
       case 'getDailyDigest': {
         const dateKey = requireSafeString(body.dateKey);
         if (!isValidDateKey(dateKey)) {

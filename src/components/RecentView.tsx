@@ -52,6 +52,7 @@ import {
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
 import {
+  deleteDigestForDate,
   ensureDailyDigestForDate,
   findAnyCachedDailyDigestForDate,
   getCachedDailyDigestSync,
@@ -187,7 +188,26 @@ export function RecentView({
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const hydratedQuizKeyRef = useRef<string>('');
+  const lastSavedQuizSigRef = useRef<string>('');
   const prevDateRef = useRef<string>(resolvedInitialDate);
+
+  const buildQuizSignature = (
+    quizKey: string,
+    opts: Record<string, number>,
+    revs: Record<string, boolean>
+  ) => {
+    const optPart = Object.entries(opts)
+      .filter(([, v]) => Number.isInteger(v))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}:${v}`)
+      .join(',');
+    const revPart = Object.entries(revs)
+      .filter(([, v]) => Boolean(v))
+      .map(([k]) => k)
+      .sort()
+      .join(',');
+    return `${quizKey}|${optPart}|${revPart}`;
+  };
 
   // Restore saved quiz answers from Firestore & MongoDB whenever (user, selectedDate, focusArea) changes
   useEffect(() => {
@@ -199,12 +219,18 @@ export function RecentView({
     void readQuizAnswersForDate(user.uid, selectedDate, focusArea)
       .then((saved) => {
         if (cancelled) return;
+        lastSavedQuizSigRef.current = buildQuizSignature(
+          quizKey,
+          saved.selectedOptions,
+          saved.revealedIds
+        );
         hydratedQuizKeyRef.current = quizKey;
         setSelectedOptions(saved.selectedOptions);
         setRevealedIds(saved.revealedIds);
       })
       .catch(() => {
         if (cancelled) return;
+        lastSavedQuizSigRef.current = buildQuizSignature(quizKey, {}, {});
         hydratedQuizKeyRef.current = quizKey;
         setSelectedOptions({});
         setRevealedIds({});
@@ -220,6 +246,9 @@ export function RecentView({
     if (!user) return;
     const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
     if (hydratedQuizKeyRef.current !== quizKey) return;
+    const sig = buildQuizSignature(quizKey, selectedOptions, revealedIds);
+    if (sig === lastSavedQuizSigRef.current) return;
+    lastSavedQuizSigRef.current = sig;
     void writeQuizAnswersForDate(
       user.uid,
       selectedDate,
@@ -282,11 +311,7 @@ export function RecentView({
         }
       }
 
-      if (manualReload) {
-        setSelectedOptions({});
-        setRevealedIds({});
-        void writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
-      } else {
+      if (!manualReload) {
         setLoading(true);
       }
 
@@ -333,6 +358,12 @@ export function RecentView({
         setRulesNotice(Boolean(result.rulesPendingDeploy));
 
         if (manualReload) {
+          const quizKey = `${user.uid}:${dateKey}:${targetFocus}`;
+          lastSavedQuizSigRef.current = buildQuizSignature(quizKey, {}, {});
+          hydratedQuizKeyRef.current = quizKey;
+          setSelectedOptions({});
+          setRevealedIds({});
+          void writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
           setStatusNotice(
             `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও ডাটাবেসে সেভ হয়েছে।`
           );
@@ -539,8 +570,12 @@ export function RecentView({
   ) => {
     if (!user) return;
     if (nextItems.length === 0) {
+      const deleted = await deleteDigestForDate(user.uid, selectedDate, focusArea, isAdmin);
       setItems([]);
       setDigest(null);
+      setIsFirestoreSynced(Boolean(deleted.firestoreSynced || deleted.mongoSynced));
+      setRulesNotice(Boolean(deleted.rulesPendingDeploy));
+      await loadHistory();
       setStatusNotice(notice);
       return;
     }
@@ -803,11 +838,14 @@ export function RecentView({
   };
 
   const handleResetQuiz = () => {
-    setSelectedOptions({});
-    setRevealedIds({});
     if (user) {
+      const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
+      lastSavedQuizSigRef.current = buildQuizSignature(quizKey, {}, {});
+      hydratedQuizKeyRef.current = quizKey;
       void writeQuizAnswersForDate(user.uid, selectedDate, focusArea, {}, {});
     }
+    setSelectedOptions({});
+    setRevealedIds({});
   };
 
   const dateChoices = useMemo(() => {

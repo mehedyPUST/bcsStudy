@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { deleteStudySession, logStudySession } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type { StudySessionRecord, SubjectId } from '@/src/types/bcs';
 
@@ -53,10 +54,10 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
     setSecondsLeft(mins * 60);
   };
 
-  const elapsedMinutes = Math.max(
-    1,
-    Math.round((timerPresetMinutes * 60 - secondsLeft) / 60) || timerPresetMinutes
-  );
+  const elapsedMinutes =
+    secondsLeft === timerPresetMinutes * 60
+      ? timerPresetMinutes
+      : Math.max(1, Math.round((timerPresetMinutes * 60 - secondsLeft) / 60));
 
   const handleSaveTimerSession = async () => {
     if (!user) return;
@@ -108,7 +109,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
   };
 
   const summary = useMemo(() => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getDhakaDateKey();
     let todayMins = 0;
     let totalMins = 0;
     const bySubject: Partial<Record<SubjectId, number>> = {};
@@ -116,7 +117,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
     sessions.forEach((s) => {
       totalMins += s.minutes;
       bySubject[s.subjectId] = (bySubject[s.subjectId] ?? 0) + s.minutes;
-      if (s.createdAt && s.createdAt.toDate().toISOString().slice(0, 10) === todayStr) {
+      if (s.createdAt && getDhakaDateKey(s.createdAt.toDate()) === todayStr) {
         todayMins += s.minutes;
       }
     });

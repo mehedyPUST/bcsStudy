@@ -29,6 +29,7 @@ import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsDa
 import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import { TOPIC_TOTAL_COUNT } from '@/src/data/topicQuestions';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import type {
   AppView,
   McqQuestion,
@@ -147,7 +148,7 @@ export function OverviewView({
       }
     });
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getDhakaDateKey();
     const sevenDaysAgoMs = Date.now() - 6 * 24 * 60 * 60 * 1000;
     const activeWeekDays = new Set<string>();
     let todayMinutes = 0;
@@ -155,7 +156,7 @@ export function OverviewView({
     sessions.forEach((ses) => {
       if (!ses.createdAt) return;
       const dt = ses.createdAt.toDate();
-      const d = dt.toISOString().slice(0, 10);
+      const d = getDhakaDateKey(dt);
       if (d === todayStr) {
         todayMinutes += ses.minutes;
       }
@@ -173,10 +174,10 @@ export function OverviewView({
 
     let daysRemaining: number | null = null;
     if (profile?.examDate) {
-      const targetMs = new Date(`${profile.examDate}T00:00:00`).getTime();
-      if (!Number.isNaN(targetMs)) {
-        const nowMs = new Date().setHours(0, 0, 0, 0);
-        daysRemaining = Math.ceil((targetMs - nowMs) / (1000 * 60 * 60 * 24));
+      const targetMs = Date.parse(`${profile.examDate}T00:00:00Z`);
+      const todayMs = Date.parse(`${todayStr}T00:00:00Z`);
+      if (!Number.isNaN(targetMs) && !Number.isNaN(todayMs)) {
+        daysRemaining = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
       }
     }
 
@@ -268,7 +269,7 @@ export function OverviewView({
     setTaskBusy(true);
     setTaskError(null);
     try {
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getDhakaDateKey();
       await createStudyTask(user.uid, {
         subjectId: newTaskSubject,
         title: newTaskTitle,

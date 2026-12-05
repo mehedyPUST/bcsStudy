@@ -56,10 +56,18 @@ async function getGooglePublicCerts(): Promise<Record<string, string>> {
 }
 
 function decodeBase64UrlJson<T>(segment: string): T {
-  const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
-  const raw = Buffer.from(padded, 'base64').toString('utf8');
-  return JSON.parse(raw) as T;
+  try {
+    const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const raw = Buffer.from(padded, 'base64').toString('utf8');
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid JSON token object.');
+    }
+    return parsed as T;
+  } catch {
+    throw new Error('UNAUTHORIZED: Malformed token.');
+  }
 }
 
 export async function verifyFirebaseBearerToken(
