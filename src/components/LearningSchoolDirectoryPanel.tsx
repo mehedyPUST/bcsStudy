@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen,
   Calendar,
   ChevronDown,
   ChevronLeft,
@@ -11,7 +10,6 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Filter,
-  GraduationCap,
   Layers,
   Mail,
   MapPin,
@@ -23,7 +21,6 @@ import {
 import {
   LEARNING_SCHOOL_CHAPTERS,
   LEARNING_SCHOOL_META,
-  LEARNING_SCHOOL_PRODUCTS,
   LEARNING_SCHOOL_SUBJECTS,
   type LearningSchoolPaper,
   type LearningSchoolTrack,
@@ -39,7 +36,7 @@ interface LearningSchoolDirectoryPanelProps {
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
-type DirectoryTab = 'papers' | 'catalog' | 'taxonomy';
+type DirectoryTab = 'papers' | 'taxonomy';
 
 const TRACK_LABELS: Record<'all' | LearningSchoolTrack, string> = {
   all: 'সকল পরীক্ষা',
@@ -68,7 +65,6 @@ export function LearningSchoolDirectoryPanel({
   const [paperSearch, setPaperSearch] = useState('');
   const [trackFilter, setTrackFilter] = useState<'all' | LearningSchoolTrack>('all');
   const [paperPage, setPaperPage] = useState(0);
-  const [productTypeFilter, setProductTypeFilter] = useState<'all' | 'book' | 'course'>('all');
 
   useEffect(() => {
     if (!expanded || papersLoaded || papersLoading) return;
@@ -140,11 +136,6 @@ export function LearningSchoolDirectoryPanel({
   const safePage = Math.min(paperPage, totalPages - 1);
   const pagePapers = filteredPapers.slice(safePage * pageSize, (safePage + 1) * pageSize);
 
-  const filteredProducts = useMemo(() => {
-    if (productTypeFilter === 'all') return LEARNING_SCHOOL_PRODUCTS;
-    return LEARNING_SCHOOL_PRODUCTS.filter((p) => p.type === productTypeFilter);
-  }, [productTypeFilter]);
-
   return (
     <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/70 dark:bg-[#0E2634]">
       {/* Compact Always-Available Toggle Strip */}
@@ -159,8 +150,7 @@ export function LearningSchoolDirectoryPanel({
             </div>
             <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
               {LEARNING_SCHOOL_META.stats.totalPapers} Exam Papers ·{' '}
-              {LEARNING_SCHOOL_META.stats.totalOtherExamMcqs.toLocaleString()} Job MCQs ·{' '}
-              {LEARNING_SCHOOL_META.stats.booksCount} Books &amp; {LEARNING_SCHOOL_META.stats.coursesCount} Courses
+              {LEARNING_SCHOOL_META.stats.totalOtherExamMcqs.toLocaleString()} Job MCQs
             </div>
           </div>
         </div>
@@ -179,21 +169,6 @@ export function LearningSchoolDirectoryPanel({
             }`}
           >
             Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('catalog');
-              setExpanded((prev) => (prev && activeTab === 'catalog' ? false : true));
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-              expanded && activeTab === 'catalog'
-                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
-            }`}
-          >
-            Books &amp; Courses ({LEARNING_SCHOOL_PRODUCTS.length})
           </button>
 
           <button
@@ -415,127 +390,7 @@ export function LearningSchoolDirectoryPanel({
             </div>
           )}
 
-          {/* Tab 2: 9 Books & 3 Courses */}
-          {activeTab === 'catalog' && (
-            <div className="space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  {(['all', 'book', 'course'] as const).map((t) => {
-                    const count =
-                      t === 'all'
-                        ? LEARNING_SCHOOL_PRODUCTS.length
-                        : LEARNING_SCHOOL_PRODUCTS.filter((p) => p.type === t).length;
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setProductTypeFilter(t)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                          productTypeFilter === t
-                            ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                            : 'bg-white text-slate-700 border-slate-300/80 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252]'
-                        }`}
-                      >
-                        {t === 'all'
-                          ? `সকল (${count})`
-                          : t === 'book'
-                            ? `প্রকাশিত বই (${count})`
-                            : `অনলাইন কোর্স (${count})`}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <a
-                  href="https://elearningschoolbd.com/books-pdf/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] hover:underline"
-                >
-                  <span>Learning School Books &amp; PDFs</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                {filteredProducts.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3.5 flex gap-3"
-                  >
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        loading="lazy"
-                        className="w-16 h-20 object-cover rounded-lg border border-slate-200 dark:border-[#244252] shrink-0 bg-slate-100 dark:bg-[#112733]"
-                      />
-                    ) : (
-                      <div className="w-16 h-20 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-100 dark:bg-[#112733] flex items-center justify-center shrink-0">
-                        {item.type === 'course' ? (
-                          <GraduationCap className="w-6 h-6 text-slate-400" />
-                        ) : (
-                          <BookOpen className="w-6 h-6 text-slate-400" />
-                        )}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`text-[10.5px] font-semibold uppercase tracking-wide ${
-                              item.type === 'course'
-                                ? 'text-violet-700 dark:text-[#C084FC]'
-                                : 'text-sky-700 dark:text-[#38BDF8]'
-                            }`}
-                          >
-                            {item.type === 'course' ? 'Online Course' : 'Printed Book'}
-                          </span>
-                          <div className="flex items-center gap-1.5 font-mono-tabular text-xs">
-                            {item.regularPrice && (
-                              <span className="line-through text-slate-400 dark:text-[#8899A0]">
-                                {item.regularPrice}
-                              </span>
-                            )}
-                            {item.currentPrice && (
-                              <span className="font-bold text-emerald-700 dark:text-[#00ED64]">
-                                {item.currentPrice}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] mt-0.5 leading-snug">
-                          {item.title}
-                        </h4>
-
-                        {(item.shortDesc || item.fullDesc) && (
-                          <p className="text-[11px] text-slate-600 dark:text-[#8899A0] mt-1 line-clamp-2 leading-relaxed">
-                            {item.shortDesc || item.fullDesc}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex justify-end">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-[#112733] dark:hover:bg-[#18384A] dark:text-[#E8EDEB]"
-                        >
-                          <span>View Details</span>
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                        </a>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Tab 3: Subjects, Chapters & Contact Info */}
+          {/* Tab 2: Subjects, Chapters & Contact Info */}
           {activeTab === 'taxonomy' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2 space-y-4">
