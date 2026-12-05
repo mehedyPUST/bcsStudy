@@ -103,7 +103,7 @@ function InlineRuns({ runs }: { runs: InlineRun[] }) {
               href={run.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`underline decoration-emerald-600/50 dark:decoration-white/50 underline-offset-2 text-emerald-800 dark:text-white hover:text-emerald-950 ${
+              className={`underline decoration-emerald-600/50 dark:decoration-[#00ED64]/60 underline-offset-2 text-emerald-800 dark:text-[#00ED64] hover:text-emerald-950 dark:hover:text-[#19F576] ${
                 run.b ? 'font-semibold' : ''
               } ${run.i ? 'italic' : ''}`}
             >
@@ -113,14 +113,14 @@ function InlineRuns({ runs }: { runs: InlineRun[] }) {
         }
         if (run.b && run.i) {
           return (
-            <strong key={idx} className="font-semibold italic text-slate-950 dark:text-white">
+            <strong key={idx} className="font-semibold italic text-slate-950 dark:text-[#E8EDEB]">
               {content}
             </strong>
           );
         }
         if (run.b) {
           return (
-            <strong key={idx} className="font-semibold text-slate-950 dark:text-white">
+            <strong key={idx} className="font-semibold text-slate-950 dark:text-[#E8EDEB]">
               {content}
             </strong>
           );
@@ -153,12 +153,12 @@ function BlogInlineQuiz({
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-white/25 bg-slate-50/75 dark:bg-white/[0.04] space-y-3">
+    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 space-y-3">
       <div className="space-y-1">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-white/60">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0]">
           অনুশীলনী প্রশ্ন{source ? ` · ${source}` : ''}
         </div>
-        <p className="font-semibold text-slate-900 dark:text-white leading-relaxed">
+        <p className="font-semibold text-slate-900 dark:text-[#E8EDEB] leading-relaxed">
           {question}
         </p>
       </div>
@@ -176,8 +176,8 @@ function BlogInlineQuiz({
               }}
               className={`text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer ${
                 isPicked
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-medium'
-                  : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400 dark:bg-black dark:border-white/25 dark:text-white/90 dark:hover:border-white/60'
+                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-medium'
+                  : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60'
               }`}
             >
               {opt}
@@ -190,12 +190,12 @@ function BlogInlineQuiz({
         <button
           type="button"
           onClick={() => setRevealed((v) => !v)}
-          className="px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+          className="px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer whitespace-nowrap"
         >
           {revealed ? 'উত্তর লুকান' : 'উত্তর দেখুন'}
         </button>
         {revealed && (
-          <div className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-white">
+          <div className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-[#00ED64]">
             সঠিক উত্তর: {answer}
           </div>
         )}
@@ -208,7 +208,7 @@ function BlogImageFigure({ src, alt }: { src: string; alt: string }) {
   const [hidden, setHidden] = useState(false);
   if (hidden || !src) return null;
   return (
-    <figure className="my-5 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/20 bg-slate-50 dark:bg-white/[0.03]">
+    <figure className="my-5 rounded-xl overflow-hidden border border-slate-200/80 dark:border-[#1C3442] bg-slate-50 dark:bg-[#0B2230]">
       <img
         src={src}
         alt={alt || 'বিষয়ভিত্তিক ব্লগ চিত্র'}
@@ -218,7 +218,7 @@ function BlogImageFigure({ src, alt }: { src: string; alt: string }) {
         className="w-full max-h-[420px] object-contain mx-auto"
       />
       {alt && (
-        <figcaption className="px-4 py-2 text-xs text-slate-500 dark:text-white/60 border-t border-slate-200/70 dark:border-white/15 text-center">
+        <figcaption className="px-4 py-2 text-xs text-slate-500 dark:text-[#8899A0] border-t border-slate-200/70 dark:border-[#1C3442] text-center">
           {alt}
         </figcaption>
       )}
@@ -545,21 +545,21 @@ export function SubjectBlogsView({
         {/* Hairline Reading Progress Bar */}
         <div
           aria-hidden="true"
-          className="no-print sticky top-0 z-30 h-[3px] w-full bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden"
+          className="no-print sticky top-0 z-30 h-[3px] w-full bg-slate-200/70 dark:bg-[#112733] rounded-full overflow-hidden"
         >
           <div
-            className="h-full bg-emerald-600 dark:bg-white origin-left transition-transform duration-150"
+            className="h-full bg-emerald-600 dark:bg-[#00ED64] origin-left transition-transform duration-150"
             style={{ transform: `scaleX(${readProgressPct / 100})` }}
           />
         </div>
 
         {/* Reader Top Action Bar */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-200/90 dark:border-white/20">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-200/90 dark:border-[#1C3442]">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={closePost}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-semibold text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>ব্লগ তালিকা</span>
@@ -569,7 +569,7 @@ export function SubjectBlogsView({
               <button
                 type="button"
                 onClick={() => onOpenTopicBank(matchingTopicId)}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-white/35 bg-emerald-50/90 dark:bg-white/10 text-xs font-semibold text-emerald-900 dark:text-white hover:bg-emerald-100 dark:hover:bg-white/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] text-xs font-semibold text-emerald-900 dark:text-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>এই বিষয়ের MCQ পড়ুন</span>
@@ -582,7 +582,7 @@ export function SubjectBlogsView({
             <div
               role="group"
               aria-label="Reading text size"
-              className="inline-flex items-center p-0.5 rounded-xl border border-slate-200 dark:border-white/25 bg-slate-100/80 dark:bg-white/[0.06]"
+              className="inline-flex items-center p-0.5 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-slate-100/80 dark:bg-[#001E2B]"
             >
               {(
                 [
@@ -597,8 +597,8 @@ export function SubjectBlogsView({
                   onClick={() => setFontScale(s.id)}
                   className={`px-2.5 py-1.5 text-xs font-mono-tabular rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     fontScale === s.id
-                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-xs'
-                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                      : 'text-slate-600 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
                   }`}
                 >
                   {s.label}
@@ -610,7 +610,7 @@ export function SubjectBlogsView({
               <button
                 type="button"
                 onClick={() => setMobileTocOpen((v) => !v)}
-                className="lg:hidden min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white cursor-pointer whitespace-nowrap shrink-0"
+                className="lg:hidden min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <ListTree className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>সূচিপত্র ({activeFullPost.toc.length})</span>
@@ -623,8 +623,8 @@ export function SubjectBlogsView({
               aria-pressed={isRead}
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isRead
-                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
               }`}
             >
               {isRead ? (
@@ -641,8 +641,8 @@ export function SubjectBlogsView({
               aria-pressed={isBookmarked}
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isBookmarked
-                  ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+                  ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
+                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
               }`}
             >
               <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
@@ -654,7 +654,7 @@ export function SubjectBlogsView({
                 type="button"
                 onClick={() => void handleSaveBlogToNotes(activeFullPost)}
                 disabled={savingNote}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{savingNote ? 'Saving…' : 'নোট করুন'}</span>
@@ -664,7 +664,7 @@ export function SubjectBlogsView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Print</span>
@@ -674,16 +674,16 @@ export function SubjectBlogsView({
 
         {/* Mobile Collapsible TOC Drawer */}
         {mobileTocOpen && activeFullPost && activeFullPost.toc.length > 0 && (
-          <div className="no-print lg:hidden p-4 rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-3">
+          <div className="no-print lg:hidden p-4 rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
                 সূচিপত্র ({activeFullPost.toc.length})
               </h3>
               <button
                 type="button"
                 onClick={() => setMobileTocOpen(false)}
                 aria-label="Close table of contents"
-                className="p-1.5 rounded-lg text-slate-600 dark:text-white/75 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-[#8899A0] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -694,8 +694,8 @@ export function SubjectBlogsView({
                   key={t.id}
                   type="button"
                   onClick={() => jumpToSection(t.id)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10 truncate cursor-pointer ${
-                    t.level === 3 ? 'pl-5' : t.level === 4 ? 'pl-8' : 'font-semibold'
+                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#112733] truncate cursor-pointer ${
+                    t.level === 3 ? 'pl-5' : t.level === 4 ? 'pl-8' : 'font-semibold dark:text-[#E8EDEB]'
                   }`}
                 >
                   {t.text}
@@ -707,19 +707,19 @@ export function SubjectBlogsView({
 
         {/* Loading / Error / Article Content Grid */}
         {loadingPost ? (
-          <div className="p-14 text-center rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black space-y-3">
-            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-white mx-auto" />
-            <p className="text-sm font-medium text-slate-800 dark:text-white">
+          <div className="p-14 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-[#00ED64] mx-auto" />
+            <p className="text-sm font-medium text-slate-800 dark:text-[#E8EDEB]">
               “{activeMeta.title}” লোড হচ্ছে…
             </p>
           </div>
         ) : loadError ? (
-          <div className="p-10 text-center rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black space-y-3">
-            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">{loadError}</p>
+          <div className="p-10 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+            <p className="text-sm font-medium text-rose-700 dark:text-[#FB7185]">{loadError}</p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="px-4 py-2 rounded-xl bg-emerald-700 dark:bg-white text-white dark:text-black text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer"
             >
               আবার চেষ্টা করুন
             </button>
@@ -729,12 +729,12 @@ export function SubjectBlogsView({
             {/* Main Editorial Prose Column */}
             <article
               ref={articleRef}
-              className="bg-white dark:bg-black border border-slate-200/90 dark:border-white/25 rounded-2xl p-5 sm:p-8 lg:p-10"
+              className="bg-white dark:bg-[#0B2230] border border-slate-200/90 dark:border-[#1C3442] rounded-2xl p-5 sm:p-8 lg:p-10"
             >
               <div className="max-w-[74ch] mx-auto">
                 {/* Clean Unboxed Metadata Header */}
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-white/65">
-                  <span className="text-emerald-800 dark:text-white font-semibold">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+                  <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
                     {subjInfo?.titleBn ?? activeFullPost.subjectSlug}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -755,17 +755,17 @@ export function SubjectBlogsView({
                   )}
                 </div>
 
-                <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white leading-tight [text-wrap:balance]">
+                <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-[#E8EDEB] leading-tight [text-wrap:balance]">
                   {activeFullPost.title}
                 </h1>
 
                 {activeFullPost.sourceUrl && (
-                  <div className="mt-3 flex items-center gap-3 text-xs text-slate-500 dark:text-white/60">
+                  <div className="mt-3 flex items-center gap-3 text-xs text-slate-500 dark:text-[#8899A0]">
                     <a
                       href={activeFullPost.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 hover:text-emerald-800 dark:hover:text-white underline underline-offset-2"
+                      className="inline-flex items-center gap-1 hover:text-emerald-800 dark:hover:text-[#00ED64] underline underline-offset-2"
                     >
                       <span>মূল আর্টিকেল সূত্র (w3classroom)</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -773,10 +773,10 @@ export function SubjectBlogsView({
                   </div>
                 )}
 
-                <hr className="my-6 border-slate-200 dark:border-white/20" />
+                <hr className="my-6 border-slate-200 dark:border-[#1C3442]" />
 
                 {/* Structured Article Blocks */}
-                <div className={`font-shonar-bangla text-slate-800 dark:text-white/90 space-y-4 ${proseSizeClass}`}>
+                <div className={`font-shonar-bangla text-slate-800 dark:text-[#D5E0DE] space-y-4 ${proseSizeClass}`}>
                   {activeFullPost.blocks.map((block: BlogBlock, idx: number) => {
                     if (block.type === 'heading') {
                       if (block.level === 2) {
@@ -784,7 +784,7 @@ export function SubjectBlogsView({
                           <h2
                             key={idx}
                             id={`blog-sec-${block.id}`}
-                            className="scroll-mt-16 pt-4 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white border-b border-slate-200/80 dark:border-white/15 pb-2"
+                            className="scroll-mt-16 pt-4 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-[#E8EDEB] border-b border-slate-200/80 dark:border-[#1C3442] pb-2"
                           >
                             {block.text}
                           </h2>
@@ -795,7 +795,7 @@ export function SubjectBlogsView({
                           <h3
                             key={idx}
                             id={`blog-sec-${block.id}`}
-                            className="scroll-mt-16 pt-3 font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white"
+                            className="scroll-mt-16 pt-3 font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-[#E8EDEB]"
                           >
                             {block.text}
                           </h3>
@@ -805,7 +805,7 @@ export function SubjectBlogsView({
                         <h4
                           key={idx}
                           id={`blog-sec-${block.id}`}
-                          className="scroll-mt-16 pt-2 font-display text-base sm:text-lg font-semibold text-emerald-900 dark:text-white"
+                          className="scroll-mt-16 pt-2 font-display text-base sm:text-lg font-semibold text-emerald-900 dark:text-[#00ED64]"
                         >
                           {block.text}
                         </h4>
@@ -827,7 +827,7 @@ export function SubjectBlogsView({
                           key={idx}
                           className={`pl-5 space-y-2 ${
                             block.ordered ? 'list-decimal' : 'list-disc'
-                          } marker:text-emerald-700 dark:marker:text-white/70`}
+                          } marker:text-emerald-700 dark:marker:text-[#00ED64]`}
                         >
                           {block.items.map((itemRuns, liIdx) => (
                             <li key={liIdx} className="pl-1">
@@ -842,7 +842,7 @@ export function SubjectBlogsView({
                       return (
                         <blockquote
                           key={idx}
-                          className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-white/25 bg-slate-50/80 dark:bg-white/[0.04] text-slate-800 dark:text-white/90 whitespace-pre-line"
+                          className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-[#00684A] bg-slate-50/80 dark:bg-[#023430]/50 text-slate-800 dark:text-[#E8EDEB] whitespace-pre-line"
                         >
                           {block.text}
                         </blockquote>
@@ -853,10 +853,10 @@ export function SubjectBlogsView({
                       return (
                         <div
                           key={idx}
-                          className="my-5 rounded-xl border border-slate-200/90 dark:border-white/25 overflow-hidden bg-white dark:bg-black"
+                          className="my-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] overflow-hidden bg-white dark:bg-[#0B2230]"
                         >
                           {block.caption && (
-                            <div className="px-4 py-2.5 bg-slate-50 dark:bg-white/[0.05] border-b border-slate-200/80 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold text-slate-800 dark:text-white">
+                            <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#112733] border-b border-slate-200/80 dark:border-[#1C3442] font-sans text-xs sm:text-sm font-semibold text-slate-800 dark:text-[#E8EDEB]">
                               {block.caption}
                             </div>
                           )}
@@ -864,11 +864,11 @@ export function SubjectBlogsView({
                             <table className="w-full text-left border-collapse text-sm sm:text-[15px]">
                               {block.headers.length > 0 && (
                                 <thead>
-                                  <tr className="bg-slate-50/90 dark:bg-white/[0.06] border-b border-slate-200 dark:border-white/20">
+                                  <tr className="bg-slate-50/90 dark:bg-[#112733] border-b border-slate-200 dark:border-[#244252]">
                                     {block.headers.map((h, hIdx) => (
                                       <th
                                         key={hIdx}
-                                        className="px-3.5 py-2.5 font-sans font-semibold text-xs sm:text-sm text-slate-900 dark:text-white whitespace-nowrap"
+                                        className="px-3.5 py-2.5 font-sans font-semibold text-xs sm:text-sm text-slate-900 dark:text-[#E8EDEB] whitespace-nowrap"
                                       >
                                         {h}
                                       </th>
@@ -876,16 +876,16 @@ export function SubjectBlogsView({
                                   </tr>
                                 </thead>
                               )}
-                              <tbody className="divide-y divide-slate-200/80 dark:divide-white/15">
+                              <tbody className="divide-y divide-slate-200/80 dark:divide-[#1C3442]">
                                 {block.rows.map((row, rIdx) => (
                                   <tr
                                     key={rIdx}
-                                    className="even:bg-slate-50/55 dark:even:bg-white/[0.03]"
+                                    className="even:bg-slate-50/55 dark:even:bg-[#112733]/50"
                                   >
                                     {row.map((cell, cIdx) => (
                                       <td
                                         key={cIdx}
-                                        className="px-3.5 py-2.5 align-top text-slate-800 dark:text-white/90"
+                                        className="px-3.5 py-2.5 align-top text-slate-800 dark:text-[#D5E0DE]"
                                       >
                                         {cell}
                                       </td>
@@ -920,13 +920,13 @@ export function SubjectBlogsView({
                 </div>
 
                 {/* Article End Bar: Mark Read + Topic Bank Link + Prev/Next */}
-                <div className="no-print mt-10 pt-6 border-t border-slate-200 dark:border-white/20 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-white/25 bg-slate-50/80 dark:bg-white/[0.04]">
+                <div className="no-print mt-10 pt-6 border-t border-slate-200 dark:border-[#1C3442] space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/80 dark:bg-[#0B2230]">
                     <div>
-                      <div className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                      <div className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
                         পড়া শেষ হয়েছে?
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-white/70 mt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-0.5">
                         ব্লগটি পঠিত চিহ্নিত করুন অথবা সরাসরি এই বিষয়ের MCQ অনুশীলন করুন।
                       </p>
                     </div>
@@ -936,8 +936,8 @@ export function SubjectBlogsView({
                         onClick={() => handleToggleRead(activeMeta.id)}
                         className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           isRead
-                            ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-white dark:text-black'
-                            : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white'
+                            ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                            : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                         }`}
                       >
                         {isRead ? '✓ পঠিত সম্পন্ন' : 'পঠিত হিসেবে চিহ্নিত করুন'}
@@ -946,7 +946,7 @@ export function SubjectBlogsView({
                         <button
                           type="button"
                           onClick={() => onOpenTopicBank(matchingTopicId)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <span>MCQ অনুশীলন</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -961,13 +961,13 @@ export function SubjectBlogsView({
                         <button
                           type="button"
                           onClick={() => openPost(prevPostMeta)}
-                          className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-white/25 hover:border-emerald-400 dark:hover:border-white/50 transition-colors cursor-pointer"
+                          className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-[#1C3442] dark:bg-[#0B2230] hover:border-emerald-400 dark:hover:border-[#00ED64]/50 transition-colors cursor-pointer"
                         >
-                          <div className="text-[11px] font-medium text-slate-500 dark:text-white/60 flex items-center gap-1">
+                          <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0] flex items-center gap-1">
                             <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>পূর্ববর্তী ব্লগ</span>
                           </div>
-                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">
+                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] line-clamp-2">
                             {prevPostMeta.title}
                           </div>
                         </button>
@@ -979,13 +979,13 @@ export function SubjectBlogsView({
                         <button
                           type="button"
                           onClick={() => openPost(nextPostMeta)}
-                          className="text-right p-3.5 rounded-xl border border-slate-200 dark:border-white/25 hover:border-emerald-400 dark:hover:border-white/50 transition-colors cursor-pointer"
+                          className="text-right p-3.5 rounded-xl border border-slate-200 dark:border-[#1C3442] dark:bg-[#0B2230] hover:border-emerald-400 dark:hover:border-[#00ED64]/50 transition-colors cursor-pointer"
                         >
-                          <div className="text-[11px] font-medium text-slate-500 dark:text-white/60 flex items-center justify-end gap-1">
+                          <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0] flex items-center justify-end gap-1">
                             <span>পরবর্তী ব্লগ</span>
                             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </div>
-                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">
+                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] line-clamp-2">
                             {nextPostMeta.title}
                           </div>
                         </button>
@@ -999,26 +999,26 @@ export function SubjectBlogsView({
             {/* Right Margin Rail: Sticky TOC + Quick Progress (Desktop) */}
             <aside className="no-print hidden lg:block sticky top-4 space-y-4">
               {activeFullPost.toc.length > 0 && (
-                <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black space-y-3">
+                <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
                       সূচিপত্র
                     </h3>
-                    <span className="font-mono-tabular text-xs text-slate-500 dark:text-white/60">
+                    <span className="font-mono-tabular text-xs text-slate-500 dark:text-[#8899A0]">
                       {activeFullPost.toc.length}টি অংশ
                     </span>
                   </div>
 
                   {activeFullPost.toc.length > 10 && (
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="search"
                         value={tocQuery}
                         onChange={(e) => setTocQuery(e.target.value)}
                         placeholder="অধ্যায় খুঁজুন…"
                         aria-label="Filter table of contents"
-                        className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-white/25 bg-slate-50 dark:bg-white/[0.04] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                        className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:focus:ring-[#00ED64]"
                       />
                     </div>
                   )}
@@ -1032,12 +1032,12 @@ export function SubjectBlogsView({
                         key={t.id}
                         type="button"
                         onClick={() => jumpToSection(t.id)}
-                        className={`w-full text-left px-2 py-1.5 rounded-lg text-xs text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-emerald-900 dark:hover:text-white transition-colors truncate cursor-pointer ${
+                        className={`w-full text-left px-2 py-1.5 rounded-lg text-xs text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#132E3D] hover:text-emerald-900 dark:hover:text-[#00ED64] transition-colors truncate cursor-pointer ${
                           t.level === 3
                             ? 'pl-4'
                             : t.level === 4
                               ? 'pl-6 text-[11px]'
-                              : 'font-semibold text-slate-900 dark:text-white'
+                              : 'font-semibold text-slate-900 dark:text-[#E8EDEB]'
                         }`}
                         title={t.text}
                       >
@@ -1048,17 +1048,17 @@ export function SubjectBlogsView({
                 </div>
               )}
 
-              <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black space-y-2.5">
-                <div className="text-xs font-medium text-slate-500 dark:text-white/65">
+              <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
+                <div className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
                   পঠন অগ্রগতি
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono-tabular text-slate-800 dark:text-white">
+                <div className="flex items-center justify-between text-xs font-mono-tabular text-slate-800 dark:text-[#E8EDEB]">
                   <span>এই ব্লগ</span>
                   <span>{readProgressPct}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-200 dark:bg-white/15 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#112733] overflow-hidden">
                   <div
-                    className="h-full bg-emerald-600 dark:bg-white transition-all"
+                    className="h-full bg-emerald-600 dark:bg-[#00ED64] transition-all"
                     style={{ width: `${readProgressPct}%` }}
                   />
                 </div>
@@ -1072,8 +1072,8 @@ export function SubjectBlogsView({
             role="status"
             className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
               toast.type === 'ok'
-                ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
-                : 'bg-rose-700 border-rose-600 text-white'
+                ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
+                : 'bg-rose-700 border-rose-600 text-white dark:bg-[#2D1419] dark:border-[#FB7185]/60 dark:text-[#FFE4E6]'
             }`}
           >
             {toast.text}
@@ -1093,29 +1093,29 @@ export function SubjectBlogsView({
   return (
     <div className="space-y-5">
       {/* Masthead */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200/90 dark:border-white/20">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200/90 dark:border-[#1C3442]">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white [text-wrap:balance]">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-[#E8EDEB] [text-wrap:balance]">
             বিষয়ভিত্তিক ব্লগ ও স্টাডি নোট
           </h2>
-          <p className="text-sm text-slate-600 dark:text-white/75 mt-1 max-w-2xl">
+          <p className="text-sm text-slate-600 dark:text-[#B8C7CC] mt-1 max-w-2xl">
             বিসিএস প্রিলিমিনারি ও লিখিত প্রস্তুতির ১১টি বিষয়ের{' '}
-            <span className="font-mono-tabular font-semibold text-slate-900 dark:text-white">
+            <span className="font-mono-tabular font-semibold text-slate-900 dark:text-[#E8EDEB]">
               {BLOG_TOTAL_COUNT.toLocaleString()}টি
             </span>{' '}
             বিস্তারিত অধ্যায়ভিত্তিক ব্লগ, তুলনামূলক সারণি ও সংক্ষিপ্ত নোট পড়ুন।
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono-tabular text-slate-600 dark:text-white/75 shrink-0">
+        <div className="flex items-center gap-4 text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0] shrink-0">
           <span>
-            পঠিত: <strong className="text-slate-900 dark:text-white">{overallStats.readCount}</strong> /{' '}
+            পঠিত: <strong className="text-slate-900 dark:text-[#00ED64]">{overallStats.readCount}</strong> /{' '}
             {overallStats.total}
           </span>
           <span aria-hidden="true">·</span>
           <span>
             সংরক্ষিত:{' '}
-            <strong className="text-slate-900 dark:text-white">{overallStats.bookmarkedCount}</strong>
+            <strong className="text-slate-900 dark:text-[#E8EDEB]">{overallStats.bookmarkedCount}</strong>
           </span>
         </div>
       </div>
@@ -1131,19 +1131,25 @@ export function SubjectBlogsView({
           }}
           className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
             subjectSlug === 'all'
-              ? 'bcs-card-emerald dark:bg-white/[0.10] dark:border-white/55'
-              : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/20 hover:border-emerald-300 dark:hover:border-white/45'
+              ? 'bcs-card-emerald dark:bg-[#023430] dark:border-[#00684A]'
+              : 'bg-white dark:bg-[#0B2230] border-slate-200/90 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+            <span className="text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
               সব বিষয়
             </span>
-            <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-white">
+            <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
               {BLOG_TOTAL_COUNT}
             </span>
           </div>
-          <div className="mt-1 text-[11px] font-mono-tabular text-slate-500 dark:text-white/65">
+          <div
+            className={`mt-1 text-[11px] font-mono-tabular ${
+              subjectSlug === 'all'
+                ? 'text-slate-600 dark:text-[#B8C7CC]'
+                : 'text-slate-500 dark:text-[#8899A0]'
+            }`}
+          >
             পঠিত {overallStats.readCount}/{BLOG_TOTAL_COUNT}
           </div>
         </button>
@@ -1163,8 +1169,8 @@ export function SubjectBlogsView({
               }}
               className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                 selected
-                  ? 'bcs-card-emerald dark:bg-white/[0.10] dark:border-white/55'
-                  : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/20 hover:border-emerald-300 dark:hover:border-white/45'
+                  ? 'bcs-card-emerald dark:bg-[#023430] dark:border-[#00684A]'
+                  : 'bg-white dark:bg-[#0B2230] border-slate-200/90 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -1172,20 +1178,26 @@ export function SubjectBlogsView({
                   <Icon
                     className={`w-3.5 h-3.5 shrink-0 ${
                       selected
-                        ? 'text-emerald-700 dark:text-white'
-                        : 'text-slate-500 dark:text-white/70'
+                        ? 'text-emerald-700 dark:text-[#00ED64]'
+                        : 'text-slate-500 dark:text-[#8899A0]'
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                  <span className="text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
                     {subj.titleBn}
                   </span>
                 </span>
-                <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-white shrink-0">
+                <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64] shrink-0">
                   {subj.postCount}
                 </span>
               </div>
-              <div className="mt-1 text-[11px] font-mono-tabular text-slate-500 dark:text-white/65">
+              <div
+                className={`mt-1 text-[11px] font-mono-tabular ${
+                  selected
+                    ? 'text-slate-600 dark:text-[#B8C7CC]'
+                    : 'text-slate-500 dark:text-[#8899A0]'
+                }`}
+              >
                 পঠিত {readCount}/{subj.postCount}
               </div>
             </button>
@@ -1194,10 +1206,10 @@ export function SubjectBlogsView({
       </div>
 
       {/* Search & Status Filter Bar */}
-      <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-0">
           <Search
-            className="w-4 h-4 text-slate-400 dark:text-white/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -1215,7 +1227,7 @@ export function SubjectBlogsView({
                 : 'সব ৫০৮টি ব্লগের শিরোনাম বা বিষয়বস্তু খুঁজুন…'
             }
             aria-label="Search subject blogs"
-            className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300/90 dark:border-white/30 bg-slate-50/70 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300/90 dark:border-[#244252] bg-slate-50/70 dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
           />
         </div>
 
@@ -1223,7 +1235,7 @@ export function SubjectBlogsView({
           <div
             role="group"
             aria-label="Filter blogs by read status"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.08] border border-slate-200/80 dark:border-white/20"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442]"
           >
             {(
               [
@@ -1243,8 +1255,8 @@ export function SubjectBlogsView({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-xs'
-                    : 'font-medium text-slate-600 dark:text-white/75 hover:text-slate-950 dark:hover:text-white'
+                    ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-xs'
+                    : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                 }`}
               >
                 {tab.label}
@@ -1263,15 +1275,15 @@ export function SubjectBlogsView({
             aria-pressed={onlyTables}
             className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               onlyTables
-                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
             }`}
           >
             <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>সারণিযুক্ত</span>
           </button>
 
-          <span className="font-mono-tabular text-xs text-slate-500 dark:text-white/70 whitespace-nowrap">
+          <span className="font-mono-tabular text-xs text-slate-500 dark:text-[#8899A0] whitespace-nowrap">
             {filteredPosts.length.toLocaleString()}টি ব্লগ
           </span>
         </div>
@@ -1279,11 +1291,11 @@ export function SubjectBlogsView({
 
       {/* Empty State */}
       {pagePosts.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-2.5">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="p-12 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
+          <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
             আপনার ফিল্টারের সাথে কোনো ব্লগ মেলেনি
           </p>
-          <p className="text-xs text-slate-500 dark:text-white/65">
+          <p className="text-xs text-slate-500 dark:text-[#8899A0]">
             সার্চ শব্দ বা বিষয় ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
           </p>
           <button
@@ -1301,7 +1313,7 @@ export function SubjectBlogsView({
                 query: '',
               });
             }}
-            className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 dark:bg-white text-white dark:text-black text-xs font-semibold cursor-pointer"
+            className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer transition-colors"
           >
             ফিল্টার রিসেট করুন
           </button>
@@ -1313,10 +1325,10 @@ export function SubjectBlogsView({
             <button
               type="button"
               onClick={() => openPost(featuredPost)}
-              className="w-full text-left p-5 sm:p-7 rounded-2xl border border-slate-300/85 dark:border-white/30 bg-white dark:bg-black hover:border-emerald-500 dark:hover:border-white/60 transition-colors cursor-pointer group"
+              className="w-full text-left p-5 sm:p-7 rounded-2xl border border-slate-300/85 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-500 dark:hover:border-[#00ED64]/60 transition-colors cursor-pointer group"
             >
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-white/65">
-                <span className="font-semibold text-emerald-800 dark:text-white">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-[#8899A0]">
+                <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                   {BLOG_SUBJECT_MAP[featuredPost.subjectSlug]?.titleBn}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -1336,20 +1348,20 @@ export function SubjectBlogsView({
                 {progressMap[featuredPost.id]?.isRead && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-emerald-700 dark:text-white">পঠিত</span>
+                    <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">পঠিত</span>
                   </>
                 )}
               </div>
 
-              <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-white transition-colors [text-wrap:balance]">
+              <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-[#E8EDEB] group-hover:text-emerald-800 dark:group-hover:text-[#00ED64] transition-colors [text-wrap:balance]">
                 {featuredPost.title}
               </h3>
 
-              <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2 max-w-4xl">
+              <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed line-clamp-2 max-w-4xl">
                 {featuredPost.excerpt}
               </p>
 
-              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-white">
+              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-[#00ED64]">
                 <span>বিস্তারিত পড়ুন</span>
                 <ArrowRight
                   className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
@@ -1370,12 +1382,12 @@ export function SubjectBlogsView({
               return (
                 <article
                   key={post.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black hover:border-emerald-400 dark:hover:border-white/55 transition-colors flex flex-col justify-between gap-3"
+                  className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-400 dark:hover:border-[#00684A] transition-colors flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-white/65">
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#8899A0]">
                       <div className="flex items-center gap-1.5 min-w-0 truncate">
-                        <span className="font-medium text-emerald-800 dark:text-white truncate">
+                        <span className="font-medium text-emerald-800 dark:text-[#00ED64] truncate">
                           {subj?.titleBn}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1398,8 +1410,8 @@ export function SubjectBlogsView({
                           title={isRead ? 'পঠিত' : 'পঠিত চিহ্নিত করুন'}
                           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                             isRead
-                              ? 'text-emerald-700 dark:text-white'
-                              : 'text-slate-400 hover:text-slate-700 dark:text-white/45 dark:hover:text-white'
+                              ? 'text-emerald-700 dark:text-[#00ED64]'
+                              : 'text-slate-400 hover:text-slate-700 dark:text-[#8899A0] dark:hover:text-[#E8EDEB]'
                           }`}
                         >
                           <CheckCircle2 className="w-4 h-4" />
@@ -1411,8 +1423,8 @@ export function SubjectBlogsView({
                           title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
                           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                             isBookmarked
-                              ? 'text-amber-600 dark:text-white'
-                              : 'text-slate-400 hover:text-slate-700 dark:text-white/45 dark:hover:text-white'
+                              ? 'text-amber-600 dark:text-[#FFC010]'
+                              : 'text-slate-400 hover:text-slate-700 dark:text-[#8899A0] dark:hover:text-[#E8EDEB]'
                           }`}
                         >
                           <Bookmark className="w-4 h-4" />
@@ -1425,24 +1437,24 @@ export function SubjectBlogsView({
                       onClick={() => openPost(post)}
                       className="mt-2 text-left block w-full cursor-pointer group"
                     >
-                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-white/85 leading-snug line-clamp-2">
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB] group-hover:text-emerald-800 dark:group-hover:text-[#00ED64] leading-snug line-clamp-2 transition-colors">
                         {post.title}
                       </h3>
-                      <p className="mt-2 text-xs sm:text-[13px] text-slate-600 dark:text-white/70 leading-relaxed line-clamp-3">
+                      <p className="mt-2 text-xs sm:text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed line-clamp-3">
                         {post.excerpt}
                       </p>
                     </button>
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono-tabular text-slate-500 dark:text-white/60">
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-[#1C3442] flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono-tabular text-slate-500 dark:text-[#8899A0]">
                       {post.wordCount.toLocaleString()} শব্দ
                       {post.sectionCount > 0 ? ` · ${post.sectionCount} পরিচ্ছেদ` : ''}
                     </span>
                     <button
                       type="button"
                       onClick={() => openPost(post)}
-                      className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-white hover:underline cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-[#00ED64] hover:underline cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <span>পড়ুন</span>
                       <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -1455,8 +1467,8 @@ export function SubjectBlogsView({
 
           {/* Pagination */}
           {filteredPosts.length > pageSize && (
-            <div className="px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black flex items-center justify-between gap-3">
-              <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75">
+            <div className="px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex items-center justify-between gap-3">
+              <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
                 দেখানো হচ্ছে {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredPosts.length)} /{' '}
                 {filteredPosts.length}
@@ -1466,19 +1478,19 @@ export function SubjectBlogsView({
                   type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={safePage === 0}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Prev</span>
                 </button>
-                <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/85 px-1">
+                <span className="text-xs font-mono-tabular text-slate-700 dark:text-[#E8EDEB] px-1">
                   {safePage + 1} / {totalPages}
                 </span>
                 <button
                   type="button"
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                   disabled={safePage >= totalPages - 1}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

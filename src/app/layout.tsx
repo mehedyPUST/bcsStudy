@@ -66,7 +66,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F8FAFC] text-slate-900 dark:bg-black dark:text-white antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-white dark:selection:text-black">
+      <body className="bg-[#F8FAFC] text-slate-900 dark:bg-[#001E2B] dark:text-[#E8EDEB] antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-[#00ED64] dark:selection:text-[#001E2B]">
         <ThemeProvider>
           <PWARegister />
           {children}

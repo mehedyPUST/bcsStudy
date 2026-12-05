@@ -505,10 +505,10 @@ export function TopicBankView({
       {/* Page Heading (Desktop) */}
       <div className="no-print hidden lg:flex lg:items-end lg:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
             Topic-Based Question Bank (টপিক ভিত্তিক প্রশ্ন ব্যাংক)
           </h2>
-          <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+          <p className="text-sm text-slate-600 dark:text-[#B8C7CC] mt-1">
             সংবিধান, বাংলা, ইংরেজি, বাংলাদেশ ও আন্তর্জাতিক বিষয়াবলি, বিজ্ঞান, গণিত, আইসিটি, ভূগোল ও নৈতিকতাসহ মোট {TOPIC_MODULES.length}টি বিষয় ({TOPIC_TOTAL_COUNT.toLocaleString()}+ অধ্যায়ভিত্তিক প্রশ্ন) ব্যাখ্যাসহ অনুশীলন করুন।
           </p>
         </div>
@@ -543,8 +543,8 @@ export function TopicBankView({
               }}
               className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
                 isSelected
-                  ? 'bcs-card-emerald dark:bg-white/[0.08] dark:border-white/55'
-                  : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/25 hover:border-emerald-300 dark:hover:border-white/45'
+                  ? 'bcs-card-emerald dark:bg-[#023430] dark:border-[#00ED64]'
+                  : 'bg-white dark:bg-[#0B2230] border-slate-200/90 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
               }`}
             >
               <div className="flex items-start justify-between gap-2.5">
@@ -552,34 +552,34 @@ export function TopicBankView({
                   <span
                     className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-black dark:border-white/30 dark:text-white'
+                        ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#00ED64]'
                     }`}
                   >
                     <TopicIcon className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
+                    <div className="font-display font-bold text-sm text-slate-900 dark:text-[#E8EDEB] truncate">
                       {mod.titleBn}
                     </div>
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-white/65 truncate">
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0] truncate">
                       {mod.subtopics.length} অধ্যায়
                     </div>
                   </div>
                 </div>
-                <span className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white/90 dark:bg-black border border-emerald-200 dark:border-white/30 text-emerald-900 dark:text-white shrink-0">
+                <span className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white/90 dark:bg-[#112733] border border-emerald-200 dark:border-[#244252] text-emerald-900 dark:text-[#00ED64] shrink-0">
                   {modTotal.toLocaleString()}
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2">
+              <p className="mt-2 text-xs text-slate-600 dark:text-[#B8C7CC] leading-relaxed line-clamp-2">
                 {mod.description}
               </p>
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0]">
                 <span>
                   Read: {modReadCount}/{modTotal.toLocaleString()} ({pct}%)
                 </span>
                 {statsSummary.accuracy !== null && isSelected && (
-                  <span className="font-semibold text-emerald-800 dark:text-white">
+                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                     {statsSummary.accuracy}%
                   </span>
                 )}
@@ -592,10 +592,10 @@ export function TopicBankView({
       {/* Main Topic Question Bank Card */}
       <section
         aria-labelledby="topic-bank-heading"
-        className="bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden touch-pan-y overscroll-x-contain"
+        className="bg-white dark:bg-[#0B2230] border border-slate-300/80 dark:border-[#1C3442] rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden touch-pan-y overscroll-x-contain"
       >
         {/* Compact Top Strip (Desktop Filter Modal + Mobile Drawer + Show Answers Toggle) */}
-        <div className="no-print border-b border-slate-200 dark:border-white/20 bg-slate-50/85 dark:bg-white/[0.04]">
+        <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/85 dark:bg-[#112733]">
           <div className="min-h-[54px] px-3.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -603,15 +603,15 @@ export function TopicBankView({
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-expanded={mobileSidebarOpen}
                 aria-controls="topic-bank-filter-panel"
-                className="md:hidden min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="md:hidden min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <PanelLeftOpen
-                  className="w-4 h-4 text-emerald-700 dark:text-white shrink-0"
+                  className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0"
                   aria-hidden="true"
                 />
                 <span>Filters &amp; Tools</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-white dark:text-black text-[10px] font-mono-tabular">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -620,11 +620,11 @@ export function TopicBankView({
               <div className="hidden md:flex items-center gap-3 min-w-0">
                 <h3
                   id="topic-bank-heading"
-                  className="font-display text-base font-bold text-slate-900 dark:text-white truncate"
+                  className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB] truncate"
                 >
                   {activeModule?.titleBn ?? 'টপিক ভিত্তিক প্রশ্ন'}
                 </h3>
-                <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 whitespace-nowrap shrink-0">
+                <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0] whitespace-nowrap shrink-0">
                   {filteredQuestions.length.toLocaleString()} /{' '}
                   {moduleDisplayTotal.toLocaleString()} questions
                 </span>
@@ -632,7 +632,7 @@ export function TopicBankView({
             </div>
 
             <div className="flex items-center gap-2 min-w-0 shrink-0">
-              <span className="md:hidden text-xs font-mono-tabular font-semibold text-slate-700 dark:text-white/85 whitespace-nowrap">
+              <span className="md:hidden text-xs font-mono-tabular font-semibold text-slate-700 dark:text-[#B8C7CC] whitespace-nowrap">
                 {filteredQuestions.length.toLocaleString()} Qs
               </span>
 
@@ -643,14 +643,14 @@ export function TopicBankView({
                 aria-controls="topic-bank-filter-panel"
                 className={`hidden md:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   desktopFilterModalOpen || activeFilterCount > 0
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100 dark:bg-white dark:border-white dark:text-black dark:hover:bg-white/90'
-                    : 'bg-white border-slate-300/90 text-slate-900 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/10'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] dark:hover:bg-[#03473F]'
+                    : 'bg-white border-slate-300/90 text-slate-900 hover:bg-slate-100 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Filter</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -659,12 +659,12 @@ export function TopicBankView({
               <button
                 type="button"
                 onClick={() => setShowAllAnswers((prev) => !prev)}
-                className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {showAllAnswers ? (
                   <>
                     <EyeOff
-                      className="w-3.5 h-3.5 text-slate-600 dark:text-white/80"
+                      className="w-3.5 h-3.5 text-slate-600 dark:text-[#00ED64]"
                       aria-hidden="true"
                     />
                     <span className="md:hidden">Quiz</span>
@@ -673,7 +673,7 @@ export function TopicBankView({
                 ) : (
                   <>
                     <Eye
-                      className="w-3.5 h-3.5 text-emerald-700 dark:text-white"
+                      className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]"
                       aria-hidden="true"
                     />
                     <span className="md:hidden">Answers</span>
@@ -686,7 +686,7 @@ export function TopicBankView({
 
           {/* Subtopic Chapter Quick Pills Bar */}
           {activeModule && activeModule.subtopics.length > 0 && (
-            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-white/15 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-[#1C3442] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
@@ -696,8 +696,8 @@ export function TopicBankView({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   subtopicId === 'all'
-                    ? 'bg-emerald-700 text-white dark:bg-white dark:text-black font-semibold'
-                    : 'bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10'
+                    ? 'bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] font-semibold'
+                    : 'bg-white dark:bg-[#0B2230] border border-slate-300/80 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#18384A]'
                 }`}
               >
                 সব ভাগ ({moduleDisplayTotal.toLocaleString()})
@@ -716,8 +716,8 @@ export function TopicBankView({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-emerald-700 text-white dark:bg-white dark:text-black font-semibold'
-                        : 'bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10'
+                        ? 'bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] font-semibold'
+                        : 'bg-white dark:bg-[#0B2230] border border-slate-300/80 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#18384A]'
                     }`}
                   >
                     {sub.titleBn} ({count})
@@ -728,14 +728,14 @@ export function TopicBankView({
           )}
 
           {activeFilterCount > 0 && (
-            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-white/15 bg-emerald-50/45 dark:bg-white/[0.03] flex items-center justify-between gap-2 text-xs">
-              <span className="text-slate-700 dark:text-white/85 truncate">
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-[#1C3442] bg-emerald-50/45 dark:bg-[#023430]/50 flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-700 dark:text-[#B8C7CC] truncate">
                 {buildFilterLabel()}
               </span>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="font-semibold text-emerald-800 dark:text-white underline shrink-0 cursor-pointer"
+                className="font-semibold text-emerald-800 dark:text-[#00ED64] underline shrink-0 cursor-pointer"
               >
                 Clear
               </button>
@@ -749,7 +749,7 @@ export function TopicBankView({
             setMobileSidebarOpen(false);
             setDesktopFilterModalOpen(false);
           }}
-          className={`no-print fixed inset-0 z-[55] bg-slate-950/55 dark:bg-black/80 backdrop-blur-[2px] transition-opacity duration-200 ${
+          className={`no-print fixed inset-0 z-[55] bg-slate-950/55 dark:bg-[#001E2B]/80 backdrop-blur-[2px] transition-opacity duration-200 ${
             mobileSidebarOpen
               ? 'opacity-100 pointer-events-auto'
               : 'opacity-0 pointer-events-none'
@@ -767,25 +767,25 @@ export function TopicBankView({
           role={desktopFilterModalOpen ? 'dialog' : undefined}
           aria-modal={desktopFilterModalOpen ? true : undefined}
           aria-labelledby="topic-bank-modal-title"
-          className={`no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-black border-r border-slate-200 dark:border-white/25 shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+          className={`no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
             mobileSidebarOpen
               ? 'translate-x-0 pointer-events-auto'
               : '-translate-x-full pointer-events-none'
           } ${
             desktopFilterModalOpen
-              ? 'md:flex md:inset-0 md:m-auto md:w-[min(94vw,1040px)] md:max-w-none md:h-fit md:max-h-[88dvh] md:rounded-2xl md:border md:border-slate-300 dark:md:border-white/35 md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto md:overflow-hidden'
+              ? 'md:flex md:inset-0 md:m-auto md:w-[min(94vw,1040px)] md:max-w-none md:h-fit md:max-h-[88dvh] md:rounded-2xl md:border md:border-slate-300 dark:md:border-[#244252] md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto md:overflow-hidden'
               : 'md:hidden'
           }`}
         >
-          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 dark:border-white/20 bg-slate-50/90 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/90 dark:bg-[#112733] flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
               <div
                 id="topic-bank-modal-title"
-                className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"
+                className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB] truncate"
               >
                 Topic Bank Filters &amp; Tools
               </div>
-              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-white/65 truncate">
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-[#8899A0] truncate">
                 অধ্যায় বা অনুচ্ছেদ অনুযায়ী খুঁজুন, পঠিত অবস্থা বাছাই করুন বা প্র্যাকটিস চালু করুন
               </div>
             </div>
@@ -796,7 +796,7 @@ export function TopicBankView({
                 setDesktopFilterModalOpen(false);
               }}
               aria-label="Close topic bank filters"
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -804,12 +804,12 @@ export function TopicBankView({
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle">
             {/* Header & Actions */}
-            <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col gap-3.5 sm:gap-4">
+            <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-[#1C3442] flex flex-col gap-3.5 sm:gap-4">
               <div>
-                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
                   {activeModule?.titleBn} ({activeModule?.titleEn})
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
+                <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-1 font-mono-tabular">
                   {statsSummary.total} verified BCS MCQs · {statsSummary.read} read ·{' '}
                   {statsSummary.bookmarked} saved · {statsSummary.mistakes} mistakes
                 </p>
@@ -819,16 +819,16 @@ export function TopicBankView({
                 <button
                   type="button"
                   onClick={() => setShowAllAnswers((prev) => !prev)}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {showAllAnswers ? (
                     <>
-                      <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" />
+                      <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-[#00ED64]" />
                       <span>Quiz Mode</span>
                     </>
                   ) : (
                     <>
-                      <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
+                      <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
                       <span>Show Answers</span>
                     </>
                   )}
@@ -845,7 +845,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       );
                     }}
-                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-900 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-200 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>Drill Filtered ({filteredQuestions.length})</span>
@@ -863,7 +863,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       );
                     }}
-                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Timer className="w-3.5 h-3.5" />
                     <span>Test Filtered</span>
@@ -873,7 +873,7 @@ export function TopicBankView({
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export JSON</span>
@@ -886,7 +886,7 @@ export function TopicBankView({
                     setDesktopFilterModalOpen(false);
                     window.print();
                   }}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print Sheet</span>
@@ -895,10 +895,10 @@ export function TopicBankView({
             </div>
 
             {/* Search & Filter Controls */}
-            <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] space-y-3">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733]/70 space-y-3">
               <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
                 <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-slate-500 dark:text-white/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={searchQuery}
@@ -910,7 +910,7 @@ export function TopicBankView({
                     }}
                     placeholder="প্রশ্ন, অধ্যায় বা ব্যাখ্যা দিয়ে খুঁজুন..."
                     aria-label="Search topic question bank"
-                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                   />
                 </div>
 
@@ -923,7 +923,7 @@ export function TopicBankView({
                     emitTopicUrlSync({ subtopicId: next });
                   }}
                   aria-label="Filter by constitution chapter or subtopic"
-                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
                   <option value="all">
                     সব ভাগ ও অধ্যায় ({moduleDisplayTotal.toLocaleString()})
@@ -940,7 +940,7 @@ export function TopicBankView({
                 <div
                   role="group"
                   aria-label="Filter topic questions by progress"
-                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#001E2B] dark:border-[#1C3442] rounded-lg"
                 >
                   {(
                     [
@@ -961,8 +961,8 @@ export function TopicBankView({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                         readFilter === item.id
-                          ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
-                          : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                          ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
+                          : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                       }`}
                     >
                       {item.label}
@@ -970,19 +970,19 @@ export function TopicBankView({
                   ))}
                 </div>
 
-                <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/80">
+                <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
                   {filteredQuestions.length} matching questions
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="px-4 py-3 sm:px-6 border-t border-slate-200 dark:border-white/20 bg-white dark:bg-black shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+          <div className="px-4 py-3 sm:px-6 border-t border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -993,7 +993,7 @@ export function TopicBankView({
                 setMobileSidebarOpen(false);
                 setDesktopFilterModalOpen(false);
               }}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-black bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 rounded-xl transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-xl transition-colors cursor-pointer"
             >
               Show {filteredQuestions.length.toLocaleString()} Questions
             </button>
@@ -1003,42 +1003,42 @@ export function TopicBankView({
         {/* Question List */}
         {loadingTopic ? (
           <div className="p-12 text-center space-y-3">
-            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-white mx-auto" />
-            <p className="text-sm font-medium text-slate-800 dark:text-white">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-[#00ED64] mx-auto" />
+            <p className="text-sm font-medium text-slate-800 dark:text-[#E8EDEB]">
               {activeModule?.titleBn} ({activeModule?.totalCount.toLocaleString()} প্রশ্ন) লোড হচ্ছে...
             </p>
           </div>
         ) : topicLoadError ? (
           <div className="p-10 text-center space-y-2.5">
-            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">
+            <p className="text-sm font-medium text-rose-700 dark:text-[#FB7185]">
               {topicLoadError}
             </p>
             <button
               type="button"
               onClick={() => setReloadToken((n) => n + 1)}
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-700 dark:bg-white rounded-lg cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg cursor-pointer"
             >
               আবার চেষ্টা করুন
             </button>
           </div>
         ) : pageItems.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-900 dark:text-white">
+            <p className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB]">
               আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি
             </p>
-            <p className="text-xs text-slate-500 dark:text-white/60">
+            <p className="text-xs text-slate-500 dark:text-[#8899A0]">
               সার্চ শব্দ বা অধ্যায় ফিল্টার রিসেট করে আবার চেষ্টা করুন।
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
+              className="mt-2 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200 dark:divide-white/15">
+          <div className="divide-y divide-slate-200 dark:divide-[#1C3442]">
             {pageItems.map((q, idx) => {
               const globalNumber = safePage * pageSize + idx + 1;
               const isEvenRow = globalNumber % 2 === 0;
@@ -1048,8 +1048,8 @@ export function TopicBankView({
               const isRevealed =
                 showAllAnswers || Boolean(revealedIds[q.id]) || picked !== undefined;
               const rowSurfaceClass = isEvenRow
-                ? 'bg-slate-50 dark:bg-white/[0.06]'
-                : 'bg-white dark:bg-black';
+                ? 'bg-slate-50 dark:bg-[#112733]/70'
+                : 'bg-white dark:bg-[#0B2230]';
               const mcqForPanel = toMcqQuestion(q);
 
               return (
@@ -1059,8 +1059,8 @@ export function TopicBankView({
                 >
                   {/* Metadata Line + Actions */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="text-xs text-slate-600 dark:text-white/75 flex flex-wrap items-center gap-y-1">
-                      <span className="font-mono-tabular font-semibold text-slate-800 dark:text-white">
+                    <div className="text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
+                      <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
                         #{String(globalNumber).padStart(2, '0')}
                       </span>
                       {q.articleRef && (
@@ -1068,7 +1068,7 @@ export function TopicBankView({
                           <span className="mx-2" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-white">
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                             {q.articleRef}
                           </span>
                         </>
@@ -1076,13 +1076,13 @@ export function TopicBankView({
                       <span className="mx-2" aria-hidden="true">
                         ·
                       </span>
-                      <span>{q.subtopicLabel}</span>
+                      <span className="dark:text-[#B8C7CC]">{q.subtopicLabel}</span>
                       {q.updatedNote && (
                         <>
                           <span className="mx-2" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-white">
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                             Updated Note
                           </span>
                         </>
@@ -1092,7 +1092,7 @@ export function TopicBankView({
                           <span className="mx-2" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-white">
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                             Read
                           </span>
                         </>
@@ -1104,7 +1104,7 @@ export function TopicBankView({
                         type="button"
                         onClick={() => void handleCheckLatest(q)}
                         disabled={Boolean(verifyLoading[q.id])}
-                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-white bg-emerald-50/90 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/15 border border-emerald-300/80 dark:border-white/40 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Sparkles className="w-3 h-3" />
                         <span>
@@ -1118,7 +1118,7 @@ export function TopicBankView({
                           onClick={() =>
                             setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                           }
-                          className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/15 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
                         >
                           {isRevealed ? 'Hide' : 'Answer'}
                         </button>
@@ -1131,8 +1131,8 @@ export function TopicBankView({
                         aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
                         className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                           isRead
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                         }`}
                       >
                         {isRead ? (
@@ -1150,8 +1150,8 @@ export function TopicBankView({
                         aria-label="Save question to Revision Notes"
                         className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                           savedNoteIds[q.id]
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                         }`}
                       >
                         {savedNoteIds[q.id] ? (
@@ -1174,8 +1174,8 @@ export function TopicBankView({
                         aria-label="Bookmark question"
                         className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                           progress?.bookmarked
-                            ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-white dark:border-white dark:text-black font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                            ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                         }`}
                       >
                         <Bookmark className="w-3 h-3" />
@@ -1185,7 +1185,7 @@ export function TopicBankView({
                   </div>
 
                   {/* Question Prompt */}
-                  <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-white leading-[1.68]">
+                  <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
                     {q.question}
                   </h4>
 
@@ -1196,17 +1196,17 @@ export function TopicBankView({
                       const isPicked = picked === optIdx;
 
                       let optClass =
-                        'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-black dark:border-white/35 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.08]';
+                        'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60 dark:hover:bg-[#18384A]';
                       if (isRevealed) {
                         if (isCorrect) {
                           optClass =
-                            'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black';
+                            'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7]';
                         } else if (isPicked && !isCorrect) {
                           optClass =
-                            'bg-rose-50 border-rose-600 text-rose-950 dark:bg-white/[0.10] dark:border-2 dark:border-white dark:text-white';
+                            'bg-rose-50 border-rose-600 text-rose-950 dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
                         } else {
                           optClass =
-                            'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white/80';
+                            'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
                         }
                       }
 
@@ -1221,8 +1221,10 @@ export function TopicBankView({
                             <span
                               className={`font-mono-tabular text-sm font-semibold shrink-0 ${
                                 isRevealed && isCorrect
-                                  ? 'text-emerald-800 dark:text-black/80'
-                                  : 'text-slate-600 dark:text-white/75'
+                                  ? 'text-emerald-800 dark:text-[#00ED64]'
+                                  : isRevealed && isPicked && !isCorrect
+                                    ? 'text-rose-700 dark:text-[#FB7185]'
+                                    : 'text-slate-600 dark:text-[#8899A0]'
                               }`}
                             >
                               ({OPTION_LABELS[optIdx]})
@@ -1232,13 +1234,13 @@ export function TopicBankView({
                             </span>
                           </div>
                           {isRevealed && isCorrect && (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] shrink-0">
                               <CheckCircle2 className="w-4 h-4" />
                               <span>Correct</span>
                             </span>
                           )}
                           {isRevealed && isPicked && !isCorrect && (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#FB7185] shrink-0">
                               <XCircle className="w-4 h-4" />
                               <span>Wrong</span>
                             </span>
@@ -1250,9 +1252,9 @@ export function TopicBankView({
 
                   {/* Explanation & Updated Note */}
                   {isRevealed && (
-                    <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-white/95 leading-[1.72]">
+                    <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E8EDEB] leading-[1.72]">
                       <div>
-                        <span className="font-semibold text-slate-950 dark:text-white">
+                        <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
                           ব্যাখ্যা:{' '}
                         </span>
                         <span className="whitespace-pre-line">
@@ -1260,8 +1262,8 @@ export function TopicBankView({
                         </span>
                       </div>
                       {q.updatedNote && (
-                        <div className="pt-2 border-t border-emerald-200/80 dark:border-white/20 text-xs sm:text-[13.5px]">
-                          <span className="font-semibold text-emerald-900 dark:text-white">
+                        <div className="pt-2 border-t border-emerald-200/80 dark:border-[#00684A] text-xs sm:text-[13.5px]">
+                          <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">
                             হালনাগাদ তথ্য:{' '}
                           </span>
                           <RichTextWithLinks
@@ -1289,8 +1291,8 @@ export function TopicBankView({
 
         {/* Pagination Footer */}
         {filteredQuestions.length > pageSize && (
-          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/20 flex items-center justify-between gap-3 sm:gap-4">
-            <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/80">
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733]/70 border-t border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-3 sm:gap-4">
+            <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
               Showing {safePage * pageSize + 1}–
               {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
               {filteredQuestions.length}
@@ -1301,13 +1303,13 @@ export function TopicBankView({
                 type="button"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={safePage === 0}
-                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <span>Prev</span>
               </button>
 
-              <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/90 px-1">
+              <span className="text-xs font-mono-tabular text-slate-700 dark:text-[#B8C7CC] px-1">
                 {safePage + 1} / {totalPages}
               </span>
 
@@ -1315,7 +1317,7 @@ export function TopicBankView({
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={safePage >= totalPages - 1}
-                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1330,8 +1332,8 @@ export function TopicBankView({
           role="status"
           className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
             floatingToast.type === 'ok'
-              ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
-              : 'bg-rose-700 border-rose-600 text-white'
+              ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7]'
+              : 'bg-rose-700 border-rose-600 text-white dark:bg-[#2D1419] dark:border-[#FB7185] dark:text-[#FFE4E6]'
           }`}
         >
           {floatingToast.text}

@@ -14,30 +14,30 @@ export type CardHue =
 
 const HUE_DEEP_OVERLAY: Record<CardHue, string> = {
   emerald:
-    'bg-gradient-to-br from-emerald-500/[0.06] via-emerald-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
-  teal: 'bg-gradient-to-br from-teal-500/[0.06] via-teal-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+    'bg-gradient-to-br from-emerald-500/[0.06] via-emerald-500/[0.02] to-transparent dark:from-[#00ED64]/[0.07] dark:via-[#00684A]/[0.04] dark:to-transparent',
+  teal: 'bg-gradient-to-br from-teal-500/[0.06] via-teal-500/[0.02] to-transparent dark:from-teal-400/[0.06] dark:via-teal-500/[0.025] dark:to-transparent',
   amber:
-    'bg-gradient-to-br from-amber-500/[0.06] via-amber-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
-  sky: 'bg-gradient-to-br from-blue-500/[0.06] via-sky-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
-  rose: 'bg-gradient-to-br from-rose-500/[0.06] via-rose-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+    'bg-gradient-to-br from-amber-500/[0.06] via-amber-500/[0.02] to-transparent dark:from-amber-400/[0.06] dark:via-amber-500/[0.025] dark:to-transparent',
+  sky: 'bg-gradient-to-br from-blue-500/[0.06] via-sky-500/[0.02] to-transparent dark:from-sky-400/[0.06] dark:via-sky-500/[0.025] dark:to-transparent',
+  rose: 'bg-gradient-to-br from-rose-500/[0.06] via-rose-500/[0.02] to-transparent dark:from-rose-400/[0.06] dark:via-rose-500/[0.025] dark:to-transparent',
   violet:
-    'bg-gradient-to-br from-purple-500/[0.06] via-purple-500/[0.02] to-transparent dark:from-white/[0.04] dark:via-white/[0.015] dark:to-transparent',
+    'bg-gradient-to-br from-purple-500/[0.06] via-purple-500/[0.02] to-transparent dark:from-violet-400/[0.06] dark:via-purple-500/[0.025] dark:to-transparent',
   'deep-emerald':
-    'bg-gradient-to-br from-emerald-600/[0.07] via-emerald-500/[0.025] to-transparent dark:from-white/[0.05] dark:via-white/[0.02] dark:to-transparent',
+    'bg-gradient-to-br from-emerald-600/[0.07] via-emerald-500/[0.025] to-transparent dark:from-[#00ED64]/[0.09] dark:via-[#00684A]/[0.05] dark:to-transparent',
 };
 
 const HUE_SURFACE_CLASS: Record<CardHue, string> = {
   emerald:
-    'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/75 dark:border-white/20 dark:hover:border-white/50',
+    'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/75 dark:border-[#00684A]/70 dark:hover:border-[#00ED64]/60',
   'deep-emerald':
-    'bcs-card-emerald border-emerald-300/80 hover:border-emerald-500/70 dark:border-white/25 dark:hover:border-white/55',
-  teal: 'bcs-card-teal border-teal-200/90 hover:border-teal-400/75 dark:border-white/20 dark:hover:border-white/50',
+    'bcs-card-emerald border-emerald-300/80 hover:border-emerald-500/70 dark:border-[#00684A]/85 dark:hover:border-[#00ED64]/70',
+  teal: 'bcs-card-teal border-teal-200/90 hover:border-teal-400/75 dark:border-[#1C3442] dark:hover:border-teal-400/50',
   violet:
-    'bcs-card-violet border-purple-200/90 hover:border-purple-400/75 dark:border-white/20 dark:hover:border-white/50',
+    'bcs-card-violet border-purple-200/90 hover:border-purple-400/75 dark:border-[#1C3442] dark:hover:border-violet-400/50',
   amber:
-    'bcs-card-amber border-amber-200/90 hover:border-amber-400/75 dark:border-white/20 dark:hover:border-white/50',
-  sky: 'bcs-card-sky border-blue-200/90 hover:border-blue-400/75 dark:border-white/20 dark:hover:border-white/50',
-  rose: 'bcs-card-rose border-rose-200/90 hover:border-rose-400/75 dark:border-white/20 dark:hover:border-white/50',
+    'bcs-card-amber border-amber-200/90 hover:border-amber-400/75 dark:border-[#1C3442] dark:hover:border-amber-400/50',
+  sky: 'bcs-card-sky border-blue-200/90 hover:border-blue-400/75 dark:border-[#1C3442] dark:hover:border-sky-400/50',
+  rose: 'bcs-card-rose border-rose-200/90 hover:border-rose-400/75 dark:border-[#1C3442] dark:hover:border-rose-400/50',
 };
 
 const DEPTH_VARIANTS = {

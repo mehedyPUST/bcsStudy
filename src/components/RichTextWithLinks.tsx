@@ -77,7 +77,7 @@ export function LinkButton({
       rel="noopener noreferrer"
       title={title || safe.decodedTooltip}
       onClick={(e) => e.stopPropagation()}
-      className="no-print-underline inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-md border border-sky-300/90 bg-sky-50/90 hover:bg-sky-100 text-sky-900 dark:border-white/40 dark:bg-black dark:text-white dark:hover:bg-white dark:hover:text-black text-[11.5px] font-semibold leading-tight align-baseline transition-colors max-w-[240px]"
+      className="no-print-underline inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-md border border-sky-300/90 bg-sky-50/90 hover:bg-sky-100 text-sky-900 dark:border-[#244252] dark:bg-[#112733] dark:text-[#00ED64] dark:hover:bg-[#023430] dark:hover:border-[#00ED64]/60 text-[11.5px] font-semibold leading-tight align-baseline transition-colors max-w-[240px]"
     >
       <span className="truncate">{displayLabel}</span>
       <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />

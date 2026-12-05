@@ -87,7 +87,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     hue: 'emerald',
     Icon: Database,
     iconBoxClass:
-      'bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-emerald-500/20 dark:shadow-none',
+      'bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] shadow-md shadow-emerald-500/20 dark:shadow-none',
     title: '10th–50th BCS Question Bank',
     subtitle: 'Full Archive & Statutory Keys',
     description:
@@ -100,7 +100,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     hue: 'sky',
     Icon: Timer,
     iconBoxClass:
-      'bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-blue-500/20 dark:shadow-none',
+      'bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-[#0B2C3D] dark:border dark:border-[#38BDF8]/40 text-white dark:text-[#38BDF8] shadow-md shadow-blue-500/20 dark:shadow-none',
     title: 'Negative-Marked Exam Engine',
     subtitle: 'Full 200-Mark & Past Paper Mocks',
     description:
@@ -113,7 +113,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     hue: 'violet',
     Icon: CheckSquare,
     iconBoxClass:
-      'bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-purple-500/20 dark:shadow-none',
+      'bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-[#231B3D] dark:border dark:border-[#A78BFA]/40 text-white dark:text-[#C4B5FD] shadow-md shadow-purple-500/20 dark:shadow-none',
     title: 'Syllabus & Mistake Vault',
     subtitle: 'Targeted Weak-Area Conversion',
     description:
@@ -239,10 +239,10 @@ export function AuthGate() {
   };
 
   return (
-    <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-white p-2 sm:p-3.5 lg:p-5 flex flex-col">
+    <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-2 sm:p-3.5 lg:p-5 flex flex-col">
       <div className="max-w-[1380px] mx-auto w-full flex-1 flex flex-col gap-5 sm:gap-7">
         {/* Top Floating Rounded Navbar (3-Zone Contract) */}
-        <header className="sticky top-2 sm:top-3 z-40 w-full bg-white/95 dark:bg-black backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-white/25 ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
+        <header className="sticky top-2 sm:top-3 z-40 w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
           <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
             <a
               href="#overview"
@@ -252,14 +252,14 @@ export function AuthGate() {
               }}
               className="flex items-center gap-2.5 shrink-0"
             >
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-[#00ED64] dark:to-[#00684A] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
                 <GraduationCap className="w-5 h-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight whitespace-nowrap">
+                <span className="block font-display text-base font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] leading-tight whitespace-nowrap">
                   BCS Prep Desk
                 </span>
-                <span className="block text-[11px] font-medium text-emerald-700 dark:text-white/70 leading-tight whitespace-nowrap">
+                <span className="block text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] leading-tight whitespace-nowrap">
                   200-Mark Study Workspace
                 </span>
               </span>
@@ -267,33 +267,33 @@ export function AuthGate() {
 
             <nav
               aria-label="Primary sections"
-              className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-slate-600 dark:text-white/75"
+              className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-slate-600 dark:text-[#B8C7CC]"
             >
               <button
                 type="button"
                 onClick={() => scrollToSection('overview')}
-                className="hover:text-emerald-700 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-emerald-700 dark:hover:text-[#00ED64] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Overview
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('highlights')}
-                className="hover:text-emerald-700 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-emerald-700 dark:hover:text-[#00ED64] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Platform Modules
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('workflow')}
-                className="hover:text-emerald-700 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-emerald-700 dark:hover:text-[#00ED64] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Exam Engine
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('marks')}
-                className="hover:text-emerald-700 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-emerald-700 dark:hover:text-[#00ED64] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 200-Mark Grid
               </button>
@@ -305,7 +305,7 @@ export function AuthGate() {
 
               <Link
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-white bg-emerald-50 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/10 border border-emerald-200/80 dark:border-white/30 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-200/80 dark:border-[#00684A] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign Up</span>
@@ -315,7 +315,7 @@ export function AuthGate() {
                 type="button"
                 onClick={signInWithGoogle}
                 disabled={signingIn}
-                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-black bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 rounded-xl shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 rounded-xl shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -325,7 +325,7 @@ export function AuthGate() {
                 type="button"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 dark:border-white/30 bg-white dark:bg-black text-slate-700 dark:text-white flex items-center justify-center cursor-pointer"
+                className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
@@ -338,34 +338,34 @@ export function AuthGate() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="lg:hidden overflow-hidden border-t border-slate-200/75 dark:border-white/20 px-4 py-3 space-y-2"
+                className="lg:hidden overflow-hidden border-t border-slate-200/75 dark:border-[#1C3442] px-4 py-3 space-y-2"
               >
-                <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-700 dark:text-white">
+                <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB]">
                   <button
                     type="button"
                     onClick={() => scrollToSection('overview')}
-                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-black dark:border dark:border-white/20 text-left cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#112733] dark:border dark:border-[#244252] text-left cursor-pointer"
                   >
                     Overview
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('highlights')}
-                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-black dark:border dark:border-white/20 text-left cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#112733] dark:border dark:border-[#244252] text-left cursor-pointer"
                   >
                     Platform Modules
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('workflow')}
-                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-black dark:border dark:border-white/20 text-left cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#112733] dark:border dark:border-[#244252] text-left cursor-pointer"
                   >
                     Exam Engine
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('marks')}
-                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-black dark:border dark:border-white/20 text-left cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#112733] dark:border dark:border-[#244252] text-left cursor-pointer"
                   >
                     200-Mark Grid
                   </button>
@@ -374,7 +374,7 @@ export function AuthGate() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Link
                     href="/signup"
-                    className="w-full py-2.5 px-4 rounded-xl border border-emerald-200 dark:border-white/30 bg-emerald-50 dark:bg-black text-emerald-800 dark:text-white text-xs font-semibold flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded-xl border border-emerald-200 dark:border-[#00684A] bg-emerald-50 dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] text-xs font-semibold flex items-center justify-center gap-2"
                   >
                     <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Sign Up (Gmail Only)</span>
@@ -383,7 +383,7 @@ export function AuthGate() {
                     type="button"
                     onClick={signInWithGoogle}
                     disabled={signingIn}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 dark:bg-none dark:bg-white text-white dark:text-black text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -405,23 +405,23 @@ export function AuthGate() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-stretch">
                 <div className="lg:col-span-7 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-emerald-700 dark:text-white/80">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                       <span>Bangladesh Civil Service</span>
-                      <span aria-hidden="true" className="text-slate-300 dark:text-white/40">
+                      <span aria-hidden="true" className="text-slate-300 dark:text-[#3A5A6A]">
                         ·
                       </span>
                       <span>10th–50th BCS Archive</span>
-                      <span aria-hidden="true" className="text-slate-300 dark:text-white/40">
+                      <span aria-hidden="true" className="text-slate-300 dark:text-[#3A5A6A]">
                         ·
                       </span>
                       <span>Personal Study Desk</span>
                     </div>
 
-                    <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-slate-900 dark:text-white leading-[1.12] tracking-[-0.02em] text-balance">
+                    <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-slate-900 dark:text-[#E8EDEB] leading-[1.12] tracking-[-0.02em] text-balance">
                       Structured preparation for all 200 BCS marks.
                     </h1>
 
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-white/75 leading-relaxed max-w-2xl">
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-[#B8C7CC] leading-relaxed max-w-2xl">
                       An integrated preparation workspace combining 5,422 verified MCQs across
                       10th–50th BCS with updated statutory keys, full 200-mark negative-scored
                       simulations, syllabus mastery tracking, and private cloud revision notes.
@@ -434,7 +434,7 @@ export function AuthGate() {
                         type="button"
                         onClick={signInWithGoogle}
                         disabled={signingIn}
-                        className="group min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 text-white dark:text-black text-sm font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none inline-flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer"
+                        className="group min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-sm font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none inline-flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer"
                       >
                         <span>
                           {signingIn ? 'Connecting Workspace...' : 'Sign in with Google'}
@@ -447,7 +447,7 @@ export function AuthGate() {
 
                       <Link
                         href="/signup"
-                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-white/30 bg-emerald-50/90 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/10 text-sm font-semibold text-emerald-800 dark:text-white shadow-2xs dark:shadow-none transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-emerald-200 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 text-sm font-semibold text-emerald-800 dark:text-[#00ED64] shadow-2xs dark:shadow-none transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
                         <UserPlus className="w-4 h-4" aria-hidden="true" />
                         <span>Sign Up (Gmail)</span>
@@ -456,14 +456,14 @@ export function AuthGate() {
                       <button
                         type="button"
                         onClick={() => scrollToSection('marks')}
-                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-white/25 bg-white/90 dark:bg-black hover:bg-slate-50 dark:hover:bg-white/10 text-sm font-medium text-slate-700 dark:text-white shadow-2xs dark:shadow-none transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white/90 dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-sm font-medium text-slate-700 dark:text-[#E8EDEB] shadow-2xs dark:shadow-none transition-colors whitespace-nowrap cursor-pointer"
                       >
                         200-Mark Curriculum
                       </button>
                     </div>
 
                     {authError && (
-                      <p className="text-sm text-rose-700 dark:text-white dark:border dark:border-white/40 dark:bg-black dark:px-3 dark:py-2 dark:rounded-xl font-medium" role="alert">
+                      <p className="text-sm text-rose-700 dark:text-[#FFE4E6] dark:border dark:border-[#FB7185]/60 dark:bg-[#2D1419] dark:px-3 dark:py-2 dark:rounded-xl font-medium" role="alert">
                         {authError}
                       </p>
                     )}
@@ -471,7 +471,7 @@ export function AuthGate() {
                 </div>
 
                 <div className="lg:col-span-5 flex">
-                  <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px] rounded-2xl overflow-hidden border border-slate-200/85 dark:border-white/25 ring-1 ring-inset ring-white/25 dark:ring-0 bg-slate-100 dark:bg-black shadow-[0_12px_32px_-16px_rgba(15,23,42,0.22)] dark:shadow-none">
+                  <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px] rounded-2xl overflow-hidden border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/25 dark:ring-0 bg-slate-100 dark:bg-[#0B2230] shadow-[0_12px_32px_-16px_rgba(15,23,42,0.22)] dark:shadow-none">
                     {!imgError ? (
                       <>
                         <img
@@ -479,9 +479,9 @@ export function AuthGate() {
                           alt="BCS preparation study desk with books, notebook, and pen"
                           referrerPolicy="no-referrer"
                           onError={() => setImgError(true)}
-                          className="w-full h-full object-cover object-center dark:grayscale"
+                          className="w-full h-full object-cover object-center dark:brightness-90"
                         />
-                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-emerald-950/90 via-emerald-950/45 to-transparent dark:from-black dark:via-black/75 dark:to-transparent">
+                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-emerald-950/90 via-emerald-950/45 to-transparent dark:from-[#001E2B] dark:via-[#001E2B]/75 dark:to-transparent">
                           <div className="text-xs font-medium text-white/95 leading-snug">
                             Complete 10th–50th BCS archive synced with your private syllabus and
                             mistake vault.
@@ -489,12 +489,12 @@ export function AuthGate() {
                         </div>
                       </>
                     ) : (
-                      <div className="w-full h-full p-8 bg-gradient-to-br from-emerald-950/10 via-slate-100 to-teal-950/10 dark:bg-none dark:bg-black flex flex-col items-center justify-center text-center gap-3">
-                        <BookOpen className="w-10 h-10 text-emerald-700 dark:text-white" aria-hidden="true" />
-                        <div className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                      <div className="w-full h-full p-8 bg-gradient-to-br from-emerald-950/10 via-slate-100 to-teal-950/10 dark:bg-none dark:bg-[#0B2230] flex flex-col items-center justify-center text-center gap-3">
+                        <BookOpen className="w-10 h-10 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                        <div className="font-display text-base font-semibold text-slate-900 dark:text-[#E8EDEB]">
                           BCS Preliminary &amp; Revision Desk
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-white/70 max-w-xs">
+                        <div className="text-xs text-slate-500 dark:text-[#B8C7CC] max-w-xs">
                           10 official subjects, 5,422 MCQs, negative-marked timed tests, and cloud
                           study logs.
                         </div>
@@ -510,12 +510,12 @@ export function AuthGate() {
               {HERO_METRICS.map((metric, idx) => {
                 const kickerColorClass =
                   metric.hue === 'sky'
-                    ? 'text-blue-700 dark:text-white/80'
+                    ? 'text-blue-700 dark:text-[#38BDF8]'
                     : metric.hue === 'violet'
-                      ? 'text-purple-700 dark:text-white/80'
+                      ? 'text-purple-700 dark:text-[#A78BFA]'
                       : metric.hue === 'amber'
-                        ? 'text-amber-700 dark:text-white/80'
-                        : 'text-emerald-700 dark:text-white/80';
+                        ? 'text-amber-700 dark:text-[#FFC010]'
+                        : 'text-emerald-700 dark:text-[#00ED64]';
 
                 return (
                   <SurfaceCard
@@ -524,19 +524,19 @@ export function AuthGate() {
                     delay={0.03 * idx}
                     className="backdrop-blur-xl border ring-1 ring-inset ring-white/70 dark:ring-0 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2.5"
                   >
-                    <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-white/65">
+                    <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-[#8899A0]">
                       <span className={`font-semibold truncate ${kickerColorClass}`}>
                         {metric.kicker}
                       </span>
-                      <span className="font-mono text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-white/65 whitespace-nowrap shrink-0">
+                      <span className="font-mono text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-[#8899A0] whitespace-nowrap shrink-0">
                         {metric.meta}
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <div className="font-display font-mono-tabular text-xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                      <div className="font-display font-mono-tabular text-xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] leading-tight">
                         {metric.value}
                       </div>
-                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-white/70 leading-relaxed">
+                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#B8C7CC] leading-relaxed">
                         {metric.sublabel}
                       </p>
                     </div>
@@ -549,18 +549,18 @@ export function AuthGate() {
           {/* Enterprise Platform Modules (3 Numbered Cards) */}
           <section
             id="highlights"
-            className="scroll-mt-24 bg-gradient-to-b from-white/98 to-slate-50/50 dark:bg-none dark:bg-black backdrop-blur-xl border border-slate-200/85 dark:border-white/25 ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-5 sm:p-7 space-y-6"
+            className="scroll-mt-24 bg-gradient-to-b from-white/98 to-slate-50/50 dark:bg-none dark:bg-[#0B2230]/95 backdrop-blur-xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-5 sm:p-7 space-y-6"
           >
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200/75 dark:border-white/20">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200/75 dark:border-[#1C3442]">
               <div className="max-w-2xl space-y-1.5">
-                <div className="text-xs font-semibold text-emerald-700 dark:text-white/75">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                   Integrated Study Architecture
                 </div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
+                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] text-balance">
                   Built around a serious BCS aspirant&apos;s daily execution
                 </h2>
               </div>
-              <span className="font-mono text-xs text-slate-500 dark:text-white/65 shrink-0">
+              <span className="font-mono text-xs text-slate-500 dark:text-[#8899A0] shrink-0">
                 10 Subjects · 41 Exam Cycles · Cloud Synced
               </span>
             </div>
@@ -583,29 +583,29 @@ export function AuthGate() {
                         >
                           <Icon className="w-4 h-4" aria-hidden="true" />
                         </div>
-                        <span className="font-mono text-xs font-semibold text-slate-400 dark:text-white/60">
+                        <span className="font-mono text-xs font-semibold text-slate-400 dark:text-[#8899A0]">
                           {item.index}
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="text-base font-semibold text-slate-900 dark:text-white">{item.title}</h3>
-                        <p className="font-mono text-[11px] font-medium text-emerald-700 dark:text-white/70 mt-0.5">
+                        <h3 className="text-base font-semibold text-slate-900 dark:text-[#E8EDEB]">{item.title}</h3>
+                        <p className="font-mono text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] mt-0.5">
                           {item.subtitle}
                         </p>
                       </div>
 
-                      <p className="text-xs sm:text-[13px] text-slate-600 dark:text-white/75 leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200/75 dark:border-white/20 flex items-center justify-between">
+                    <div className="pt-3 border-t border-slate-200/75 dark:border-[#1C3442] flex items-center justify-between">
                       <button
                         type="button"
                         onClick={signInWithGoogle}
                         disabled={signingIn}
-                        className="group inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-white hover:text-emerald-950 dark:hover:text-white/80 cursor-pointer"
+                        className="group inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] hover:text-emerald-950 dark:hover:text-[#19F576] cursor-pointer"
                       >
                         <span>{item.actionLabel}</span>
                         <ArrowRight
@@ -623,15 +623,15 @@ export function AuthGate() {
           {/* 4-Stage Preparation Workflow */}
           <section
             id="workflow"
-            className="scroll-mt-24 bg-gradient-to-b from-white/98 to-slate-50/50 dark:bg-none dark:bg-black backdrop-blur-xl border border-slate-200/85 dark:border-white/25 ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-5 sm:p-7 space-y-6"
+            className="scroll-mt-24 bg-gradient-to-b from-white/98 to-slate-50/50 dark:bg-none dark:bg-[#0B2230]/95 backdrop-blur-xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-5 sm:p-7 space-y-6"
           >
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200/75 dark:border-white/20">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200/75 dark:border-[#1C3442]">
               <div className="max-w-2xl space-y-1.5">
-                <div className="text-xs font-semibold text-emerald-700 dark:text-white/75">Preparation Lifecycle</div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white text-balance">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">Preparation Lifecycle</div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] text-balance">
                   Two coordinated tracks from syllabus unit to final exam readiness
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-white/75 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#B8C7CC] leading-relaxed">
                   {currentGuide.headline}
                 </p>
               </div>
@@ -639,7 +639,7 @@ export function AuthGate() {
               <div
                 role="tablist"
                 aria-label="Workflow track"
-                className="inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200/80 dark:border-white/25 bg-slate-100/80 dark:bg-black self-start lg:self-auto shrink-0"
+                className="inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200/80 dark:border-[#1C3442] bg-slate-100/80 dark:bg-[#001E2B] self-start lg:self-auto shrink-0"
               >
                 {(
                   [
@@ -657,15 +657,15 @@ export function AuthGate() {
                       onClick={() => setWorkflowMode(tab.id)}
                       className={`relative px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         selected
-                          ? 'text-white dark:text-black'
-                          : 'text-slate-600 dark:text-white/70 hover:text-emerald-700 dark:hover:text-white'
+                          ? 'text-white dark:text-[#001E2B]'
+                          : 'text-slate-600 dark:text-[#B8C7CC] hover:text-emerald-700 dark:hover:text-[#00ED64]'
                       }`}
                     >
                       {selected && (
                         <motion.span
                           layoutId="public-workflow-tab"
                           transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                          className="absolute inset-0 rounded-lg bg-emerald-700 dark:bg-white shadow-xs dark:shadow-none border border-emerald-600/80 dark:border-white"
+                          className="absolute inset-0 rounded-lg bg-emerald-700 dark:bg-[#00ED64] shadow-xs dark:shadow-none border border-emerald-600/80 dark:border-[#00ED64]"
                           aria-hidden="true"
                         />
                       )}
@@ -687,27 +687,27 @@ export function AuthGate() {
               >
                 <div
                   aria-hidden="true"
-                  className="hidden lg:block pointer-events-none absolute top-1/2 left-[12.5%] right-[12.5%] h-0.5 -translate-y-1/2 bg-gradient-to-r from-emerald-200 via-blue-200 to-purple-200 dark:bg-none dark:bg-white/25"
+                  className="hidden lg:block pointer-events-none absolute top-1/2 left-[12.5%] right-[12.5%] h-0.5 -translate-y-1/2 bg-gradient-to-r from-emerald-200 via-blue-200 to-purple-200 dark:from-[#00ED64]/40 dark:via-[#38BDF8]/40 dark:to-[#A78BFA]/40"
                 />
                 {currentGuide.steps.map((step, idx) => {
                   const Icon = step.Icon;
                   const iconBoxClass =
                     step.hue === 'sky'
-                      ? 'bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-blue-500/20 dark:shadow-none'
+                      ? 'bg-gradient-to-br from-blue-500 to-blue-600 dark:bg-none dark:bg-[#0B2C3D] dark:border dark:border-[#38BDF8]/40 text-white dark:text-[#38BDF8] shadow-md shadow-blue-500/20 dark:shadow-none'
                       : step.hue === 'violet'
-                        ? 'bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-purple-500/20 dark:shadow-none'
+                        ? 'bg-gradient-to-br from-purple-500 to-purple-600 dark:bg-none dark:bg-[#231B3D] dark:border dark:border-[#A78BFA]/40 text-white dark:text-[#C4B5FD] shadow-md shadow-purple-500/20 dark:shadow-none'
                         : step.hue === 'amber'
-                          ? 'bg-gradient-to-br from-amber-500 to-orange-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-amber-500/20 dark:shadow-none'
-                          : 'bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-white text-white dark:text-black shadow-md shadow-emerald-500/20 dark:shadow-none';
+                          ? 'bg-gradient-to-br from-amber-500 to-orange-600 dark:bg-none dark:bg-[#29200A] dark:border dark:border-[#FFC010]/40 text-white dark:text-[#FFC010] shadow-md shadow-amber-500/20 dark:shadow-none'
+                          : 'bg-gradient-to-br from-emerald-500 to-emerald-600 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] shadow-md shadow-emerald-500/20 dark:shadow-none';
 
                   const hintClass =
                     step.hue === 'sky'
-                      ? 'text-blue-700 dark:text-white/80'
+                      ? 'text-blue-700 dark:text-[#38BDF8]'
                       : step.hue === 'violet'
-                        ? 'text-purple-700 dark:text-white/80'
+                        ? 'text-purple-700 dark:text-[#C4B5FD]'
                         : step.hue === 'amber'
-                          ? 'text-amber-700 dark:text-white/80'
-                          : 'text-emerald-700 dark:text-white/80';
+                          ? 'text-amber-700 dark:text-[#FFC010]'
+                          : 'text-emerald-700 dark:text-[#00ED64]';
 
                   return (
                     <SurfaceCard
@@ -723,19 +723,19 @@ export function AuthGate() {
                           >
                             <Icon className="w-4 h-4" aria-hidden="true" />
                           </div>
-                          <span className="font-mono text-xs font-semibold text-slate-400 dark:text-white/60">
+                          <span className="font-mono text-xs font-semibold text-slate-400 dark:text-[#8899A0]">
                             {step.number}
                           </span>
                         </div>
-                        <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+                        <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-[#E8EDEB]">
                           {step.title}
                         </h3>
-                        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-white/75 leading-relaxed">
+                        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed">
                           {step.summary}
                         </p>
                       </div>
                       <div
-                        className={`pt-3 border-t border-slate-200/75 dark:border-white/20 text-[11px] font-medium ${hintClass}`}
+                        className={`pt-3 border-t border-slate-200/75 dark:border-[#1C3442] text-[11px] font-medium ${hintClass}`}
                       >
                         {step.actionHint}
                       </div>
@@ -749,48 +749,48 @@ export function AuthGate() {
           {/* Official 200-Mark Preliminary Distribution Grid */}
           <section
             id="marks"
-            className="scroll-mt-24 bg-white/95 dark:bg-black backdrop-blur-xl border border-slate-200/85 dark:border-white/25 ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.08)] dark:shadow-none overflow-hidden"
+            className="scroll-mt-24 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 rounded-2xl shadow-[0_6px_28px_-14px_rgba(15,23,42,0.08)] dark:shadow-none overflow-hidden"
           >
-            <div className="px-5 sm:px-7 py-5 border-b border-slate-200/75 dark:border-white/20 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="px-5 sm:px-7 py-5 border-b border-slate-200/75 dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-emerald-700 dark:text-white/75">PSC Curriculum Map</div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">PSC Curriculum Map</div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#E8EDEB] mt-1">
                   Official BCS Preliminary Mark Distribution
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-white/75 mt-1">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#B8C7CC] mt-1">
                   All 10 official subjects weighted across 200 marks inside the workspace tracker.
                 </p>
               </div>
-              <div className="font-mono-tabular text-sm font-semibold text-emerald-800 dark:text-white whitespace-nowrap">
+              <div className="font-mono-tabular text-sm font-semibold text-emerald-800 dark:text-[#00ED64] whitespace-nowrap">
                 Total: 200 Marks
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200/75 dark:divide-white/15">
+            <div className="divide-y divide-slate-200/75 dark:divide-[#1C3442]">
               {BCS_SUBJECTS.map((subject, idx) => (
                 <div
                   key={subject.id}
-                  className="px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/75 dark:hover:bg-white/[0.06] transition-colors"
+                  className="px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/75 dark:hover:bg-[#112733]/80 transition-colors"
                 >
                   <div className="flex items-baseline gap-3 min-w-0">
-                    <span className="font-mono-tabular text-xs text-slate-400 dark:text-white/55 w-6 shrink-0">
+                    <span className="font-mono-tabular text-xs text-slate-400 dark:text-[#8899A0] w-6 shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
                         {subject.nameBn}
                       </span>
-                      <span className="text-slate-300 dark:text-white/35 mx-2" aria-hidden="true">
+                      <span className="text-slate-300 dark:text-[#244252] mx-2" aria-hidden="true">
                         ·
                       </span>
-                      <span className="text-sm text-slate-600 dark:text-white/75">{subject.nameEn}</span>
+                      <span className="text-sm text-slate-600 dark:text-[#B8C7CC]">{subject.nameEn}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-5 text-sm pl-9 sm:pl-0 shrink-0">
-                    <span className="text-xs text-slate-500 dark:text-white/60 hidden lg:inline max-w-md truncate">
+                    <span className="text-xs text-slate-500 dark:text-[#8899A0] hidden lg:inline max-w-md truncate">
                       {subject.focusSummary}
                     </span>
-                    <span className="font-mono-tabular font-semibold text-emerald-800 dark:text-white whitespace-nowrap">
+                    <span className="font-mono-tabular font-semibold text-emerald-800 dark:text-[#00ED64] whitespace-nowrap">
                       {subject.marks} Marks
                     </span>
                   </div>
@@ -801,32 +801,32 @@ export function AuthGate() {
         </main>
 
         {/* Enterprise Rounded-2xl Footer */}
-        <footer className="w-full bg-white/95 dark:bg-black backdrop-blur-xl border border-slate-200/85 dark:border-white/25 rounded-2xl shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none overflow-hidden">
+        <footer className="w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl border border-slate-200/85 dark:border-[#1C3442] rounded-2xl shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none overflow-hidden">
           <div
-            className="h-[2px] w-full bg-gradient-to-r from-emerald-600/80 via-teal-500/55 to-transparent dark:bg-none dark:bg-white/30"
+            className="h-[2px] w-full bg-gradient-to-r from-emerald-600/80 via-teal-500/55 to-transparent dark:from-[#00ED64]/70 dark:via-[#00684A]/50 dark:to-transparent"
             aria-hidden="true"
           />
           <div className="px-5 sm:px-8 lg:px-10 py-7">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-8 sm:gap-x-8 lg:gap-x-10 items-start">
               <div className="sm:col-span-2 lg:col-span-4 space-y-3 min-w-0">
                 <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-white text-white dark:text-black flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
                     <GraduationCap className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <span className="block font-display font-bold text-base tracking-tight text-slate-900 dark:text-white truncate">
+                    <span className="block font-display font-bold text-base tracking-tight text-slate-900 dark:text-[#E8EDEB] truncate">
                       BCS Prep Desk
                     </span>
-                    <span className="block text-[11px] font-medium text-emerald-700 dark:text-white/70 truncate">
+                    <span className="block text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] truncate">
                       Bangladesh Civil Service Study Workspace
                     </span>
                   </div>
                 </div>
-                <p className="text-[13px] text-slate-600 dark:text-white/75 leading-relaxed max-w-sm">
+                <p className="text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed max-w-sm">
                   A structured preparation platform pairing 10th–50th BCS past question archives
                   with timed negative-marked tests and private Firestore study tracking.
                 </p>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-white/65">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-[#8899A0]">
                   <span>5,422 Verified MCQs</span>
                   <span aria-hidden="true">·</span>
                   <span>200 Preliminary Marks</span>
@@ -836,15 +836,15 @@ export function AuthGate() {
               </div>
 
               <div className="sm:col-span-1 lg:col-span-2 min-w-0">
-                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white mb-3">
+                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#E8EDEB] mb-3">
                   Sections
                 </h3>
-                <ul className="flex flex-col items-start gap-2 text-[13px] text-slate-600 dark:text-white/75">
+                <ul className="flex flex-col items-start gap-2 text-[13px] text-slate-600 dark:text-[#B8C7CC]">
                   <li>
                     <button
                       type="button"
                       onClick={() => scrollToSection('overview')}
-                      className="hover:text-emerald-700 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer"
+                      className="hover:text-emerald-700 dark:hover:text-[#00ED64] hover:underline underline-offset-4 cursor-pointer"
                     >
                       Overview
                     </button>
@@ -853,7 +853,7 @@ export function AuthGate() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('highlights')}
-                      className="hover:text-emerald-700 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer"
+                      className="hover:text-emerald-700 dark:hover:text-[#00ED64] hover:underline underline-offset-4 cursor-pointer"
                     >
                       Platform Modules
                     </button>
@@ -862,7 +862,7 @@ export function AuthGate() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('workflow')}
-                      className="hover:text-emerald-700 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer"
+                      className="hover:text-emerald-700 dark:hover:text-[#00ED64] hover:underline underline-offset-4 cursor-pointer"
                     >
                       Exam Engine
                     </button>
@@ -871,7 +871,7 @@ export function AuthGate() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('marks')}
-                      className="hover:text-emerald-700 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer"
+                      className="hover:text-emerald-700 dark:hover:text-[#00ED64] hover:underline underline-offset-4 cursor-pointer"
                     >
                       200-Mark Grid
                     </button>
@@ -880,17 +880,17 @@ export function AuthGate() {
               </div>
 
               <div className="sm:col-span-1 lg:col-span-3 min-w-0">
-                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white mb-3">
+                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#E8EDEB] mb-3">
                   Workspace Capabilities
                 </h3>
-                <ul className="flex flex-col gap-2 text-[13px] text-slate-600 dark:text-white/75 leading-snug">
-                  <li className="pb-1.5 border-b border-slate-100 dark:border-white/15">
+                <ul className="flex flex-col gap-2 text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-snug">
+                  <li className="pb-1.5 border-b border-slate-100 dark:border-[#1C3442]">
                     10th–50th BCS archive &amp; statutory keys
                   </li>
-                  <li className="pb-1.5 border-b border-slate-100 dark:border-white/15">
+                  <li className="pb-1.5 border-b border-slate-100 dark:border-[#1C3442]">
                     OMR flag palette &amp; 120-min timer
                   </li>
-                  <li className="pb-1.5 border-b border-slate-100 dark:border-white/15">
+                  <li className="pb-1.5 border-b border-slate-100 dark:border-[#1C3442]">
                     Flashcards, bulk paste &amp; print sheets
                   </li>
                   <li>Private Firestore backup &amp; Markdown notes</li>
@@ -898,7 +898,7 @@ export function AuthGate() {
               </div>
 
               <div className="sm:col-span-2 lg:col-span-3 min-w-0">
-                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-white mb-3">
+                <h3 className="text-[13px] font-semibold tracking-tight text-slate-900 dark:text-[#E8EDEB] mb-3">
                   Study Workspace
                 </h3>
                 <div className="space-y-2">
@@ -906,21 +906,21 @@ export function AuthGate() {
                     type="button"
                     onClick={signInWithGoogle}
                     disabled={signingIn}
-                    className="min-h-[42px] w-full inline-flex items-center justify-between gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap cursor-pointer"
+                    className="min-h-[42px] w-full inline-flex items-center justify-between gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap cursor-pointer"
                   >
                     <span>{signingIn ? 'Signing in...' : 'Enter Workspace with Google'}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </button>
                   <Link
                     href="/signup"
-                    className="min-h-[38px] w-full inline-flex items-center justify-between gap-2 px-4 py-2 rounded-xl border border-emerald-200 dark:border-white/30 bg-emerald-50 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/10 text-emerald-800 dark:text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="min-h-[38px] w-full inline-flex items-center justify-between gap-2 px-4 py-2 rounded-xl border border-emerald-200 dark:border-[#00684A] bg-emerald-50 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#034740] text-emerald-800 dark:text-[#00ED64] text-xs font-semibold transition-colors whitespace-nowrap"
                   >
                     <span>New user? Request Gmail Access</span>
                     <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </Link>
                   <PWAInstallButton variant="banner" />
                 </div>
-                <p className="mt-2.5 text-xs text-slate-500 dark:text-white/65 leading-relaxed">
+                <p className="mt-2.5 text-xs text-slate-500 dark:text-[#8899A0] leading-relaxed">
                   New aspirants submit a Gmail sign-up request for admin approval before connecting
                   their Google account.
                 </p>
@@ -928,7 +928,7 @@ export function AuthGate() {
             </div>
           </div>
 
-          <div className="border-t border-slate-200/80 dark:border-white/20 bg-slate-50/75 dark:bg-black px-5 sm:px-8 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-white/65">
+          <div className="border-t border-slate-200/80 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#071923] px-5 sm:px-8 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-[#8899A0]">
             <span>BCS Prep Desk · Personal Bangladesh Civil Service Study Workspace</span>
             <span>Private Cloud Persistence via Firebase Authentication &amp; Firestore</span>
           </div>
