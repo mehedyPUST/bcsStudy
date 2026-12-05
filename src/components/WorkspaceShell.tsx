@@ -2696,51 +2696,94 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         <div className="grid grid-cols-5 h-[56px]">
           {(
             [
-              { id: 'overview', label: 'Home' },
-              { id: 'question-bank', label: 'Bank' },
-              { id: 'practice', label: 'Practice' },
-              { id: 'model-test', label: 'Mock' },
-              { id: 'syllabus', label: 'Syllabus' },
-            ] as Array<{ id: AppView; label: string }>
-          ).map(({ id, label }) => {
-            const item = NAV_ITEMS.find((n) => n.id === id)!;
-            const Icon = item.icon;
-            const active = activeView === id && !mobileNavOpen;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleNavigate(id)}
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 cursor-pointer ${
-                  active
-                    ? 'text-emerald-700 dark:text-[#00ED64]'
-                    : 'text-slate-500 dark:text-[#8899A0] hover:text-slate-800 dark:hover:text-[#E8EDEB]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="bcs-mobile-tab-line"
-                    className="absolute top-0 w-7 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
-                    aria-hidden="true"
-                  />
-                )}
-                <Icon
-                  className="w-[19px] h-[19px]"
-                  strokeWidth={active ? 2.25 : 1.75}
+              {
+                key: 'overview',
+                label: 'Home',
+                ariaLabel: 'Overview',
+                icon: NAV_ITEMS.find((n) => n.id === 'overview')!.icon,
+                active: activeView === 'overview' && !mobileNavOpen,
+                onClick: () => handleNavigate('overview'),
+              },
+              {
+                key: 'question-bank',
+                label: 'Bank',
+                ariaLabel: 'BCS Question Bank',
+                icon: NAV_ITEMS.find((n) => n.id === 'question-bank')!.icon,
+                active: activeView === 'question-bank' && !mobileNavOpen,
+                onClick: () => handleNavigate('question-bank'),
+              },
+              {
+                key: 'practice',
+                label: 'Practice',
+                ariaLabel: 'MCQ Practice',
+                icon: NAV_ITEMS.find((n) => n.id === 'practice')!.icon,
+                active:
+                  activeView === 'practice' &&
+                  routeState.practice.mode !== 'mistakes' &&
+                  !mobileNavOpen,
+                onClick: () => handleNavigate('practice'),
+              },
+              {
+                key: 'model-test',
+                label: 'Mock',
+                ariaLabel: 'Model Test',
+                icon: NAV_ITEMS.find((n) => n.id === 'model-test')!.icon,
+                active: activeView === 'model-test' && !mobileNavOpen,
+                onClick: () => handleNavigate('model-test'),
+              },
+              {
+                key: 'drill-mistakes',
+                label: 'Drill Mistakes',
+                ariaLabel: 'Drill Mistakes',
+                icon: AlertCircle,
+                active:
+                  activeView === 'practice' &&
+                  routeState.practice.mode === 'mistakes' &&
+                  !mobileNavOpen,
+                onClick: () => handleNavigate('practice', 'all', 'mistakes'),
+              },
+            ] as Array<{
+              key: string;
+              label: string;
+              ariaLabel: string;
+              icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+              active: boolean;
+              onClick: () => void;
+            }>
+          ).map(({ key, label, ariaLabel, icon: Icon, active, onClick }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={onClick}
+              aria-label={ariaLabel}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex flex-col items-center justify-center gap-1 px-0.5 min-w-0 transition-colors active:scale-95 cursor-pointer ${
+                active
+                  ? 'text-emerald-700 dark:text-[#00ED64]'
+                  : 'text-slate-500 dark:text-[#8899A0] hover:text-slate-800 dark:hover:text-[#E8EDEB]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="bcs-mobile-tab-line"
+                  className="absolute top-0 w-7 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
                   aria-hidden="true"
                 />
-                <span
-                  className={`text-[10.5px] leading-none whitespace-nowrap ${
-                    active ? 'font-semibold' : 'font-medium'
-                  }`}
-                >
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+              )}
+              <Icon
+                className="w-[19px] h-[19px] shrink-0"
+                strokeWidth={active ? 2.25 : 1.75}
+                aria-hidden="true"
+              />
+              <span
+                className={`text-[10.5px] leading-none whitespace-nowrap max-w-full truncate ${
+                  active ? 'font-semibold' : 'font-medium'
+                }`}
+              >
+                {label}
+              </span>
+            </button>
+          ))}
         </div>
       </nav>
       {/* Personal BCS Target Settings Modal */}
