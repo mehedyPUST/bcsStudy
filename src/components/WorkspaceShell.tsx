@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Bookmark,
   BookMarked,
   BookOpen,
   Briefcase,
@@ -18,8 +19,8 @@ import {
   Landmark,
   Layers,
   LayoutDashboard,
-  LayoutGrid,
   LogOut,
+  Menu,
   Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
@@ -2078,38 +2079,36 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
       </AnimatePresence>
 
-      {/* Mobile Native Bottom Sheet Navigation */}
+      {/* Mobile Slide-Over Sidebar Navigation */}
       <AnimatePresence>
         {mobileNavOpen && (
           <div
             data-no-question-swipe="true"
-            className="no-print fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
+            className="no-print fixed inset-0 z-50 lg:hidden flex"
           >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/45 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-slate-900/50 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
               onClick={() => setMobileNavOpen(false)}
             />
             <motion.aside
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-              className="relative z-10 w-full max-h-[85dvh] bg-white dark:bg-[#0B2230] rounded-t-2xl border-t border-slate-200 dark:border-[#244252] flex flex-col pb-[env(safe-area-inset-bottom)]"
+              aria-label="Mobile workspace sidebar"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+              className="relative z-10 h-full w-[84vw] max-w-[320px] bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl dark:shadow-none"
             >
-              <div className="pt-2.5 pb-1 flex justify-center shrink-0" aria-hidden="true">
-                <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-[#244252]" />
-              </div>
-
-              <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-xl bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-xs font-bold flex items-center justify-center shrink-0">
-                    {initials}
+              {/* Sidebar Header */}
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-2.5 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-9 h-9 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
+                    <div className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5 truncate">
                       <span className="truncate">{displayName}</span>
                       {isAdmin && (
                         <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
@@ -2117,14 +2116,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-[#8899A0] truncate font-mono-tabular">
-                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} Archive MCQs
+                    <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate font-mono-tabular">
+                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  aria-label="Close menu"
+                  aria-label="Close sidebar"
                   onClick={() => setMobileNavOpen(false)}
                   className="w-10 h-10 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center cursor-pointer shrink-0"
                 >
@@ -2132,6 +2131,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 </button>
               </div>
 
+              {/* Daily Focus Progress Strip */}
               {(() => {
                 const goal = profile?.dailyGoalMinutes ?? 240;
                 const pct = Math.min(100, Math.round((todayFocusMinutes / goal) * 100));
@@ -2153,109 +2153,139 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              <nav className="p-4 overflow-y-auto space-y-5" aria-label="Workspace Apps">
-                <div className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-2.5">
-                  {NAV_ITEMS.filter((item) => item.group !== 'admin' || isAdmin).map((item) => {
-                    const Icon = item.icon;
-                    const isActive = activeView === item.id;
-                    const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
-                    const badge = navBadgeCount(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNavigate(item.id)}
-                        aria-current={isActive ? 'page' : undefined}
-                        aria-label={item.label}
-                        className="group flex flex-col items-center gap-1 py-1.5 px-1 rounded-xl transition-transform active:scale-95 cursor-pointer"
-                      >
-                        <span
-                          className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-colors ${
-                            isActive
-                              ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                              : `${chip.box}`
-                          }`}
-                        >
-                          <Icon
-                            className={`w-5 h-5 ${
-                              isActive ? 'text-white dark:text-[#001E2B]' : chip.icon
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span
-                          className={`text-[11px] leading-tight text-center truncate max-w-full ${
-                            isActive
-                              ? 'font-bold text-emerald-800 dark:text-[#00ED64]'
-                              : 'font-semibold text-slate-700 dark:text-[#E8EDEB]'
-                          }`}
-                        >
-                          {item.shortLabel}
-                        </span>
-                        {badge !== null && (
-                          <span
-                            className={`text-[10px] font-mono-tabular leading-none ${
-                              item.id === 'notes' || item.id === 'admin'
-                                ? 'text-amber-700 dark:text-[#FFC010] font-semibold'
-                                : 'text-slate-500 dark:text-[#8899A0]'
-                            }`}
-                          >
-                            {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+              {/* Scrollable Navigation + Useful Links */}
+              <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-4 scrollbar-subtle">
+                <nav aria-label="Sidebar Workspace Navigation">
+                  {renderGroupedNav(true)}
+                </nav>
 
-                <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442] flex items-center justify-around gap-2">
+                <div className="pt-3 border-t border-slate-200/85 dark:border-[#1C3442] space-y-1">
+                  <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#8899A0]">
+                    Useful Links
+                  </div>
+
                   {mistakeCount > 0 && (
                     <button
                       type="button"
                       onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-                      aria-label={`Review ${mistakeCount} mistakes`}
-                      title="Mistakes Drill"
-                      className="flex flex-col items-center gap-1 min-w-[56px] cursor-pointer active:scale-95 transition-transform"
+                      className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-amber-800 dark:text-[#FEF3C7] hover:bg-amber-50/80 dark:hover:bg-[#29200A] transition-colors cursor-pointer"
                     >
-                      <span className="w-10 h-10 rounded-lg border border-amber-200 dark:border-[#78350F] bg-amber-50 dark:bg-[#29200A] text-amber-700 dark:text-[#FFC010] flex items-center justify-center">
-                        <AlertCircle className="w-4 h-4" aria-hidden="true" />
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-[#FFC010] shrink-0" aria-hidden="true" />
+                        <span className="truncate">Mistake Vault Drill</span>
                       </span>
-                      <span className="text-[10px] font-medium text-amber-800 dark:text-[#FFC010] font-mono-tabular">
-                        {mistakeCount > 99 ? '99+' : mistakeCount} Missed
+                      <span className="font-mono-tabular text-[11px] font-semibold text-amber-700 dark:text-[#FFC010] shrink-0">
+                        {mistakeCount}
                       </span>
                     </button>
                   )}
 
-                  <div className="flex flex-col items-center gap-1 min-w-[56px]">
-                    <ThemeToggle variant="icon" />
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
-                      Theme
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center gap-1 empty:hidden min-w-[56px]">
-                    <PWAInstallButton variant="icon" />
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
-                      Install
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('question-bank', 'all', 'bookmarked')}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors cursor-pointer"
+                  >
+                    <Bookmark className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Saved Question Bookmarks</span>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={signOutUser}
-                    aria-label="Sign out of workspace"
-                    title="Sign out"
-                    className="flex flex-col items-center gap-1 min-w-[56px] cursor-pointer active:scale-95 transition-transform"
+                    onClick={handleOpenInfographics}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors cursor-pointer"
                   >
-                    <span className="w-10 h-10 rounded-lg border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-rose-700 dark:text-[#FB7185] flex items-center justify-center">
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Sparkles className="w-4 h-4 text-teal-700 dark:text-[#2DD4BF] shrink-0" aria-hidden="true" />
+                      <span className="truncate">Study Infographics</span>
                     </span>
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
-                      Sign out
+                    <span className="font-mono-tabular text-[11px] text-slate-500 dark:text-[#8899A0] shrink-0">
+                      {STUDY_INFOGRAPHICS.length}
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenTopicFromBlog('bd-constitution')}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors cursor-pointer"
+                  >
+                    <BookMarked className="w-4 h-4 text-sky-700 dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Bangladesh Constitution Bank</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      setQuickJumpQuery('');
+                      setQuickJumpCursor(0);
+                      setQuickJumpOpen(true);
+                    }}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors cursor-pointer"
+                  >
+                    <Search className="w-4 h-4 text-violet-700 dark:text-[#C084FC] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Quick Jump Search</span>
+                  </button>
+
+                  <a
+                    href={LIVE_MCQ_07_OCT_2022_PDF_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <FileText className="w-4 h-4 text-rose-700 dark:text-[#FB7185] shrink-0" aria-hidden="true" />
+                      <span className="truncate">Live MCQ PDF (07 Oct)</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <FileText className="w-4 h-4 text-rose-700 dark:text-[#FB7185] shrink-0" aria-hidden="true" />
+                      <span className="truncate">Live MCQ PDF (18 Nov)</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href="https://bpsc.gov.bd/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Landmark className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+                      <span className="truncate">BPSC Official Portal</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
+                  </a>
                 </div>
-              </nav>
+              </div>
+
+              {/* Sidebar Footer Actions */}
+              <div className="px-3 py-2.5 border-t border-slate-200 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#0E2634] flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <ThemeToggle variant="icon" />
+                  <PWAInstallButton variant="icon" />
+                </div>
+                <button
+                  type="button"
+                  onClick={signOutUser}
+                  aria-label="Sign out of workspace"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-700 dark:text-[#FB7185] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </div>
             </motion.aside>
           </div>
         )}
@@ -2635,7 +2665,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           })}
 
           {(() => {
-            const isMoreView = (
+            const isSidebarView = (
               [
                 'psc-question-bank',
                 'other-question-bank',
@@ -2649,13 +2679,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 'admin',
               ] as AppView[]
             ).includes(activeView);
-            const active = mobileNavOpen || isMoreView;
-            const hasAttentionDot = mistakeCount > 0 || (isAdmin && pendingRequestCount > 0);
+            const active = mobileNavOpen || isSidebarView;
             return (
               <button
                 type="button"
                 onClick={() => setMobileNavOpen((prev) => !prev)}
-                aria-label="More workspace modules"
+                aria-label="Open menu sidebar"
                 aria-expanded={mobileNavOpen}
                 className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 cursor-pointer ${
                   active
@@ -2670,25 +2699,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     aria-hidden="true"
                   />
                 )}
-                <span className="relative inline-flex items-center justify-center">
-                  <LayoutGrid
-                    className="w-[19px] h-[19px]"
-                    strokeWidth={active ? 2.25 : 1.75}
-                    aria-hidden="true"
-                  />
-                  {hasAttentionDot && (
-                    <span
-                      className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-amber-500 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </span>
+                <Menu
+                  className="w-[19px] h-[19px]"
+                  strokeWidth={active ? 2.25 : 1.75}
+                  aria-hidden="true"
+                />
                 <span
                   className={`text-[10.5px] leading-none whitespace-nowrap ${
                     active ? 'font-semibold' : 'font-medium'
                   }`}
                 >
-                  More
+                  Menu
                 </span>
               </button>
             );

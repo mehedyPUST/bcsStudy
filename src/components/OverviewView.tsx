@@ -5,12 +5,20 @@ import {
   AlertCircle,
   ArrowUpRight,
   Award,
+  BookMarked,
   BookOpen,
+  Briefcase,
   CheckCircle2,
   CheckSquare,
+  Clock,
   Database,
   Download,
   FileCheck2,
+  FileText,
+  Globe,
+  Landmark,
+  Layers,
+  Newspaper,
   Plus,
   Settings,
   Square,
@@ -21,6 +29,8 @@ import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
+import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
+import { TOPIC_TOTAL_COUNT } from '@/src/data/topicQuestions';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
 import type {
   AppView,
@@ -321,6 +331,118 @@ export function OverviewView({
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
 
+  const formatCompactCount = (count: number): string | null => {
+    if (count <= 0) return null;
+    if (count >= 1000) return `${Math.floor(count / 1000)}k+`;
+    return String(count);
+  };
+
+  const mobileHomeModules: Array<{
+    id: AppView;
+    label: string;
+    count: string | null;
+    icon: React.ComponentType<{ className?: string }>;
+    chipBox: string;
+    chipIcon: string;
+  }> = [
+    {
+      id: 'question-bank',
+      label: 'BCS Bank',
+      count: formatCompactCount(bcsBankCount),
+      icon: Database,
+      chipBox: 'bg-sky-50/95 border-sky-200/85 dark:bg-[#0A273B] dark:border-[#1E40AF]/60',
+      chipIcon: 'text-sky-700 dark:text-[#38BDF8]',
+    },
+    {
+      id: 'psc-question-bank',
+      label: 'PSC Bank',
+      count: formatCompactCount(pscBankCount),
+      icon: Briefcase,
+      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
+      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
+    },
+    {
+      id: 'other-question-bank',
+      label: 'Other Bank',
+      count: formatCompactCount(otherBankCount),
+      icon: Landmark,
+      chipBox: 'bg-violet-50/95 border-violet-200/85 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
+      chipIcon: 'text-violet-700 dark:text-[#C084FC]',
+    },
+    {
+      id: 'live-mcq-bank',
+      label: 'Live MCQ',
+      count: formatCompactCount(liveMcqBankCount),
+      icon: Layers,
+      chipBox: 'bg-rose-50/95 border-rose-200/85 dark:bg-[#2D1419] dark:border-[#881337]/60',
+      chipIcon: 'text-rose-700 dark:text-[#FB7185]',
+    },
+    {
+      id: 'topic-bank',
+      label: 'Topics',
+      count: formatCompactCount(TOPIC_TOTAL_COUNT),
+      icon: BookMarked,
+      chipBox: 'bg-emerald-50/90 border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A]',
+      chipIcon: 'text-emerald-700 dark:text-[#00ED64]',
+    },
+    {
+      id: 'subject-blogs',
+      label: 'Blogs',
+      count: formatCompactCount(BLOG_TOTAL_COUNT),
+      icon: Newspaper,
+      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
+      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
+    },
+    {
+      id: 'practice',
+      label: 'Practice',
+      count: null,
+      icon: BookOpen,
+      chipBox: 'bg-violet-50/95 border-violet-200/85 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
+      chipIcon: 'text-violet-700 dark:text-[#C084FC]',
+    },
+    {
+      id: 'model-test',
+      label: 'Model Test',
+      count: modelTests.length > 0 ? String(modelTests.length) : null,
+      icon: Timer,
+      chipBox: 'bg-amber-50/95 border-amber-200/85 dark:bg-[#29200A] dark:border-[#78350F]',
+      chipIcon: 'text-amber-700 dark:text-[#FFC010]',
+    },
+    {
+      id: 'syllabus',
+      label: 'Syllabus',
+      count: `${stats.syllabusPct}%`,
+      icon: CheckSquare,
+      chipBox: 'bg-emerald-50/90 border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A]',
+      chipIcon: 'text-emerald-700 dark:text-[#00ED64]',
+    },
+    {
+      id: 'notes',
+      label: 'Notes',
+      count: stats.mistakeCount > 0 ? `${stats.mistakeCount} missed` : null,
+      icon: FileText,
+      chipBox: 'bg-rose-50/95 border-rose-200/85 dark:bg-[#2D1419] dark:border-[#881337]/60',
+      chipIcon: 'text-rose-700 dark:text-[#FB7185]',
+    },
+    {
+      id: 'study-log',
+      label: 'Study Log',
+      count: stats.todayMinutes > 0 ? `${stats.todayMinutes}m` : null,
+      icon: Clock,
+      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
+      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
+    },
+    {
+      id: 'recent',
+      label: 'Recent',
+      count: null,
+      icon: Globe,
+      chipBox: 'bg-amber-50/95 border-amber-200/85 dark:bg-[#29200A] dark:border-[#78350F]',
+      chipIcon: 'text-amber-700 dark:text-[#FFC010]',
+    },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Command-Center Hero */}
@@ -451,6 +573,49 @@ export function OverviewView({
           </div>
         </div>
       </SurfaceCard>
+
+      {/* Mobile Study Modules Icon Launcher */}
+      <section
+        aria-label="Study Modules"
+        className="no-print lg:hidden rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3.5 space-y-2.5"
+      >
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h3 className="font-display text-xs font-semibold text-slate-900 dark:text-[#E8EDEB]">
+            Study Modules
+          </h3>
+          <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+            {mobileHomeModules.length} tools
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 min-[350px]:grid-cols-4 gap-2">
+          {mobileHomeModules.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => onNavigate(mod.id)}
+                className="min-h-[44px] flex flex-col items-center gap-1 py-2 px-1 rounded-xl hover:bg-slate-50 dark:hover:bg-[#112733] transition-transform active:scale-95 cursor-pointer"
+              >
+                <span
+                  className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${mod.chipBox}`}
+                >
+                  <Icon className={`w-5 h-5 ${mod.chipIcon}`} aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] leading-tight text-center truncate max-w-full">
+                  {mod.label}
+                </span>
+                {mod.count && (
+                  <span className="text-[10px] font-mono-tabular text-slate-500 dark:text-[#8899A0] leading-none truncate max-w-full">
+                    {mod.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Inline Goal Editor */}
       {editingGoal && (
