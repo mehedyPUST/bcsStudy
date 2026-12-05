@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -12,7 +12,6 @@ import {
   CheckSquare,
   Clock,
   Database,
-  Download,
   FileCheck2,
   FileText,
   Globe,
@@ -20,7 +19,6 @@ import {
   Layers,
   Newspaper,
   Plus,
-  Settings,
   Square,
   Timer,
   Trash2,
@@ -61,6 +59,14 @@ interface OverviewViewProps {
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
+function getTimeGreeting(date: Date = new Date()): string {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  if (hour >= 17 && hour < 22) return 'Good evening';
+  return 'Good night';
+}
+
 export function OverviewView({
   allQuestions,
   trashedQuestions = [],
@@ -74,47 +80,19 @@ export function OverviewView({
   onLaunchPracticeSet,
   onLaunchModelTest,
 }: OverviewViewProps) {
-  const { user, profile, updateProfileSettings } = useAuth();
+  const { user, profile } = useAuth();
+  const [greeting, setGreeting] = useState('Welcome back');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskSubject, setNewTaskSubject] = useState<SubjectId>('bangla');
   const [taskBusy, setTaskBusy] = useState(false);
   const [taskError, setTaskError] = useState<string | null>(null);
 
-  const [editingGoal, setEditingGoal] = useState(false);
-  const [goalDisplayName, setGoalDisplayName] = useState(profile?.displayName ?? '');
-  const [goalTargetBcs, setGoalTargetBcs] = useState(profile?.targetBcs ?? '47th BCS');
-  const [goalMinutes, setGoalMinutes] = useState(String(profile?.dailyGoalMinutes ?? 240));
-  const [goalExamDate, setGoalExamDate] = useState(profile?.examDate ?? '');
-  const [savingGoal, setSavingGoal] = useState(false);
-  const [goalError, setGoalError] = useState<string | null>(null);
-
-  const openGoalEditor = () => {
-    setGoalDisplayName(profile?.displayName ?? '');
-    setGoalTargetBcs(profile?.targetBcs ?? '47th BCS');
-    setGoalMinutes(String(profile?.dailyGoalMinutes ?? 240));
-    setGoalExamDate(profile?.examDate ?? '');
-    setGoalError(null);
-    setEditingGoal(true);
-  };
-
-  const handleSaveGoals = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingGoal(true);
-    setGoalError(null);
-    try {
-      await updateProfileSettings({
-        displayName: goalDisplayName,
-        targetBcs: goalTargetBcs,
-        dailyGoalMinutes: Number(goalMinutes) || 240,
-        examDate: goalExamDate,
-      });
-      setEditingGoal(false);
-    } catch (err) {
-      setGoalError(err instanceof Error ? err.message : 'Could not update profile.');
-    } finally {
-      setSavingGoal(false);
-    }
-  };
+  useEffect(() => {
+    const updateGreeting = () => setGreeting(getTimeGreeting());
+    updateGreeting();
+    const timer = window.setInterval(updateGreeting, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const stats = useMemo(() => {
     const totalTopics = BCS_SYLLABUS_TOPICS.length;
@@ -294,40 +272,6 @@ export function OverviewView({
     }
   };
 
-  const handleExportReport = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      aspirant: profile?.displayName ?? 'Aspirant',
-      targetBcs: profile?.targetBcs ?? '47th BCS',
-      weightedReadinessOutOf200: stats.projectedScore200,
-      syllabusMasteryPct: stats.syllabusPct,
-      masteredTopics: stats.masteredTopics,
-      totalTopics: stats.totalTopics,
-      practiceAccuracyPct: stats.accuracyPct,
-      totalAttempts: stats.totalAttempts,
-      questionBankTotal: allQuestions.length,
-      dbSyncedQuestions: dbSyncedCount,
-      modelTestsCompleted: modelTests.length,
-      recentModelTests: modelTests.slice(0, 20).map((m) => ({
-        title: m.title,
-        score: m.score,
-        totalQuestions: m.totalQuestions,
-        correctCount: m.correctCount,
-        wrongCount: m.wrongCount,
-        durationSeconds: m.durationSeconds,
-      })),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `bcs-readiness-report-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
 
@@ -451,65 +395,42 @@ export function OverviewView({
         hue="neutral"
         className="no-print border rounded-xl p-4 sm:p-5 space-y-4"
       >
-        <div className="flex items-start sm:items-center justify-between gap-3">
-          <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC]">
-              <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">
-                {profile?.targetBcs ?? '47th BCS'}
-              </span>
-              {stats.daysRemaining !== null && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
-                    ·
-                  </span>
-                  <span className="font-mono-tabular font-medium text-amber-700 dark:text-[#FFC010]">
-                    {stats.daysRemaining >= 0
-                      ? `${stats.daysRemaining}d left`
-                      : 'Exam passed'}
-                  </span>
-                </>
-              )}
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
-                ·
-              </span>
-              <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
-                {allQuestions.length.toLocaleString()} Archive MCQs
-              </span>
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
-                ·
-              </span>
-              <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
-                {dbSyncedCount} Synced
-              </span>
-            </div>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-[#E8EDEB] tracking-tight text-balance truncate">
-              Welcome back, {profile?.displayName ?? 'Aspirant'}
-            </h2>
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC]">
+            <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">
+              {profile?.targetBcs ?? '47th BCS'}
+            </span>
+            {stats.daysRemaining !== null && (
+              <>
+                <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
+                  ·
+                </span>
+                <span className="font-mono-tabular font-medium text-amber-700 dark:text-[#FFC010]">
+                  {stats.daysRemaining >= 0
+                    ? `${stats.daysRemaining}d left`
+                    : 'Exam passed'}
+                </span>
+              </>
+            )}
+            <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
+              ·
+            </span>
+            <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
+              {allQuestions.length.toLocaleString()} Archive MCQs
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
+              ·
+            </span>
+            <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
+              {dbSyncedCount} Synced
+            </span>
           </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleExportReport}
-              aria-label="Export Readiness Report"
-              title="Export Readiness Report"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:w-auto sm:h-9 sm:px-3 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Export Report</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={openGoalEditor}
-              aria-label="Edit Target & Goal"
-              title="Edit Target & Goal"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] h-10 sm:w-auto sm:h-9 sm:px-3 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Goal Settings</span>
-            </button>
-          </div>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0] leading-tight pt-0.5">
+            {greeting}
+          </p>
+          <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-[#E8EDEB] tracking-tight text-balance truncate">
+            {profile?.displayName ?? 'Aspirant'}
+          </h2>
         </div>
 
         {/* Today's Focus Goal + Next-Best-Action Launch Bar */}
@@ -616,79 +537,6 @@ export function OverviewView({
           })}
         </div>
       </section>
-
-      {/* Inline Goal Editor */}
-      {editingGoal && (
-        <form
-          onSubmit={handleSaveGoals}
-          className="no-print bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-5 space-y-4"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Personal BCS Target Settings</h3>
-            <button
-              type="button"
-              onClick={() => setEditingGoal(false)}
-              className="min-h-[36px] px-2.5 text-xs font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] cursor-pointer"
-            >
-              Cancel
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700 dark:text-[#B8C7CC]">Your Name</span>
-              <input
-                type="text"
-                required
-                value={goalDisplayName}
-                onChange={(e) => setGoalDisplayName(e.target.value)}
-                className="mt-1 w-full h-10 px-3 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700 dark:text-[#B8C7CC]">Target BCS Cycle</span>
-              <input
-                type="text"
-                required
-                value={goalTargetBcs}
-                onChange={(e) => setGoalTargetBcs(e.target.value)}
-                placeholder="e.g. 47th BCS"
-                className="mt-1 w-full h-10 px-3 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700 dark:text-[#B8C7CC]">Daily Goal (minutes)</span>
-              <input
-                type="number"
-                min={15}
-                max={960}
-                required
-                value={goalMinutes}
-                onChange={(e) => setGoalMinutes(e.target.value)}
-                className="mt-1 w-full h-10 px-3 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-slate-700 dark:text-[#B8C7CC]">Target Exam Date</span>
-              <input
-                type="date"
-                value={goalExamDate}
-                onChange={(e) => setGoalExamDate(e.target.value)}
-                className="mt-1 w-full h-10 px-3 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              />
-            </label>
-          </div>
-          {goalError && <p className="text-xs text-rose-700 dark:text-[#FB7185]">{goalError}</p>}
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={savingGoal}
-              className="min-h-[40px] px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors cursor-pointer"
-            >
-              {savingGoal ? 'Saving...' : 'Save Settings'}
-            </button>
-          </div>
-        </form>
-      )}
 
       {/* Unified 4-Column Hairline Telemetry Band */}
       <section
