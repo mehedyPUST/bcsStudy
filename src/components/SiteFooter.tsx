@@ -78,7 +78,7 @@ export function SiteFooter(props: SiteFooterProps) {
     } = props;
 
     return (
-      <footer className="no-print mt-8 sm:mt-10 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#071923] overflow-hidden">
+      <footer className="no-print mt-5 sm:mt-6 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#071923] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">

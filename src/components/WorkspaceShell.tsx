@@ -2375,15 +2375,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3.5 sm:px-5 sm:py-5 lg:px-6 lg:py-5 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:px-4 lg:py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-4 print:overflow-visible print:p-0"
         >
-          <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto">
+          <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             <motion.div
               key={activeView}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.14 }}
-              className="w-full"
+              className="w-full flex-1"
             >
             {activeView === 'overview' && (
               <OverviewView

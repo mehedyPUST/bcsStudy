@@ -1090,7 +1090,7 @@ export function SubjectBlogsView({
               ref={articleRef}
               className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-5 sm:p-8 lg:p-10"
             >
-              <div className="max-w-[74ch] mx-auto">
+              <div className="max-w-[82ch] mx-auto">
                 {/* Clean Unboxed Metadata Header */}
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-[#8899A0]">
                   <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
@@ -1726,7 +1726,7 @@ export function SubjectBlogsView({
                 {featuredPost.title}
               </h3>
 
-              <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed line-clamp-2 max-w-4xl">
+              <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed line-clamp-2">
                 {featuredPost.excerpt}
               </p>
 
@@ -1741,7 +1741,7 @@ export function SubjectBlogsView({
           )}
 
           {/* Editorial Catalog Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5">
             {gridPosts.map((post) => {
               const prog = progressMap[post.id];
               const isRead = Boolean(prog?.isRead);

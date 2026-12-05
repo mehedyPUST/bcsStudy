@@ -1459,7 +1459,7 @@ export function QuestionBankPanel({
 
             {/* Desktop Inline Search & Subject Filter */}
             <div className="hidden md:flex items-center gap-2.5 flex-1 min-w-0">
-              <div className="relative flex-1 max-w-md min-w-[200px]">
+              <div className="relative flex-1 max-w-2xl min-w-[200px]">
                 <Search className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
                   type="search"
