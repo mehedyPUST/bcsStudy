@@ -132,6 +132,17 @@ export async function saveSyllabusProgress(
   }
 }
 
+function isNotFoundFirestoreError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = (error as { code?: unknown }).code;
+  if (code === 'not-found') return true;
+  if (error instanceof Error) {
+    const msg = error.message.toLowerCase();
+    return msg.includes('no document to update') || msg.includes('not-found');
+  }
+  return false;
+}
+
 export async function recordQuestionAttempt(
   userId: string,
   questionId: string,
@@ -152,25 +163,53 @@ export async function recordQuestionAttempt(
     nextAttempts
   );
 
+  const createPayload = {
+    userId,
+    questionId,
+    subjectId,
+    attempts: nextAttempts,
+    correctCount: nextCorrect,
+    lastWrong: !isCorrect,
+    bookmarked: Boolean(existing?.bookmarked),
+    ...(typeof existing?.isRead === 'boolean' ? { isRead: existing.isRead } : {}),
+    ...(typeof existing?.trashed === 'boolean' ? { trashed: existing.trashed } : {}),
+    ...(typeof existing?.purged === 'boolean' ? { purged: existing.purged } : {}),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
-    if (existing) {
-      await updateDoc(ref, {
-        attempts: nextAttempts,
-        correctCount: nextCorrect,
-        lastWrong: !isCorrect,
-        updatedAt: serverTimestamp(),
-      });
+    const hasConfirmedDoc = Boolean(existing && existing.updatedAt !== undefined);
+    if (hasConfirmedDoc) {
+      try {
+        await updateDoc(ref, {
+          attempts: nextAttempts,
+          correctCount: nextCorrect,
+          lastWrong: !isCorrect,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(ref, createPayload);
+      }
     } else {
-      await setDoc(ref, {
-        userId,
-        questionId,
-        subjectId,
-        attempts: 1,
-        correctCount: isCorrect ? 1 : 0,
-        lastWrong: !isCorrect,
-        bookmarked: false,
-        updatedAt: serverTimestamp(),
-      });
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const current = snap.data() as Partial<QuestionProgressRecord>;
+        const liveAttempts = clampInt((current.attempts ?? 0) + 1, 1, 10000);
+        const liveCorrect = clampInt(
+          (current.correctCount ?? 0) + (isCorrect ? 1 : 0),
+          0,
+          liveAttempts
+        );
+        await updateDoc(ref, {
+          attempts: liveAttempts,
+          correctCount: liveCorrect,
+          lastWrong: !isCorrect,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(ref, createPayload);
+      }
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -190,23 +229,42 @@ export async function toggleQuestionBookmark(
   const path = `users/${userId}/questionProgress/${questionId}`;
   const ref = doc(db, 'users', userId, 'questionProgress', questionId);
 
+  const createPayload = {
+    userId,
+    questionId,
+    subjectId,
+    attempts: clampInt(existing?.attempts ?? 0, 0, 10000),
+    correctCount: clampInt(existing?.correctCount ?? 0, 0, clampInt(existing?.attempts ?? 0, 0, 10000)),
+    lastWrong: Boolean(existing?.lastWrong),
+    bookmarked: nextBookmarked,
+    ...(typeof existing?.isRead === 'boolean' ? { isRead: existing.isRead } : {}),
+    ...(typeof existing?.trashed === 'boolean' ? { trashed: existing.trashed } : {}),
+    ...(typeof existing?.purged === 'boolean' ? { purged: existing.purged } : {}),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
-    if (existing) {
-      await updateDoc(ref, {
-        bookmarked: nextBookmarked,
-        updatedAt: serverTimestamp(),
-      });
+    const hasConfirmedDoc = Boolean(existing && existing.updatedAt !== undefined);
+    if (hasConfirmedDoc) {
+      try {
+        await updateDoc(ref, {
+          bookmarked: nextBookmarked,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(ref, createPayload);
+      }
     } else {
-      await setDoc(ref, {
-        userId,
-        questionId,
-        subjectId,
-        attempts: 0,
-        correctCount: 0,
-        lastWrong: false,
-        bookmarked: nextBookmarked,
-        updatedAt: serverTimestamp(),
-      });
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, {
+          bookmarked: nextBookmarked,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(ref, createPayload);
+      }
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);

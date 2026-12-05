@@ -113,6 +113,7 @@ export function OverviewView({
     Object.values(questionProgress).forEach((qp) => {
       totalAttempts += qp.attempts;
       totalCorrect += qp.correctCount;
+      if (qp.trashed || qp.purged) return;
       if (qp.lastWrong) mistakeCount += 1;
       if (qp.bookmarked) bookmarkedCount += 1;
     });

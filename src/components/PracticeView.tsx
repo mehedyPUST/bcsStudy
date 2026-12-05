@@ -49,6 +49,7 @@ interface PracticeViewProps {
   allQuestions: McqQuestion[];
   questionOverrides?: Record<string, McqQuestion>;
   questionProgress: Record<string, QuestionProgressRecord>;
+  isLoadingData?: boolean;
   initialSubject?: SubjectId | 'all';
   initialMode?: PracticeFilterMode;
   initialStyle?: 'mcq' | 'flashcard';
@@ -62,19 +63,11 @@ interface PracticeViewProps {
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
-function shuffleItems<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 export function PracticeView({
   allQuestions,
   questionOverrides = {},
   questionProgress,
+  isLoadingData = false,
   initialSubject = 'all',
   initialMode = 'all',
   initialStyle = 'mcq',
@@ -93,7 +86,8 @@ export function PracticeView({
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [sessionAnswersById, setSessionAnswersById] = useState<Record<string, number>>({});
+  const [sessionRetainedIds, setSessionRetainedIds] = useState<Record<string, true>>({});
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
@@ -113,6 +107,10 @@ export function PracticeView({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [sessionStats, setSessionStats] = useState({ answered: 0, correct: 0 });
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const shuffleRankRef = useRef<{ seed: number; ranks: Map<string, number> }>({
+    seed: 0,
+    ranks: new Map(),
+  });
 
   // Add Custom Question Modal state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -196,10 +194,13 @@ export function PracticeView({
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return false;
       const prog = questionProgress[q.id];
-      if (bankFilter === 'unread' && prog?.isRead) return false;
-      if (bankFilter === 'read' && !prog?.isRead) return false;
-      if (bankFilter === 'bookmarked' && !prog?.bookmarked) return false;
-      if (bankFilter === 'mistakes' && !prog?.lastWrong) return false;
+      const isRetained = Boolean(sessionRetainedIds[q.id]);
+      if (!isRetained) {
+        if (bankFilter === 'unread' && prog?.isRead) return false;
+        if (bankFilter === 'read' && !prog?.isRead) return false;
+        if (bankFilter === 'bookmarked' && !prog?.bookmarked) return false;
+        if (bankFilter === 'mistakes' && !prog?.lastWrong) return false;
+      }
       if (bankFilter === 'custom' && !q.isCustom) return false;
       if (needle) {
         const hay = [
@@ -225,17 +226,30 @@ export function PracticeView({
     bankFilter,
     searchQuery,
     questionProgress,
+    sessionRetainedIds,
   ]);
 
   const filteredQuestions = useMemo(() => {
     if (shuffledSeed === 0) return baseQuestions;
-    return shuffleItems(baseQuestions);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (shuffleRankRef.current.seed !== shuffledSeed) {
+      shuffleRankRef.current = { seed: shuffledSeed, ranks: new Map() };
+    }
+    const ranks = shuffleRankRef.current.ranks;
+    const getRank = (id: string) => {
+      let rank = ranks.get(id);
+      if (rank === undefined) {
+        rank = Math.random();
+        ranks.set(id, rank);
+      }
+      return rank;
+    };
+    return [...baseQuestions].sort((a, b) => getRank(a.id) - getRank(b.id));
   }, [baseQuestions, shuffledSeed]);
 
   useEffect(() => {
     setCurrentIndex(0);
-    setSelectedOption(null);
+    setSessionAnswersById({});
+    setSessionRetainedIds({});
     setFlashcardRevealed(false);
     setNoteStatus(null);
     setNoteError(null);
@@ -244,12 +258,82 @@ export function PracticeView({
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const activeQuestion = filteredQuestions[safeIndex];
   const activeProgress = activeQuestion ? questionProgress[activeQuestion.id] : undefined;
+  const selectedOption = activeQuestion ? (sessionAnswersById[activeQuestion.id] ?? null) : null;
+
+  // Retain the currently visible question during mutable progress filters (mistakes/unread/read/bookmarked)
+  // so toggling Read/Bookmark or answering a mistake right never vanishes the card mid-review.
+  useEffect(() => {
+    if (!activeQuestion) return;
+    if (
+      bankFilter !== 'mistakes' &&
+      bankFilter !== 'unread' &&
+      bankFilter !== 'read' &&
+      bankFilter !== 'bookmarked'
+    ) {
+      return;
+    }
+    setSessionRetainedIds((prev) =>
+      prev[activeQuestion.id] ? prev : { ...prev, [activeQuestion.id]: true }
+    );
+  }, [activeQuestion, bankFilter]);
+
+  const retainQuestionId = useCallback(
+    (questionId: string) => {
+      if (
+        bankFilter !== 'mistakes' &&
+        bankFilter !== 'unread' &&
+        bankFilter !== 'read' &&
+        bankFilter !== 'bookmarked'
+      ) {
+        return;
+      }
+      setSessionRetainedIds((prev) => (prev[questionId] ? prev : { ...prev, [questionId]: true }));
+    },
+    [bankFilter]
+  );
+
+  const staleRetainedCount = useMemo(() => {
+    if (
+      bankFilter !== 'mistakes' &&
+      bankFilter !== 'unread' &&
+      bankFilter !== 'read' &&
+      bankFilter !== 'bookmarked'
+    ) {
+      return 0;
+    }
+    let count = 0;
+    for (const id of Object.keys(sessionRetainedIds)) {
+      if (id === activeQuestion?.id) continue;
+      const prog = questionProgress[id];
+      if (
+        (bankFilter === 'mistakes' && !prog?.lastWrong) ||
+        (bankFilter === 'unread' && Boolean(prog?.isRead)) ||
+        (bankFilter === 'read' && !prog?.isRead) ||
+        (bankFilter === 'bookmarked' && !prog?.bookmarked)
+      ) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [bankFilter, sessionRetainedIds, activeQuestion?.id, questionProgress]);
+
+  const handleRefreshQueue = useCallback(() => {
+    setSessionRetainedIds({});
+    setSessionAnswersById({});
+    setCurrentIndex(0);
+    setFlashcardRevealed(false);
+    setNoteStatus(null);
+    setNoteError(null);
+  }, []);
 
   const handleSelectOption = useCallback(
     async (optionIdx: number) => {
       if (!user || !activeQuestion || selectedOption !== null || savingAttempt) return;
+      const qId = activeQuestion.id;
       const isCorrect = optionIdx === activeQuestion.correctIndex;
-      setSelectedOption(optionIdx);
+      retainQuestionId(qId);
+      setSessionAnswersById((prev) => ({ ...prev, [qId]: optionIdx }));
+      setNoteError(null);
       setSessionStats((prev) => ({
         answered: prev.answered + 1,
         correct: prev.correct + (isCorrect ? 1 : 0),
@@ -258,32 +342,44 @@ export function PracticeView({
       try {
         await recordQuestionAttempt(
           user.uid,
-          activeQuestion.id,
+          qId,
           activeQuestion.subjectId,
           isCorrect,
           activeProgress
+        );
+      } catch (err) {
+        setNoteError(
+          err instanceof Error ? err.message : 'Could not save your answer attempt.'
         );
       } finally {
         setSavingAttempt(false);
       }
     },
-    [user, activeQuestion, selectedOption, savingAttempt, activeProgress]
+    [user, activeQuestion, selectedOption, savingAttempt, activeProgress, retainQuestionId]
   );
 
   const handleBookmark = useCallback(async () => {
     if (!user || !activeQuestion) return;
-    await toggleQuestionBookmark(
-      user.uid,
-      activeQuestion.id,
-      activeQuestion.subjectId,
-      !(activeProgress?.bookmarked ?? false),
-      activeProgress
-    );
-  }, [user, activeQuestion, activeProgress]);
+    retainQuestionId(activeQuestion.id);
+    setNoteError(null);
+    try {
+      await toggleQuestionBookmark(
+        user.uid,
+        activeQuestion.id,
+        activeQuestion.subjectId,
+        !(activeProgress?.bookmarked ?? false),
+        activeProgress
+      );
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not update bookmark.');
+    }
+  }, [user, activeQuestion, activeProgress, retainQuestionId]);
 
   const handleToggleRead = useCallback(async () => {
     if (!user || !activeQuestion || readBusyId === activeQuestion.id) return;
+    retainQuestionId(activeQuestion.id);
     setReadBusyId(activeQuestion.id);
+    setNoteError(null);
     try {
       await toggleQuestionRead(
         user.uid,
@@ -292,15 +388,16 @@ export function PracticeView({
         !(activeProgress?.isRead ?? false),
         activeProgress
       );
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not update read marker.');
     } finally {
       setReadBusyId(null);
     }
-  }, [user, activeQuestion, activeProgress, readBusyId]);
+  }, [user, activeQuestion, activeProgress, readBusyId, retainQuestionId]);
 
   const handleNext = useCallback(() => {
     if (safeIndex < filteredQuestions.length - 1) {
       setCurrentIndex(safeIndex + 1);
-      setSelectedOption(null);
       setFlashcardRevealed(false);
       setNoteStatus(null);
       setNoteError(null);
@@ -310,7 +407,6 @@ export function PracticeView({
   const handlePrev = useCallback(() => {
     if (safeIndex > 0) {
       setCurrentIndex(safeIndex - 1);
-      setSelectedOption(null);
       setFlashcardRevealed(false);
       setNoteStatus(null);
       setNoteError(null);
@@ -319,6 +415,9 @@ export function PracticeView({
 
   const handleFlashcardGrade = async (known: boolean) => {
     if (!user || !activeQuestion || savingAttempt) return;
+    const qId = activeQuestion.id;
+    retainQuestionId(qId);
+    setNoteError(null);
     setSessionStats((prev) => ({
       answered: prev.answered + 1,
       correct: prev.correct + (known ? 1 : 0),
@@ -327,7 +426,7 @@ export function PracticeView({
     try {
       await recordQuestionAttempt(
         user.uid,
-        activeQuestion.id,
+        qId,
         activeQuestion.subjectId,
         known,
         activeProgress
@@ -337,7 +436,15 @@ export function PracticeView({
         setFlashcardRevealed(false);
         setNoteStatus(null);
         setNoteError(null);
+      } else {
+        setNoteStatus(
+          known
+            ? 'Marked as known — cleared from Mistakes queue.'
+            : 'Saved to Mistake Vault for focused review.'
+        );
       }
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not record flashcard grade.');
     } finally {
       setSavingAttempt(false);
     }
@@ -534,17 +641,25 @@ export function PracticeView({
     if (!user || !pendingTrashQuestion || trashBusy) return;
     setTrashBusy(true);
     try {
-      const prog = questionProgress[pendingTrashQuestion.id];
+      const qId = pendingTrashQuestion.id;
+      const prog = questionProgress[qId];
       await moveQuestionToTrash(
         user.uid,
-        pendingTrashQuestion.id,
+        qId,
         pendingTrashQuestion.subjectId,
         prog
       );
+      setSessionRetainedIds((prev) => {
+        if (!prev[qId]) return prev;
+        const next = { ...prev };
+        delete next[qId];
+        return next;
+      });
       setPendingTrashQuestion(null);
-      setSelectedOption(null);
       setFlashcardRevealed(false);
       setNoteStatus('Moved question to Trash. You can restore it anytime from Question Bank → Trash.');
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not move question to Trash.');
     } finally {
       setTrashBusy(false);
     }
@@ -738,7 +853,6 @@ export function PracticeView({
               onClick={() => {
                 setShuffledSeed((s) => s + 1);
                 setCurrentIndex(0);
-                setSelectedOption(null);
                 setFlashcardRevealed(false);
               }}
               aria-label="Shuffle questions"
@@ -883,7 +997,6 @@ export function PracticeView({
                 onClick={() => {
                   setShuffledSeed((s) => s + 1);
                   setCurrentIndex(0);
-                  setSelectedOption(null);
                   setFlashcardRevealed(false);
                 }}
                 title="Shuffle question order"
@@ -914,6 +1027,19 @@ export function PracticeView({
                   </span>
                 </>
               )}
+              {staleRetainedCount > 0 && (
+                <>
+                  <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={handleRefreshQueue}
+                    className="inline-flex items-center gap-1 text-emerald-800 dark:text-[#00ED64] font-semibold hover:underline cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Refresh queue ({staleRetainedCount} updated)</span>
+                  </button>
+                </>
+              )}
               {shuffledSeed > 0 && (
                 <>
                   <span className="mx-1" aria-hidden="true">·</span>
@@ -939,7 +1065,6 @@ export function PracticeView({
                   const next = Number(e.target.value);
                   if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
                     setCurrentIndex(next - 1);
-                    setSelectedOption(null);
                     setFlashcardRevealed(false);
                   }
                 }}
@@ -959,14 +1084,29 @@ export function PracticeView({
 
       {/* Question Card */}
       {!activeQuestion ? (
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
-          <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
-            No questions found in this filter
-          </p>
-          <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
-            Switch to All Questions, clear your search, or add your own custom MCQ above.
-          </p>
-        </div>
+        isLoadingData ? (
+          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
+            <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
+              Loading your question bank &amp; progress...
+            </p>
+            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
+              Syncing archived MCQs and your mistake history.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
+            <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
+              {bankFilter === 'mistakes'
+                ? 'No missed questions in this filter'
+                : 'No questions found in this filter'}
+            </p>
+            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
+              {bankFilter === 'mistakes'
+                ? 'Great job—every question you missed in this view has been cleared, or try switching subject/stream to All.'
+                : 'Switch to All Questions, clear your search, or add your own custom MCQ above.'}
+            </p>
+          </div>
+        )
       ) : (
         <div
           onTouchStart={(e) => {
@@ -1018,6 +1158,14 @@ export function PracticeView({
                 <>
                   <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
                   <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Read</span>
+                </>
+              )}
+              {bankFilter === 'mistakes' && activeProgress && !activeProgress.lastWrong && (
+                <>
+                  <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                    Cleared from Mistakes
+                  </span>
                 </>
               )}
             </div>

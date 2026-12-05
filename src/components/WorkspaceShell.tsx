@@ -61,6 +61,9 @@ import {
   TOPIC_MODULES,
   TOPIC_TOTAL_COUNT,
   inferTopicSubjectByQuestionId,
+  loadTopicQuestions,
+  toMcqQuestion,
+  type TopicMcqItem,
 } from '@/src/data/topicQuestions';
 import {
   seedQuestionBankToFirestore,
@@ -343,6 +346,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [questionProgItems, setQuestionProgItems] = useState<
     (QuestionProgressRecord & { id: string })[]
   >([]);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const [topicProgressModules, setTopicProgressModules] = useState<
+    Record<string, TopicMcqItem[]>
+  >({});
+  const topicProgressFetchRef = useRef<Set<string>>(new Set());
   const [bankQuestions, setBankQuestions] = useState<BankQuestionRecord[]>([]);
   const [bankLoaded, setBankLoaded] = useState(false);
   const [archiveQuestions, setArchiveQuestions] = useState<McqQuestion[]>([]);
@@ -796,6 +804,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (!user || !profileReady || accessStatus !== 'approved') {
       setSyllabusItems([]);
       setQuestionProgItems([]);
+      setProgressLoaded(false);
       setBankQuestions([]);
       setBankLoaded(false);
       setCustomQuestions([]);
@@ -842,7 +851,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       subscribeUserCollection<QuestionProgressRecord & { id: string }>(
         user.uid,
         'questionProgress',
-        setQuestionProgItems
+        (items) => {
+          setQuestionProgItems(items);
+          setProgressLoaded(true);
+        }
       ),
       subscribeUserCollection<CustomQuestionRecord>(
         user.uid,
@@ -1117,10 +1129,74 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mergedQuestions, trashedSignature]);
 
+  useEffect(() => {
+    const activeIds = Object.values(questionProgressMap)
+      .filter((qp) => !qp.trashed && !qp.purged && (qp.lastWrong || qp.bookmarked))
+      .map((qp) => qp.questionId);
+    if (activeIds.length === 0) return;
+
+    const neededModules = TOPIC_MODULES.filter(
+      (mod) =>
+        Boolean(mod.dataUrl) &&
+        !topicProgressFetchRef.current.has(mod.id) &&
+        activeIds.some((id) => id.startsWith(mod.idPrefix))
+    );
+    if (neededModules.length === 0) return;
+
+    let cancelled = false;
+    neededModules.forEach((mod) => {
+      topicProgressFetchRef.current.add(mod.id);
+      void loadTopicQuestions(mod)
+        .then((items) => {
+          if (!cancelled) {
+            setTopicProgressModules((prev) => ({ ...prev, [mod.id]: items }));
+          }
+        })
+        .catch(() => {
+          topicProgressFetchRef.current.delete(mod.id);
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [questionProgressMap]);
+
+  const practiceAndVaultQuestions = useMemo(() => {
+    const activeTopicMap = new Map<string, McqQuestion>();
+    const existingIds = new Set(allQuestions.map((q) => q.id));
+
+    const checkAndAddTopic = (item: TopicMcqItem) => {
+      if (existingIds.has(item.id) || activeTopicMap.has(item.id)) return;
+      const prog = questionProgressMap[item.id];
+      if (!prog || prog.trashed || prog.purged) return;
+      if (!prog.lastWrong && !prog.bookmarked) return;
+      const baseMcq = toMcqQuestion(item);
+      activeTopicMap.set(item.id, questionOverrides[item.id] ?? baseMcq);
+    };
+
+    ALL_TOPIC_QUESTIONS.forEach(checkAndAddTopic);
+    Object.values(topicProgressModules).forEach((items) => {
+      items.forEach(checkAndAddTopic);
+    });
+
+    if (activeTopicMap.size === 0) return allQuestions;
+    return [...allQuestions, ...Array.from(activeTopicMap.values())];
+  }, [allQuestions, questionProgressMap, questionOverrides, topicProgressModules]);
+
+  const isPracticeDataLoading =
+    !progressLoaded ||
+    archiveLoadingByScope.bcs ||
+    archiveLoadingByScope.psc ||
+    archiveLoadingByScope.other ||
+    archiveLoadingByScope['live-mcq'];
+
   const mistakeCount = useMemo(
     () =>
-      allQuestions.filter((q) => Boolean(questionProgressMap[q.id]?.lastWrong)).length,
-    [allQuestions, questionProgressMap]
+      practiceAndVaultQuestions.filter((q) =>
+        Boolean(questionProgressMap[q.id]?.lastWrong)
+      ).length,
+    [practiceAndVaultQuestions, questionProgressMap]
   );
 
   const pendingRequestCount = useMemo(
@@ -2573,9 +2649,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'practice' && (
               <PracticeView
-                allQuestions={allQuestions}
+                allQuestions={practiceAndVaultQuestions}
                 questionOverrides={questionOverrides}
                 questionProgress={questionProgressMap}
+                isLoadingData={isPracticeDataLoading}
                 initialSubject={routeState.practice.subject}
                 initialMode={routeState.practice.mode}
                 initialStyle={routeState.practice.style}
@@ -2589,7 +2666,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'model-test' && (
               <ModelTestView
-                allQuestions={allQuestions}
+                allQuestions={practiceAndVaultQuestions}
                 questionProgress={questionProgressMap}
                 modelTests={modelTests}
                 initialMode={routeState.modelTest.mode}
@@ -2605,7 +2682,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {activeView === 'notes' && (
               <NotesView
                 notes={mergedNotes}
-                allQuestions={allQuestions}
+                allQuestions={practiceAndVaultQuestions}
                 questionOverrides={questionOverrides}
                 questionProgress={questionProgressMap}
                 initialTab={routeState.notes.tab}
