@@ -1434,14 +1434,14 @@ export function QuestionBankPanel({
       {!compact && bankScope === 'other' && (
         <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
           {/* Primary Toolbar Row */}
-          <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5">
+          <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
             {/* Mobile Drawer Trigger */}
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
               aria-expanded={mobileSidebarOpen}
               aria-controls="question-list-mobile-sidebar"
-              className="md:hidden min-h-[42px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="md:hidden min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
               <span>Filters &amp; Tools</span>
@@ -1507,28 +1507,16 @@ export function QuestionBankPanel({
 
             {/* Right Controls */}
             <div className="flex items-center gap-2 shrink-0 ml-auto">
-              <button
-                type="button"
-                onClick={() => setDirectoryOpen((prev) => !prev)}
-                aria-expanded={directoryOpen}
-                className={`min-h-[42px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  directoryOpen
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-white border-slate-300/80 text-slate-800 hover:bg-slate-50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                }`}
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Papers &amp; Chapters</span>
-                <span className="sm:hidden">Papers</span>
-                <span className="font-mono-tabular opacity-75">
-                  ({LEARNING_SCHOOL_META.stats.totalPapers})
-                </span>
-              </button>
+              <span className="md:hidden text-xs font-mono-tabular font-medium text-slate-600 dark:text-[#8899A0] whitespace-nowrap">
+                {isLoadingArchives && scopedQuestions.length === 0
+                  ? 'Loading…'
+                  : `${filteredQuestions.length.toLocaleString()} Qs`}
+              </span>
 
               <button
                 type="button"
                 onClick={() => setShowAllAnswers((prev) => !prev)}
-                className={`min-h-[42px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[40px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   showAllAnswers
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                     : 'bg-white border-slate-300/80 text-slate-800 hover:bg-slate-50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -1624,12 +1612,12 @@ export function QuestionBankPanel({
               })}
             </div>
 
-            <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3 min-w-0 shrink-0">
               {activeTab !== 'trash' && (
                 <div
                   role="group"
                   aria-label="Filter questions by read status"
-                  className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] p-0.5 text-[11.5px]"
+                  className="bcs-slide-bar max-w-full items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] p-0.5 text-[11.5px]"
                 >
                   {(['all', 'unread', 'read'] as const).map((status) => {
                     const active = readFilter === status;
@@ -1648,7 +1636,7 @@ export function QuestionBankPanel({
                           setPage(0);
                           emitBankUrlSync({ readFilter: status });
                         }}
-                        className={`px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? 'bg-emerald-700 text-white font-semibold dark:bg-[#023430] dark:text-[#00ED64]'
                             : 'text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
@@ -1661,8 +1649,8 @@ export function QuestionBankPanel({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0] whitespace-nowrap">
-                <span>
+              <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0] whitespace-nowrap ml-auto">
+                <span className="hidden md:inline">
                   {isLoadingArchives && scopedQuestions.length === 0
                     ? 'Loading…'
                     : `${filteredQuestions.length.toLocaleString()} Qs`}
@@ -1947,6 +1935,25 @@ export function QuestionBankPanel({
                 >
                   <Play className="w-3.5 h-3.5 text-emerald-800 dark:text-[#00ED64]" />
                   <span>Test Filtered</span>
+                </button>
+              )}
+
+              {!compact && bankScope === 'other' && activeTab !== 'trash' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirectoryOpen((prev) => !prev);
+                    setMobileSidebarOpen(false);
+                    setDesktopFilterModalOpen(false);
+                  }}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-800 dark:text-[#00ED64]" aria-hidden="true" />
+                  <span>
+                    {directoryOpen
+                      ? 'Hide Papers Directory'
+                      : `Browse Papers (${LEARNING_SCHOOL_META.stats.totalPapers})`}
+                  </span>
                 </button>
               )}
 
