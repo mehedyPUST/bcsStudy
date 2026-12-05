@@ -526,16 +526,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   // Load 10th–50th BCS, PSC Non-BCS, and Other Competitive Exams static archives lazily so Firestore Spark reads stay minimal
   useEffect(() => {
     let cancelled = false;
+    const fetchArrayJson = (url: string) =>
+      fetch(url)
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []);
+
     Promise.all([
-      fetch('/data/bcs_archive.json')
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []),
-      fetch('/data/psc_non_bcs_archive.json')
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []),
-      fetch('/data/other_exams_archive.json')
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []),
+      fetchArrayJson('/data/bcs_archive.json'),
+      fetchArrayJson('/data/psc_non_bcs_archive.json'),
+      fetchArrayJson('/data/other_exams_part1.json'),
+      fetchArrayJson('/data/other_exams_part2.json'),
+      fetchArrayJson('/data/other_exams_part3.json'),
+      fetchArrayJson('/data/other_exams_part4.json'),
       fetch(LIVE_MCQ_07_OCT_2022_JSON_PATH)
         .then((res) => (res.ok ? res.json() : null))
         .then((payload) =>
@@ -557,44 +559,57 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )
         .catch(() => []),
     ])
-      .then(([bcsData, pscData, otherData, liveMcqOct07Data, liveMcqNov18Data]) => {
-        if (cancelled) return;
-        const mergedMap = new Map<string, McqQuestion>();
-        if (Array.isArray(bcsData)) {
-          (bcsData as McqQuestion[]).forEach((item) => {
-            if (item?.id) mergedMap.set(item.id, item);
-          });
-        }
-        if (Array.isArray(liveMcqOct07Data)) {
-          (liveMcqOct07Data as McqQuestion[]).forEach((item) => {
-            if (item?.id && !mergedMap.has(item.id)) {
-              mergedMap.set(item.id, item);
+      .then(
+        ([
+          bcsData,
+          pscData,
+          otherPart1,
+          otherPart2,
+          otherPart3,
+          otherPart4,
+          liveMcqOct07Data,
+          liveMcqNov18Data,
+        ]) => {
+          if (cancelled) return;
+          const mergedMap = new Map<string, McqQuestion>();
+          if (Array.isArray(bcsData)) {
+            (bcsData as McqQuestion[]).forEach((item) => {
+              if (item?.id) mergedMap.set(item.id, item);
+            });
+          }
+          if (Array.isArray(liveMcqOct07Data)) {
+            (liveMcqOct07Data as McqQuestion[]).forEach((item) => {
+              if (item?.id && !mergedMap.has(item.id)) {
+                mergedMap.set(item.id, item);
+              }
+            });
+          }
+          if (Array.isArray(liveMcqNov18Data)) {
+            (liveMcqNov18Data as McqQuestion[]).forEach((item) => {
+              if (item?.id && !mergedMap.has(item.id)) {
+                mergedMap.set(item.id, item);
+              }
+            });
+          }
+          if (Array.isArray(pscData)) {
+            (pscData as McqQuestion[]).forEach((item) => {
+              if (item?.id && !mergedMap.has(item.id)) {
+                mergedMap.set(item.id, item);
+              }
+            });
+          }
+          [otherPart1, otherPart2, otherPart3, otherPart4].forEach((part) => {
+            if (Array.isArray(part)) {
+              (part as McqQuestion[]).forEach((item) => {
+                if (item?.id && !mergedMap.has(item.id)) {
+                  mergedMap.set(item.id, item);
+                }
+              });
             }
           });
+          setArchiveQuestions(Array.from(mergedMap.values()));
         }
-        if (Array.isArray(liveMcqNov18Data)) {
-          (liveMcqNov18Data as McqQuestion[]).forEach((item) => {
-            if (item?.id && !mergedMap.has(item.id)) {
-              mergedMap.set(item.id, item);
-            }
-          });
-        }
-        if (Array.isArray(pscData)) {
-          (pscData as McqQuestion[]).forEach((item) => {
-            if (item?.id && !mergedMap.has(item.id)) {
-              mergedMap.set(item.id, item);
-            }
-          });
-        }
-        if (Array.isArray(otherData)) {
-          (otherData as McqQuestion[]).forEach((item) => {
-            if (item?.id && !mergedMap.has(item.id)) {
-              mergedMap.set(item.id, item);
-            }
-          });
-        }
-        setArchiveQuestions(Array.from(mergedMap.values()));
-      })
+      )
       .catch(() => {
         // Keep curated highlights available even if offline
       });
