@@ -69,30 +69,39 @@ export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
       if (!res.ok) return [] as NewsHeadlineItem[];
       const xml = await res.text();
       const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
-      return itemBlocks.slice(0, 6).map((block) => ({
-        title: extractTag(block, 'title').slice(0, 220),
-        source: feed.source,
-        link: extractTag(block, 'link'),
-        pubDate: extractTag(block, 'pubDate').slice(0, 60),
-      }));
+      return itemBlocks.slice(0, 4).map((block) => {
+        const rawLink = extractTag(block, 'link');
+        return {
+          title: extractTag(block, 'title').slice(0, 160),
+          source: feed.source,
+          link: rawLink && /^https?:\/\//i.test(rawLink) ? rawLink : '',
+          pubDate: extractTag(block, 'pubDate').slice(0, 40),
+        };
+      });
     })
   );
 
+  const buckets = results
+    .filter((r): r is PromiseFulfilledResult<NewsHeadlineItem[]> => r.status === 'fulfilled')
+    .map((r) => r.value);
+
   const combined: NewsHeadlineItem[] = [];
   const seenTitles = new Set<string>();
-  for (const r of results) {
-    if (r.status !== 'fulfilled') continue;
-    for (const item of r.value) {
-      if (!item.title || seenTitles.has(item.title)) continue;
-      if (item.link && !/^https?:\/\//i.test(item.link)) {
-        item.link = '';
-      }
+  const maxPerFeed = 4;
+
+  for (let round = 0; round < maxPerFeed; round++) {
+    for (const bucket of buckets) {
+      const item = bucket[round];
+      if (!item || !item.title || seenTitles.has(item.title)) continue;
       seenTitles.add(item.title);
       combined.push(item);
+      if (combined.length >= 24) {
+        return combined;
+      }
     }
   }
 
-  return combined.slice(0, 36);
+  return combined;
 }
 
 export async function fetchWebSearchForQuestion(questionText: string): Promise<NewsHeadlineItem[]> {

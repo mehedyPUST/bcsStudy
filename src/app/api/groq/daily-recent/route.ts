@@ -28,13 +28,13 @@ export type RecentFocusArea =
 
 const FOCUS_INSTRUCTIONS: Record<RecentFocusArea, string> = {
   mixed:
-    'সমতাসম্পন্ন ১৫টি প্রশ্ন তৈরি করুন: বাংলাদেশ জাতীয় ও নীতিনির্ধারণ (৪টি), অর্থনীতি ও বাংলাদেশ ব্যাংক (৩টি), আন্তর্জাতিক ও বৈশ্বিক সংস্থা (৪টি), বিজ্ঞান/আইসিটি/জলবায়ু (২টি) এবং নিয়োগ/পুরস্কার/সূচক/ক্রীড়া (২টি)।',
+    'Generate 12 balanced BCS Preliminary MCQs: Bangladesh national/policy (3), economy & Bangladesh Bank (3), international & global bodies (3), science/ICT/climate (2), appointments/awards/sports (1).',
   bangladesh_economy:
-    'বিশেষ ফোকাস: বাংলাদেশ বিষয়াবলি, সরকারি নীতি, সংবিধান ও আইন, বাজেট, বাংলাদেশ ব্যাংক, বৈদেশিক মুদ্রার রিজার্ভ, রেমিট্যান্স, রপ্তানি ও উন্নয়ন প্রকল্পের ওপর ১৫টি উচ্চমানের প্রশ্ন তৈরি করুন।',
+    'Focus all 12 MCQs on Bangladesh national affairs, governance, constitution/law, budget, Bangladesh Bank, FX reserves, remittance, exports, and development projects.',
   international_diplomacy:
-    'বিশেষ ফোকাস: আন্তর্জাতিক বিষয়াবলি, জাতিসংঘ, বৈশ্বিক সম্মেলন, দ্বিপাক্ষিক চুক্তি, আঞ্চলিক জোট (BIMSTEC, SAARC, ASEAN, BRICS, OIC), ভূ-রাজনীতি ও আন্তর্জাতিক পুরস্কারের ওপর ১৫টি উচ্চমানের প্রশ্ন তৈরি করুন।',
+    'Focus all 12 MCQs on international affairs, UN, global summits, bilateral treaties, regional blocs (BIMSTEC, SAARC, ASEAN, BRICS, OIC), geopolitics, and global awards.',
   science_environment:
-    'বিশেষ ফোকাস: দৈনন্দিন বিজ্ঞান, আধুনিক তথ্যপ্রযুক্তি ও AI, মহাকাশ গবেষণা, জলবায়ু পরিবর্তন (COP সম্মেলন), বৈশ্বিক পরিবেশ সূচক ও দুর্যোগ ব্যবস্থাপনার ওপর ১৫টি উচ্চমানের প্রশ্ন তৈরি করুন।',
+    'Focus all 12 MCQs on daily science, modern ICT & AI, space, climate change (COP), global environmental indices, and disaster management.',
 };
 
 interface RawDigestResponse {
@@ -49,6 +49,7 @@ interface RawDigestResponse {
     explanation?: string;
     sourceTitle?: string;
     sourceUrl?: string;
+    sourceIndex?: number;
   }>;
 }
 
@@ -204,44 +205,42 @@ export async function POST(req: NextRequest) {
 
   const collectPromise = (async (): Promise<DailyRecentCacheEntry> => {
     const headlines = await fetchDailyBcsHeadlines();
+    const promptHeadlines = headlines.slice(0, 14);
     const headlineContext =
-      headlines.length > 0
-        ? headlines
-            .map(
-              (h, i) =>
-                `${i + 1}. [${h.source}] ${h.title}${h.pubDate ? ` (${h.pubDate})` : ''}${h.link ? ` — ${h.link}` : ''}`
-            )
+      promptHeadlines.length > 0
+        ? promptHeadlines
+            .map((h, i) => {
+              const shortSource = h.source.split('(')[0].trim().slice(0, 32);
+              return `[${i + 1}] ${shortSource}: ${h.title.slice(0, 120)}`;
+            })
             .join('\n')
-        : 'কোনো RSS শিরোনাম পাওয়া যায়নি; সরাসরি আজকের নির্ভরযোগ্য ওয়েব অনুসন্ধানের ওপর ভিত্তি করে প্রশ্ন তৈরি করুন।';
+        : 'No RSS headlines available; generate verified current affairs MCQs for today.';
 
     const { content, modelUsed, toolSources } = await callGroqChat({
       preferWebSearch: true,
       jsonMode: true,
       temperature: forceRefresh ? 0.45 : 0.2,
-      maxTokens: 4096,
+      maxTokens: 2900,
       messages: [
         {
           role: 'system',
           content:
-            'আপনি বাংলাদেশের বিসিএস (BCS) প্রিলিমিনারি পরীক্ষার সাম্প্রতিক বিষয়াবলি (Recent Affairs) বিভাগের একজন অভিজ্ঞ সম্পাদক ও প্রশ্নপ্রণেতা। ' +
-            `নির্ধারিত তারিখ ${targetDateKey} (Asia/Dhaka)। প্রদত্ত সাম্প্রতিক সংবাদ শিরোনাম ও সর্বশেষ যাচাইকৃত তথ্যের ভিত্তিতে বিসিএস-মানের সমৃদ্ধ ও নির্ভুল ১৫টি MCQ তৈরি করুন। ` +
-            `${FOCUS_INSTRUCTIONS[focusArea]} ` +
-            'গুরুত্বপূর্ণ নির্দেশনা:\n' +
-            '১. প্রতিটি শিরোনাম (title), সারসংক্ষেপ (summary), টপিক ট্যাগ (topicTag), প্রশ্ন (question), ৪টি অপশন (options) এবং ব্যাখ্যা (explanation) অবশ্যই সম্পূর্ণ প্রমিত ও প্রাঞ্জল বাংলা ভাষায় লিখতে হবে (আন্তর্জাতিক সংস্থা বা পরিভাষার বাংলা রূপের পাশাপাশি প্রয়োজনে বন্ধনীতে ইংরেজি সংক্ষিপ্ত রূপ দেওয়া যেতে পারে, যেমন: বিশ্বব্যাংক (World Bank))।\n' +
-            '২. summary ফিল্ডে আজকের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলির ৩–৪টি সংক্ষিপ্ত বুলেট পয়েন্ট (• চিহ্ন দিয়ে প্রতি লাইনে একটি) বাংলায় লিখুন, যাতে শিক্ষার্থী এক নজরে দিনের মূল আপডেট বুঝতে পারে (সর্বোচ্চ ৯০০ অক্ষর)।\n' +
-            '৩. প্রতিটি প্রশ্নের explanation হবে ২–৩ বাক্যের সমৃদ্ধ ও পরীক্ষামুখী ব্যাখ্যা: প্রথমে সাম্প্রতিক মূল তথ্যটি উল্লেখ করবেন এবং পাশাপাশি বিসিএস পরীক্ষার উপযোগী প্রাসঙ্গিক ব্যাকগ্রাউন্ড (যেমন: সদর দপ্তর, প্রতিষ্ঠা সাল, সংশ্লিষ্ট অনুচ্ছেদ বা তুলনামূলক তথ্য) যুক্ত করবেন।\n' +
-            '৪. অপশন ৪টি বাস্তবসম্মত ও বিভ্রান্তিমূলক (distractors) রাখুন যাতে বিসিএস মান বজায় থাকে।\n' +
-            `অনুমোদিত subjectId মান: ${ALLOWED_SUBJECTS.join(', ')}। ` +
-            'সর্বোচ্চ সতর্কতার সাথে কেবল বৈধ JSON আউটপুট দিন (স্ট্রিংয়ের ভেতরের double quotes \\" দিয়ে escape করবেন):\n' +
-            '{"title":"আজকের বাংলা শিরোনাম","summary":"• পয়েন্ট ১\\n• পয়েন্ট ২\\n• পয়েন্ট ৩","items":[{"subjectId":"bangladesh","topicTag":"অর্থনীতি ও ব্যাংকিং","question":"...","options":["অপশন ১","অপশন ২","অপশন ৩","অপশন ৪"],"correctIndex":0,"explanation":"সমৃদ্ধ ২-৩ বাক্যের বাংলা ব্যাখ্যা...","sourceTitle":"সংবাদ সূত্রের নাম","sourceUrl":"https://..."}]}',
+            `You are a senior BCS Preliminary Current Affairs question setter. Date: ${targetDateKey} (Asia/Dhaka). ${FOCUS_INSTRUCTIONS[focusArea]}\n` +
+            'Rules:\n' +
+            '1) CRITICAL: Write title, summary, topicTag, question, all 4 options, explanation, and sourceTitle strictly in clear, standard Bengali (প্রমিত বাংলা; keep English acronyms in parentheses only when helpful).\n' +
+            '2) summary: 3–4 short Bengali bullets (prefix each line with "• ", max 600 chars total).\n' +
+            '3) explanation: 2 concise exam-focused Bengali sentences (key current fact + relevant BCS background).\n' +
+            '4) Use plausible BCS-grade distractors. Set sourceIndex (1–14) to the matching headline number when grounded in the list.\n' +
+            `Allowed subjectId: ${ALLOWED_SUBJECTS.join(', ')}.\n` +
+            'Return ONLY valid JSON matching:\n' +
+            '{"title":"বাংলা শিরোনাম","summary":"• পয়েন্ট ১\\n• পয়েন্ট ২\\n• পয়েন্ট ৩","items":[{"subjectId":"bangladesh","topicTag":"টপিক","question":"প্রশ্ন?","options":["ক","খ","গ","ঘ"],"correctIndex":0,"explanation":"ব্যাখ্যা","sourceTitle":"সূত্র","sourceIndex":1}]}',
         },
         {
           role: 'user',
           content: [
-            `তারিখ ${targetDateKey}-এর বিসিএস সাম্প্রতিক বিষয়াবলির বাংলা MCQ ডাইজেস্ট তৈরি করুন।`,
-            'ভিত্তি হিসেবে প্রদত্ত সাম্প্রতিক সংবাদ শিরোনামসমূহ:',
+            `Create the Bengali BCS Recent Affairs MCQ digest for ${targetDateKey} from these headlines:`,
             headlineContext,
-          ].join('\n\n'),
+          ].join('\n'),
         },
       ],
     });
@@ -249,7 +248,8 @@ export async function POST(req: NextRequest) {
     const parsed = extractJsonObject<RawDigestResponse>(content);
     const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
 
-    const fallbackSourceUrl = toolSources[0]?.url ?? headlines.find((h) => h.link)?.link ?? '';
+    const fallbackSourceUrl =
+      toolSources[0]?.url ?? promptHeadlines.find((h) => h.link && isSafeHttpUrl(h.link))?.link ?? '';
 
     const items = rawItems
       .map((item) => {
@@ -276,10 +276,21 @@ export async function POST(req: NextRequest) {
           item.correctIndex <= 3
             ? item.correctIndex
             : 0;
+
+        const indexedHeadline =
+          typeof item.sourceIndex === 'number' &&
+          Number.isInteger(item.sourceIndex) &&
+          item.sourceIndex >= 1 &&
+          item.sourceIndex <= promptHeadlines.length
+            ? promptHeadlines[item.sourceIndex - 1]
+            : undefined;
+
         const sourceUrl =
-          typeof item.sourceUrl === 'string' && isSafeHttpUrl(item.sourceUrl)
-            ? item.sourceUrl.trim().slice(0, 550)
-            : fallbackSourceUrl;
+          indexedHeadline?.link && isSafeHttpUrl(indexedHeadline.link)
+            ? indexedHeadline.link.trim().slice(0, 550)
+            : typeof item.sourceUrl === 'string' && isSafeHttpUrl(item.sourceUrl)
+              ? item.sourceUrl.trim().slice(0, 550)
+              : fallbackSourceUrl;
 
         return {
           subjectId,
@@ -297,7 +308,7 @@ export async function POST(req: NextRequest) {
           sourceTitle:
             typeof item.sourceTitle === 'string' && item.sourceTitle.trim()
               ? item.sourceTitle.trim().slice(0, 200)
-              : 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
+              : indexedHeadline?.source || 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
           sourceUrl,
         };
       })

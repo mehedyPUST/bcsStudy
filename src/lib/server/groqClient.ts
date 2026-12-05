@@ -43,11 +43,10 @@ const GROQ_MODELS_URL = 'https://api.groq.com/openai/v1/models';
 const PREFERRED_MODEL_ORDER = [
   'groq/compound',
   'groq/compound-mini',
-  'openai/gpt-oss-120b',
   'llama-3.3-70b-versatile',
-  'meta-llama/llama-4-maverick-17b-128e-instruct',
   'meta-llama/llama-4-scout-17b-16e-instruct',
-  'qwen/qwen3-32b',
+  'meta-llama/llama-4-maverick-17b-128e-instruct',
+  'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
   'llama-3.1-8b-instant',
   'llama3-70b-8192',
@@ -55,16 +54,18 @@ const PREFERRED_MODEL_ORDER = [
 ];
 
 const FALLBACK_MODELS = [
-  'openai/gpt-oss-120b',
-  'meta-llama/llama-4-scout-17b-16e-instruct',
-  'llama-3.1-8b-instant',
-  'qwen/qwen3-32b',
-  'openai/gpt-oss-20b',
   'llama-3.3-70b-versatile',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'openai/gpt-oss-120b',
+  'meta-llama/llama-4-maverick-17b-128e-instruct',
+  'openai/gpt-oss-20b',
+  'llama-3.1-8b-instant',
 ];
 
 const NON_CHAT_MODEL_PATTERN =
   /(whisper|tts|orpheus|playai|guard|safeguard|embed|rerank|moderation|vision-preview)/i;
+
+const DEPRIORITIZED_MODEL_PATTERN = /^(qwen\/|deepseek)/i;
 
 let cachedModels: { keyPrefix: string; models: string[]; expiresAt: number } | null = null;
 
@@ -259,8 +260,13 @@ async function getCandidateModels(apiKey: string, preferWebSearch?: boolean): Pr
 
         const preferredSet = new Set(PREFERRED_MODEL_ORDER);
         const orderedPreferred = PREFERRED_MODEL_ORDER.filter((id) => rawIds.includes(id));
-        const remaining = rawIds.filter((id) => !preferredSet.has(id));
-        discovered = [...orderedPreferred, ...remaining];
+        const remainingStandard = rawIds.filter(
+          (id) => !preferredSet.has(id) && !DEPRIORITIZED_MODEL_PATTERN.test(id)
+        );
+        const remainingDeprioritized = rawIds.filter(
+          (id) => !preferredSet.has(id) && DEPRIORITIZED_MODEL_PATTERN.test(id)
+        );
+        discovered = [...orderedPreferred, ...remainingStandard, ...remainingDeprioritized];
 
         if (discovered.length > 0) {
           cachedModels = {
@@ -284,6 +290,36 @@ async function getCandidateModels(apiKey: string, preferWebSearch?: boolean): Pr
   return envModel ? [envModel, ...finalList.filter((m) => m !== envModel)] : finalList;
 }
 
+function shrinkMessagesForTokenLimit(
+  messages: GroqMessage[],
+  ratio: number
+): GroqMessage[] {
+  const clampedRatio = Math.max(0.3, Math.min(0.75, ratio));
+  return messages.map((msg, idx) => {
+    if (msg.role === 'system' && idx === 0) {
+      return msg;
+    }
+    const targetLen = Math.max(400, Math.floor(msg.content.length * clampedRatio));
+    if (msg.content.length <= targetLen) {
+      return msg;
+    }
+    const lines = msg.content.split('\n');
+    if (lines.length > 4) {
+      let acc = '';
+      for (const line of lines) {
+        if (acc.length + line.length + 1 > targetLen && acc.length > 200) {
+          break;
+        }
+        acc += (acc ? '\n' : '') + line;
+      }
+      if (acc.length >= 200) {
+        return { ...msg, content: acc };
+      }
+    }
+    return { ...msg, content: msg.content.slice(0, targetLen) };
+  });
+}
+
 export async function callGroqChat(params: {
   messages: GroqMessage[];
   preferWebSearch?: boolean;
@@ -303,18 +339,20 @@ export async function callGroqChat(params: {
   const candidateModels = await getCandidateModels(apiKey, params.preferWebSearch);
   let lastError = 'Groq API request failed.';
 
-  modelLoop: for (const model of candidateModels.slice(0, 6)) {
+  modelLoop: for (const model of candidateModels.slice(0, 8)) {
     const attemptModes = params.jsonMode ? [true, false] : [false];
 
     formatLoop: for (const useJsonFormat of attemptModes) {
       let effectiveMaxTokens = Math.max(256, Math.min(params.maxTokens ?? 2400, 4096));
+      let activeMessages = params.messages;
       let retriedTokenLimit = false;
+      let retriedInputTrim = false;
 
       while (true) {
         try {
           const payload: Record<string, unknown> = {
             model,
-            messages: params.messages,
+            messages: activeMessages,
             temperature: params.temperature ?? 0.25,
             max_completion_tokens: effectiveMaxTokens,
           };
@@ -342,6 +380,27 @@ export async function callGroqChat(params: {
             if (res.status === 404 || lowerErr.includes('does not exist')) {
               cachedModels = null;
               continue modelLoop;
+            }
+            const isPayloadOrTpmLimit =
+              res.status === 413 ||
+              lowerErr.includes('request too large') ||
+              lowerErr.includes('itpm') ||
+              lowerErr.includes('tokens per minute');
+            if (!retriedInputTrim && isPayloadOrTpmLimit) {
+              retriedInputTrim = true;
+              const limitMatch = lastError.match(/limit\s+(\d+)\D+requested\s+(\d+)/i);
+              const limitTokens = limitMatch ? Number.parseInt(limitMatch[1], 10) : NaN;
+              const requestedTokens = limitMatch ? Number.parseInt(limitMatch[2], 10) : NaN;
+              const shrinkRatio =
+                Number.isFinite(limitTokens) &&
+                Number.isFinite(requestedTokens) &&
+                requestedTokens > limitTokens &&
+                limitTokens > 0
+                  ? Math.max(0.32, Math.min(0.7, (limitTokens * 0.68) / requestedTokens))
+                  : 0.58;
+              activeMessages = shrinkMessagesForTokenLimit(activeMessages, shrinkRatio);
+              effectiveMaxTokens = Math.min(effectiveMaxTokens, 2800);
+              continue;
             }
             if (
               !retriedTokenLimit &&

@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
         ? [
             'Recent live news search hits for this topic:',
             ...webSnippets.map(
-              (s, idx) => `${idx + 1}. ${s.title}${s.pubDate ? ` (${s.pubDate})` : ''}${s.link ? ` — ${s.link}` : ''}`
+              (s, idx) =>
+                `[${idx + 1}] ${s.title.slice(0, 150)}${s.pubDate ? ` (${s.pubDate.slice(0, 24)})` : ''}`
             ),
           ].join('\n')
         : '';
@@ -150,6 +151,15 @@ export async function POST(req: NextRequest) {
       if (!seen.has(s.url)) {
         seen.add(s.url);
         mergedSources.push(s);
+      }
+    }
+    for (const snippet of webSnippets) {
+      if (snippet.link && isSafeHttpUrl(snippet.link) && !seen.has(snippet.link)) {
+        seen.add(snippet.link);
+        mergedSources.push({
+          title: snippet.title.slice(0, 140) || snippet.source,
+          url: snippet.link,
+        });
       }
     }
 
