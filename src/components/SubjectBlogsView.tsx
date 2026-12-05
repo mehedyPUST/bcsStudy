@@ -384,11 +384,11 @@ function BlogInlineQuiz({
           </p>
         </div>
 
-        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1 w-full sm:w-auto shrink-0">
+        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setShowExplanation((v) => !v)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
           >
             {explanationVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
             <span>{explanationVisible ? 'লুকান' : 'ব্যাখ্যা'}</span>
@@ -398,7 +398,7 @@ function BlogInlineQuiz({
             type="button"
             disabled={verifyLoading}
             onClick={() => void handleCheckLatest()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
             <span>{verifyLoading ? 'যাচাই...' : 'Check Latest'}</span>
@@ -410,7 +410,7 @@ function BlogInlineQuiz({
               setEditError(null);
               setEditOpen(true);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
           >
             <Edit3 className="w-3 h-3" />
             <span>Edit</span>
@@ -419,7 +419,7 @@ function BlogInlineQuiz({
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
           >
             <Trash2 className="w-3 h-3" />
             <span>Delete</span>
@@ -454,7 +454,7 @@ function BlogInlineQuiz({
                 setSelectedIdx(idx);
                 setRevealed(true);
               }}
-              className={`text-left px-3.5 py-2.5 rounded-lg border text-sm flex items-baseline gap-2 transition-colors cursor-pointer ${optionBtnCls}`}
+              className={`min-h-[44px] text-left px-3.5 py-2.5 rounded-lg border text-sm flex items-baseline gap-2 transition-colors cursor-pointer ${optionBtnCls}`}
             >
               <span className="font-shonar-bangla text-[16px] font-semibold shrink-0">
                 ({OPTION_LABELS[idx]})
@@ -471,7 +471,7 @@ function BlogInlineQuiz({
         <button
           type="button"
           onClick={() => setRevealed((v) => !v)}
-          className="px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer whitespace-nowrap"
+          className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer whitespace-nowrap"
         >
           {revealed ? 'উত্তর লুকান' : 'উত্তর দেখুন'}
         </button>
@@ -1025,7 +1025,7 @@ export function SubjectBlogsView({
 
         {/* Mobile Collapsible TOC Drawer */}
         {mobileTocOpen && activeFullPost && activeFullPost.toc.length > 0 && (
-          <div className="no-print lg:hidden p-4 rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+          <div className="no-print lg:hidden p-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
                 সূচিপত্র ({activeFullPost.toc.length})
@@ -1034,7 +1034,7 @@ export function SubjectBlogsView({
                 type="button"
                 onClick={() => setMobileTocOpen(false)}
                 aria-label="Close table of contents"
-                className="p-1.5 rounded-lg text-slate-600 dark:text-[#8899A0] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer"
+                className="p-2 rounded-lg text-slate-600 dark:text-[#8899A0] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1045,7 +1045,7 @@ export function SubjectBlogsView({
                   key={t.id}
                   type="button"
                   onClick={() => jumpToSection(t.id)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#112733] truncate cursor-pointer ${
+                  className={`w-full text-left px-2.5 py-2 rounded-lg text-xs text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#112733] truncate cursor-pointer ${
                     t.level === 3 ? 'pl-5' : t.level === 4 ? 'pl-8' : 'font-semibold dark:text-[#E8EDEB]'
                   }`}
                 >
@@ -1058,19 +1058,19 @@ export function SubjectBlogsView({
 
         {/* Loading / Error / Article Content Grid */}
         {loadingPost ? (
-          <div className="p-14 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+          <div className="p-14 text-center rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
             <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-[#00ED64] mx-auto" />
             <p className="text-sm font-medium text-slate-800 dark:text-[#E8EDEB]">
               “{activeMeta.title}” লোড হচ্ছে…
             </p>
           </div>
         ) : loadError ? (
-          <div className="p-10 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+          <div className="p-10 text-center rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
             <p className="text-sm font-medium text-rose-700 dark:text-[#FB7185]">{loadError}</p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="px-4 py-2 rounded-xl bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer"
             >
               আবার চেষ্টা করুন
             </button>
@@ -1080,7 +1080,7 @@ export function SubjectBlogsView({
             {/* Main Editorial Prose Column */}
             <article
               ref={articleRef}
-              className="bg-white dark:bg-[#0B2230] border border-slate-200/90 dark:border-[#1C3442] rounded-2xl p-5 sm:p-8 lg:p-10"
+              className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-5 sm:p-8 lg:p-10"
             >
               <div className="max-w-[74ch] mx-auto">
                 {/* Clean Unboxed Metadata Header */}
@@ -1360,7 +1360,7 @@ export function SubjectBlogsView({
             {/* Right Margin Rail: Sticky TOC + Quick Progress (Desktop) */}
             <aside className="no-print hidden lg:block sticky top-4 space-y-4">
               {activeFullPost.toc.length > 0 && (
-                <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
                       সূচিপত্র
@@ -1409,7 +1409,7 @@ export function SubjectBlogsView({
                 </div>
               )}
 
-              <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
                 <div className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
                   পঠন অগ্রগতি
                 </div>
@@ -1492,8 +1492,8 @@ export function SubjectBlogsView({
           }}
           className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
             subjectSlug === 'all'
-              ? 'bcs-card-emerald dark:bg-[#023430] dark:border-[#00684A]'
-              : 'bg-white dark:bg-[#0B2230] border-slate-200/90 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
+              ? 'bg-emerald-50/80 border-emerald-600 dark:bg-[#023430] dark:border-[#00ED64]'
+              : 'bg-white dark:bg-[#0B2230] border-slate-200 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -1530,8 +1530,8 @@ export function SubjectBlogsView({
               }}
               className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                 selected
-                  ? 'bcs-card-emerald dark:bg-[#023430] dark:border-[#00684A]'
-                  : 'bg-white dark:bg-[#0B2230] border-slate-200/90 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
+                  ? 'bg-emerald-50/80 border-emerald-600 dark:bg-[#023430] dark:border-[#00ED64]'
+                  : 'bg-white dark:bg-[#0B2230] border-slate-200 dark:border-[#1C3442] hover:border-emerald-300 dark:hover:border-[#00684A]'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -1567,7 +1567,7 @@ export function SubjectBlogsView({
       </div>
 
       {/* Search & Status Filter Bar */}
-      <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-0">
           <Search
             className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -1614,7 +1614,7 @@ export function SubjectBlogsView({
                   setPage(0);
                   emitUrlSync({ statusFilter: tab.id });
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === tab.id
                     ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-xs'
                     : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
@@ -1634,7 +1634,7 @@ export function SubjectBlogsView({
               emitUrlSync({ onlyTables: next });
             }}
             aria-pressed={onlyTables}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[40px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               onlyTables
                 ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                 : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -1652,7 +1652,7 @@ export function SubjectBlogsView({
 
       {/* Empty State */}
       {pagePosts.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
+        <div className="p-12 text-center rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] space-y-2.5">
           <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
             আপনার ফিল্টারের সাথে কোনো ব্লগ মেলেনি
           </p>
@@ -1674,7 +1674,7 @@ export function SubjectBlogsView({
                 query: '',
               });
             }}
-            className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer transition-colors"
+            className="mt-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold cursor-pointer transition-colors"
           >
             ফিল্টার রিসেট করুন
           </button>
@@ -1686,7 +1686,7 @@ export function SubjectBlogsView({
             <button
               type="button"
               onClick={() => openPost(featuredPost)}
-              className="w-full text-left p-5 sm:p-7 rounded-2xl border border-slate-300/85 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-500 dark:hover:border-[#00ED64]/60 transition-colors cursor-pointer group"
+              className="w-full text-left p-5 sm:p-7 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-500 dark:hover:border-[#00ED64]/60 transition-colors cursor-pointer group"
             >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-[#8899A0]">
                 <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
@@ -1743,7 +1743,7 @@ export function SubjectBlogsView({
               return (
                 <article
                   key={post.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-400 dark:hover:border-[#00684A] transition-colors flex flex-col justify-between gap-3"
+                  className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-400 dark:hover:border-[#00684A] transition-colors flex flex-col justify-between gap-3"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#8899A0]">
@@ -1769,7 +1769,7 @@ export function SubjectBlogsView({
                           onClick={() => handleToggleRead(post.id)}
                           aria-label={isRead ? 'Mark unread' : 'Mark read'}
                           title={isRead ? 'পঠিত' : 'পঠিত চিহ্নিত করুন'}
-                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                             isRead
                               ? 'text-emerald-700 dark:text-[#00ED64]'
                               : 'text-slate-400 hover:text-slate-700 dark:text-[#8899A0] dark:hover:text-[#E8EDEB]'
@@ -1782,7 +1782,7 @@ export function SubjectBlogsView({
                           onClick={() => handleToggleBookmark(post.id)}
                           aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark article'}
                           title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
-                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                             isBookmarked
                               ? 'text-amber-600 dark:text-[#FFC010]'
                               : 'text-slate-400 hover:text-slate-700 dark:text-[#8899A0] dark:hover:text-[#E8EDEB]'
@@ -1828,7 +1828,7 @@ export function SubjectBlogsView({
 
           {/* Pagination */}
           {filteredPosts.length > pageSize && (
-            <div className="px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex items-center justify-between gap-3">
+            <div className="px-4 py-3.5 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex items-center justify-between gap-3">
               <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
                 দেখানো হচ্ছে {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredPosts.length)} /{' '}
@@ -1839,7 +1839,7 @@ export function SubjectBlogsView({
                   type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={safePage === 0}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -1851,7 +1851,7 @@ export function SubjectBlogsView({
                   type="button"
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                   disabled={safePage >= totalPages - 1}
-                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -726,7 +726,7 @@ export function PracticeView({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Filter</span>
                 {activeFilterCount > 0 && (
-                  <span className="font-mono-tabular text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B]">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -790,7 +790,7 @@ export function PracticeView({
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl sm:rounded-xl p-3.5 sm:p-4 space-y-3 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none`}
+          } bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 space-y-3`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 min-w-0 w-full lg:w-auto">
@@ -906,10 +906,13 @@ export function PracticeView({
                 Question {safeIndex + 1} of {filteredQuestions.length}
               </span>
               {sessionStats.answered > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]">
-                  Session: {sessionStats.correct}/{sessionStats.answered} (
-                  {Math.round((sessionStats.correct / sessionStats.answered) * 100)}%)
-                </span>
+                <>
+                  <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                    Session: {sessionStats.correct}/{sessionStats.answered} (
+                    {Math.round((sessionStats.correct / sessionStats.answered) * 100)}%)
+                  </span>
+                </>
               )}
               {shuffledSeed > 0 && (
                 <>
@@ -987,7 +990,7 @@ export function PracticeView({
               }
             }
           }}
-          className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl sm:rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.06)] dark:shadow-none"
+          className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
           {/* Metadata & Action Bar (top-right on sm+, actions move below question on mobile) */}
           <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
@@ -1024,7 +1027,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => void handleCheckLatest(activeQuestion)}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 dark:hover:bg-[#034741] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 dark:hover:bg-[#034741] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{verifyLoading[activeQuestion.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
@@ -1034,7 +1037,7 @@ export function PracticeView({
                 type="button"
                 disabled={savingNoteId === activeQuestion.id}
                 onClick={() => void handleSaveToNotes()}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                   savedNoteIds[activeQuestion.id]
                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                     : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
@@ -1054,7 +1057,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => openEditModal(activeQuestion)}
                 aria-label="Edit question"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit</span>
@@ -1066,7 +1069,7 @@ export function PracticeView({
                 disabled={readBusyId === activeQuestion.id}
                 aria-pressed={Boolean(activeProgress?.isRead)}
                 aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.isRead
                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                     : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -1080,7 +1083,7 @@ export function PracticeView({
                 type="button"
                 onClick={handleBookmark}
                 aria-label="Bookmark question"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
                     ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7]'
                     : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -1094,7 +1097,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => setPendingTrashQuestion(activeQuestion)}
                 aria-label="Delete question to trash"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FFE4E6] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:border-rose-300 dark:hover:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer transition-colors whitespace-nowrap"
+                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FFE4E6] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:border-rose-300 dark:hover:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer transition-colors whitespace-nowrap"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>

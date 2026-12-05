@@ -1426,7 +1426,7 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className={`bg-white dark:bg-[#0B2230] border border-slate-300/80 dark:border-[#1C3442] rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden ${
+      className={`bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden ${
         !compact ? 'touch-pan-y overscroll-x-contain' : ''
       }`}
     >
@@ -2288,7 +2288,7 @@ export function QuestionBankPanel({
                     <SlidersHorizontal className="w-4 h-4" />
                     <span>Filter</span>
                     {activeFilterCount > 0 && (
-                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-800 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular">
+                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-800 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular font-bold">
                         {activeFilterCount}
                       </span>
                     )}
@@ -2882,7 +2882,7 @@ export function QuestionBankPanel({
                         <button
                           type="button"
                           onClick={() => void handleRestoreQuestion(q)}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Restore</span>
@@ -2891,7 +2891,7 @@ export function QuestionBankPanel({
                         <button
                           type="button"
                           onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Delete Forever</span>
@@ -2903,7 +2903,7 @@ export function QuestionBankPanel({
                           type="button"
                           onClick={() => void handleCheckLatest(q)}
                           disabled={Boolean(verifyLoading[q.id])}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#03473F] border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#03473F] border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>{verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
@@ -2915,7 +2915,7 @@ export function QuestionBankPanel({
                             onClick={() =>
                               setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                             }
-                            className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                           >
                             {isRevealed ? 'Hide' : 'Answer'}
                           </button>
@@ -2926,7 +2926,7 @@ export function QuestionBankPanel({
                           onClick={() => void handleToggleRead(q)}
                           aria-pressed={isRead}
                           aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                             isRead
                               ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                               : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -2945,7 +2945,7 @@ export function QuestionBankPanel({
                           onClick={() => void handleSaveToNotes(q)}
                           disabled={savingNoteId === q.id}
                           aria-label="Save question to Revision Notes"
-                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                             savedNoteIds[q.id]
                               ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                               : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -2969,7 +2969,7 @@ export function QuestionBankPanel({
                           type="button"
                           onClick={() => openEditForm(q)}
                           aria-label="Edit question in database"
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Edit</span>
@@ -2979,7 +2979,7 @@ export function QuestionBankPanel({
                           type="button"
                           onClick={() => handleBookmark(q)}
                           aria-label="Bookmark question"
-                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                             progress?.bookmarked
                               ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
                               : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
@@ -2994,7 +2994,7 @@ export function QuestionBankPanel({
                           onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
                           aria-label="Delete question and move to Trash"
                           title="Move to Trash"
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Delete</span>

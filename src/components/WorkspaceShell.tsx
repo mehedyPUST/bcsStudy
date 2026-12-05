@@ -1596,34 +1596,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
-        className={`relative group w-full rounded-xl flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
-          isMobile ? 'px-2.5 py-2 text-[14px]' : 'px-[11px] py-[7px] text-[13.5px]'
+        className={`relative group w-full rounded-lg flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
+          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[7px] text-[13.5px]'
         } ${
           isActive
-            ? 'text-emerald-950 dark:text-[#E3FCF7] font-semibold'
-            : 'text-slate-700 dark:text-[#B8C7CC] font-medium hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/85 dark:hover:bg-[#132E3D]'
+            ? 'bg-emerald-50/90 text-emerald-950 border border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#E3FCF7] font-semibold'
+            : 'border border-transparent text-slate-700 dark:text-[#B8C7CC] font-medium hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
         }`}
       >
-        {isActive && (
-          <motion.span
-            layoutId={isMobile ? 'bcs-sidebar-active-mobile' : 'bcs-sidebar-active-desktop'}
-            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="absolute inset-0 rounded-xl bg-emerald-500/14 border border-emerald-500/35 dark:bg-[#023430] dark:border-[#00684A]"
-            aria-hidden="true"
-          />
-        )}
-
         <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
           <span
-            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-150 ${
+            className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-150 ${
               isActive
-                ? 'bg-emerald-500/15 border-emerald-500/35 dark:bg-[#00ED64] dark:border-[#00ED64]'
-                : `${chip.box} shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none`
+                ? 'bg-emerald-700 border-emerald-700 dark:bg-[#00ED64] dark:border-[#00ED64]'
+                : `${chip.box}`
             }`}
           >
             <Icon
               className={`w-4 h-4 shrink-0 ${
-                isActive ? 'text-emerald-800 dark:text-[#001E2B]' : chip.icon
+                isActive ? 'text-white dark:text-[#001E2B]' : chip.icon
               }`}
               aria-hidden="true"
             />
@@ -1650,10 +1641,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 ? 'text-amber-800 dark:text-[#FFC010]'
                 : isActive
                   ? 'text-emerald-800 dark:text-[#00ED64]'
-                  : 'text-slate-600 dark:text-[#8899A0]'
+                  : 'text-slate-500 dark:text-[#8899A0]'
             }`}
           >
-            {badge}
+            {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
           </span>
         )}
       </button>
@@ -1788,15 +1779,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   return (
     <div
-      className={`h-dvh overflow-hidden w-full bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
+      className={`h-dvh overflow-hidden w-full bg-slate-50 dark:bg-[#001E2B] text-slate-900 dark:text-[#E8EDEB] p-0 flex flex-col gap-0 lg:grid ${
         sidebarCollapsed
-          ? 'lg:grid-cols-[80px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[252px_minmax(0,1fr)]'
-      } lg:grid-rows-[60px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[240ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+          ? 'lg:grid-cols-[72px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[248px_minmax(0,1fr)]'
+      } lg:grid-rows-[56px_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
       {/* GRID 1: Top-Left Brand Tile (Desktop) */}
-      <div className="no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[60px] shrink-0 items-center justify-start gap-2.5 px-[18px] overflow-hidden bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none z-30">
-        <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+      <div className="no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[56px] shrink-0 items-center justify-start gap-2.5 px-4 overflow-hidden bg-white dark:bg-[#0B2230] border-b border-r border-slate-200 dark:border-[#1C3442] z-30">
+        <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
           <GraduationCap className="w-4 h-4" aria-hidden="true" />
         </span>
         <div
@@ -1815,7 +1806,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       </div>
 
       {/* GRID 2: Top-Right Workspace Header */}
-      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[60px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl lg:rounded-2xl border-b lg:border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-2.5 z-30">
+      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[56px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white dark:bg-[#0B2230] border-b border-slate-200 dark:border-[#1C3442] px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
             <button
@@ -1823,12 +1814,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               onClick={() => handleNavigate('overview')}
               aria-label="Back to Overview"
               title="Back to Overview"
-              className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-slate-50/90 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
           ) : (
-            <span className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:bg-none dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
+            <span className="lg:hidden w-9 h-9 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
@@ -1838,7 +1829,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200/85 dark:border-[#244252] bg-slate-50/75 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -1853,25 +1844,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <AnimatePresence mode="wait">
               <motion.h1
                 key={activeView}
-                initial={{ opacity: 0, y: 4 }}
+                initial={{ opacity: 0, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.14 }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: 0.12 }}
                 className="font-display font-bold lg:font-semibold text-slate-900 dark:text-[#E8EDEB] truncate text-sm sm:text-base lg:text-sm tracking-tight leading-tight"
               >
                 {activeNavLabel}
               </motion.h1>
             </AnimatePresence>
-            <span className="lg:hidden text-[10px] sm:text-[11px] text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate leading-tight">
-              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
+            <span className="lg:hidden text-[11px] text-slate-500 dark:text-[#8899A0] font-mono-tabular truncate leading-tight">
+              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
             </span>
-            <span className="hidden lg:inline text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular whitespace-nowrap">
-              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} MCQs
+            <span className="hidden lg:inline text-xs text-slate-500 dark:text-[#8899A0] font-mono-tabular whitespace-nowrap">
+              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1881,7 +1872,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump to subject, bank, or action"
             title="Quick Jump (Ctrl+K)"
-            className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-slate-50/90 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:border-slate-300 dark:hover:border-[#00ED64]/45 text-xs text-slate-600 dark:text-[#B8C7CC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-xs text-slate-600 dark:text-[#B8C7CC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-slate-500 dark:text-[#00ED64]" aria-hidden="true" />
             <span>Quick jump…</span>
@@ -1899,49 +1890,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump search"
             title="Quick Jump"
-            className="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#00ED64] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            className="md:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#00ED64] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {mistakeCount > 0 && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-                aria-label={`${mistakeCount} mistakes to review`}
-                title={`${mistakeCount} mistakes to review`}
-                className="lg:hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-amber-200/90 dark:border-[#78350F] bg-amber-50/90 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-amber-700 dark:text-[#FFC010] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
-              >
-                <AlertCircle className="w-4 h-4" aria-hidden="true" />
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 dark:bg-[#FFC010] text-white dark:text-[#001E2B] text-[9px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-white dark:ring-[#0B2230]">
-                  {mistakeCount > 99 ? '99+' : mistakeCount}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-                aria-label={`${mistakeCount} mistakes to review`}
-                className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-amber-200/90 dark:border-[#78350F] bg-amber-50/85 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-xs font-medium text-amber-800 dark:text-[#FEF3C7] transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010]" aria-hidden="true" />
-                <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
-              </button>
-            </>
-          )}
-
-          <div className="lg:hidden flex items-center gap-1 sm:gap-1.5">
-            <ThemeToggle variant="icon" />
-            <PWAInstallButton variant="icon" />
             <button
               type="button"
-              onClick={() => handleNavigate('model-test')}
-              aria-label="Start Model Test"
-              title="Start Model Test"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 shrink-0 cursor-pointer"
+              onClick={() => handleNavigate('practice', 'all', 'mistakes')}
+              aria-label={`${mistakeCount} mistakes to review`}
+              className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-amber-200 dark:border-[#78350F] bg-amber-50 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-xs font-medium text-amber-800 dark:text-[#FEF3C7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Timer className="w-4 h-4" aria-hidden="true" />
+              <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010]" aria-hidden="true" />
+              <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
             </button>
+          )}
+
+          <div className="lg:hidden flex items-center gap-1.5">
+            <ThemeToggle variant="icon" />
           </div>
 
           <div className="hidden lg:flex items-center gap-2">
@@ -1950,7 +1917,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
-              className="h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Start Model Test
             </button>
@@ -1961,10 +1928,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             aria-label="Open workspace apps"
             title="Workspace Apps"
             onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none active:scale-95 transition-transform cursor-pointer shrink-0"
+            className="lg:hidden relative w-9 h-9 rounded-lg bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
           >
             {initials}
-            {isAdmin && pendingRequestCount > 0 && (
+            {(mistakeCount > 0 || (isAdmin && pendingRequestCount > 0)) && (
               <span
                 className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
                 aria-hidden="true"
@@ -1974,28 +1941,28 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         </div>
       </header>
 
-      {/* GRID 3: Floating Left Sidebar (Desktop) */}
+      {/* GRID 3: Docked Left Sidebar (Desktop) */}
       <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
-        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
+        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442]">
           <nav
-            className="flex-1 min-h-0 px-2.5 py-3.5 overflow-y-auto overflow-x-hidden scrollbar-subtle"
+            className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden scrollbar-subtle"
             aria-label="Primary Workspace Navigation"
           >
             {renderGroupedNav(false)}
           </nav>
 
-          <div className="border-t border-slate-200/75 dark:border-[#1C3442] p-2.5 space-y-2">
+          <div className="border-t border-slate-200 dark:border-[#1C3442] p-2.5 space-y-2">
             <button
               type="button"
               onClick={() => handleNavigate('overview')}
               title={sidebarCollapsed ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'}` : undefined}
-              className={`w-full text-left min-w-0 rounded-xl border px-[10px] py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
+              className={`w-full text-left min-w-0 rounded-lg border px-2.5 py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
                 sidebarCollapsed
                   ? 'border-transparent bg-transparent hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
-                  : 'border-slate-200/75 dark:border-[#1C3442] bg-slate-50/80 dark:bg-[#112733] hover:bg-slate-100/80 dark:hover:bg-[#18384A]'
+                  : 'border-slate-200 dark:border-[#1C3442] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A]'
               }`}
             >
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center shadow-2xs dark:shadow-none shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center shrink-0">
                 {initials}
               </span>
               <div
@@ -2007,12 +1974,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <div className="text-[13px] font-semibold text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap flex items-center gap-1.5">
                   <span className="truncate">{displayName}</span>
                   {isAdmin && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shrink-0">
-                      Admin
+                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
+                      · Admin
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-[#8899A0] truncate whitespace-nowrap">
+                <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate whitespace-nowrap">
                   {profile?.targetBcs ?? '47th BCS'}
                 </div>
               </div>
@@ -2027,7 +1994,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               onClick={signOutUser}
               title={sidebarCollapsed ? 'Sign out' : undefined}
               aria-label={sidebarCollapsed ? 'Sign out' : undefined}
-              className="w-full h-9 px-3 rounded-xl border border-slate-300/80 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-300 dark:hover:border-rose-500/60 hover:text-rose-700 dark:hover:text-[#FFE4E6] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-300 dark:hover:border-rose-500/60 hover:text-rose-700 dark:hover:text-[#FFE4E6] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span
@@ -2149,10 +2116,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         <div className="flex items-center gap-2 shrink-0">
                           {entry.badge && (
                             <span
-                              className={`text-[11px] font-mono-tabular font-semibold px-2 py-0.5 rounded-md ${
+                              className={`text-[11px] font-mono-tabular font-semibold ${
                                 selected
-                                  ? 'bg-emerald-100 text-emerald-900 dark:bg-[#00684A] dark:text-[#E3FCF7]'
-                                  : 'bg-slate-100 text-slate-700 dark:bg-[#112733] dark:text-[#B8C7CC]'
+                                  ? 'text-emerald-800 dark:text-[#00ED64]'
+                                  : 'text-slate-500 dark:text-[#8899A0]'
                               }`}
                             >
                               {entry.badge}
@@ -2199,28 +2166,28 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-              className="relative z-10 w-full max-h-[85dvh] bg-white dark:bg-[#0B2230] rounded-t-3xl border-t border-slate-200/90 dark:border-[#244252] flex flex-col shadow-2xl dark:shadow-none pb-[env(safe-area-inset-bottom)]"
+              className="relative z-10 w-full max-h-[85dvh] bg-white dark:bg-[#0B2230] rounded-t-2xl border-t border-slate-200 dark:border-[#244252] flex flex-col pb-[env(safe-area-inset-bottom)]"
             >
               <div className="pt-2.5 pb-1 flex justify-center shrink-0" aria-hidden="true">
                 <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-[#244252]" />
               </div>
 
-              <div className="px-4 py-3 border-b border-slate-200/80 dark:border-[#1C3442] flex items-center justify-between gap-3 shrink-0">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-700 dark:bg-none dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-xs font-bold flex items-center justify-center shadow-sm dark:shadow-none shrink-0">
+                  <span className="w-10 h-10 rounded-xl bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-xs font-bold flex items-center justify-center shrink-0">
                     {initials}
                   </span>
                   <div className="min-w-0">
                     <div className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
                       <span className="truncate">{displayName}</span>
                       {isAdmin && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shrink-0">
-                          Admin
+                        <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
+                          · Admin
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-[#8899A0] truncate">
-                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length} Archive MCQs
+                    <div className="text-xs text-slate-500 dark:text-[#8899A0] truncate font-mono-tabular">
+                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} Archive MCQs
                     </div>
                   </div>
                 </div>
@@ -2228,7 +2195,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setMobileNavOpen(false)}
-                  className="w-9 h-9 rounded-full bg-slate-100 dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200 dark:hover:bg-[#18384A] flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2238,13 +2205,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 const goal = profile?.dailyGoalMinutes ?? 240;
                 const pct = Math.min(100, Math.round((todayFocusMinutes / goal) * 100));
                 return (
-                  <div className="px-4 py-2.5 bg-slate-50/80 dark:bg-[#112733] border-b border-slate-200/75 dark:border-[#1C3442] flex items-center gap-3 shrink-0">
+                  <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] flex items-center gap-3 shrink-0">
                     <span className="text-[11px] font-medium text-slate-600 dark:text-[#B8C7CC] whitespace-nowrap">
                       Today&apos;s Focus
                     </span>
-                    <div className="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-[#1C3442] overflow-hidden">
+                    <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-[#1C3442] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 dark:bg-none dark:bg-[#00ED64] transition-all"
+                        className="h-full rounded-full bg-emerald-600 dark:bg-[#00ED64] transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -2256,7 +2223,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               })()}
 
               <nav className="p-4 overflow-y-auto space-y-5" aria-label="Workspace Apps">
-                <div className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-3">
+                <div className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-2.5">
                   {NAV_ITEMS.filter((item) => item.group !== 'admin' || isAdmin).map((item) => {
                     const Icon = item.icon;
                     const isActive = activeView === item.id;
@@ -2269,77 +2236,77 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         onClick={() => handleNavigate(item.id)}
                         aria-current={isActive ? 'page' : undefined}
                         aria-label={item.label}
-                        className="group flex flex-col items-center gap-1.5 py-1.5 px-1 rounded-2xl transition-transform active:scale-92 cursor-pointer"
+                        className="group flex flex-col items-center gap-1 py-1.5 px-1 rounded-xl transition-transform active:scale-95 cursor-pointer"
                       >
                         <span
-                          className={`relative w-13 h-13 rounded-2xl border flex items-center justify-center transition-all ${
+                          className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-colors ${
                             isActive
-                              ? 'bg-gradient-to-br from-emerald-600 to-teal-700 border-emerald-500 text-white shadow-md shadow-emerald-600/25 ring-2 ring-emerald-500/25 dark:bg-none dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] dark:ring-[#00ED64]/30'
-                              : `${chip.box} shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-4px_rgba(15,23,42,0.1)] dark:shadow-none`
+                              ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
+                              : `${chip.box}`
                           }`}
                         >
                           <Icon
-                            className={`w-6 h-6 ${
+                            className={`w-5 h-5 ${
                               isActive ? 'text-white dark:text-[#001E2B]' : chip.icon
                             }`}
                             aria-hidden="true"
                           />
-                          {badge !== null && (
-                            <span
-                              className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#0B2230] ${
-                                item.id === 'notes' || item.id === 'admin'
-                                  ? 'bg-amber-500 text-white dark:bg-[#FFC010] dark:text-[#001E2B]'
-                                  : 'bg-slate-800 text-white dark:bg-[#132E3D] dark:text-[#E8EDEB] dark:border dark:border-[#244252]'
-                              }`}
-                            >
-                              {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
-                            </span>
-                          )}
                         </span>
                         <span
                           className={`text-[11px] leading-tight text-center truncate max-w-full ${
                             isActive
                               ? 'font-bold text-emerald-800 dark:text-[#00ED64]'
-                              : 'font-medium text-slate-600 dark:text-[#B8C7CC]'
+                              : 'font-semibold text-slate-700 dark:text-[#E8EDEB]'
                           }`}
                         >
                           {item.shortLabel}
                         </span>
+                        {badge !== null && (
+                          <span
+                            className={`text-[10px] font-mono-tabular leading-none ${
+                              item.id === 'notes' || item.id === 'admin'
+                                ? 'text-amber-700 dark:text-[#FFC010] font-semibold'
+                                : 'text-slate-500 dark:text-[#8899A0]'
+                            }`}
+                          >
+                            {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="pt-3 border-t border-slate-200/80 dark:border-[#1C3442] flex items-center justify-around gap-2">
+                <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442] flex items-center justify-around gap-2">
                   {mistakeCount > 0 && (
                     <button
                       type="button"
                       onClick={() => handleNavigate('practice', 'all', 'mistakes')}
                       aria-label={`Review ${mistakeCount} mistakes`}
                       title="Mistakes Drill"
-                      className="flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+                      className="flex flex-col items-center gap-1 min-w-[56px] cursor-pointer active:scale-95 transition-transform"
                     >
-                      <span className="relative w-10 h-10 rounded-xl border border-amber-200/90 dark:border-[#78350F] bg-amber-50 dark:bg-[#29200A] text-amber-700 dark:text-[#FFC010] flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-lg border border-amber-200 dark:border-[#78350F] bg-amber-50 dark:bg-[#29200A] text-amber-700 dark:text-[#FFC010] flex items-center justify-center">
                         <AlertCircle className="w-4 h-4" aria-hidden="true" />
-                        <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 dark:bg-[#FFC010] text-white dark:text-[#001E2B] text-[9px] font-bold font-mono-tabular flex items-center justify-center ring-2 ring-white dark:ring-[#0B2230]">
-                          {mistakeCount > 99 ? '99+' : mistakeCount}
-                        </span>
                       </span>
-                      <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
-                        Mistakes
+                      <span className="text-[10px] font-medium text-amber-800 dark:text-[#FFC010] font-mono-tabular">
+                        {mistakeCount > 99 ? '99+' : mistakeCount} Missed
                       </span>
                     </button>
                   )}
 
-                  <div className="flex flex-col items-center gap-1">
+                  <div className="flex flex-col items-center gap-1 min-w-[56px]">
                     <ThemeToggle variant="icon" />
                     <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
                       Theme
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center gap-1 empty:hidden">
+                  <div className="flex flex-col items-center gap-1 empty:hidden min-w-[56px]">
                     <PWAInstallButton variant="icon" />
+                    <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
+                      Install
+                    </span>
                   </div>
 
                   <button
@@ -2347,9 +2314,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={signOutUser}
                     aria-label="Sign out of workspace"
                     title="Sign out"
-                    className="flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+                    className="flex flex-col items-center gap-1 min-w-[56px] cursor-pointer active:scale-95 transition-transform"
                   >
-                    <span className="w-9 h-9 rounded-xl border border-rose-200/90 dark:border-[#881337]/60 bg-rose-50/90 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-rose-700 dark:text-[#FB7185] flex items-center justify-center">
+                    <span className="w-10 h-10 rounded-lg border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-rose-700 dark:text-[#FB7185] flex items-center justify-center">
                       <LogOut className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <span className="text-[10px] font-medium text-slate-600 dark:text-[#B8C7CC]">
@@ -2366,7 +2333,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 4: Scrollable Main Workspace Container */}
       <main
         data-surface="app"
-        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col lg:px-5 lg:bg-white/95 dark:lg:bg-[#0B2230]/95 lg:backdrop-blur-xl lg:rounded-2xl lg:border lg:border-slate-200/85 dark:lg:border-[#1C3442] lg:ring-1 lg:ring-inset lg:ring-white/75 dark:lg:ring-0 lg:shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:lg:shadow-none overflow-hidden print:block print:overflow-visible print:border-0 print:shadow-none print:p-0"
+        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-slate-50 dark:bg-[#001E2B] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0"
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -2400,9 +2367,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3.5 sm:px-5 sm:py-5 lg:px-1 lg:py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3.5 sm:px-5 sm:py-5 lg:px-6 lg:py-5 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6 print:overflow-visible print:p-0"
         >
-          <div ref={pullContentRef} className="w-full">
+          <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto">
             <motion.div
               key={activeView}
               initial={{ opacity: 0, y: 6 }}
@@ -2697,9 +2664,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* Mobile Labeled Bottom Dock */}
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-2xl border-t border-slate-200/90 dark:border-[#1C3442] shadow-[0_-6px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
+        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white dark:bg-[#0B2230] border-t border-slate-200 dark:border-[#1C3442] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 px-1.5 py-1">
+        <div className="grid grid-cols-5 px-1.5 py-0.5">
           {(['overview', 'question-bank', 'psc-question-bank', 'practice'] as AppView[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
@@ -2721,20 +2688,20 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 aria-label={item.label}
                 title={item.label}
                 aria-current={active ? 'page' : undefined}
-                className="relative py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
+                className="relative min-h-[46px] py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute -top-1 left-4 right-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-[#00ED64]"
+                    className="absolute -top-0.5 left-4 right-4 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
                     aria-hidden="true"
                   />
                 )}
                 <span
-                  className={`w-9 h-7 rounded-xl border flex items-center justify-center transition-all ${
+                  className={`w-8 h-6 rounded-lg flex items-center justify-center transition-colors ${
                     active
-                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 shadow-xs dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                      : `border-transparent bg-transparent ${chip.icon} opacity-80 hover:opacity-100 hover:bg-slate-100/80 dark:hover:bg-[#132E3D]`
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-[#023430] dark:text-[#00ED64]'
+                      : `${chip.icon} opacity-80`
                   }`}
                 >
                   <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -2777,26 +2744,26 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 aria-label="Workspace Apps"
                 title="Workspace Apps"
                 aria-expanded={mobileNavOpen}
-                className="relative py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
+                className="relative min-h-[46px] py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute -top-1 left-4 right-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:bg-none dark:bg-[#00ED64]"
+                    className="absolute -top-0.5 left-4 right-4 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
                     aria-hidden="true"
                   />
                 )}
                 <span
-                  className={`relative w-9 h-7 rounded-xl border flex items-center justify-center transition-all ${
+                  className={`relative w-8 h-6 rounded-lg flex items-center justify-center transition-colors ${
                     active
-                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 shadow-xs dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                      : 'border-transparent bg-transparent text-slate-600 dark:text-[#9FB1B8] hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-[#023430] dark:text-[#00ED64]'
+                      : 'text-slate-600 dark:text-[#9FB1B8]'
                   }`}
                 >
                   <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
                   {hasAttentionDot && (
                     <span
-                      className="absolute top-0.5 right-1 w-2 h-2 rounded-full bg-amber-500 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
+                      className="absolute top-0 right-0.5 w-2 h-2 rounded-full bg-amber-500 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
                       aria-hidden="true"
                     />
                   )}

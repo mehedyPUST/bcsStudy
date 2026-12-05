@@ -236,7 +236,7 @@ export function AdminPanelView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <SurfaceCard hue="amber" className="rounded-2xl border p-4 space-y-1.5">
+        <SurfaceCard hue="amber" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-[#FFC010]">
             <span>Pending Review</span>
             <Clock className="w-4 h-4" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function AdminPanelView({
           <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Awaiting your decision</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="emerald" className="rounded-2xl border p-4 space-y-1.5">
+        <SurfaceCard hue="emerald" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
             <span>Approved Users</span>
             <UserCheck className="w-4 h-4" aria-hidden="true" />
@@ -258,7 +258,7 @@ export function AdminPanelView({
           <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Active Google login whitelist</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="rose" className="rounded-2xl border p-4 space-y-1.5">
+        <SurfaceCard hue="rose" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-[#FB7185]">
             <span>Declined</span>
             <UserX className="w-4 h-4" aria-hidden="true" />
@@ -269,7 +269,7 @@ export function AdminPanelView({
           <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Blocked from workspace</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="sky" className="rounded-2xl border p-4 space-y-1.5">
+        <SurfaceCard hue="sky" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-[#38BDF8]">
             <span>Total Requests</span>
             <Mail className="w-4 h-4" aria-hidden="true" />
@@ -295,7 +295,7 @@ export function AdminPanelView({
       )}
 
       {/* Pre-Approve Gmail Form */}
-      <SurfaceCard hue="teal" className="rounded-2xl border p-4 sm:p-5 space-y-3.5">
+      <SurfaceCard hue="teal" className="rounded-xl border p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2">
           <UserPlus className="w-4 h-4 text-teal-700 dark:text-[#00ED64]" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
@@ -357,7 +357,7 @@ export function AdminPanelView({
       </SurfaceCard>
 
       {/* Sign-Up Requests Moderation Queue */}
-      <section className="bg-white dark:bg-[#0B2230] rounded-2xl border border-slate-200/85 dark:border-[#1C3442] shadow-2xs dark:shadow-none overflow-hidden">
+      <section className="bg-white dark:bg-[#0B2230] rounded-xl border border-slate-200 dark:border-[#1C3442] overflow-hidden">
         <div className="px-4 sm:px-5 py-4 border-b border-slate-200/75 dark:border-[#1C3442] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="bcs-slide-bar md:flex-wrap gap-1.5 w-full md:w-auto">
             {(
@@ -374,7 +374,7 @@ export function AdminPanelView({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B]'
                       : 'bg-slate-100 dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
@@ -396,7 +396,7 @@ export function AdminPanelView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search email or name..."
-              className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-slate-50/70 dark:bg-[#112733] text-xs text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:bg-white dark:focus:bg-[#112733]"
+              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50/70 dark:bg-[#112733] text-xs text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:bg-white dark:focus:bg-[#112733]"
             />
           </div>
         </div>
@@ -409,12 +409,12 @@ export function AdminPanelView({
           ) : (
             filteredRequests.map((req) => {
               const isBusy = busyId === req.id;
-              const statusBadge =
+              const statusTone =
                 req.status === 'approved'
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-[#023430] dark:text-[#00ED64] dark:border-[#00684A]'
+                  ? 'text-emerald-800 dark:text-[#00ED64]'
                   : req.status === 'declined'
-                    ? 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-[#2D1419] dark:text-[#FB7185] dark:border-[#FB7185]/60'
-                    : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-[#29200A] dark:text-[#FFC010] dark:border-[#FFC010]/60';
+                    ? 'text-rose-700 dark:text-[#FB7185]'
+                    : 'text-amber-700 dark:text-[#FFC010]';
 
               return (
                 <div
@@ -422,15 +422,15 @@ export function AdminPanelView({
                   className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-[#112733]/70 transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
                         {req.displayName}
                       </span>
-                      <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border capitalize ${statusBadge}`}
-                      >
+                      <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                      <span className={`text-xs font-semibold capitalize ${statusTone}`}>
                         {req.status}
                       </span>
+                      <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
                       <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0]">
                         {req.targetBcs}
                       </span>
@@ -465,7 +465,7 @@ export function AdminPanelView({
                         }))
                       }
                       placeholder="Optional review note..."
-                      className="h-9 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
+                      className="h-10 sm:h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -474,7 +474,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleApprove(req)}
-                          className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Approve</span>
@@ -486,7 +486,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleDecline(req)}
-                          className="h-9 px-3.5 rounded-xl border border-rose-200 dark:border-[#FB7185]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#E11D48] disabled:opacity-60 text-rose-800 dark:text-[#FFE4E6] dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#E11D48] disabled:opacity-60 text-rose-800 dark:text-[#FFE4E6] dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Decline</span>
@@ -499,7 +499,7 @@ export function AdminPanelView({
                         title="Delete request log"
                         aria-label={`Delete request for ${req.email}`}
                         onClick={() => handleDeleteRequest(req)}
-                        className="h-9 w-9 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#2D1419] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#2D1419] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -513,7 +513,7 @@ export function AdminPanelView({
       </section>
 
       {/* Approved Users Whitelist */}
-      <section className="bg-white dark:bg-[#0B2230] rounded-2xl border border-slate-200/85 dark:border-[#1C3442] shadow-2xs dark:shadow-none overflow-hidden">
+      <section className="bg-white dark:bg-[#0B2230] rounded-xl border border-slate-200 dark:border-[#1C3442] overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/75 dark:border-[#1C3442] flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
@@ -558,7 +558,7 @@ export function AdminPanelView({
                     type="button"
                     disabled={busyId === entry.id}
                     onClick={() => handleRevoke(entry)}
-                    className="h-8 px-3 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-white dark:bg-[#2D1419] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
+                    className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-white dark:bg-[#2D1419] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
                   >
                     Revoke Access
                   </button>

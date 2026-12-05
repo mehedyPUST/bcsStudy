@@ -811,7 +811,7 @@ export function RecentView({
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
+      <section className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
@@ -946,7 +946,7 @@ export function RecentView({
               value={selectedDate}
               onChange={(e) => handleSelectDate(e.target.value)}
               aria-label="তারিখ নির্বাচন করুন"
-              className="h-8 px-2 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-mono-tabular text-slate-800 dark:text-[#E8EDEB] shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="h-10 sm:h-8 px-2 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-mono-tabular text-slate-800 dark:text-[#E8EDEB] shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
             {dateChoices.map((dateKey) => {
               const active = selectedDate === dateKey;
@@ -955,9 +955,9 @@ export function RecentView({
                   key={dateKey}
                   type="button"
                   onClick={() => handleSelectDate(dateKey)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-emerald-800 border-emerald-800 dark:bg-[#00ED64] dark:border-[#00ED64] text-white dark:text-[#001E2B] font-semibold shadow-2xs dark:shadow-none'
+                      ? 'bg-emerald-800 border-emerald-800 dark:bg-[#00ED64] dark:border-[#00ED64] text-white dark:text-[#001E2B] font-semibold'
                       : 'bg-slate-100 border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/75 dark:hover:bg-[#18384A]'
                   }`}
                 >
@@ -977,7 +977,7 @@ export function RecentView({
                 <button
                   type="button"
                   onClick={handleResetQuiz}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>উত্তর রিসেট</span>
@@ -986,7 +986,7 @@ export function RecentView({
               <button
                 type="button"
                 onClick={() => setShowAllAnswers((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
               >
                 {showAllAnswers ? (
                   <>
@@ -1051,7 +1051,7 @@ export function RecentView({
                       subject: 'all',
                     });
                   }}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                     subjectFilter === 'all'
                       ? 'bg-slate-900 border-slate-900 dark:bg-[#023430] dark:border-[#00684A] text-white dark:text-[#00ED64] font-semibold'
                       : 'bg-slate-100 border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
@@ -1072,7 +1072,7 @@ export function RecentView({
                           subject: subId,
                         });
                       }}
-                      className={`px-3 py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                         subjectFilter === subId
                           ? 'bg-slate-900 border-slate-900 dark:bg-[#023430] dark:border-[#00684A] text-white dark:text-[#00ED64] font-semibold'
                           : 'bg-slate-100 border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
@@ -1126,7 +1126,7 @@ export function RecentView({
 
       {/* Loading / Collecting State */}
       {loading ? (
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
           <Loader2 className="w-7 h-7 animate-spin text-emerald-700 dark:text-[#00ED64] mx-auto" />
           <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
             {collecting
@@ -1140,7 +1140,7 @@ export function RecentView({
           </p>
         </div>
       ) : filteredItems.length === 0 && !error ? (
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
           {items.length > 0 && hasActiveFilter ? (
             <>
               <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
@@ -1197,8 +1197,8 @@ export function RecentView({
                 className={`${
                   idx % 2 === 0
                     ? 'bg-white dark:bg-[#0B2230]'
-                    : 'bg-slate-100/60 dark:bg-[#112733]/70'
-                } border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.05)] dark:shadow-none`}
+                    : 'bg-slate-50/75 dark:bg-[#112733]/70'
+                } border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
               >
                 {/* Metadata (top on mobile, top-left on desktop) & Actions (below options on mobile, top-right on desktop) */}
                 <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
@@ -1244,7 +1244,7 @@ export function RecentView({
                         onClick={() =>
                           setRevealedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                         }
-                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
                       >
                         {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                         <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
@@ -1255,7 +1255,7 @@ export function RecentView({
                       type="button"
                       disabled={Boolean(verifyLoading[item.id])}
                       onClick={() => void handleCheckLatest(item)}
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
                     >
                       <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
                       <span>{verifyLoading[item.id] ? 'যাচাই...' : 'Check Latest'}</span>
@@ -1267,7 +1267,7 @@ export function RecentView({
                         setEditError(null);
                         setEditingItem(item);
                       }}
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer whitespace-nowrap"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Edit</span>
@@ -1276,7 +1276,7 @@ export function RecentView({
                     <button
                       type="button"
                       onClick={() => setDeletingItem(item)}
-                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer whitespace-nowrap"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
@@ -1286,7 +1286,7 @@ export function RecentView({
                       type="button"
                       disabled={savingNoteId === item.id}
                       onClick={() => void handleSaveToNote(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap ${
                         savedNoteIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                           : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:text-emerald-900 dark:hover:bg-[#18384A]'
@@ -1305,7 +1305,7 @@ export function RecentView({
                     <button
                       type="button"
                       onClick={() => void handleSaveToBank(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer whitespace-nowrap ${
                         savedBankIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                           : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:text-emerald-900 dark:hover:bg-[#18384A]'

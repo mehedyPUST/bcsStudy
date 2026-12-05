@@ -14,7 +14,6 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { SiteFooter } from '@/src/components/SiteFooter';
-import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
@@ -85,19 +84,14 @@ export function SignUpView() {
   return (
     <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-2 sm:p-4 lg:p-6 flex flex-col">
       <div className="max-w-[1040px] mx-auto w-full flex-1 flex flex-col gap-6">
-        {/* Top Bar */}
-        <header className="w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:shadow-none px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-[#00ED64] dark:to-[#00684A] text-white dark:text-[#001E2B] flex items-center justify-center shadow-sm shadow-emerald-600/20 dark:shadow-none shrink-0">
-              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+        {/* Top Bar (1-Line Brand) */}
+        <header className="w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md rounded-xl border border-slate-200 dark:border-[#1C3442] px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0 shrink">
+            <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
-            <span className="min-w-0">
-              <span className="block font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] leading-tight whitespace-nowrap truncate">
-                BCS Prep Desk
-              </span>
-              <span className="hidden sm:block text-[11px] font-medium text-emerald-700 dark:text-[#00ED64] leading-tight whitespace-nowrap truncate">
-                Gmail Access Request
-              </span>
+            <span className="font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB] whitespace-nowrap truncate">
+              BCS Prep Desk
             </span>
           </Link>
 
@@ -105,7 +99,7 @@ export function SignUpView() {
             <ThemeToggle variant="compact" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="sm:hidden">Home</span>
@@ -122,7 +116,7 @@ export function SignUpView() {
                 }
               }}
               disabled={signingIn}
-              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="sm:hidden">
                 {user && accessStatus === 'approved'
@@ -146,17 +140,14 @@ export function SignUpView() {
         {/* Main Content */}
         <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Info & Process */}
-          <div className="lg:col-span-5 space-y-4">
-            <SurfaceCard
-              hue="emerald"
-              className="rounded-2xl border ring-1 ring-inset ring-white/75 dark:ring-0 p-5 sm:p-6 space-y-4"
-            >
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-5 sm:p-6 space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                 <UserPlus className="w-4 h-4" aria-hidden="true" />
                 <span>Invitation &amp; Approval Onboarding</span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#E8EDEB] leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-[#E8EDEB] leading-tight text-balance">
                 Request workspace access with your Gmail.
               </h1>
 
@@ -166,9 +157,9 @@ export function SignUpView() {
                 administrator review.
               </p>
 
-              <div className="space-y-3 pt-2 border-t border-emerald-200/70 dark:border-[#1C3442]">
+              <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-emerald-600 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     1
                   </span>
                   <div>
@@ -183,7 +174,7 @@ export function SignUpView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-sky-600 dark:bg-[#0B2C3D] dark:border dark:border-[#38BDF8]/40 text-white dark:text-[#38BDF8] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 dark:bg-[#0A273B] dark:border-[#1E40AF]/60 dark:text-[#38BDF8] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     2
                   </span>
                   <div>
@@ -197,7 +188,7 @@ export function SignUpView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-violet-600 dark:bg-[#231B3D] dark:border dark:border-[#A78BFA]/40 text-white dark:text-[#C4B5FD] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 text-violet-800 dark:bg-[#22193B] dark:border-[#5B21B6]/60 dark:text-[#C4B5FD] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <div>
@@ -210,24 +201,24 @@ export function SignUpView() {
                   </div>
                 </div>
               </div>
-            </SurfaceCard>
+            </div>
           </div>
 
           {/* Right: Sign-Up Form or Confirmation */}
           <div className="lg:col-span-7">
-            <div className="bg-white/95 dark:bg-[#0B2230] backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-5 sm:p-7">
+            <div className="bg-white dark:bg-[#0B2230] rounded-xl border border-slate-200 dark:border-[#1C3442] p-5 sm:p-7">
               {submittedEmail ? (
-                <div className="space-y-5 py-3">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-[#023430] border border-emerald-200 dark:border-[#00684A] text-emerald-700 dark:text-[#00ED64] flex items-center justify-center">
-                    <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                <div className="space-y-5 py-2">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-[#023430] border border-emerald-200 dark:border-[#00684A] text-emerald-700 dark:text-[#00ED64] flex items-center justify-center">
+                    <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#FFC010] bg-amber-50 dark:bg-[#29200A] border border-amber-200 dark:border-[#FFC010]/60 rounded-lg px-2.5 py-1">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#FFC010]">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Pending Admin Approval</span>
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB] pt-1">
+                    <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-[#E8EDEB]">
                       Sign-up request received
                     </h2>
                     <p className="text-sm text-slate-600 dark:text-[#B8C7CC] leading-relaxed">
@@ -248,7 +239,7 @@ export function SignUpView() {
                         router.push('/');
                       }}
                       disabled={signingIn}
-                      className="min-h-[42px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-sm font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none inline-flex items-center gap-2 cursor-pointer"
+                      className="min-h-[44px] px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <span>{signingIn ? 'Connecting...' : 'Sign in with Google'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -256,7 +247,7 @@ export function SignUpView() {
 
                     <Link
                       href="/"
-                      className="min-h-[42px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-sm font-medium text-slate-700 dark:text-[#E8EDEB] inline-flex items-center"
+                      className="min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-sm font-medium text-slate-700 dark:text-[#E8EDEB] inline-flex items-center"
                     >
                       Return to Home
                     </Link>
@@ -264,8 +255,8 @@ export function SignUpView() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="border-b border-slate-200/75 dark:border-[#1C3442] pb-4">
-                    <h2 className="font-display text-xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+                  <div className="border-b border-slate-200 dark:border-[#1C3442] pb-4">
+                    <h2 className="font-display text-xl font-bold text-slate-950 dark:text-[#E8EDEB]">
                       Create Sign-Up Request
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-[#B8C7CC] mt-1">
@@ -277,7 +268,7 @@ export function SignUpView() {
                   {alreadyRequestedMsg && (
                     <div
                       role="status"
-                      className="rounded-xl border border-amber-200 dark:border-[#FFC010]/60 bg-amber-50/90 dark:bg-[#29200A] p-3.5 text-xs sm:text-sm text-amber-900 dark:text-[#FEF3C7] space-y-2"
+                      className="rounded-lg border border-amber-200 dark:border-[#FFC010]/60 bg-amber-50/90 dark:bg-[#29200A] p-3.5 text-xs sm:text-sm text-amber-900 dark:text-[#FEF3C7] space-y-2"
                     >
                       <p className="font-medium">{alreadyRequestedMsg}</p>
                       <button
@@ -297,7 +288,7 @@ export function SignUpView() {
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="rounded-xl border border-rose-200 dark:border-[#FB7185]/60 bg-rose-50/90 dark:bg-[#2D1419] p-3.5 text-xs sm:text-sm text-rose-800 dark:text-[#FFE4E6] font-medium"
+                      className="rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-rose-50/90 dark:bg-[#2D1419] p-3.5 text-xs sm:text-sm text-rose-800 dark:text-[#FFE4E6] font-medium"
                     >
                       {errorMsg}
                     </div>
@@ -320,7 +311,7 @@ export function SignUpView() {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="e.g., Mehedy Hasan"
-                        className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
+                        className="w-full h-11 px-3.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-600 dark:focus:border-[#00ED64]"
                       />
                     </div>
 
@@ -344,10 +335,10 @@ export function SignUpView() {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="yourname@gmail.com"
-                          className={`w-full h-11 pl-10 pr-3.5 rounded-xl border bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 ${
+                          className={`w-full h-11 pl-10 pr-3.5 rounded-lg border bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 ${
                             liveGmailInvalid
                               ? 'border-rose-300 dark:border-[#FB7185] focus:ring-rose-500/25 dark:focus:ring-[#FB7185]/40 focus:border-rose-500 dark:focus:border-[#FB7185]'
-                              : 'border-slate-200 dark:border-[#244252] focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]'
+                              : 'border-slate-300 dark:border-[#244252] focus:ring-emerald-600/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-600 dark:focus:border-[#00ED64]'
                           }`}
                         />
                       </div>
@@ -373,7 +364,7 @@ export function SignUpView() {
                         id="signup-bcs"
                         value={targetBcs}
                         onChange={(e) => setTargetBcs(e.target.value)}
-                        className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
+                        className="w-full h-11 px-3.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-600 dark:focus:border-[#00ED64]"
                       >
                         {TARGET_BCS_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
@@ -397,7 +388,7 @@ export function SignUpView() {
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Optional message for the admin (e.g., cadre preference or study group)"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64] resize-none"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-600 dark:focus:border-[#00ED64] resize-none"
                       />
                     </div>
                   </div>
@@ -411,7 +402,7 @@ export function SignUpView() {
                     <button
                       type="submit"
                       disabled={submitting || liveGmailInvalid}
-                      className="min-h-[44px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 dark:bg-none dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-sm font-semibold shadow-sm shadow-emerald-600/20 dark:shadow-none inline-flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] px-6 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>{submitting ? 'Submitting...' : 'Submit Sign-Up Request'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

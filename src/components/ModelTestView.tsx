@@ -624,7 +624,7 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-6">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md border border-slate-300 dark:border-[#1C3442] rounded-2xl sm:rounded-xl px-3 py-2.5 sm:px-6 sm:py-4 shadow-xs dark:shadow-none space-y-2.5">
+        <div className="sticky top-0 z-20 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
               <div className="hidden sm:block text-xs text-slate-600 dark:text-[#8899A0] font-medium">
@@ -645,7 +645,7 @@ export function ModelTestView({
                 onClick={() => setMobileOmrOpen((prev) => !prev)}
                 aria-label="Toggle OMR Question Palette"
                 aria-expanded={mobileOmrOpen}
-                className={`lg:hidden inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
+                className={`lg:hidden inline-flex items-center gap-1.5 min-h-[40px] px-2.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                   mobileOmrOpen
                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                     : 'bg-slate-100 border-slate-300 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
@@ -656,7 +656,7 @@ export function ModelTestView({
               </button>
 
               <div
-                className={`inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
+                className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
                   secondsLeft < 60
                     ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2D1419] dark:border-[#FB7185] dark:text-[#FFE4E6]'
                     : secondsLeft < 300
@@ -672,7 +672,7 @@ export function ModelTestView({
                 type="button"
                 disabled={submitting}
                 onClick={handleSubmitExam}
-                className="h-9 px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Saving...' : (
                   <>
@@ -693,7 +693,7 @@ export function ModelTestView({
 
         {/* Mobile Quick OMR Drawer */}
         {mobileOmrOpen && (
-          <div className="lg:hidden bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] rounded-2xl p-4 shadow-lg dark:shadow-none space-y-3">
+          <div className="lg:hidden bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-semibold text-slate-800 dark:text-[#E8EDEB]">
                 Jump to Question (OMR Palette)
@@ -757,7 +757,7 @@ export function ModelTestView({
                 }
               }
             }}
-            className="lg:col-span-8 bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl sm:rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
+            className="lg:col-span-8 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
@@ -877,7 +877,7 @@ export function ModelTestView({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl sm:rounded-xl p-4 sm:p-6 self-start">
+          <div className="lg:col-span-4 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 self-start">
             <h4 className="text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] mb-3">
               OMR Question Palette
             </h4>
@@ -980,7 +980,7 @@ export function ModelTestView({
           </div>
         )}
 
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-6 sm:p-8">
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-[#1C3442]">
             <div>
               <p className="text-xs text-emerald-800 dark:text-[#00ED64] font-semibold">
@@ -1036,7 +1036,7 @@ export function ModelTestView({
 
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl overflow-hidden">
+          <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
             <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-[#1C3442]">
               <h3 className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
                 Subject-Wise Score Breakdown
@@ -1095,7 +1095,7 @@ export function ModelTestView({
         )}
 
         {/* Answer Review Filters & List */}
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
           <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-100/70 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <h3 className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">Solution Review</h3>
             <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-300/70 dark:border-[#1C3442] rounded-lg">
@@ -1159,7 +1159,7 @@ export function ModelTestView({
                           type="button"
                           onClick={() => void handleCheckLatest(q)}
                           disabled={Boolean(verifyLoading[q.id])}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg sm:rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>{verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
@@ -1173,7 +1173,7 @@ export function ModelTestView({
                               [q.id]: !prev[q.id],
                             }))
                           }
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                         >
                           {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                           <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
@@ -1183,7 +1183,7 @@ export function ModelTestView({
                           type="button"
                           disabled={isSavingNote || isNoted}
                           onClick={() => void handleSaveQuestionNote(q)}
-                          className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg sm:rounded-md transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
                             isNoted
                               ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#00ED64]'
                               : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
@@ -1205,7 +1205,7 @@ export function ModelTestView({
                             setEditError(null);
                             setEditingQuestion(q);
                           }}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Edit</span>
@@ -1214,7 +1214,7 @@ export function ModelTestView({
                         <button
                           type="button"
                           onClick={() => setPendingTrashQuestion(q)}
-                          className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg sm:rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Delete</span>
@@ -1393,7 +1393,7 @@ export function ModelTestView({
       )}
 
       {/* Test Configurator */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
+      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -1599,7 +1599,7 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History Table */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl sm:rounded-xl overflow-hidden shadow-[0_2px_10px_-6px_rgba(15,23,42,0.06)] dark:shadow-none">
+      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">Past Model Test History</h3>
           <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
@@ -1635,7 +1635,7 @@ export function ModelTestView({
                     type="button"
                     aria-label="Delete model test record"
                     onClick={() => void handleDeleteModelTest(mt.id)}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] cursor-pointer shrink-0"
+                    className="w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

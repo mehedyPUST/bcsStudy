@@ -139,7 +139,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Deep Study Timer</h3>
             <div className="bcs-slide-bar gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg">
@@ -228,7 +228,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
         </div>
 
         {/* Manual Log & Subject Distribution */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Log Completed Study Session</h3>
             <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-0.5">
@@ -304,7 +304,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
       </div>
 
       {/* Session History */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
         <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Recent Study Sessions</h3>
           <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
@@ -323,11 +323,12 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               {sessions.map((ses) => (
                 <div key={ses.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
                         {SUBJECT_MAP[ses.subjectId]?.nameBn ?? ses.subjectId}
                       </span>
-                      <span className="px-2 py-0.5 text-[11px] font-mono-tabular font-semibold rounded-md bg-emerald-50 text-emerald-900 dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64]">
+                      <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                      <span className="text-xs font-mono-tabular font-semibold text-emerald-800 dark:text-[#00ED64]">
                         {ses.minutes} min
                       </span>
                     </div>
@@ -342,7 +343,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                     type="button"
                     aria-label="Delete study session"
                     onClick={() => void handleDeleteSession(ses.id)}
-                    className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] shrink-0 cursor-pointer"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

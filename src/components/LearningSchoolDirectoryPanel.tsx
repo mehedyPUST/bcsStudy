@@ -380,7 +380,7 @@ export function LearningSchoolDirectoryPanel({
             <button
               type="button"
               onClick={() => setActiveTab('papers')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'papers'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
                   : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
@@ -391,7 +391,7 @@ export function LearningSchoolDirectoryPanel({
             <button
               type="button"
               onClick={() => setActiveTab('taxonomy')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'taxonomy'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
                   : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
@@ -406,7 +406,7 @@ export function LearningSchoolDirectoryPanel({
               type="button"
               onClick={onClose}
               aria-label="Close papers and chapters explorer"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-200/70 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-200/70 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Close</span>
@@ -449,7 +449,7 @@ export function LearningSchoolDirectoryPanel({
                             setTrackFilter(trk);
                             setPaperPage(0);
                           }}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          className={`min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-emerald-50 text-emerald-950 border-emerald-400 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
@@ -596,7 +596,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage === 0}
                           onClick={() => setPaperPage((p) => Math.max(0, p - 1))}
-                          className="p-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
                           aria-label="Previous exam papers page"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -608,7 +608,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage >= totalPages - 1}
                           onClick={() => setPaperPage((p) => Math.min(totalPages - 1, p + 1))}
-                          className="p-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
                           aria-label="Next exam papers page"
                         >
                           <ChevronRight className="w-4 h-4" />

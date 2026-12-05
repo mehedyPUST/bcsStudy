@@ -207,7 +207,7 @@ export function SyllabusView({
               className={`p-3 text-left rounded-xl border transition-colors cursor-pointer ${
                 active
                   ? 'bg-emerald-50 border-emerald-700 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7]'
-                  : 'bg-white dark:bg-[#0B2230] border-slate-300/90 dark:border-[#1C3442] hover:bg-slate-50 dark:hover:bg-[#112733]'
+                  : 'bg-white dark:bg-[#0B2230] border-slate-200 dark:border-[#1C3442] hover:bg-slate-50 dark:hover:bg-[#112733]'
               }`}
             >
               <div className="flex items-center justify-between text-xs">
@@ -238,7 +238,7 @@ export function SyllabusView({
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-2 min-w-0">
           <select
             value={selectedSubject}
@@ -265,7 +265,7 @@ export function SyllabusView({
                 setStatusFilter('all');
                 emitSyllabusUrlSync({ status: 'all' });
               }}
-              className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-white dark:bg-[#023430] dark:border dark:border-[#00684A] text-slate-950 font-semibold shadow-sm dark:shadow-none dark:text-[#00ED64]'
                   : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
@@ -281,7 +281,7 @@ export function SyllabusView({
                   setStatusFilter(opt.value);
                   emitSyllabusUrlSync({ status: opt.value });
                 }}
-                className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.value
                     ? 'bg-white dark:bg-[#023430] dark:border dark:border-[#00684A] text-slate-950 font-semibold shadow-sm dark:shadow-none dark:text-[#00ED64]'
                     : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
@@ -311,7 +311,7 @@ export function SyllabusView({
 
       {/* Contextual Visual Infographic Link for Bangladesh Affairs */}
       {onOpenInfographic && (selectedSubject === 'all' || selectedSubject === 'bangladesh') && (
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs text-slate-600 dark:text-[#8899A0]">
               <span>বাংলাদেশ বিষয়াবলি</span>
@@ -325,7 +325,7 @@ export function SyllabusView({
           <button
             type="button"
             onClick={onOpenInfographic}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-300 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-300 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Open Infographic &amp; 8 MCQs</span>
@@ -334,7 +334,7 @@ export function SyllabusView({
       )}
 
       {/* Topic List */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl divide-y divide-slate-200 dark:divide-[#1C3442]">
+      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl divide-y divide-slate-200 dark:divide-[#1C3442]">
         {filteredTopics.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-600 dark:text-[#8899A0]">
             No syllabus topics match your current filter. Try clearing the search or status filter.
@@ -380,7 +380,7 @@ export function SyllabusView({
                           type="button"
                           disabled={isSaving}
                           onClick={() => handleConfidenceChange(topic.id, topic.subjectId, lvl)}
-                          className={`w-9 h-9 sm:w-7 sm:h-7 text-xs font-mono-tabular rounded-lg sm:rounded-md border transition-colors cursor-pointer ${
+                          className={`w-10 h-10 sm:w-7 sm:h-7 text-xs font-mono-tabular rounded-lg sm:rounded-md border transition-colors cursor-pointer ${
                             confidence >= lvl
                               ? 'bg-emerald-800 border-emerald-800 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B] font-semibold'
                               : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#8899A0] hover:border-slate-400 dark:hover:border-[#00ED64]'
@@ -392,7 +392,7 @@ export function SyllabusView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto min-w-0">
                     {/* Status Dropdown */}
                     <select
                       value={status}
@@ -405,7 +405,7 @@ export function SyllabusView({
                         )
                       }
                       aria-label={`Status for ${topic.title}`}
-                      className={`flex-1 sm:flex-initial min-w-0 max-w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer ${
+                      className={`flex-1 sm:flex-initial min-w-0 max-w-full min-h-[42px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer ${
                         status === 'mastered'
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#00ED64]'
                           : status === 'revised'
@@ -427,7 +427,7 @@ export function SyllabusView({
                         <button
                           type="button"
                           onClick={onOpenInfographic}
-                          className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Infographic</span>
@@ -438,7 +438,7 @@ export function SyllabusView({
                       <button
                         type="button"
                         onClick={() => onPracticeSubject(topic.subjectId)}
-                        className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-[#00ED64] bg-white dark:bg-[#023430] border border-slate-300 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#034640] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-[#00ED64] bg-white dark:bg-[#023430] border border-slate-300 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#034640] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <span>Practice</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
