@@ -1196,7 +1196,23 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap gap-2 w-full sm:w-auto shrink-0">
+            <div className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleToggleRead()}
+                disabled={readBusyId === activeQuestion.id}
+                aria-pressed={Boolean(activeProgress?.isRead)}
+                aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                  activeProgress?.isRead
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                }`}
+              >
+                <BookOpenCheck className="w-3.5 h-3.5" />
+                <span>{activeProgress?.isRead ? 'Read' : 'Mark as Read'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => void handleCheckLatest(activeQuestion)}
@@ -1236,22 +1252,6 @@ export function PracticeView({
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleToggleRead()}
-                disabled={readBusyId === activeQuestion.id}
-                aria-pressed={Boolean(activeProgress?.isRead)}
-                aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  activeProgress?.isRead
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                }`}
-              >
-                <BookOpenCheck className="w-3.5 h-3.5" />
-                <span>{activeProgress?.isRead ? 'Read' : 'Mark as Read'}</span>
               </button>
 
               <button

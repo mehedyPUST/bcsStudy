@@ -2835,6 +2835,25 @@ export function QuestionBankPanel({
                     <>
                       <button
                         type="button"
+                        onClick={() => void handleToggleRead(q)}
+                        aria-pressed={isRead}
+                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                          isRead
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                        }`}
+                      >
+                        {isRead ? (
+                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => void handleCheckLatest(q)}
                         disabled={Boolean(verifyLoading[q.id])}
                         title="Verify latest accuracy and generate exam short note + related topics"
@@ -2860,25 +2879,6 @@ export function QuestionBankPanel({
                         className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         {isRevealed ? 'Hide' : 'Answer'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleRead(q)}
-                        aria-pressed={isRead}
-                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                          isRead
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                        }`}
-                      >
-                        {isRead ? (
-                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                        ) : (
-                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                        )}
-                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
                       </button>
 
                       <button
