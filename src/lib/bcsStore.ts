@@ -1113,7 +1113,10 @@ export function subscribeSignupRequests(
   onData: (items: SignupRequestRecord[]) => void
 ): Unsubscribe {
   const path = 'signupRequests';
-  const q = query(collection(db, 'signupRequests'));
+  const q = query(
+    collection(db, 'signupRequests'),
+    where('email', '>=', '')
+  );
 
   return onSnapshot(
     q,
