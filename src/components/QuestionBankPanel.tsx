@@ -29,6 +29,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { LearningSchoolDirectoryPanel } from '@/src/components/LearningSchoolDirectoryPanel';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
@@ -120,15 +121,15 @@ function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
 }
 
 const OTHER_BANK_REGEX =
-  /bank|bima|ব্যাংক|^(?:ab mto|agrani|bb |bkb |city po|combined bank|dbbl|grameen|ibbl|jamuna|jbc|karmasangsthan|modhumoti|premier|rakub|rupali|sbac|sibl|sjibl|sonali|southeast|standard asst)/i;
-const OTHER_PRIMARY_REGEX = /primary|dpe|pre-primary|nesco plc.*teacher|প্রাথমিক/i;
-const OTHER_NTRCA_REGEX = /ntrca|secondary teacher|নিবন্ধন/i;
+  /ব্যাংক|বীমা|সমন্বিত.*ব্যাংক|ক্রেডিট|আর্থিক|bank|bima|^(?:ab mto|agrani|bb |bkb |city po|combined bank|dbbl|grameen|ibbl|jamuna|jbc|karmasangsthan|modhumoti|premier|rakub|rupali|sbac|sibl|sjibl|sonali|southeast|standard asst)/i;
+const OTHER_PRIMARY_REGEX = /প্রাইমারি|প্রাথমিক|primary|dpe|pre-primary|nesco plc.*teacher/i;
+const OTHER_NTRCA_REGEX = /ntrca|নিবন্ধন|secondary teacher/i;
 const OTHER_JUDICIAL_REGEX =
-  /bar council|bjsc|bjs|judge|judicial|supreme court|competitive law|sub-registrar|law ministry|dlrs|acc court|জুডিসিয়াল|বার কাউন্সিল/i;
+  /জুডিসিয়াল|জজ|বার কাউন্সিল|সুপ্রিম কোর্ট|সুপ্রীম কোর্ট|bar council|bjsc|bjs|judge|judicial|supreme court|competitive law|sub-registrar|law ministry|dlrs|acc court/i;
 const OTHER_GK_REGEX =
-  /^(?:daily gk|current gk|global |world |international |science &|society,|competitive (?!law))/i;
+  /সাধারণ জ্ঞান|সাম্প্রতিক|learning school job bank|^(?:daily gk|current gk|global |world |international |science &|society,|competitive (?!law))/i;
 const OTHER_AGENCY_REGEX =
-  /^(?:acc |ansar|baec|bac |bbs |bd post|bec |bepza|biman|bmet|bncc|bnmc|bof |bpc |br |brdb|breb|brta|bsmmu|btrc|btv |caab|cag |cga |cs |dae |desco|dg |dgfi|dgfp|dghs|dip |dnc |doc |doe |doict|dol |dot |dpdc|dpp |dshe|dss |dwa |directorate|ebek|eed |egcb|fd |fscd|forest|gda |gtcl|hed |kgdcl|lged|ministry|mofa|mod |moewoe|mof |moib|mole|mopa|mpa |nbr |nsi |ocag|pdbf|pgcl|pmg |petrobangla|post office|prisons|rdcd|rpcl|titas|various ministries)/i;
+  /মন্ত্রণালয়|মন্ত্রণালয়|অধিদপ্তর|বোর্ড|কমিশন|কর্পোরেশন|করপোরেশন|লিমিটেড|কারখানা|ফাউন্ডেশন|কর্তৃপক্ষ|সার্ভিস|রেলওয়ে|ডাক বিভাগ|বিদ্যুতায়ন|সমরাস্ত্র|বিসিক|ডেসকো|নেসকো|এলজিইডি|এনএসআই|দুদক|বিসিআইসি|ডিজিএফআই|নৌবাহিনী|আনসার|সিভিল সার্জন|সরকারি কর্ম কমিশন|ঢাকা ম্যাস|পাওয়ার|পাওয়ার গ্রিড|পল্লী বিদ্যুৎ|পিজিসিবি|পেট্রোবাংলা|বিমান|পুলিশ|কারা|বন|মৎস্য|প্রাণিসম্পদ|স্বাস্থ্য|খাদ্য|ভূমি|পরিবেশ|যুব উন্নয়ন|সমাজসেবা|পরিসংখ্যান|টেলিযোগাযোগ|অভ্যন্তরীণ|নির্বাচন|প্রকৌশল|ইঞ্জিনিয়ার|সিকিউরিটি প্রিন্টিং|পোস্ট|ব্যুরো|একাডেমি|ইনস্টিটিউট|nesco|dpdc|bard|^(?:acc |ansar|baec|bac |bbs |bd post|bec |bepza|biman|bmet|bncc|bnmc|bof |bpc |br |brdb|breb|brta|bsmmu|btrc|btv |caab|cag |cga |cs |dae |desco|dg |dgfi|dgfp|dghs|dip |dnc |doc |doe |doict|dol |dot |dpdc|dpp |dshe|dss |dwa |directorate|ebek|eed |egcb|fd |fscd|forest|gda |gtcl|hed |kgdcl|lged|ministry|mofa|mod |moewoe|mof |moib|mole|mopa|mpa |nbr |nsi |ocag|pdbf|pgcl|pmg |petrobangla|post office|prisons|rdcd|rpcl|titas|various ministries)/i;
 
 function matchesOtherTrack(q: McqQuestion, tab: BankTab): boolean {
   const batch = q.bcsBatch ?? '';
@@ -2328,6 +2329,30 @@ export function QuestionBankPanel({
             </button>
           )}
         </div>
+      )}
+
+      {/* Learning School Public Directory (172 Exam Papers, 9 Books, 3 Courses, Subjects & Contact) */}
+      {!compact && bankScope === 'other' && activeTab !== 'trash' && (
+        <LearningSchoolDirectoryPanel
+          allQuestions={allQuestions}
+          activeBatchFilter={specificBatch}
+          onFilterByBatch={(batch) => {
+            setActiveTab('all');
+            setSpecificBatch(batch);
+            setPage(0);
+            emitBankUrlSync({ tab: 'all', batch });
+          }}
+          onOpenBcsBatch={(batch) => {
+            if (onNavigate) {
+              onNavigate('question-bank', 'all', 'all');
+            } else {
+              setSearchQuery(batch);
+              setPage(0);
+            }
+          }}
+          onLaunchPracticeSet={onLaunchPracticeSet}
+          onLaunchModelTest={onLaunchModelTest}
+        />
       )}
 
       {/* Question List */}
