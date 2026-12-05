@@ -1896,9 +1896,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             </button>
           )}
 
-          <div className="lg:hidden flex items-center gap-1.5">
-            <ThemeToggle variant="icon" />
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-label="Open menu sidebar"
+            aria-expanded={mobileNavOpen}
+            className="lg:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+          >
+            <Menu className="w-4 h-4" aria-hidden="true" />
+          </button>
 
           <div className="hidden lg:flex items-center gap-2">
             <ThemeToggle variant="compact" />
@@ -2212,6 +2218,19 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
+              {/* Quick Preferences: Goal Settings & Theme Toggle */}
+              <div className="px-3 py-2.5 border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] grid grid-cols-2 gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={openGoalEditor}
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200/80 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A] dark:hover:border-[#00ED64]/45 flex items-center justify-start gap-2 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Settings className="w-3.5 h-3.5 shrink-0 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                  <span className="truncate">Goal Settings</span>
+                </button>
+                <ThemeToggle variant="sidebar" />
+              </div>
+
               {/* Scrollable Navigation + Useful Links */}
               <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-4 scrollbar-subtle">
                 <nav aria-label="Sidebar Workspace Navigation">
@@ -2326,42 +2345,19 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     </span>
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
                   </a>
-                  <button
-                    type="button"
-                    onClick={openGoalEditor}
-                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Settings className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
-                      <span className="truncate">Goal Settings</span>
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-slate-500 dark:text-[#8899A0] shrink-0">
-                      {profile?.targetBcs ?? '47th BCS'}
-                    </span>
-                  </button>
                 </div>
               </div>
 
               {/* Sidebar Footer Actions */}
               <div className="px-3 py-2.5 border-t border-slate-200 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#0E2634] flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-1.5">
-                  <ThemeToggle variant="icon" />
-                  <PWAInstallButton variant="icon" />
-                  <button
-                    type="button"
-                    onClick={openGoalEditor}
-                    aria-label="Goal Settings"
-                    title="Goal Settings"
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200/85 bg-white hover:bg-slate-100 text-slate-700 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A] dark:hover:border-[#00ED64]/50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-                  >
-                    <Settings className="w-4 h-4 dark:text-[#00ED64]" aria-hidden="true" />
-                  </button>
+                  <PWAInstallButton variant="compact" />
                 </div>
                 <button
                   type="button"
                   onClick={signOutUser}
                   aria-label="Sign out of workspace"
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-700 dark:text-[#FB7185] transition-colors cursor-pointer whitespace-nowrap"
+                  className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-700 dark:text-[#FB7185] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Sign out</span>
@@ -2704,6 +2700,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               { id: 'question-bank', label: 'Bank' },
               { id: 'practice', label: 'Practice' },
               { id: 'model-test', label: 'Mock' },
+              { id: 'syllabus', label: 'Syllabus' },
             ] as Array<{ id: AppView; label: string }>
           ).map(({ id, label }) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
@@ -2744,57 +2741,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </button>
             );
           })}
-
-          {(() => {
-            const isSidebarView = (
-              [
-                'psc-question-bank',
-                'other-question-bank',
-                'live-mcq-bank',
-                'topic-bank',
-                'subject-blogs',
-                'recent',
-                'syllabus',
-                'notes',
-                'study-log',
-                'admin',
-              ] as AppView[]
-            ).includes(activeView);
-            const active = mobileNavOpen || isSidebarView;
-            return (
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen((prev) => !prev)}
-                aria-label="Open menu sidebar"
-                aria-expanded={mobileNavOpen}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 cursor-pointer ${
-                  active
-                    ? 'text-emerald-700 dark:text-[#00ED64]'
-                    : 'text-slate-500 dark:text-[#8899A0] hover:text-slate-800 dark:hover:text-[#E8EDEB]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="bcs-mobile-tab-line"
-                    className="absolute top-0 w-7 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
-                    aria-hidden="true"
-                  />
-                )}
-                <Menu
-                  className="w-[19px] h-[19px]"
-                  strokeWidth={active ? 2.25 : 1.75}
-                  aria-hidden="true"
-                />
-                <span
-                  className={`text-[10.5px] leading-none whitespace-nowrap ${
-                    active ? 'font-semibold' : 'font-medium'
-                  }`}
-                >
-                  Menu
-                </span>
-              </button>
-            );
-          })()}
         </div>
       </nav>
       {/* Personal BCS Target Settings Modal */}
