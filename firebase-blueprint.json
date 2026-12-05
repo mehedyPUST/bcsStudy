@@ -33,6 +33,11 @@
           "maxLength": 20,
           "description": "Optional target preliminary exam date in YYYY-MM-DD format."
         },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Optional synced workspace theme preference."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -990,6 +995,107 @@
         "sourceUrl",
         "createdAt"
       ]
+    },
+    "BlogProgress": {
+      "title": "BlogProgress",
+      "description": "User read and bookmark status for subject blog lessons.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "postId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Subject blog post identifier."
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Whether the user marked this blog post as read."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the user bookmarked this blog post."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "userId",
+        "postId",
+        "isRead",
+        "bookmarked",
+        "updatedAt"
+      ]
+    },
+    "RecentQuizProgress": {
+      "title": "RecentQuizProgress",
+      "description": "User answer selections and reveal states for daily current affairs quizzes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Composite quiz identifier dateKey__focusArea."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Calendar date key in YYYY-MM-DD format."
+        },
+        "focusArea": {
+          "type": "string",
+          "enum": [
+            "mixed",
+            "bangladesh_economy",
+            "international_diplomacy",
+            "science_environment"
+          ],
+          "description": "Digest focus area key."
+        },
+        "selectedEntries": {
+          "type": "array",
+          "description": "Encoded itemId:optionIndex selections made by the user."
+        },
+        "revealedIds": {
+          "type": "array",
+          "description": "Item IDs whose explanations were revealed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "userId",
+        "quizId",
+        "dateKey",
+        "focusArea",
+        "selectedEntries",
+        "revealedIds",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1082,6 +1188,18 @@
         "$ref": "#/entities/UserDailyDigestItem"
       },
       "description": "Individual MCQs saved under a user's date-based daily current affairs digest."
+    },
+    "/users/{userId}/blogProgress/{postId}": {
+      "schema": {
+        "$ref": "#/entities/BlogProgress"
+      },
+      "description": "Per-user read and bookmark state for subject blog articles."
+    },
+    "/users/{userId}/recentQuizProgress/{quizId}": {
+      "schema": {
+        "$ref": "#/entities/RecentQuizProgress"
+      },
+      "description": "Per-user quiz answer selections and revealed states for daily recent affairs digests."
     }
   }
 }

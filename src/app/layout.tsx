@@ -40,16 +40,6 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(() => {
-  try {
-    var saved = localStorage.getItem('bcs-theme');
-    if (saved === 'dark') {
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
-    }
-  } catch (e) {}
-})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -58,7 +48,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

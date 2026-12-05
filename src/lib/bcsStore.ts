@@ -16,18 +16,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
-import {
-  markLocalStudyNoteDeleted,
-  patchLocalStudyNotePin,
-  removeLocalBankOverride,
-  removeLocalStudyNoteEntry,
-  upsertLocalStudyNote,
-  writeLocalBankOverride,
-} from '@/src/lib/localWorkspaceFallback';
-import {
-  removeLocalQuestionFlag,
-  writeLocalQuestionFlag,
-} from '@/src/lib/questionFlags';
+import { syncMongoAction } from '@/src/lib/mongoSync';
 import {
   assertValidGmail,
   assertValidString,
@@ -127,6 +116,12 @@ export async function saveSyllabusProgress(
         updatedAt: serverTimestamp(),
       } satisfies Omit<SyllabusProgressRecord, 'updatedAt'> & { updatedAt: unknown });
     }
+    await syncMongoAction('saveSyllabusProgress', {
+      topicId,
+      subjectId,
+      status,
+      confidence: safeConfidence,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -211,6 +206,17 @@ export async function recordQuestionAttempt(
         await setDoc(ref, createPayload);
       }
     }
+    await syncMongoAction('recordQuestionAttempt', {
+      questionId,
+      subjectId,
+      isCorrect,
+      baseAttempts: existing?.attempts ?? 0,
+      baseCorrectCount: existing?.correctCount ?? 0,
+      bookmarked: Boolean(existing?.bookmarked),
+      isRead: Boolean(existing?.isRead),
+      trashed: Boolean(existing?.trashed),
+      purged: Boolean(existing?.purged),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -266,19 +272,20 @@ export async function toggleQuestionBookmark(
         await setDoc(ref, createPayload);
       }
     }
+    await syncMongoAction('toggleBookmark', {
+      questionId,
+      subjectId,
+      bookmarked: nextBookmarked,
+      attempts: existing?.attempts ?? 0,
+      correctCount: existing?.correctCount ?? 0,
+      lastWrong: Boolean(existing?.lastWrong),
+      isRead: Boolean(existing?.isRead),
+      trashed: Boolean(existing?.trashed),
+      purged: Boolean(existing?.purged),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
-}
-
-function isRulePermissionDenied(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const msg = error.message.toLowerCase();
-  return (
-    msg.includes('missing or insufficient permissions') ||
-    msg.includes('permission-denied') ||
-    msg.includes('permission denied')
-  );
 }
 
 export async function toggleQuestionRead(
@@ -287,42 +294,47 @@ export async function toggleQuestionRead(
   subjectId: SubjectId,
   nextRead: boolean,
   existing?: QuestionProgressRecord
-): Promise<'firestore' | 'local'> {
+): Promise<void> {
   if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
     throw new Error('Invalid question identifier.');
   }
   const path = `users/${userId}/questionProgress/${questionId}`;
   const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+  const createPayload = {
+    userId,
+    questionId,
+    subjectId,
+    attempts: clampInt(existing?.attempts ?? 0, 0, 10000),
+    correctCount: clampInt(existing?.correctCount ?? 0, 0, clampInt(existing?.attempts ?? 0, 0, 10000)),
+    lastWrong: Boolean(existing?.lastWrong),
+    bookmarked: Boolean(existing?.bookmarked),
+    isRead: nextRead,
+    trashed: Boolean(existing?.trashed),
+    purged: Boolean(existing?.purged),
+    updatedAt: serverTimestamp(),
+  };
 
   try {
     const snap = existing ? null : await getDoc(ref);
     if (existing || snap?.exists()) {
-      await updateDoc(ref, {
-        isRead: nextRead,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        await updateDoc(ref, {
+          isRead: nextRead,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(ref, createPayload);
+      }
     } else {
-      await setDoc(ref, {
-        userId,
-        questionId,
-        subjectId,
-        attempts: 0,
-        correctCount: 0,
-        lastWrong: false,
-        bookmarked: false,
-        isRead: nextRead,
-        trashed: false,
-        purged: false,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(ref, createPayload);
     }
-    writeLocalQuestionFlag(userId, questionId, { isRead: nextRead });
-    return 'firestore';
+    await syncMongoAction('toggleRead', {
+      questionId,
+      subjectId,
+      isRead: nextRead,
+    });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      writeLocalQuestionFlag(userId, questionId, { isRead: nextRead });
-      return 'local';
-    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -332,43 +344,47 @@ export async function moveQuestionToTrash(
   questionId: string,
   subjectId: SubjectId,
   existing?: QuestionProgressRecord
-): Promise<'firestore' | 'local'> {
+): Promise<void> {
   if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
     throw new Error('Invalid question identifier.');
   }
   const path = `users/${userId}/questionProgress/${questionId}`;
   const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+  const createPayload = {
+    userId,
+    questionId,
+    subjectId,
+    attempts: clampInt(existing?.attempts ?? 0, 0, 10000),
+    correctCount: clampInt(existing?.correctCount ?? 0, 0, clampInt(existing?.attempts ?? 0, 0, 10000)),
+    lastWrong: Boolean(existing?.lastWrong),
+    bookmarked: Boolean(existing?.bookmarked),
+    isRead: Boolean(existing?.isRead),
+    trashed: true,
+    purged: false,
+    updatedAt: serverTimestamp(),
+  };
 
   try {
     const snap = existing ? null : await getDoc(ref);
     if (existing || snap?.exists()) {
-      await updateDoc(ref, {
-        trashed: true,
-        purged: false,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        await updateDoc(ref, {
+          trashed: true,
+          purged: false,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(ref, createPayload);
+      }
     } else {
-      await setDoc(ref, {
-        userId,
-        questionId,
-        subjectId,
-        attempts: 0,
-        correctCount: 0,
-        lastWrong: false,
-        bookmarked: false,
-        isRead: false,
-        trashed: true,
-        purged: false,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(ref, createPayload);
     }
-    writeLocalQuestionFlag(userId, questionId, { trashed: true, purged: false });
-    return 'firestore';
+    await syncMongoAction('moveToTrash', {
+      questionId,
+      subjectId,
+    });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      writeLocalQuestionFlag(userId, questionId, { trashed: true, purged: false });
-      return 'local';
-    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -378,43 +394,47 @@ export async function restoreQuestionFromTrash(
   questionId: string,
   subjectId: SubjectId,
   existing?: QuestionProgressRecord
-): Promise<'firestore' | 'local'> {
+): Promise<void> {
   if (!isValidDocumentId(questionId, FIELD_LIMITS.questionIdMaxBytes)) {
     throw new Error('Invalid question identifier.');
   }
   const path = `users/${userId}/questionProgress/${questionId}`;
   const ref = doc(db, 'users', userId, 'questionProgress', questionId);
+  const createPayload = {
+    userId,
+    questionId,
+    subjectId,
+    attempts: clampInt(existing?.attempts ?? 0, 0, 10000),
+    correctCount: clampInt(existing?.correctCount ?? 0, 0, clampInt(existing?.attempts ?? 0, 0, 10000)),
+    lastWrong: Boolean(existing?.lastWrong),
+    bookmarked: Boolean(existing?.bookmarked),
+    isRead: Boolean(existing?.isRead),
+    trashed: false,
+    purged: false,
+    updatedAt: serverTimestamp(),
+  };
 
   try {
     const snap = existing ? null : await getDoc(ref);
     if (existing || snap?.exists()) {
-      await updateDoc(ref, {
-        trashed: false,
-        purged: false,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        await updateDoc(ref, {
+          trashed: false,
+          purged: false,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(ref, createPayload);
+      }
     } else {
-      await setDoc(ref, {
-        userId,
-        questionId,
-        subjectId,
-        attempts: 0,
-        correctCount: 0,
-        lastWrong: false,
-        bookmarked: false,
-        isRead: false,
-        trashed: false,
-        purged: false,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(ref, createPayload);
     }
-    writeLocalQuestionFlag(userId, questionId, { trashed: false, purged: false });
-    return 'firestore';
+    await syncMongoAction('restoreFromTrash', {
+      questionId,
+      subjectId,
+    });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      writeLocalQuestionFlag(userId, questionId, { trashed: false, purged: false });
-      return 'local';
-    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -423,7 +443,7 @@ export async function permanentlyDeleteTrashedQuestion(
   userId: string,
   question: McqQuestion,
   existing?: QuestionProgressRecord
-): Promise<'firestore' | 'local'> {
+): Promise<void> {
   if (!isValidDocumentId(question.id, FIELD_LIMITS.questionIdMaxBytes)) {
     throw new Error('Invalid question identifier.');
   }
@@ -459,49 +479,59 @@ export async function permanentlyDeleteTrashedQuestion(
     try {
       const snap = existing ? null : await getDoc(progressRef);
       if (existing || snap?.exists()) {
-        await deleteDoc(progressRef);
+        try {
+          await deleteDoc(progressRef);
+        } catch (delErr) {
+          if (!isNotFoundFirestoreError(delErr)) throw delErr;
+        }
       }
-      removeLocalQuestionFlag(userId, question.id);
-      return 'firestore';
+      await syncMongoAction('purgeQuestion', {
+        questionId: question.id,
+        subjectId: question.subjectId,
+        isPureCustom: true,
+      });
+      return;
     } catch (error) {
-      if (isRulePermissionDenied(error)) {
-        removeLocalQuestionFlag(userId, question.id);
-        return 'local';
-      }
       handleFirestoreError(error, OperationType.DELETE, progressPath);
     }
   }
 
+  const purgePayload = {
+    userId,
+    questionId: question.id,
+    subjectId: question.subjectId,
+    attempts: clampInt(existing?.attempts ?? 0, 0, 10000),
+    correctCount: clampInt(existing?.correctCount ?? 0, 0, clampInt(existing?.attempts ?? 0, 0, 10000)),
+    lastWrong: Boolean(existing?.lastWrong),
+    bookmarked: Boolean(existing?.bookmarked),
+    isRead: Boolean(existing?.isRead),
+    trashed: true,
+    purged: true,
+    updatedAt: serverTimestamp(),
+  };
+
   try {
     const snap = existing ? null : await getDoc(progressRef);
     if (existing || snap?.exists()) {
-      await updateDoc(progressRef, {
-        trashed: true,
-        purged: true,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        await updateDoc(progressRef, {
+          trashed: true,
+          purged: true,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (updateErr) {
+        if (!isNotFoundFirestoreError(updateErr)) throw updateErr;
+        await setDoc(progressRef, purgePayload);
+      }
     } else {
-      await setDoc(progressRef, {
-        userId,
-        questionId: question.id,
-        subjectId: question.subjectId,
-        attempts: 0,
-        correctCount: 0,
-        lastWrong: false,
-        bookmarked: false,
-        isRead: false,
-        trashed: true,
-        purged: true,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(progressRef, purgePayload);
     }
-    writeLocalQuestionFlag(userId, question.id, { trashed: true, purged: true });
-    return 'firestore';
+    await syncMongoAction('purgeQuestion', {
+      questionId: question.id,
+      subjectId: question.subjectId,
+      isPureCustom: false,
+    });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      writeLocalQuestionFlag(userId, question.id, { trashed: true, purged: true });
-      return 'local';
-    }
     handleFirestoreError(error, OperationType.WRITE, progressPath);
   }
 }
@@ -554,6 +584,15 @@ export async function createCustomQuestion(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    await syncMongoAction('saveCustomQuestion', {
+      questionId: id,
+      subjectId: input.subjectId,
+      question: cleanQuestion,
+      options: cleanOptions,
+      correctIndex: safeCorrectIndex,
+      explanation: cleanExplanation,
+      source: cleanSource,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -566,6 +605,7 @@ export async function deleteCustomQuestion(
   const path = `users/${userId}/customQuestions/${questionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'customQuestions', questionId));
+    await syncMongoAction('deleteCustomQuestion', { questionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -588,6 +628,7 @@ export async function seedQuestionBankToFirestore(
     for (let i = 0; i < missing.length; i += chunkSize) {
       const chunk = missing.slice(i, i + chunkSize);
       const batch = writeBatch(db);
+      const mongoChunk: Array<Record<string, unknown>> = [];
       for (const q of chunk) {
         const cleanQuestion = truncateUtf8(q.question, FIELD_LIMITS.questionMaxBytes);
         const cleanOptions: [string, string, string, string] = [
@@ -596,25 +637,48 @@ export async function seedQuestionBankToFirestore(
           truncateUtf8(q.options[2], FIELD_LIMITS.optionMaxBytes) || 'Option C',
           truncateUtf8(q.options[3], FIELD_LIMITS.optionMaxBytes) || 'Option D',
         ];
+        const cleanBatch =
+          truncateUtf8(q.bcsBatch || 'BCS Archive', FIELD_LIMITS.bcsBatchMaxBytes) || 'BCS Archive';
+        const cleanBatchGroup = q.batchGroup ?? '45th-50th';
+        const cleanCorrect = clampInt(q.correctIndex, 0, 3);
+        const cleanExplanation = truncateUtf8(q.explanation || '', FIELD_LIMITS.explanationMaxBytes);
+        const cleanSource = truncateUtf8(q.source || 'BCS Archive', FIELD_LIMITS.sourceMaxBytes);
+        const cleanUpdatedNote = truncateUtf8(q.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes);
+        const isCustom = Boolean(q.isCustom);
+
         const ref = doc(db, 'users', userId, 'questionBank', q.id);
         batch.set(ref, {
           userId,
           questionId: q.id,
           subjectId: q.subjectId,
-          bcsBatch: truncateUtf8(q.bcsBatch || 'BCS Archive', FIELD_LIMITS.bcsBatchMaxBytes) || 'BCS Archive',
-          batchGroup: q.batchGroup ?? '45th-50th',
+          bcsBatch: cleanBatch,
+          batchGroup: cleanBatchGroup,
           question: cleanQuestion,
           options: cleanOptions,
-          correctIndex: clampInt(q.correctIndex, 0, 3),
-          explanation: truncateUtf8(q.explanation || '', FIELD_LIMITS.explanationMaxBytes),
-          source: truncateUtf8(q.source || 'BCS Archive', FIELD_LIMITS.sourceMaxBytes),
-          updatedNote: truncateUtf8(q.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes),
-          isCustom: Boolean(q.isCustom),
+          correctIndex: cleanCorrect,
+          explanation: cleanExplanation,
+          source: cleanSource,
+          updatedNote: cleanUpdatedNote,
+          isCustom,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        mongoChunk.push({
+          questionId: q.id,
+          subjectId: q.subjectId,
+          bcsBatch: cleanBatch,
+          batchGroup: cleanBatchGroup,
+          question: cleanQuestion,
+          options: cleanOptions,
+          correctIndex: cleanCorrect,
+          explanation: cleanExplanation,
+          source: cleanSource,
+          updatedNote: cleanUpdatedNote,
+          isCustom,
+        });
       }
       await batch.commit();
+      await syncMongoAction('seedQuestionBank', { items: mongoChunk });
       written += chunk.length;
     }
     return written;
@@ -754,29 +818,21 @@ export async function saveBankQuestion(
         updatedAt: serverTimestamp(),
       });
     }
-    removeLocalBankOverride(userId, id);
+    await syncMongoAction('saveBankQuestion', {
+      questionId: id,
+      subjectId: input.subjectId,
+      bcsBatch: cleanBatch,
+      batchGroup: input.batchGroup,
+      question: cleanQuestion,
+      options: cleanOptions,
+      correctIndex: safeCorrectIndex,
+      explanation: cleanExplanation,
+      source: cleanSource,
+      updatedNote: cleanUpdatedNote,
+      isCustom: input.isCustom,
+    });
     return id;
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      writeLocalBankOverride(userId, {
-        id,
-        userId,
-        questionId: id,
-        subjectId: input.subjectId,
-        bcsBatch: cleanBatch,
-        batchGroup: input.batchGroup,
-        question: cleanQuestion,
-        options: cleanOptions,
-        correctIndex: safeCorrectIndex,
-        explanation: cleanExplanation,
-        source: cleanSource,
-        updatedNote: cleanUpdatedNote,
-        isCustom: input.isCustom,
-        createdAt: null,
-        updatedAt: null,
-      });
-      return id;
-    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -788,6 +844,7 @@ export async function deleteBankQuestion(
   const path = `users/${userId}/questionBank/${questionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'questionBank', questionId));
+    await syncMongoAction('deleteBankQuestion', { questionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -822,32 +879,64 @@ export async function importQuestionsToFirestore(
     for (let i = 0; i < validItems.length; i += chunkSize) {
       const chunk = validItems.slice(i, i + chunkSize);
       const batch = writeBatch(db);
+      const mongoChunk: Array<Record<string, unknown>> = [];
       for (const item of chunk) {
         const id = generateSafeId('imp');
+        const cleanBatch =
+          truncateUtf8(item.bcsBatch || 'Imported Bank', FIELD_LIMITS.bcsBatchMaxBytes) ||
+          'Imported Bank';
+        const cleanBatchGroup = item.batchGroup ?? 'custom';
+        const cleanQuestion = truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes);
+        const cleanOptions: [string, string, string, string] = [
+          truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes),
+          truncateUtf8(item.options[1], FIELD_LIMITS.optionMaxBytes),
+          truncateUtf8(item.options[2], FIELD_LIMITS.optionMaxBytes),
+          truncateUtf8(item.options[3], FIELD_LIMITS.optionMaxBytes),
+        ];
+        const cleanCorrect = clampInt(item.correctIndex, 0, 3);
+        const cleanExplanation = truncateUtf8(
+          item.explanation || '',
+          FIELD_LIMITS.explanationMaxBytes
+        );
+        const cleanSource = truncateUtf8(item.source || 'JSON Import', FIELD_LIMITS.sourceMaxBytes);
+        const cleanUpdatedNote = truncateUtf8(
+          item.updatedNote || '',
+          FIELD_LIMITS.updatedNoteMaxBytes
+        );
+
         const ref = doc(db, 'users', userId, 'questionBank', id);
         batch.set(ref, {
           userId,
           questionId: id,
           subjectId: item.subjectId,
-          bcsBatch: truncateUtf8(item.bcsBatch || 'Imported Bank', FIELD_LIMITS.bcsBatchMaxBytes) || 'Imported Bank',
-          batchGroup: item.batchGroup ?? 'custom',
-          question: truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes),
-          options: [
-            truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes),
-            truncateUtf8(item.options[1], FIELD_LIMITS.optionMaxBytes),
-            truncateUtf8(item.options[2], FIELD_LIMITS.optionMaxBytes),
-            truncateUtf8(item.options[3], FIELD_LIMITS.optionMaxBytes),
-          ],
-          correctIndex: clampInt(item.correctIndex, 0, 3),
-          explanation: truncateUtf8(item.explanation || '', FIELD_LIMITS.explanationMaxBytes),
-          source: truncateUtf8(item.source || 'JSON Import', FIELD_LIMITS.sourceMaxBytes),
-          updatedNote: truncateUtf8(item.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes),
+          bcsBatch: cleanBatch,
+          batchGroup: cleanBatchGroup,
+          question: cleanQuestion,
+          options: cleanOptions,
+          correctIndex: cleanCorrect,
+          explanation: cleanExplanation,
+          source: cleanSource,
+          updatedNote: cleanUpdatedNote,
           isCustom: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        mongoChunk.push({
+          questionId: id,
+          subjectId: item.subjectId,
+          bcsBatch: cleanBatch,
+          batchGroup: cleanBatchGroup,
+          question: cleanQuestion,
+          options: cleanOptions,
+          correctIndex: cleanCorrect,
+          explanation: cleanExplanation,
+          source: cleanSource,
+          updatedNote: cleanUpdatedNote,
+          isCustom: true,
+        });
       }
       await batch.commit();
+      await syncMongoAction('importQuestions', { items: mongoChunk });
       imported += chunk.length;
     }
     return imported;
@@ -879,20 +968,39 @@ export async function saveModelTestResult(
     FIELD_LIMITS.testTitleMinBytes,
     FIELD_LIMITS.testTitleMaxBytes
   );
+  const cleanSubjectFilter = truncateUtf8(input.subjectFilter, 50) || 'all';
+  const totalQuestions = clampInt(input.totalQuestions, 1, 200);
+  const answeredCount = clampInt(input.answeredCount, 0, 200);
+  const correctCount = clampInt(input.correctCount, 0, 200);
+  const wrongCount = clampInt(input.wrongCount, 0, 200);
+  const score = Number(input.score.toFixed(2));
+  const durationSeconds = clampInt(input.durationSeconds, 0, 18000);
 
   try {
     await setDoc(doc(db, 'users', userId, 'modelTestResults', id), {
       userId,
       title: cleanTitle,
       mode: input.mode,
-      subjectFilter: truncateUtf8(input.subjectFilter, 50) || 'all',
-      totalQuestions: clampInt(input.totalQuestions, 1, 200),
-      answeredCount: clampInt(input.answeredCount, 0, 200),
-      correctCount: clampInt(input.correctCount, 0, 200),
-      wrongCount: clampInt(input.wrongCount, 0, 200),
-      score: Number(input.score.toFixed(2)),
-      durationSeconds: clampInt(input.durationSeconds, 0, 18000),
+      subjectFilter: cleanSubjectFilter,
+      totalQuestions,
+      answeredCount,
+      correctCount,
+      wrongCount,
+      score,
+      durationSeconds,
       createdAt: serverTimestamp(),
+    });
+    await syncMongoAction('saveModelTestResult', {
+      resultId: id,
+      title: cleanTitle,
+      mode: input.mode,
+      subjectFilter: cleanSubjectFilter,
+      totalQuestions,
+      answeredCount,
+      correctCount,
+      wrongCount,
+      score,
+      durationSeconds,
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
@@ -906,6 +1014,7 @@ export async function deleteModelTestResult(
   const path = `users/${userId}/modelTestResults/${resultId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'modelTestResults', resultId));
+    await syncMongoAction('deleteModelTestResult', { resultId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -959,22 +1068,15 @@ export async function saveStudyNote(
         updatedAt: serverTimestamp(),
       });
     }
-    removeLocalStudyNoteEntry(userId, targetId);
+    await syncMongoAction('saveStudyNote', {
+      noteId: targetId,
+      subjectId: input.subjectId,
+      title: cleanTitle,
+      content: cleanContent,
+      pinned: input.pinned,
+    });
     return targetId;
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      upsertLocalStudyNote(userId, {
-        id: targetId,
-        userId,
-        subjectId: input.subjectId,
-        title: cleanTitle,
-        content: cleanContent,
-        pinned: input.pinned,
-        createdAt: null,
-        updatedAt: null,
-      });
-      return targetId;
-    }
     handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, path);
   }
 }
@@ -994,15 +1096,26 @@ export async function toggleStudyNotePin(
         pinned,
         updatedAt: serverTimestamp(),
       });
-      removeLocalStudyNoteEntry(userId, noteId);
-    } else {
-      patchLocalStudyNotePin(userId, noteId, pinned, fallbackBase);
+    } else if (fallbackBase) {
+      await setDoc(ref, {
+        userId,
+        subjectId: fallbackBase.subjectId,
+        title: truncateUtf8(fallbackBase.title, FIELD_LIMITS.noteTitleMaxBytes) || 'Revision Note',
+        content:
+          truncateUtf8(fallbackBase.content, FIELD_LIMITS.noteContentMaxBytes) || 'Saved note',
+        pinned,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
     }
+    await syncMongoAction('toggleNotePin', {
+      noteId,
+      pinned,
+      subjectId: fallbackBase?.subjectId ?? 'bangla',
+      title: fallbackBase?.title ?? 'Revision Note',
+      content: fallbackBase?.content ?? 'Saved note',
+    });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      patchLocalStudyNotePin(userId, noteId, pinned, fallbackBase);
-      return;
-    }
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
@@ -1014,12 +1127,8 @@ export async function deleteStudyNote(
   const path = `users/${userId}/studyNotes/${noteId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studyNotes', noteId));
-    markLocalStudyNoteDeleted(userId, noteId);
+    await syncMongoAction('deleteStudyNote', { noteId });
   } catch (error) {
-    if (isRulePermissionDenied(error)) {
-      markLocalStudyNoteDeleted(userId, noteId);
-      return;
-    }
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
@@ -1052,6 +1161,13 @@ export async function createStudyTask(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    await syncMongoAction('createStudyTask', {
+      taskId: id,
+      subjectId: input.subjectId,
+      title: cleanTitle,
+      completed: false,
+      dueDate: cleanDate,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -1068,6 +1184,7 @@ export async function toggleStudyTask(
       completed,
       updatedAt: serverTimestamp(),
     });
+    await syncMongoAction('toggleStudyTask', { taskId, completed });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -1080,6 +1197,7 @@ export async function deleteStudyTask(
   const path = `users/${userId}/studyTasks/${taskId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studyTasks', taskId));
+    await syncMongoAction('deleteStudyTask', { taskId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -1110,6 +1228,12 @@ export async function logStudySession(
       note: cleanNote,
       createdAt: serverTimestamp(),
     });
+    await syncMongoAction('logStudySession', {
+      sessionId: id,
+      subjectId: input.subjectId,
+      minutes: safeMinutes,
+      note: cleanNote,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -1122,9 +1246,44 @@ export async function deleteStudySession(
   const path = `users/${userId}/studySessions/${sessionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studySessions', sessionId));
+    await syncMongoAction('deleteStudySession', { sessionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+}
+
+export async function saveUserThemeToDatabases(
+  userId: string,
+  theme: 'light' | 'dark'
+): Promise<void> {
+  const ref = doc(db, 'users', userId);
+  const firestorePromise = (async () => {
+    try {
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, {
+          theme,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        const msg = err.message.toLowerCase();
+        if (
+          msg.includes('permission-denied') ||
+          msg.includes('missing or insufficient permissions')
+        ) {
+          return;
+        }
+      }
+      console.error('[Theme Firestore Sync Error]', err);
+    }
+  })();
+
+  await Promise.all([
+    firestorePromise,
+    syncMongoAction('updateTheme', { theme }),
+  ]);
 }
 
 export async function submitSignupRequest(input: {
@@ -1731,6 +1890,14 @@ export async function saveUserDailyDigestToFirestore(
     });
 
     await batch.commit();
+    await syncMongoAction('saveDailyDigest', {
+      dateKey: input.dateKey,
+      focusArea: input.focusArea,
+      title: safeTitle,
+      summary: safeSummary,
+      modelUsed: safeModel,
+      items: validItems,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

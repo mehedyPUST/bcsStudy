@@ -181,4 +181,20 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isValidUserDailyDigest enforces focusArea in [mixed, bangladesh_economy, international_diplomacy, science_environment]',
   },
+  {
+    id: 22,
+    name: 'Cross-user blogProgress spoofing or non-boolean read flag',
+    targetPath: '/users/other_uid/blogProgress/blog_bnlit_01',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isVerifiedOwner and isValidBlogProgress enforce uid match and boolean isRead/bookmarked',
+  },
+  {
+    id: 23,
+    name: 'Oversized or malformed recentQuizProgress array injection',
+    targetPath: '/users/my_uid/recentQuizProgress/2026-12-05__mixed',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidRecentQuizProgress enforces list size <= 30 and composite dateKey__focusArea ID',
+  },
 ];

@@ -53,7 +53,7 @@ import {
   ensureDailyDigestForDate,
   findAnyCachedDailyDigestForDate,
   getCachedDailyDigestSync,
-  listSavedLocalDigestSummaries,
+  listSavedMongoDigestSummaries,
   readQuizAnswersForDate,
   saveExistingDigestForDate,
   writeQuizAnswersForDate,
@@ -125,9 +125,7 @@ export function RecentView({
   );
   const [recentDigests, setRecentDigests] = useState<DailyDigestRecord[]>([]);
   const [userDigests, setUserDigests] = useState<DailyDigestRecord[]>([]);
-  const [localDigests, setLocalDigests] = useState<DailyDigestRecord[]>(() =>
-    listSavedLocalDigestSummaries()
-  );
+  const [mongoDigests, setMongoDigests] = useState<DailyDigestRecord[]>([]);
 
   const [digest, setDigest] = useState<DailyDigestRecord | null>(
     initialCachedToday?.digest ?? null
@@ -184,34 +182,52 @@ export function RecentView({
   const hydratedQuizKeyRef = useRef<string>('');
   const prevDateRef = useRef<string>(resolvedInitialDate);
 
-  // Restore saved quiz answers whenever (user, selectedDate, focusArea) changes
+  // Restore saved quiz answers from Firestore & MongoDB whenever (user, selectedDate, focusArea) changes
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
-    const saved = readQuizAnswersForDate(user.uid, selectedDate, focusArea);
-    hydratedQuizKeyRef.current = quizKey;
-    setSelectedOptions(saved.selectedOptions);
-    setRevealedIds(saved.revealedIds);
+    hydratedQuizKeyRef.current = '';
+
+    void readQuizAnswersForDate(user.uid, selectedDate, focusArea)
+      .then((saved) => {
+        if (cancelled) return;
+        hydratedQuizKeyRef.current = quizKey;
+        setSelectedOptions(saved.selectedOptions);
+        setRevealedIds(saved.revealedIds);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        hydratedQuizKeyRef.current = quizKey;
+        setSelectedOptions({});
+        setRevealedIds({});
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, selectedDate, focusArea]);
 
-  // Persist quiz answers for current (user, selectedDate, focusArea)
+  // Persist quiz answers to Firestore & MongoDB for current (user, selectedDate, focusArea)
   useEffect(() => {
     if (!user) return;
     const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
     if (hydratedQuizKeyRef.current !== quizKey) return;
-    writeQuizAnswersForDate(user.uid, selectedDate, focusArea, selectedOptions, revealedIds);
+    void writeQuizAnswersForDate(
+      user.uid,
+      selectedDate,
+      focusArea,
+      selectedOptions,
+      revealedIds
+    );
   }, [user, selectedDate, focusArea, selectedOptions, revealedIds]);
 
-  const refreshLocalArchive = useCallback(() => {
-    setLocalDigests(listSavedLocalDigestSummaries());
-  }, []);
-
   const loadHistory = useCallback(async () => {
-    refreshLocalArchive();
     if (!user) return;
-    const [sharedRes, personalRes] = await Promise.allSettled([
+    const [sharedRes, personalRes, mongoRes] = await Promise.allSettled([
       listRecentDailyDigests(60),
       listUserDailyDigests(user.uid, 60),
+      listSavedMongoDigestSummaries(),
     ]);
     if (sharedRes.status === 'fulfilled') {
       setRecentDigests(sharedRes.value);
@@ -219,7 +235,10 @@ export function RecentView({
     if (personalRes.status === 'fulfilled') {
       setUserDigests(personalRes.value);
     }
-  }, [user, refreshLocalArchive]);
+    if (mongoRes.status === 'fulfilled') {
+      setMongoDigests(mongoRes.value);
+    }
+  }, [user]);
 
   useEffect(() => {
     void loadHistory();
@@ -248,11 +267,10 @@ export function RecentView({
           }
           setDigest(cachedSync.digest);
           setItems(cachedSync.items);
-          setIsFirestoreSynced(cachedSync.firestoreSynced);
+          setIsFirestoreSynced(Boolean(cachedSync.firestoreSynced || cachedSync.mongoSynced));
           setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
           setLoading(false);
           setCollecting(false);
-          refreshLocalArchive();
           return;
         }
       }
@@ -260,7 +278,7 @@ export function RecentView({
       if (manualReload) {
         setSelectedOptions({});
         setRevealedIds({});
-        writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
+        void writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
       } else {
         setLoading(true);
       }
@@ -304,21 +322,20 @@ export function RecentView({
         setDigest(result.digest);
         setItems(result.items);
         setTopicFilter('all');
-        setIsFirestoreSynced(result.firestoreSynced);
+        setIsFirestoreSynced(Boolean(result.firestoreSynced || result.mongoSynced));
         setRulesNotice(Boolean(result.rulesPendingDeploy));
-        refreshLocalArchive();
 
         if (manualReload) {
           setStatusNotice(
-            `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও সেভ হয়েছে।`
+            `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও ডাটাবেসে সেভ হয়েছে।`
           );
         } else if (result.collectedNow) {
           setStatusNotice(
-            `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও তারিখ অনুযায়ী সেভ হয়েছে।`
+            `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও তারিখ অনুযায়ী ডাটাবেসে সেভ হয়েছে।`
           );
         }
 
-        if (result.firestoreSynced) {
+        if (result.firestoreSynced || result.mongoSynced) {
           await loadHistory();
         }
       } catch (err) {
@@ -332,7 +349,7 @@ export function RecentView({
         setCollecting(false);
       }
     },
-    [user, todayKey, isAdmin, loadHistory, refreshLocalArchive]
+    [user, todayKey, isAdmin, loadHistory]
   );
 
   useEffect(() => {
@@ -405,19 +422,12 @@ export function RecentView({
         focusArea,
         isAdmin
       );
-      setIsFirestoreSynced(saved.firestoreSynced);
+      setIsFirestoreSynced(Boolean(saved.firestoreSynced || saved.mongoSynced));
       setRulesNotice(Boolean(saved.rulesPendingDeploy));
-      refreshLocalArchive();
-      if (saved.firestoreSynced) {
-        await loadHistory();
-        setStatusNotice(
-          `${selectedDate} তারিখের ${items.length}টি প্রশ্ন ক্লাউড (Firestore) ও ব্রাউজারে সেভ হয়েছে।`
-        );
-      } else {
-        setStatusNotice(
-          `${selectedDate} তারিখের ${items.length}টি প্রশ্ন আপনার ব্রাউজারে তারিখ অনুযায়ী সেভ রয়েছে।`
-        );
-      }
+      await loadHistory();
+      setStatusNotice(
+        `${selectedDate} তারিখের ${items.length}টি প্রশ্ন Firestore ও MongoDB Atlas-এ সেভ হয়েছে।`
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'এই তারিখের প্রশ্ন সেভ করা যায়নি।'
@@ -555,9 +565,9 @@ export function RecentView({
       focusArea,
       isAdmin
     );
-    setIsFirestoreSynced(saved.firestoreSynced);
+    setIsFirestoreSynced(Boolean(saved.firestoreSynced || saved.mongoSynced));
     setRulesNotice(Boolean(saved.rulesPendingDeploy));
-    refreshLocalArchive();
+    await loadHistory();
     setStatusNotice(notice);
   };
 
@@ -778,7 +788,7 @@ export function RecentView({
     setSelectedOptions({});
     setRevealedIds({});
     if (user) {
-      writeQuizAnswersForDate(user.uid, selectedDate, focusArea, {}, {});
+      void writeQuizAnswersForDate(user.uid, selectedDate, focusArea, {}, {});
     }
   };
 
@@ -788,12 +798,12 @@ export function RecentView({
       selectedDate,
       ...recentDigests.map((d) => d.dateKey),
       ...userDigests.map((d) => d.dateKey),
-      ...localDigests.map((d) => d.dateKey),
+      ...mongoDigests.map((d) => d.dateKey),
     ]);
     return Array.from(keys)
       .filter((k) => isValidDateKey(k) && k <= todayKey)
       .sort((a, b) => b.localeCompare(a));
-  }, [todayKey, selectedDate, recentDigests, userDigests, localDigests]);
+  }, [todayKey, selectedDate, recentDigests, userDigests, mongoDigests]);
 
   const summaryLines = useMemo(() => {
     const raw =
@@ -830,8 +840,8 @@ export function RecentView({
                     <Database className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
                       {isFirestoreSynced
-                        ? 'তারিখ অনুযায়ী সেভড (ক্লাউড ও ব্রাউজার)'
-                        : 'তারিখ অনুযায়ী সেভড (ব্রাউজার)'}
+                        ? 'তারিখ অনুযায়ী সেভড (Firestore ও MongoDB Atlas)'
+                        : 'তারিখ অনুযায়ী সেভড (ডাটাবেস সিঙ্ক)'}
                     </span>
                   </span>
                 </>
@@ -1095,10 +1105,10 @@ export function RecentView({
       {rulesNotice && (
         <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-[#29200A] border border-amber-200 dark:border-[#FFC010]/60 text-xs text-amber-950 dark:text-[#FEF3C7] space-y-1">
           <div className="font-semibold">
-            তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট আপনার ব্রাউজারে সেভ করা হয়েছে
+            তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট MongoDB Atlas-এ সংরক্ষিত হয়েছে
           </div>
           <p className="text-amber-900 dark:text-[#FDE68A]/85 leading-relaxed">
-            {selectedDate} তারিখের প্রশ্ন ও উত্তর এই ডিভাইসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।
+            {selectedDate} তারিখের প্রশ্ন ও উত্তর ডাটাবেসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।
           </p>
         </div>
       )}

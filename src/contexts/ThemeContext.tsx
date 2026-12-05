@@ -1,15 +1,16 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState } from 'react';
+import { saveUserThemeToDatabases } from '@/src/lib/bcsStore';
+import { auth } from '@/src/lib/firebase';
 
 export type ThemeMode = 'light' | 'dark';
-
-const STORAGE_KEY = 'bcs-theme';
 
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
+  hydrateThemeFromDb: (mode?: ThemeMode | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -33,47 +34,38 @@ function applyThemeToDocument(mode: ThemeMode) {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>('light');
 
-  useEffect(() => {
-    let initial: ThemeMode = 'light';
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'dark' || saved === 'light') {
-        initial = saved;
-      } else if (document.documentElement.classList.contains('dark')) {
-        initial = 'dark';
-      }
-    } catch {
-      // Ignore storage access failures
-    }
-    setThemeState(initial);
-    applyThemeToDocument(initial);
+  const hydrateThemeFromDb = useCallback((mode?: ThemeMode | null) => {
+    if (mode !== 'light' && mode !== 'dark') return;
+    setThemeState(mode);
+    applyThemeToDocument(mode);
   }, []);
 
-  const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write failures
-    }
+  const persistTheme = useCallback((next: ThemeMode) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    void saveUserThemeToDatabases(uid, next);
   }, []);
+
+  const setTheme = useCallback(
+    (next: ThemeMode) => {
+      setThemeState(next);
+      applyThemeToDocument(next);
+      persistTheme(next);
+    },
+    [persistTheme]
+  );
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
       const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
       applyThemeToDocument(next);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Ignore storage write failures
-      }
+      persistTheme(next);
       return next;
     });
-  }, []);
+  }, [persistTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, hydrateThemeFromDb }}>
       {children}
     </ThemeContext.Provider>
   );

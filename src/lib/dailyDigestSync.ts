@@ -1,4 +1,11 @@
 import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+import {
   fetchDailyDigestByDate,
   fetchUserDailyDigest,
   saveDailyDigestToFirestore,
@@ -6,7 +13,9 @@ import {
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
-import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
+import { db } from '@/src/lib/firebase';
+import { isoToFirestoreLikeTimestamp, syncMongoAction } from '@/src/lib/mongoSync';
+import { getDhakaDateKey, isValidDateKey, truncateUtf8 } from '@/src/lib/validation';
 import type { RecentFocusArea, SubjectId } from '@/src/types/bcs';
 
 export type { RecentFocusArea };
@@ -16,6 +25,7 @@ export interface DailyDigestPayload {
   items: DailyDigestItemRecord[];
   collectedNow: boolean;
   firestoreSynced: boolean;
+  mongoSynced?: boolean;
   rulesPendingDeploy?: boolean;
   resolvedFocusArea?: RecentFocusArea;
 }
@@ -39,26 +49,39 @@ interface DailyRecentApiResponse {
   error?: string;
 }
 
-interface LocalStoredDigest {
+interface MongoDigestRecordShape {
+  digestId: string;
   dateKey: string;
-  focusArea?: RecentFocusArea;
+  focusArea: RecentFocusArea;
   title: string;
   summary: string;
+  itemCount: number;
   modelUsed: string;
-  firestoreSynced: boolean;
-  rulesPendingDeploy?: boolean;
-  items: DailyRecentApiResponse['items'];
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  items?: Array<{
+    id?: string;
+    digestDate?: string;
+    subjectId: SubjectId;
+    topicTag: string;
+    question: string;
+    options: [string, string, string, string];
+    correctIndex: number;
+    explanation: string;
+    sourceTitle: string;
+    sourceUrl: string;
+  }>;
 }
 
-interface StoredQuizAnswers {
-  selectedOptions: Record<string, number>;
-  revealedIds: Record<string, boolean>;
-  updatedAt: number;
+interface QuizProgressDoc {
+  userId?: string;
+  quizId?: string;
+  dateKey?: string;
+  focusArea?: RecentFocusArea;
+  selectedEntries?: string[];
+  revealedIds?: string[];
 }
 
-const STORAGE_PREFIX = 'bcs_recent_digest_bn_v2_';
-const QUIZ_STORAGE_PREFIX = 'bcs_recent_quiz_v1_';
-const MAX_LOCAL_DIGESTS = 180;
 const FOCUS_ORDER: RecentFocusArea[] = [
   'mixed',
   'bangladesh_economy',
@@ -104,6 +127,7 @@ function toPayload(
   options: {
     collectedNow: boolean;
     firestoreSynced: boolean;
+    mongoSynced?: boolean;
     rulesPendingDeploy?: boolean;
     resolvedFocusArea?: RecentFocusArea;
   }
@@ -142,6 +166,7 @@ function toPayload(
     items,
     collectedNow: options.collectedNow,
     firestoreSynced: options.firestoreSynced,
+    mongoSynced: options.mongoSynced,
     rulesPendingDeploy: options.rulesPendingDeploy,
     resolvedFocusArea: focus,
   };
@@ -151,39 +176,7 @@ function cacheKey(dateKey: string, focusArea: RecentFocusArea): string {
   return `${dateKey}:${focusArea}`;
 }
 
-function readLocalDigestCache(
-  dateKey: string,
-  focusArea: RecentFocusArea = 'mixed'
-): DailyDigestPayload | null {
-  if (typeof window === 'undefined' || !isValidDateKey(dateKey)) return null;
-  try {
-    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${dateKey}_${focusArea}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as LocalStoredDigest;
-    if (
-      !parsed ||
-      parsed.dateKey !== dateKey ||
-      !Array.isArray(parsed.items) ||
-      parsed.items.length === 0 ||
-      !hasBengaliDigestContent(parsed.title, parsed.items)
-    ) {
-      return null;
-    }
-    return toPayload(
-      { ...parsed, focusArea: parsed.focusArea ?? focusArea },
-      {
-        collectedNow: false,
-        firestoreSynced: Boolean(parsed.firestoreSynced),
-        rulesPendingDeploy: parsed.rulesPendingDeploy,
-        resolvedFocusArea: parsed.focusArea ?? focusArea,
-      }
-    );
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalDigestCache(
+function writeMemoryDigestCache(
   dateKey: string,
   focusArea: RecentFocusArea,
   payload: DailyDigestPayload
@@ -196,48 +189,6 @@ function writeLocalDigestCache(
       : null,
   };
   clientMemoryCache.set(cacheKey(dateKey, focusArea), normalizedPayload);
-  if (typeof window === 'undefined' || !isValidDateKey(dateKey) || !normalizedPayload.digest) {
-    return;
-  }
-  try {
-    const keys: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const k = window.localStorage.key(i);
-      if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
-    }
-    if (keys.length >= MAX_LOCAL_DIGESTS) {
-      keys
-        .sort()
-        .slice(0, keys.length - MAX_LOCAL_DIGESTS + 1)
-        .forEach((oldKey) => window.localStorage.removeItem(oldKey));
-    }
-
-    const toStore: LocalStoredDigest = {
-      dateKey,
-      focusArea,
-      title: normalizedPayload.digest.title,
-      summary: normalizedPayload.digest.summary,
-      modelUsed: normalizedPayload.digest.modelUsed,
-      firestoreSynced: normalizedPayload.firestoreSynced,
-      rulesPendingDeploy: normalizedPayload.rulesPendingDeploy,
-      items: normalizedPayload.items.map((item) => ({
-        subjectId: item.subjectId,
-        topicTag: item.topicTag,
-        question: item.question,
-        options: item.options,
-        correctIndex: item.correctIndex,
-        explanation: item.explanation,
-        sourceTitle: item.sourceTitle,
-        sourceUrl: item.sourceUrl,
-      })),
-    };
-    window.localStorage.setItem(
-      `${STORAGE_PREFIX}${dateKey}_${focusArea}`,
-      JSON.stringify(toStore)
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
 }
 
 export function getCachedDailyDigestSync(
@@ -249,11 +200,7 @@ export function getCachedDailyDigestSync(
   if (mem && mem.digest && mem.items.length > 0) {
     return mem;
   }
-  const local = readLocalDigestCache(dateKey, focusArea);
-  if (local) {
-    clientMemoryCache.set(key, local);
-  }
-  return local;
+  return null;
 }
 
 export function findAnyCachedDailyDigestForDate(
@@ -271,112 +218,156 @@ export function findAnyCachedDailyDigestForDate(
   return null;
 }
 
-export function listSavedLocalDigestSummaries(): DailyDigestRecord[] {
-  if (typeof window === 'undefined') return [];
-  const byDate = new Map<string, DailyDigestRecord>();
-
-  try {
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i);
-      if (!key || !key.startsWith(STORAGE_PREFIX)) continue;
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      try {
-        const parsed = JSON.parse(raw) as LocalStoredDigest;
-        if (
-          !parsed ||
-          !isValidDateKey(parsed.dateKey) ||
-          !Array.isArray(parsed.items) ||
-          parsed.items.length === 0 ||
-          !hasBengaliDigestContent(parsed.title, parsed.items)
-        ) {
-          continue;
-        }
-        const existing = byDate.get(parsed.dateKey);
-        if (!existing || parsed.focusArea === 'mixed') {
-          byDate.set(parsed.dateKey, {
-            id: `${parsed.dateKey}__${parsed.focusArea ?? 'mixed'}`,
-            dateKey: parsed.dateKey,
-            focusArea: parsed.focusArea ?? 'mixed',
-            title: parsed.title,
-            summary: parsed.summary,
-            itemCount: parsed.items.length,
-            collectedByUid: 'local',
-            modelUsed: parsed.modelUsed,
-            createdAt: null,
-            updatedAt: null,
-          });
-        }
-      } catch {
-        // Ignore malformed cache item
-      }
-    }
-  } catch {
-    // Ignore storage read error
-  }
-
-  return Array.from(byDate.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+export async function listSavedMongoDigestSummaries(): Promise<DailyDigestRecord[]> {
+  const res = await syncMongoAction<{ digests?: MongoDigestRecordShape[] }>(
+    'listDailyDigests',
+    {}
+  );
+  if (!res.ok || !res.data?.digests) return [];
+  return res.data.digests
+    .filter((d) => isValidDateKey(d.dateKey) && hasBengaliDigestContent(d.title, [{}]))
+    .map((d) => ({
+      id: d.digestId,
+      dateKey: d.dateKey,
+      focusArea: d.focusArea ?? 'mixed',
+      title: d.title,
+      summary: d.summary,
+      itemCount: d.itemCount,
+      collectedByUid: 'mongodb',
+      modelUsed: d.modelUsed,
+      createdAt: isoToFirestoreLikeTimestamp(d.createdAt),
+      updatedAt: isoToFirestoreLikeTimestamp(d.updatedAt),
+    }));
 }
 
-function quizStorageKey(
-  userId: string,
-  dateKey: string,
-  focusArea: RecentFocusArea
-): string {
-  return `${QUIZ_STORAGE_PREFIX}${userId}_${dateKey}_${focusArea}`;
-}
-
-export function readQuizAnswersForDate(
-  userId: string,
-  dateKey: string,
-  focusArea: RecentFocusArea
-): {
+function decodeQuizProgress(raw?: QuizProgressDoc | null): {
   selectedOptions: Record<string, number>;
   revealedIds: Record<string, boolean>;
 } {
-  if (typeof window === 'undefined' || !userId || !isValidDateKey(dateKey)) {
-    return { selectedOptions: {}, revealedIds: {} };
+  const selectedOptions: Record<string, number> = {};
+  const revealedIds: Record<string, boolean> = {};
+
+  if (Array.isArray(raw?.selectedEntries)) {
+    for (const entry of raw.selectedEntries) {
+      if (typeof entry !== 'string') continue;
+      const sep = entry.lastIndexOf(':');
+      if (sep <= 0) continue;
+      const itemId = entry.slice(0, sep);
+      const optionIndex = Number(entry.slice(sep + 1));
+      if (itemId && Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex <= 3) {
+        selectedOptions[itemId] = optionIndex;
+      }
+    }
   }
-  try {
-    const raw = window.localStorage.getItem(quizStorageKey(userId, dateKey, focusArea));
-    if (!raw) return { selectedOptions: {}, revealedIds: {} };
-    const parsed = JSON.parse(raw) as Partial<StoredQuizAnswers>;
-    return {
-      selectedOptions:
-        parsed.selectedOptions && typeof parsed.selectedOptions === 'object'
-          ? parsed.selectedOptions
-          : {},
-      revealedIds:
-        parsed.revealedIds && typeof parsed.revealedIds === 'object' ? parsed.revealedIds : {},
-    };
-  } catch {
-    return { selectedOptions: {}, revealedIds: {} };
+
+  if (Array.isArray(raw?.revealedIds)) {
+    for (const itemId of raw.revealedIds) {
+      if (typeof itemId === 'string' && itemId.trim()) {
+        revealedIds[itemId] = true;
+      }
+    }
   }
+
+  return { selectedOptions, revealedIds };
 }
 
-export function writeQuizAnswersForDate(
+function encodeQuizProgress(
+  selectedOptions: Record<string, number>,
+  revealedIds: Record<string, boolean>
+): { selectedEntries: string[]; revealedList: string[] } {
+  const selectedEntries = Object.entries(selectedOptions)
+    .filter(([, idx]) => Number.isInteger(idx) && idx >= 0 && idx <= 3)
+    .slice(0, 30)
+    .map(([itemId, idx]) => truncateUtf8(`${itemId}:${idx}`, 80));
+
+  const revealedList = Object.entries(revealedIds)
+    .filter(([, val]) => Boolean(val))
+    .slice(0, 30)
+    .map(([itemId]) => truncateUtf8(itemId, 80));
+
+  return { selectedEntries, revealedList };
+}
+
+export async function readQuizAnswersForDate(
+  userId: string,
+  dateKey: string,
+  focusArea: RecentFocusArea
+): Promise<{
+  selectedOptions: Record<string, number>;
+  revealedIds: Record<string, boolean>;
+}> {
+  if (!userId || !isValidDateKey(dateKey)) {
+    return { selectedOptions: {}, revealedIds: {} };
+  }
+
+  const quizId = `${dateKey}__${focusArea}`;
+  const [fsRes, mongoRes] = await Promise.allSettled([
+    getDoc(doc(db, 'users', userId, 'recentQuizProgress', quizId)),
+    syncMongoAction<{ quizProgress?: QuizProgressDoc | null }>('getRecentQuizProgress', {
+      dateKey,
+      focusArea,
+    }),
+  ]);
+
+  if (fsRes.status === 'fulfilled' && fsRes.value.exists()) {
+    return decodeQuizProgress(fsRes.value.data() as QuizProgressDoc);
+  }
+
+  if (mongoRes.status === 'fulfilled' && mongoRes.value.ok && mongoRes.value.data?.quizProgress) {
+    return decodeQuizProgress(mongoRes.value.data.quizProgress);
+  }
+
+  return { selectedOptions: {}, revealedIds: {} };
+}
+
+export async function writeQuizAnswersForDate(
   userId: string,
   dateKey: string,
   focusArea: RecentFocusArea,
   selectedOptions: Record<string, number>,
   revealedIds: Record<string, boolean>
-): void {
-  if (typeof window === 'undefined' || !userId || !isValidDateKey(dateKey)) return;
-  try {
-    const key = quizStorageKey(userId, dateKey, focusArea);
-    if (Object.keys(selectedOptions).length === 0 && Object.keys(revealedIds).length === 0) {
-      window.localStorage.removeItem(key);
-      return;
+): Promise<void> {
+  if (!userId || !isValidDateKey(dateKey)) return;
+
+  const quizId = `${dateKey}__${focusArea}`;
+  const { selectedEntries, revealedList } = encodeQuizProgress(selectedOptions, revealedIds);
+
+  const firestorePromise = (async () => {
+    try {
+      const ref = doc(db, 'users', userId, 'recentQuizProgress', quizId);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, {
+          selectedEntries,
+          revealedIds: revealedList,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(ref, {
+          userId,
+          quizId,
+          dateKey,
+          focusArea,
+          selectedEntries,
+          revealedIds: revealedList,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } catch (err) {
+      if (!isFirestorePermissionDenied(err)) {
+        console.error('[RecentQuiz Firestore Sync Error]', err);
+      }
     }
-    const payload: StoredQuizAnswers = {
-      selectedOptions,
-      revealedIds,
-      updatedAt: Date.now(),
-    };
-    window.localStorage.setItem(key, JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota errors
-  }
+  })();
+
+  const mongoPromise = syncMongoAction('saveRecentQuizProgress', {
+    dateKey,
+    focusArea,
+    selectedEntries,
+    revealedIds: revealedList,
+  });
+
+  await Promise.all([firestorePromise, mongoPromise]);
 }
 
 async function persistDigestToStores(
@@ -395,6 +386,7 @@ async function persistDigestToStores(
 ): Promise<{
   userSynced: boolean;
   sharedSynced: boolean;
+  mongoSynced: boolean;
   rulesPendingDeploy: boolean;
 }> {
   let userSynced = false;
@@ -419,6 +411,16 @@ async function persistDigestToStores(
     }
   }
 
+  // Ensure MongoDB Atlas persists even if Firestore user dailyDigest rules are pending deploy
+  const mongoRes = await syncMongoAction('saveDailyDigest', {
+    dateKey: input.dateKey,
+    focusArea: input.focusArea,
+    title: input.title,
+    summary: input.summary,
+    modelUsed: input.modelUsed,
+    items: input.items,
+  });
+
   if (input.focusArea === 'mixed') {
     try {
       await saveDailyDigestToFirestore(userId, {
@@ -442,6 +444,7 @@ async function persistDigestToStores(
   return {
     userSynced,
     sharedSynced,
+    mongoSynced: mongoRes.ok && mongoRes.configured,
     rulesPendingDeploy: !userSynced && rulesPendingDeploy,
   };
 }
@@ -482,11 +485,12 @@ export async function saveExistingDigestForDate(
     items,
     collectedNow: false,
     firestoreSynced: syncStatus.userSynced || syncStatus.sharedSynced,
+    mongoSynced: syncStatus.mongoSynced,
     rulesPendingDeploy: syncStatus.rulesPendingDeploy,
     resolvedFocusArea: focusArea,
   };
 
-  writeLocalDigestCache(digest.dateKey, focusArea, payload);
+  writeMemoryDigestCache(digest.dateKey, focusArea, payload);
   return payload;
 }
 
@@ -541,7 +545,7 @@ export async function ensureDailyDigestForDate(
             firestoreSynced: true,
             resolvedFocusArea: focusArea,
           };
-          writeLocalDigestCache(dateKey, focusArea, payload);
+          writeMemoryDigestCache(dateKey, focusArea, payload);
           return payload;
         }
       } catch (err) {
@@ -552,7 +556,49 @@ export async function ensureDailyDigestForDate(
         }
       }
 
-      // 2. Check shared canonical dailyDigests/{dateKey} for mixed mode
+      // 2. Check MongoDB Atlas personal date+focus digest archive
+      const mongoSaved = await syncMongoAction<{ digest?: MongoDigestRecordShape | null }>(
+        'getDailyDigest',
+        { dateKey, focusArea }
+      );
+      if (
+        mongoSaved.ok &&
+        mongoSaved.data?.digest &&
+        Array.isArray(mongoSaved.data.digest.items) &&
+        mongoSaved.data.digest.items.length > 0 &&
+        hasBengaliDigestContent(mongoSaved.data.digest.title, mongoSaved.data.digest.items)
+      ) {
+        const m = mongoSaved.data.digest;
+        const payload = toPayload(
+          {
+            dateKey: m.dateKey,
+            focusArea: m.focusArea,
+            title: m.title,
+            summary: m.summary,
+            modelUsed: m.modelUsed,
+            items: m.items!.map((it) => ({
+              subjectId: it.subjectId,
+              topicTag: it.topicTag,
+              question: it.question,
+              options: it.options,
+              correctIndex: it.correctIndex,
+              explanation: it.explanation,
+              sourceTitle: it.sourceTitle,
+              sourceUrl: it.sourceUrl,
+            })),
+          },
+          {
+            collectedNow: false,
+            firestoreSynced: false,
+            mongoSynced: true,
+            resolvedFocusArea: focusArea,
+          }
+        );
+        writeMemoryDigestCache(dateKey, focusArea, payload);
+        return payload;
+      }
+
+      // 3. Check shared canonical dailyDigests/{dateKey} for mixed mode
       if (canAccessFirestore && focusArea === 'mixed') {
         try {
           const sharedSaved = await fetchDailyDigestByDate(dateKey);
@@ -565,25 +611,34 @@ export async function ensureDailyDigestForDate(
                 firestoreSynced: true,
                 resolvedFocusArea: 'mixed',
               };
-              writeLocalDigestCache(dateKey, focusArea, payload);
-              // Best-effort mirror to personal date archive
+              writeMemoryDigestCache(dateKey, focusArea, payload);
+              // Best-effort mirror to personal date archive in Firestore + MongoDB
+              const mappedItems = sharedSaved.items.map((item) => ({
+                subjectId: item.subjectId,
+                topicTag: item.topicTag,
+                question: item.question,
+                options: item.options,
+                correctIndex: item.correctIndex,
+                explanation: item.explanation,
+                sourceTitle: item.sourceTitle,
+                sourceUrl: item.sourceUrl,
+              }));
               void saveUserDailyDigestToFirestore(userId, {
                 dateKey,
                 focusArea: 'mixed',
                 title: sharedSaved.digest.title,
                 summary: sharedSaved.digest.summary,
                 modelUsed: sharedSaved.digest.modelUsed,
-                items: sharedSaved.items.map((item) => ({
-                  subjectId: item.subjectId,
-                  topicTag: item.topicTag,
-                  question: item.question,
-                  options: item.options,
-                  correctIndex: item.correctIndex,
-                  explanation: item.explanation,
-                  sourceTitle: item.sourceTitle,
-                  sourceUrl: item.sourceUrl,
-                })),
+                items: mappedItems,
               }).catch(() => {});
+              void syncMongoAction('saveDailyDigest', {
+                dateKey,
+                focusArea: 'mixed',
+                title: sharedSaved.digest.title,
+                summary: sharedSaved.digest.summary,
+                modelUsed: sharedSaved.digest.modelUsed,
+                items: mappedItems,
+              });
               return payload;
             }
             shouldOverwriteShared = Boolean(options.isAdmin);
@@ -597,7 +652,7 @@ export async function ensureDailyDigestForDate(
         }
       }
 
-      // 3. If not found and generation is disabled for past date browsing, return empty cleanly
+      // 4. If not found and generation is disabled for past date browsing, return empty cleanly
       if (!generateIfMissing) {
         return {
           digest: null,
@@ -610,7 +665,7 @@ export async function ensureDailyDigestForDate(
       }
     }
 
-    // 4. Generate via API route and save for this specific date + focusArea
+    // 5. Generate via API route and save for this specific date + focusArea
     const token = await getIdToken();
     const res = await fetch('/api/groq/daily-recent', {
       method: 'POST',
@@ -634,6 +689,7 @@ export async function ensureDailyDigestForDate(
     let syncResult = {
       userSynced: false,
       sharedSynced: false,
+      mongoSynced: false,
       rulesPendingDeploy: !canAccessFirestore,
     };
 
@@ -650,6 +706,16 @@ export async function ensureDailyDigestForDate(
         },
         { overwriteSharedAsAdmin: shouldOverwriteShared }
       );
+    } else {
+      const mongoOnly = await syncMongoAction('saveDailyDigest', {
+        dateKey: resolvedDateKey,
+        focusArea,
+        title: data.title,
+        summary: data.summary,
+        modelUsed: data.modelUsed,
+        items: data.items,
+      });
+      syncResult.mongoSynced = mongoOnly.ok && mongoOnly.configured;
     }
 
     const syncedPayload = toPayload(
@@ -664,12 +730,13 @@ export async function ensureDailyDigestForDate(
       {
         collectedNow: true,
         firestoreSynced: syncResult.userSynced || syncResult.sharedSynced,
-        rulesPendingDeploy: syncResult.rulesPendingDeploy,
+        mongoSynced: syncResult.mongoSynced,
+        rulesPendingDeploy: syncResult.rulesPendingDeploy && !syncResult.mongoSynced,
         resolvedFocusArea: focusArea,
       }
     );
 
-    writeLocalDigestCache(resolvedDateKey, focusArea, syncedPayload);
+    writeMemoryDigestCache(resolvedDateKey, focusArea, syncedPayload);
     return syncedPayload;
   })().finally(() => {
     inFlightRequests.delete(lockKey);

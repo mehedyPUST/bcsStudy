@@ -608,7 +608,7 @@ export function SubjectBlogsView({
   onOpenTopicBank,
 }: SubjectBlogsViewProps) {
   const { user } = useAuth();
-  const uid = user?.uid ?? 'guest';
+  const uid = user?.uid ?? '';
 
   const [subjectSlug, setSubjectSlug] = useState<string>(routeState?.subjectSlug || 'all');
   const [activePostId, setActivePostId] = useState<string | null>(routeState?.postId ?? null);
@@ -642,6 +642,10 @@ export function SubjectBlogsView({
   const articleRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (!uid) {
+      setProgressMap({});
+      return;
+    }
     setProgressMap(readBlogProgressMap(uid));
     return subscribeBlogProgress(uid, setProgressMap);
   }, [uid]);
@@ -886,15 +890,44 @@ export function SubjectBlogsView({
   };
 
   const handleToggleRead = (postId: string) => {
+    if (!user) return;
     const current = Boolean(progressMap[postId]?.isRead);
-    const next = updateBlogProgress(uid, postId, { isRead: !current });
-    setProgressMap(next);
+    const optimistic: Record<string, BlogProgressEntry> = {
+      ...progressMap,
+      [postId]: {
+        ...(progressMap[postId] ?? {}),
+        isRead: !current,
+        lastReadAt: !current ? Date.now() : progressMap[postId]?.lastReadAt,
+      },
+    };
+    setProgressMap(optimistic);
+    void updateBlogProgress(user.uid, postId, { isRead: !current }).catch((err) => {
+      setProgressMap(progressMap);
+      setToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'ব্লগ অগ্রগতি সংরক্ষণ করা যায়নি।',
+      });
+    });
   };
 
   const handleToggleBookmark = (postId: string) => {
+    if (!user) return;
     const current = Boolean(progressMap[postId]?.bookmarked);
-    const next = updateBlogProgress(uid, postId, { bookmarked: !current });
-    setProgressMap(next);
+    const optimistic: Record<string, BlogProgressEntry> = {
+      ...progressMap,
+      [postId]: {
+        ...(progressMap[postId] ?? {}),
+        bookmarked: !current,
+      },
+    };
+    setProgressMap(optimistic);
+    void updateBlogProgress(user.uid, postId, { bookmarked: !current }).catch((err) => {
+      setProgressMap(progressMap);
+      setToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'বুকমার্ক সংরক্ষণ করা যায়নি।',
+      });
+    });
   };
 
   const handleSaveBlogToNotes = async (post: SubjectBlogPost) => {

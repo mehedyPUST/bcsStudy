@@ -163,6 +163,7 @@ export interface UserProfileRecord {
   targetBcs: string;
   dailyGoalMinutes: number;
   examDate: string;
+  theme?: 'light' | 'dark';
   createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
 }

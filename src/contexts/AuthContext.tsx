@@ -22,6 +22,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '@/src/lib/firebase';
+import { syncMongoAction } from '@/src/lib/mongoSync';
 import {
   assertValidString,
   clampInt,
@@ -95,14 +96,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             firebaseUser.displayName || 'BCS Aspirant',
             FIELD_LIMITS.displayNameMaxBytes
           );
+          const cleanName = fallbackName || 'BCS Aspirant';
+          const cleanTarget = fallbackTargetBcs || '47th BCS';
           await setDoc(profileRef, {
             uid: firebaseUser.uid,
-            displayName: fallbackName || 'BCS Aspirant',
-            targetBcs: fallbackTargetBcs || '47th BCS',
+            displayName: cleanName,
+            targetBcs: cleanTarget,
             dailyGoalMinutes: 240,
             examDate: '',
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
+          });
+          void syncMongoAction('upsertProfile', {
+            displayName: cleanName,
+            targetBcs: cleanTarget,
+            dailyGoalMinutes: 240,
+            examDate: '',
           });
         }
 
@@ -351,6 +360,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dailyGoalMinutes: cleanMinutes,
         examDate: cleanExamDate,
         updatedAt: serverTimestamp(),
+      });
+      await syncMongoAction('upsertProfile', {
+        displayName: cleanName,
+        targetBcs: cleanTarget,
+        dailyGoalMinutes: cleanMinutes,
+        examDate: cleanExamDate,
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, profilePath);

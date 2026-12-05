@@ -11,6 +11,8 @@
 8. **Once-a-Day Daily Digest Atomicity**: `/dailyDigests/{dateKey}` enforces `YYYY-MM-DD` key formatting, authorized-user-only access, immutable single-create-per-day semantics for standard users (`allow update, delete: if isAdmin()`), and `exists`/`existsAfter` parent guarantees on `/dailyDigests/{dateKey}/items/{itemId}` with strict `https?://` URL validation.
 9. **Question Read & Trash Flag Integrity**: Optional boolean flags `isRead`, `trashed`, and `purged` on `/users/{userId}/questionProgress/{questionId}` are strictly type-checked (`is bool`) and permitted only in `keys().hasOnly(...)` / `affectedKeys().hasOnly(...)`.
 10. **Personal Date-Based Daily Digest Archive**: `/users/{userId}/dailyDigests/{digestId}` and its `items/{itemId}` subcollection enforce owner-only isolation, `parentUserExists(userId)` on digest creation, `exists`/`existsAfter` parent digest integrity on item creation, strict `dateKey` (`YYYY-MM-DD`) and `focusArea` enum checks, and `https?://` source URL validation.
+11. **Subject Blog Progress Integrity**: `/users/{userId}/blogProgress/{postId}` enforces owner-only isolation, `isValidId(postId)`, `isRead`/`bookmarked` boolean type guards, `parentUserExists(userId)`, and server-timestamp enforcement (`updatedAt == request.time`).
+12. **Recent Quiz Progress Bounds**: `/users/{userId}/recentQuizProgress/{quizId}` enforces composite `YYYY-MM-DD__focusArea` key validation, strict `focusArea` enum checks, bounded string arrays (`<= 30` entries), and immutable date/focus metadata across updates.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Cross-User Profile Read (`GET /users/otherUid`)**: Authenticated user attempts to read another user's profile -> `PERMISSION_DENIED`.

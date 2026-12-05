@@ -60,7 +60,6 @@ import {
   ALL_TOPIC_QUESTIONS,
   TOPIC_MODULES,
   TOPIC_TOTAL_COUNT,
-  inferTopicSubjectByQuestionId,
   loadTopicQuestions,
   toMcqQuestion,
   type TopicMcqItem,
@@ -86,15 +85,13 @@ import {
   normalizeExtractedLiveMcqJson,
 } from '@/src/lib/liveMcqAttachment';
 import {
-  readLocalWorkspaceFallback,
-  subscribeLocalWorkspaceFallback,
-  type LocalWorkspaceFallbackState,
-} from '@/src/lib/localWorkspaceFallback';
-import {
-  readLocalQuestionFlags,
-  subscribeLocalQuestionFlags,
-  type LocalQuestionFlags,
-} from '@/src/lib/questionFlags';
+  backfillMongoWorkspace,
+  fetchMongoWorkspace,
+  isoToFirestoreLikeTimestamp,
+  subscribeMongoMutation,
+  timestampToIsoString,
+  type MongoWorkspacePayload,
+} from '@/src/lib/mongoSync';
 import {
   buildWorkspacePathAndTitle,
   createDefaultWorkspaceRoute,
@@ -282,7 +279,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     signOutUser,
     updateProfileSettings,
   } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, hydrateThemeFromDb } = useTheme();
   const initialResolvedRoute = initialRoute ?? createDefaultWorkspaceRoute('overview');
   const [routeState, setRouteState] = useState<ParsedWorkspaceRoute>(initialResolvedRoute);
   const routeStateRef = useRef<ParsedWorkspaceRoute>(routeState);
@@ -386,16 +383,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
   const [signupRequests, setSignupRequests] = useState<SignupRequestRecord[]>([]);
   const [approvedUsers, setApprovedUsers] = useState<ApprovedUserRecord[]>([]);
-  const [localQuestionFlags, setLocalQuestionFlags] = useState<
-    Record<string, LocalQuestionFlags>
-  >({});
-  const [localFallback, setLocalFallback] = useState<LocalWorkspaceFallbackState>({
-    bankOverrides: {},
-    studyNotes: [],
-    deletedNoteIds: [],
-  });
+  const [mongoWorkspace, setMongoWorkspace] = useState<MongoWorkspacePayload | null>(null);
 
   const seededForUidRef = useRef<string | null>(null);
+  const mongoBackfilledForUidRef = useRef<string | null>(null);
+  const themeHydratedForUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
   const archiveMapRef = useRef<Map<string, McqQuestion>>(new Map());
   const loadedArchiveKeysRef = useRef<Set<string>>(new Set());
@@ -820,14 +812,94 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       setNotes([]);
       setTasks([]);
       setSessions([]);
-      setLocalQuestionFlags({});
-      setLocalFallback({ bankOverrides: {}, studyNotes: [], deletedNoteIds: [] });
+      setMongoWorkspace(null);
       seededForUidRef.current = null;
+      mongoBackfilledForUidRef.current = null;
+      themeHydratedForUidRef.current = null;
       return;
     }
 
-    setLocalQuestionFlags(readLocalQuestionFlags(user.uid));
-    setLocalFallback(readLocalWorkspaceFallback(user.uid));
+    let cancelled = false;
+    void fetchMongoWorkspace().then((ws) => {
+      if (!cancelled && ws) {
+        setMongoWorkspace(ws);
+      }
+    });
+
+    const unsubMongoMutations = subscribeMongoMutation((action, payload) => {
+      setMongoWorkspace((prev) => {
+        if (!prev) return prev;
+        if (action === 'deleteStudyNote' && typeof payload.noteId === 'string') {
+          return {
+            ...prev,
+            studyNotes: (prev.studyNotes ?? []).filter(
+              (n) => (n.noteId ?? n.id) !== payload.noteId
+            ),
+          };
+        }
+        if (action === 'deleteStudyTask' && typeof payload.taskId === 'string') {
+          return {
+            ...prev,
+            studyTasks: (prev.studyTasks ?? []).filter(
+              (t) => (t.taskId ?? t.id) !== payload.taskId
+            ),
+          };
+        }
+        if (action === 'deleteStudySession' && typeof payload.sessionId === 'string') {
+          return {
+            ...prev,
+            studySessions: (prev.studySessions ?? []).filter(
+              (s) => (s.sessionId ?? s.id) !== payload.sessionId
+            ),
+          };
+        }
+        if (action === 'deleteModelTestResult' && typeof payload.resultId === 'string') {
+          return {
+            ...prev,
+            modelTests: (prev.modelTests ?? []).filter(
+              (m) => (m.resultId ?? m.id) !== payload.resultId
+            ),
+          };
+        }
+        if (action === 'deleteBankQuestion' && typeof payload.questionId === 'string') {
+          return {
+            ...prev,
+            bankQuestions: (prev.bankQuestions ?? []).filter(
+              (b) => (b.questionId ?? b.id) !== payload.questionId
+            ),
+          };
+        }
+        if (action === 'deleteCustomQuestion' && typeof payload.questionId === 'string') {
+          return {
+            ...prev,
+            customQuestions: (prev.customQuestions ?? []).filter(
+              (c) => (c.questionId ?? c.id) !== payload.questionId
+            ),
+          };
+        }
+        if (action === 'purgeQuestion' && typeof payload.questionId === 'string') {
+          const qId = payload.questionId;
+          const nextBank = (prev.bankQuestions ?? []).filter(
+            (b) => (b.questionId ?? b.id) !== qId
+          );
+          const nextCustom = (prev.customQuestions ?? []).filter(
+            (c) => (c.questionId ?? c.id) !== qId
+          );
+          const nextProg = payload.isPureCustom
+            ? (prev.questionProgress ?? []).filter((p) => p.questionId !== qId)
+            : (prev.questionProgress ?? []).map((p) =>
+                p.questionId === qId ? { ...p, trashed: true, purged: true } : p
+              );
+          return {
+            ...prev,
+            bankQuestions: nextBank,
+            customQuestions: nextCustom,
+            questionProgress: nextProg,
+          };
+        }
+        return prev;
+      });
+    });
 
     const bankPath = `users/${user.uid}/questionBank`;
     const bankQuery = query(
@@ -850,6 +922,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     );
 
     const unsubs = [
+      unsubMongoMutations,
       unsubBank,
       subscribeUserCollection<SyllabusProgressRecord & { id: string }>(
         user.uid,
@@ -894,14 +967,23 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         setSessions,
         'createdAt'
       ),
-      subscribeLocalQuestionFlags(user.uid, setLocalQuestionFlags),
-      subscribeLocalWorkspaceFallback(user.uid, setLocalFallback),
     ];
 
     return () => {
+      cancelled = true;
       unsubs.forEach((u) => u());
     };
   }, [user, profileReady, accessStatus]);
+
+  useEffect(() => {
+    if (!user || !profileReady || accessStatus !== 'approved') return;
+    if (themeHydratedForUidRef.current === user.uid) return;
+    const savedTheme = profile?.theme ?? mongoWorkspace?.profile?.theme;
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      themeHydratedForUidRef.current = user.uid;
+      hydrateThemeFromDb(savedTheme);
+    }
+  }, [user, profileReady, accessStatus, profile?.theme, mongoWorkspace?.profile?.theme, hydrateThemeFromDb]);
 
   useEffect(() => {
     if (!user || !isAdmin || accessStatus !== 'approved') {
@@ -919,30 +1001,223 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
   }, [user, isAdmin, accessStatus]);
 
-  // Automatically hydrate the user's Firestore questionBank with curated updated MCQs once
+  // Automatically hydrate the user's Firestore + MongoDB questionBank with curated updated MCQs once
   useEffect(() => {
     if (!user || !profileReady || accessStatus !== 'approved' || !bankLoaded) return;
     if (seededForUidRef.current === user.uid) return;
     seededForUidRef.current = user.uid;
 
-    const existingIds = new Set(bankQuestions.map((q) => q.id));
+    const existingIds = new Set([
+      ...bankQuestions.map((q) => q.id),
+      ...(mongoWorkspace?.bankQuestions ?? []).map((q) => q.questionId || q.id || ''),
+    ]);
     const missingCount = CURATED_MCQ_BANK.filter((q) => !existingIds.has(q.id)).length;
     if (missingCount > 0) {
       void seedQuestionBankToFirestore(user.uid, CURATED_MCQ_BANK, existingIds);
     }
-  }, [user, profileReady, accessStatus, bankLoaded, bankQuestions]);
+  }, [user, profileReady, accessStatus, bankLoaded, bankQuestions, mongoWorkspace?.bankQuestions]);
+
+  // Backfill existing Firestore workspace data into MongoDB Atlas once per user session
+  useEffect(() => {
+    if (
+      !user ||
+      !profileReady ||
+      accessStatus !== 'approved' ||
+      !bankLoaded ||
+      !progressLoaded ||
+      !mongoWorkspace?.configured
+    ) {
+      return;
+    }
+    if (mongoBackfilledForUidRef.current === user.uid) return;
+    mongoBackfilledForUidRef.current = user.uid;
+
+    void backfillMongoWorkspace({
+      profile: profile
+        ? {
+            displayName: profile.displayName,
+            targetBcs: profile.targetBcs,
+            dailyGoalMinutes: profile.dailyGoalMinutes,
+            examDate: profile.examDate,
+            theme: profile.theme,
+          }
+        : undefined,
+      syllabusProgress: syllabusItems.map((s) => ({
+        topicId: s.topicId,
+        subjectId: s.subjectId,
+        status: s.status,
+        confidence: s.confidence,
+        updatedAt: timestampToIsoString(s.updatedAt),
+      })),
+      questionProgress: questionProgItems.map((p) => ({
+        questionId: p.questionId,
+        subjectId: p.subjectId,
+        attempts: p.attempts,
+        correctCount: p.correctCount,
+        lastWrong: p.lastWrong,
+        bookmarked: p.bookmarked,
+        isRead: p.isRead,
+        trashed: p.trashed,
+        purged: p.purged,
+        updatedAt: timestampToIsoString(p.updatedAt),
+      })),
+      bankQuestions: bankQuestions.map((b) => ({
+        questionId: b.questionId || b.id,
+        subjectId: b.subjectId,
+        bcsBatch: b.bcsBatch,
+        batchGroup: b.batchGroup,
+        question: b.question,
+        options: b.options,
+        correctIndex: b.correctIndex,
+        explanation: b.explanation,
+        source: b.source,
+        updatedNote: b.updatedNote,
+        isCustom: b.isCustom,
+        createdAt: timestampToIsoString(b.createdAt),
+        updatedAt: timestampToIsoString(b.updatedAt),
+      })),
+      customQuestions: customQuestions.map((c) => ({
+        questionId: c.id,
+        subjectId: c.subjectId,
+        question: c.question,
+        options: c.options,
+        correctIndex: c.correctIndex,
+        explanation: c.explanation,
+        source: c.source,
+        createdAt: timestampToIsoString(c.createdAt),
+        updatedAt: timestampToIsoString(c.updatedAt),
+      })),
+      modelTests: modelTests.map((m) => ({
+        resultId: m.id,
+        title: m.title,
+        mode: m.mode,
+        subjectFilter: m.subjectFilter,
+        totalQuestions: m.totalQuestions,
+        answeredCount: m.answeredCount,
+        correctCount: m.correctCount,
+        wrongCount: m.wrongCount,
+        score: m.score,
+        durationSeconds: m.durationSeconds,
+        createdAt: timestampToIsoString(m.createdAt),
+      })),
+      studyNotes: notes.map((n) => ({
+        noteId: n.id,
+        subjectId: n.subjectId,
+        title: n.title,
+        content: n.content,
+        pinned: n.pinned,
+        createdAt: timestampToIsoString(n.createdAt),
+        updatedAt: timestampToIsoString(n.updatedAt),
+      })),
+      studyTasks: tasks.map((t) => ({
+        taskId: t.id,
+        subjectId: t.subjectId,
+        title: t.title,
+        completed: t.completed,
+        dueDate: t.dueDate,
+        createdAt: timestampToIsoString(t.createdAt),
+        updatedAt: timestampToIsoString(t.updatedAt),
+      })),
+      studySessions: sessions.map((s) => ({
+        sessionId: s.id,
+        subjectId: s.subjectId,
+        minutes: s.minutes,
+        note: s.note,
+        createdAt: timestampToIsoString(s.createdAt),
+      })),
+    });
+  }, [
+    user,
+    profileReady,
+    accessStatus,
+    bankLoaded,
+    progressLoaded,
+    mongoWorkspace?.configured,
+    profile,
+    syllabusItems,
+    questionProgItems,
+    bankQuestions,
+    customQuestions,
+    modelTests,
+    notes,
+    tasks,
+    sessions,
+  ]);
 
   const syllabusMap = useMemo(() => {
     const map: Record<string, SyllabusProgressRecord> = {};
+    (mongoWorkspace?.syllabusProgress ?? []).forEach((item) => {
+      map[item.topicId] = {
+        userId: item.userId,
+        topicId: item.topicId,
+        subjectId: item.subjectId,
+        status: item.status,
+        confidence: item.confidence,
+        updatedAt: isoToFirestoreLikeTimestamp(item.updatedAt),
+      };
+    });
     syllabusItems.forEach((item) => {
       map[item.topicId] = item;
     });
     return map;
-  }, [syllabusItems]);
+  }, [syllabusItems, mongoWorkspace?.syllabusProgress]);
+
+  const mergedBankQuestions: BankQuestionRecord[] = useMemo(() => {
+    const byId = new Map<string, BankQuestionRecord>();
+    (mongoWorkspace?.bankQuestions ?? []).forEach((bq) => {
+      const id = bq.questionId || bq.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: bq.userId,
+        questionId: id,
+        subjectId: bq.subjectId,
+        bcsBatch: bq.bcsBatch,
+        batchGroup: bq.batchGroup,
+        question: bq.question,
+        options: bq.options,
+        correctIndex: bq.correctIndex,
+        explanation: bq.explanation,
+        source: bq.source,
+        updatedNote: bq.updatedNote,
+        isCustom: bq.isCustom,
+        createdAt: isoToFirestoreLikeTimestamp(bq.createdAt),
+        updatedAt: isoToFirestoreLikeTimestamp(bq.updatedAt),
+      });
+    });
+    bankQuestions.forEach((bq) => {
+      byId.set(bq.id, bq);
+    });
+    return Array.from(byId.values());
+  }, [bankQuestions, mongoWorkspace?.bankQuestions]);
+
+  const mergedCustomQuestions: CustomQuestionRecord[] = useMemo(() => {
+    const byId = new Map<string, CustomQuestionRecord>();
+    (mongoWorkspace?.customQuestions ?? []).forEach((cq) => {
+      const id = cq.questionId || cq.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: cq.userId,
+        subjectId: cq.subjectId,
+        question: cq.question,
+        options: cq.options,
+        correctIndex: cq.correctIndex,
+        explanation: cq.explanation,
+        source: cq.source,
+        createdAt: isoToFirestoreLikeTimestamp(cq.createdAt),
+        updatedAt: isoToFirestoreLikeTimestamp(cq.updatedAt),
+      });
+    });
+    customQuestions.forEach((cq) => {
+      byId.set(cq.id, cq);
+    });
+    return Array.from(byId.values());
+  }, [customQuestions, mongoWorkspace?.customQuestions]);
 
   const questionOverrides: Record<string, McqQuestion> = useMemo(() => {
     const map: Record<string, McqQuestion> = {};
-    bankQuestions.forEach((bq) => {
+    mergedBankQuestions.forEach((bq) => {
       map[bq.id] = {
         id: bq.id,
         subjectId: bq.subjectId,
@@ -958,31 +1233,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         inDatabase: true,
       };
     });
-
-    Object.values(localFallback.bankOverrides).forEach((bq) => {
-      map[bq.id] = {
-        id: bq.id,
-        subjectId: bq.subjectId,
-        question: bq.question,
-        options: bq.options,
-        correctIndex: bq.correctIndex,
-        explanation: bq.explanation,
-        source: bq.source,
-        bcsBatch: bq.bcsBatch,
-        batchGroup: bq.batchGroup,
-        updatedNote: bq.updatedNote || undefined,
-        isCustom: bq.isCustom,
-        inDatabase: Boolean(map[bq.id]?.inDatabase),
-      };
-    });
     return map;
-  }, [bankQuestions, localFallback.bankOverrides]);
+  }, [mergedBankQuestions]);
 
   const mergedQuestions: McqQuestion[] = useMemo(() => {
     const dbById = new Map<string, McqQuestion>();
     const customFromDb: McqQuestion[] = [];
 
-    bankQuestions.forEach((bq) => {
+    mergedBankQuestions.forEach((bq) => {
       const mapped = questionOverrides[bq.id];
       if (mapped) {
         dbById.set(bq.id, mapped);
@@ -992,18 +1250,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       }
     });
 
-    const localOverrideExtra: McqQuestion[] = [];
-    Object.values(localFallback.bankOverrides).forEach((bq) => {
-      const mapped = questionOverrides[bq.id];
-      if (!mapped) return;
-      const wasExisting = dbById.has(bq.id);
-      dbById.set(bq.id, mapped);
-      if (!wasExisting && bq.isCustom) {
-        localOverrideExtra.push(mapped);
-      }
-    });
-
-    const legacyCustom: McqQuestion[] = customQuestions
+    const legacyCustom: McqQuestion[] = mergedCustomQuestions
       .filter((cq) => !dbById.has(cq.id))
       .map((cq) => ({
         id: cq.id,
@@ -1025,7 +1272,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
     const curatedIds = new Set(CURATED_MCQ_BANK.map((q) => q.id));
     const customMap = new Map<string, McqQuestion>();
-    [...localOverrideExtra, ...customFromDb].forEach((q) => {
+    customFromDb.forEach((q) => {
       if (!curatedIds.has(q.id)) {
         customMap.set(q.id, dbById.get(q.id) ?? q);
       }
@@ -1044,63 +1291,120 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
 
     return [...filteredExtraCustom, ...legacyCustom, ...curatedMerged, ...archiveMerged];
-  }, [bankQuestions, localFallback.bankOverrides, questionOverrides, customQuestions, archiveQuestions]);
+  }, [mergedBankQuestions, questionOverrides, mergedCustomQuestions, archiveQuestions]);
 
   const mergedNotes: StudyNoteRecord[] = useMemo(() => {
-    const deletedSet = new Set(localFallback.deletedNoteIds);
     const byId = new Map<string, StudyNoteRecord>();
-    notes.forEach((n) => {
-      if (!deletedSet.has(n.id)) {
-        byId.set(n.id, n);
-      }
+    (mongoWorkspace?.studyNotes ?? []).forEach((n) => {
+      const id = n.noteId || n.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: n.userId,
+        subjectId: n.subjectId,
+        title: n.title,
+        content: n.content,
+        pinned: n.pinned,
+        createdAt: isoToFirestoreLikeTimestamp(n.createdAt),
+        updatedAt: isoToFirestoreLikeTimestamp(n.updatedAt),
+      });
     });
-    localFallback.studyNotes.forEach((ln) => {
-      if (!deletedSet.has(ln.id)) {
-        byId.set(ln.id, ln);
-      }
+    notes.forEach((n) => {
+      byId.set(n.id, n);
     });
     return Array.from(byId.values());
-  }, [notes, localFallback.studyNotes, localFallback.deletedNoteIds]);
+  }, [notes, mongoWorkspace?.studyNotes]);
+
+  const mergedTasks: StudyTaskRecord[] = useMemo(() => {
+    const byId = new Map<string, StudyTaskRecord>();
+    (mongoWorkspace?.studyTasks ?? []).forEach((t) => {
+      const id = t.taskId || t.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: t.userId,
+        subjectId: t.subjectId,
+        title: t.title,
+        completed: t.completed,
+        dueDate: t.dueDate,
+        createdAt: isoToFirestoreLikeTimestamp(t.createdAt),
+        updatedAt: isoToFirestoreLikeTimestamp(t.updatedAt),
+      });
+    });
+    tasks.forEach((t) => {
+      byId.set(t.id, t);
+    });
+    return Array.from(byId.values());
+  }, [tasks, mongoWorkspace?.studyTasks]);
+
+  const mergedSessions: StudySessionRecord[] = useMemo(() => {
+    const byId = new Map<string, StudySessionRecord>();
+    (mongoWorkspace?.studySessions ?? []).forEach((s) => {
+      const id = s.sessionId || s.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: s.userId,
+        subjectId: s.subjectId,
+        minutes: s.minutes,
+        note: s.note,
+        createdAt: isoToFirestoreLikeTimestamp(s.createdAt),
+      });
+    });
+    sessions.forEach((s) => {
+      byId.set(s.id, s);
+    });
+    return Array.from(byId.values());
+  }, [sessions, mongoWorkspace?.studySessions]);
+
+  const mergedModelTests: ModelTestResultRecord[] = useMemo(() => {
+    const byId = new Map<string, ModelTestResultRecord>();
+    (mongoWorkspace?.modelTests ?? []).forEach((m) => {
+      const id = m.resultId || m.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: m.userId,
+        title: m.title,
+        mode: m.mode,
+        subjectFilter: m.subjectFilter,
+        totalQuestions: m.totalQuestions,
+        answeredCount: m.answeredCount,
+        correctCount: m.correctCount,
+        wrongCount: m.wrongCount,
+        score: m.score,
+        durationSeconds: m.durationSeconds,
+        createdAt: isoToFirestoreLikeTimestamp(m.createdAt),
+      });
+    });
+    modelTests.forEach((m) => {
+      byId.set(m.id, m);
+    });
+    return Array.from(byId.values());
+  }, [modelTests, mongoWorkspace?.modelTests]);
 
   const questionProgressMap = useMemo(() => {
-    const subjectById = new Map<string, SubjectId>();
-    mergedQuestions.forEach((q) => {
-      subjectById.set(q.id, q.subjectId);
-    });
-    ALL_TOPIC_QUESTIONS.forEach((q) => {
-      subjectById.set(q.id, q.subjectId);
-    });
-
     const map: Record<string, QuestionProgressRecord> = {};
-    questionProgItems.forEach((item) => {
-      const local = localQuestionFlags[item.questionId];
+    (mongoWorkspace?.questionProgress ?? []).forEach((item) => {
       map[item.questionId] = {
-        ...item,
-        isRead: local?.isRead ?? item.isRead,
-        trashed: local?.trashed ?? item.trashed,
-        purged: local?.purged ?? item.purged,
+        userId: item.userId,
+        questionId: item.questionId,
+        subjectId: item.subjectId,
+        attempts: item.attempts,
+        correctCount: item.correctCount,
+        lastWrong: item.lastWrong,
+        bookmarked: item.bookmarked,
+        isRead: item.isRead,
+        trashed: item.trashed,
+        purged: item.purged,
+        updatedAt: isoToFirestoreLikeTimestamp(item.updatedAt),
       };
     });
-
-    Object.entries(localQuestionFlags).forEach(([qId, flags]) => {
-      if (!map[qId]) {
-        map[qId] = {
-          userId: user?.uid ?? '',
-          questionId: qId,
-          subjectId: subjectById.get(qId) ?? inferTopicSubjectByQuestionId(qId) ?? 'bangla',
-          attempts: 0,
-          correctCount: 0,
-          lastWrong: false,
-          bookmarked: false,
-          isRead: Boolean(flags.isRead),
-          trashed: Boolean(flags.trashed),
-          purged: Boolean(flags.purged),
-        };
-      }
+    questionProgItems.forEach((item) => {
+      map[item.questionId] = item;
     });
-
     return map;
-  }, [questionProgItems, localQuestionFlags, mergedQuestions, user?.uid]);
+  }, [questionProgItems, mongoWorkspace?.questionProgress]);
 
   // Stabilize allQuestions & trashedQuestions so toggling read/bookmark never forces 49k-item recalculations
   const { trashedSignature, trashedSet, purgedSet } = useMemo(() => {
@@ -1214,13 +1518,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const todayFocusMinutes = useMemo(() => {
     const todayStr = new Date().toISOString().slice(0, 10);
-    return sessions.reduce((total, ses) => {
+    return mergedSessions.reduce((total, ses) => {
       if (!ses.createdAt) return total;
       return ses.createdAt.toDate().toISOString().slice(0, 10) === todayStr
         ? total + ses.minutes
         : total;
     }, 0);
-  }, [sessions]);
+  }, [mergedSessions]);
 
   const commitRoute = React.useCallback(
     (next: ParsedWorkspaceRoute, historyMode: 'push' | 'replace' | 'none' = 'push') => {
@@ -2473,12 +2777,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <OverviewView
                 allQuestions={allQuestions}
                 trashedQuestions={trashedQuestions}
-                dbSyncedCount={bankQuestions.length}
+                dbSyncedCount={mergedBankQuestions.length}
                 syllabusProgress={syllabusMap}
                 questionProgress={questionProgressMap}
-                modelTests={modelTests}
-                tasks={tasks}
-                sessions={sessions}
+                modelTests={mergedModelTests}
+                tasks={mergedTasks}
+                sessions={mergedSessions}
                 onNavigate={handleNavigate}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
@@ -2510,7 +2814,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
-                  dbSyncedCount={bankQuestions.length}
+                  dbSyncedCount={mergedBankQuestions.length}
                   isLoadingArchives={archiveLoadingByScope.bcs}
                   archiveProgress={archiveProgressByScope.bcs}
                   archiveError={archiveErrorsByScope.bcs}
@@ -2542,7 +2846,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
-                  dbSyncedCount={bankQuestions.length}
+                  dbSyncedCount={mergedBankQuestions.length}
                   isLoadingArchives={archiveLoadingByScope.psc}
                   archiveProgress={archiveProgressByScope.psc}
                   archiveError={archiveErrorsByScope.psc}
@@ -2575,7 +2879,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
-                  dbSyncedCount={bankQuestions.length}
+                  dbSyncedCount={mergedBankQuestions.length}
                   isLoadingArchives={archiveLoadingByScope.other}
                   archiveProgress={archiveProgressByScope.other}
                   archiveError={archiveErrorsByScope.other}
@@ -2609,7 +2913,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
-                  dbSyncedCount={bankQuestions.length}
+                  dbSyncedCount={mergedBankQuestions.length}
                   isLoadingArchives={archiveLoadingByScope['live-mcq']}
                   archiveProgress={archiveProgressByScope['live-mcq']}
                   archiveError={archiveErrorsByScope['live-mcq']}
@@ -2676,7 +2980,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <ModelTestView
                 allQuestions={practiceAndVaultQuestions}
                 questionProgress={questionProgressMap}
-                modelTests={modelTests}
+                modelTests={mergedModelTests}
                 initialMode={routeState.modelTest.mode}
                 initialSubject={routeState.modelTest.subject}
                 initialBatchGroup={routeState.modelTest.batchGroup}
@@ -2702,7 +3006,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onLaunchPracticeSet={handleLaunchPracticeSet}
               />
             )}
-            {activeView === 'study-log' && <StudyLogView sessions={sessions} />}
+            {activeView === 'study-log' && <StudyLogView sessions={mergedSessions} />}
             {activeView === 'admin' && isAdmin && (
               <AdminPanelView
                 signupRequests={signupRequests}

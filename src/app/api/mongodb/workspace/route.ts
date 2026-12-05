@@ -1,0 +1,451 @@
+import { NextResponse } from 'next/server';
+import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
+import {
+  asPlainRecord,
+  getMongoDb,
+  isMongoConfigured,
+  requireDocId,
+  requireModelTestMode,
+  requireSafeString,
+  requireSubjectId,
+  requireSyllabusStatus,
+  sanitizeBankQuestionFields,
+  sanitizeOptionsTuple,
+  VALID_THEMES,
+} from '@/src/lib/server/mongodb';
+import { clampInt, FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+function jsonErrorStatus(message: string): number {
+  if (message.startsWith('UNAUTHORIZED:')) return 401;
+  if (message.startsWith('FORBIDDEN:')) return 403;
+  if (message.startsWith('INVALID_PAYLOAD:')) return 400;
+  return 500;
+}
+
+export async function GET(req: Request) {
+  try {
+    const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    if (!isMongoConfigured()) {
+      return NextResponse.json({
+        configured: false,
+      });
+    }
+
+    const db = await getMongoDb();
+    const userId = caller.uid;
+
+    const [
+      profile,
+      syllabusProgress,
+      questionProgress,
+      bankQuestions,
+      customQuestions,
+      modelTests,
+      studyNotes,
+      studyTasks,
+      studySessions,
+      blogProgress,
+      dailyDigests,
+    ] = await Promise.all([
+      db.collection('user_profiles').findOne({ userId }, { projection: { _id: 0 } }),
+      db
+        .collection('syllabus_progress')
+        .find({ userId }, { projection: { _id: 0 } })
+        .toArray(),
+      db
+        .collection('question_progress')
+        .find({ userId }, { projection: { _id: 0 } })
+        .toArray(),
+      db
+        .collection('question_bank')
+        .find({ userId }, { projection: { _id: 0 } })
+        .toArray(),
+      db
+        .collection('custom_questions')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray(),
+      db
+        .collection('model_test_results')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray(),
+      db
+        .collection('study_notes')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ updatedAt: -1 })
+        .toArray(),
+      db
+        .collection('study_tasks')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray(),
+      db
+        .collection('study_sessions')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray(),
+      db
+        .collection('blog_progress')
+        .find({ userId }, { projection: { _id: 0 } })
+        .toArray(),
+      db
+        .collection('user_daily_digests')
+        .find(
+          { userId },
+          {
+            projection: {
+              _id: 0,
+              digestId: 1,
+              dateKey: 1,
+              focusArea: 1,
+              title: 1,
+              summary: 1,
+              itemCount: 1,
+              modelUsed: 1,
+              createdAt: 1,
+              updatedAt: 1,
+            },
+          }
+        )
+        .sort({ dateKey: -1 })
+        .limit(90)
+        .toArray(),
+    ]);
+
+    return NextResponse.json({
+      configured: true,
+      profile: profile ?? null,
+      syllabusProgress,
+      questionProgress,
+      bankQuestions,
+      customQuestions,
+      modelTests,
+      studyNotes,
+      studyTasks,
+      studySessions,
+      blogProgress,
+      dailyDigests,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to load MongoDB workspace.';
+    return NextResponse.json({ error: message }, { status: jsonErrorStatus(message) });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    const body = asPlainRecord(await req.json().catch(() => null));
+
+    if (!isMongoConfigured()) {
+      return NextResponse.json({
+        ok: true,
+        configured: false,
+      });
+    }
+
+    const db = await getMongoDb();
+    const userId = caller.uid;
+    const nowIso = new Date().toISOString();
+
+    if (body.profile && typeof body.profile === 'object') {
+      const p = asPlainRecord(body.profile);
+      const displayName =
+        truncateUtf8(
+          requireSafeString(p.displayName, 'BCS Aspirant'),
+          FIELD_LIMITS.displayNameMaxBytes
+        ) || 'BCS Aspirant';
+      const targetBcs =
+        truncateUtf8(
+          requireSafeString(p.targetBcs, '47th BCS'),
+          FIELD_LIMITS.targetBcsMaxBytes
+        ) || '47th BCS';
+      const dailyGoalMinutes = clampInt(
+        Number(p.dailyGoalMinutes ?? 240),
+        FIELD_LIMITS.dailyGoalMin,
+        FIELD_LIMITS.dailyGoalMax
+      );
+      const examDate = truncateUtf8(
+        requireSafeString(p.examDate),
+        FIELD_LIMITS.examDateMaxBytes
+      );
+      const themeCandidate = requireSafeString(p.theme);
+      const themeField = VALID_THEMES.has(themeCandidate as 'light' | 'dark')
+        ? { theme: themeCandidate as 'light' | 'dark' }
+        : {};
+
+      await db.collection('user_profiles').updateOne(
+        { userId },
+        {
+          $setOnInsert: {
+            userId,
+            uid: userId,
+            displayName,
+            targetBcs,
+            dailyGoalMinutes,
+            examDate,
+            ...themeField,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          },
+        },
+        { upsert: true }
+      );
+    }
+
+    if (Array.isArray(body.syllabusProgress) && body.syllabusProgress.length > 0) {
+      const ops = body.syllabusProgress.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const topicId = requireDocId(obj.topicId, FIELD_LIMITS.topicIdMaxBytes);
+        return {
+          updateOne: {
+            filter: { userId, topicId },
+            update: {
+              $setOnInsert: {
+                userId,
+                topicId,
+                subjectId: requireSubjectId(obj.subjectId),
+                status: requireSyllabusStatus(obj.status),
+                confidence: clampInt(Number(obj.confidence ?? 3), 1, 5),
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('syllabus_progress').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.questionProgress) && body.questionProgress.length > 0) {
+      const ops = body.questionProgress.slice(0, 1000).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const questionId = requireDocId(obj.questionId, FIELD_LIMITS.questionIdMaxBytes);
+        const attempts = clampInt(Number(obj.attempts ?? 0), 0, 10000);
+        const correctCount = clampInt(Number(obj.correctCount ?? 0), 0, attempts);
+        return {
+          updateOne: {
+            filter: { userId, questionId },
+            update: {
+              $setOnInsert: {
+                userId,
+                questionId,
+                subjectId: requireSubjectId(obj.subjectId),
+                attempts,
+                correctCount,
+                lastWrong: Boolean(obj.lastWrong),
+                bookmarked: Boolean(obj.bookmarked),
+                isRead: Boolean(obj.isRead),
+                trashed: Boolean(obj.trashed),
+                purged: Boolean(obj.purged),
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('question_progress').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.bankQuestions) && body.bankQuestions.length > 0) {
+      const ops = body.bankQuestions.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const questionId = requireDocId(obj.questionId ?? obj.id, FIELD_LIMITS.questionIdMaxBytes);
+        const fields = sanitizeBankQuestionFields(userId, questionId, obj);
+        return {
+          updateOne: {
+            filter: { userId, questionId },
+            update: {
+              $setOnInsert: {
+                ...fields,
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('question_bank').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.customQuestions) && body.customQuestions.length > 0) {
+      const ops = body.customQuestions.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const questionId = requireDocId(obj.questionId ?? obj.id, 128);
+        const cleanQuestion = truncateUtf8(
+          requireSafeString(obj.question),
+          FIELD_LIMITS.questionMaxBytes
+        );
+        return {
+          updateOne: {
+            filter: { userId, questionId },
+            update: {
+              $setOnInsert: {
+                userId,
+                questionId,
+                subjectId: requireSubjectId(obj.subjectId),
+                question: cleanQuestion || 'Custom Question',
+                options: sanitizeOptionsTuple(obj.options),
+                correctIndex: clampInt(Number(obj.correctIndex ?? 0), 0, 3),
+                explanation: truncateUtf8(
+                  requireSafeString(obj.explanation),
+                  FIELD_LIMITS.explanationMaxBytes
+                ),
+                source:
+                  truncateUtf8(
+                    requireSafeString(obj.source, 'Personal Bank'),
+                    FIELD_LIMITS.sourceMaxBytes
+                  ) || 'Personal Bank',
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('custom_questions').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.studyNotes) && body.studyNotes.length > 0) {
+      const ops = body.studyNotes.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const noteId = requireDocId(obj.noteId ?? obj.id, 128);
+        return {
+          updateOne: {
+            filter: { userId, noteId },
+            update: {
+              $setOnInsert: {
+                userId,
+                noteId,
+                subjectId: requireSubjectId(obj.subjectId),
+                title:
+                  truncateUtf8(requireSafeString(obj.title), FIELD_LIMITS.noteTitleMaxBytes) ||
+                  'Revision Note',
+                content:
+                  truncateUtf8(
+                    requireSafeString(obj.content),
+                    FIELD_LIMITS.noteContentMaxBytes
+                  ) || 'Saved note',
+                pinned: Boolean(obj.pinned),
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('study_notes').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.studyTasks) && body.studyTasks.length > 0) {
+      const ops = body.studyTasks.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const taskId = requireDocId(obj.taskId ?? obj.id, 128);
+        return {
+          updateOne: {
+            filter: { userId, taskId },
+            update: {
+              $setOnInsert: {
+                userId,
+                taskId,
+                subjectId: requireSubjectId(obj.subjectId),
+                title:
+                  truncateUtf8(requireSafeString(obj.title), FIELD_LIMITS.taskTitleMaxBytes) ||
+                  'Study Task',
+                completed: Boolean(obj.completed),
+                dueDate: truncateUtf8(requireSafeString(obj.dueDate), 20),
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('study_tasks').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.studySessions) && body.studySessions.length > 0) {
+      const ops = body.studySessions.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const sessionId = requireDocId(obj.sessionId ?? obj.id, 128);
+        return {
+          updateOne: {
+            filter: { userId, sessionId },
+            update: {
+              $setOnInsert: {
+                userId,
+                sessionId,
+                subjectId: requireSubjectId(obj.subjectId),
+                minutes: clampInt(
+                  Number(obj.minutes ?? 1),
+                  FIELD_LIMITS.sessionMinutesMin,
+                  FIELD_LIMITS.sessionMinutesMax
+                ),
+                note: truncateUtf8(
+                  requireSafeString(obj.note),
+                  FIELD_LIMITS.sessionNoteMaxBytes
+                ),
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('study_sessions').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.modelTests) && body.modelTests.length > 0) {
+      const ops = body.modelTests.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const resultId = requireDocId(obj.resultId ?? obj.id, 128);
+        const rawScore = Number(obj.score ?? 0);
+        return {
+          updateOne: {
+            filter: { userId, resultId },
+            update: {
+              $setOnInsert: {
+                userId,
+                resultId,
+                title:
+                  truncateUtf8(
+                    requireSafeString(obj.title),
+                    FIELD_LIMITS.testTitleMaxBytes
+                  ) || 'Model Test',
+                mode: requireModelTestMode(obj.mode),
+                subjectFilter:
+                  truncateUtf8(requireSafeString(obj.subjectFilter, 'all'), 50) || 'all',
+                totalQuestions: clampInt(Number(obj.totalQuestions ?? 1), 1, 200),
+                answeredCount: clampInt(Number(obj.answeredCount ?? 0), 0, 200),
+                correctCount: clampInt(Number(obj.correctCount ?? 0), 0, 200),
+                wrongCount: clampInt(Number(obj.wrongCount ?? 0), 0, 200),
+                score: Number.isFinite(rawScore) ? Number(rawScore.toFixed(2)) : 0,
+                durationSeconds: clampInt(Number(obj.durationSeconds ?? 0), 0, 18000),
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('model_test_results').bulkWrite(ops, { ordered: false });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      configured: true,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to backfill MongoDB workspace.';
+    return NextResponse.json({ error: message }, { status: jsonErrorStatus(message) });
+  }
+}

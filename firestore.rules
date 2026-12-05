@@ -73,7 +73,7 @@ service cloud.firestore {
     // Entity validation helpers
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'theme', 'createdAt', 'updatedAt'])
         && isValidId(data.uid)
         && data.uid == userId
         && data.uid == request.auth.uid
@@ -81,6 +81,7 @@ service cloud.firestore {
         && data.targetBcs is string && data.targetBcs.size() >= 2 && data.targetBcs.size() <= 80
         && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 15 && data.dailyGoalMinutes <= 960
         && data.examDate is string && data.examDate.size() <= 20
+        && (!('theme' in data) || data.theme in ['light', 'dark'])
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -349,6 +350,40 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidBlogProgress(data, userId, postId) {
+      return data.keys().hasAll(['userId', 'postId', 'isRead', 'bookmarked', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'postId', 'isRead', 'bookmarked', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.postId)
+        && data.postId == postId
+        && data.postId.size() <= 120
+        && data.isRead is bool
+        && data.bookmarked is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecentQuizProgress(data, userId, quizId) {
+      return data.keys().hasAll(['userId', 'quizId', 'dateKey', 'focusArea', 'selectedEntries', 'revealedIds', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'quizId', 'dateKey', 'focusArea', 'selectedEntries', 'revealedIds', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.quizId)
+        && data.quizId == quizId
+        && data.quizId.size() >= 10
+        && data.quizId.size() <= 80
+        && isValidDateKey(data.dateKey)
+        && data.focusArea in ['mixed', 'bangladesh_economy', 'international_diplomacy', 'science_environment']
+        && data.quizId == data.dateKey + '__' + data.focusArea
+        && data.selectedEntries is list && data.selectedEntries.size() <= 30
+        && (data.selectedEntries.size() == 0 || (data.selectedEntries[0] is string && data.selectedEntries[0].size() <= 80))
+        && data.revealedIds is list && data.revealedIds.size() <= 30
+        && (data.revealedIds.size() == 0 || (data.revealedIds[0] is string && data.revealedIds[0].size() <= 80))
+        && data.updatedAt is timestamp;
+    }
+
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
       allow get: if isValidId(requestId)
@@ -411,7 +446,11 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'updatedAt']);
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'dailyGoalMinutes', 'examDate', 'theme', 'updatedAt'])
+        );
       allow delete: if isVerifiedOwner(userId) && isValidId(userId);
 
       // Subcollection: Syllabus topic progress
@@ -612,6 +651,46 @@ service cloud.firestore {
           allow update: if false;
           allow delete: if isVerifiedOwner(userId) && isValidId(digestId) && isValidId(itemId);
         }
+      }
+
+      // Subcollection: Per-user subject blog read & bookmark progress
+      match /blogProgress/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId) && isAuthorizedUser();
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(postId)
+          && isValidBlogProgress(incoming(), userId, postId)
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(postId)
+          && isValidBlogProgress(incoming(), userId, postId)
+          && incoming().userId == existing().userId
+          && incoming().postId == existing().postId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'bookmarked', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(postId);
+      }
+
+      // Subcollection: Per-user saved quiz selections for date-based recent affairs
+      match /recentQuizProgress/{quizId} {
+        allow get: if isOwner(userId) && isValidId(quizId) && isAuthorizedUser();
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(quizId)
+          && isValidRecentQuizProgress(incoming(), userId, quizId)
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(quizId)
+          && isValidRecentQuizProgress(incoming(), userId, quizId)
+          && incoming().userId == existing().userId
+          && incoming().quizId == existing().quizId
+          && incoming().dateKey == existing().dateKey
+          && incoming().focusArea == existing().focusArea
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['selectedEntries', 'revealedIds', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(quizId);
       }
     }
 
