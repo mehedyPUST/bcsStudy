@@ -303,85 +303,109 @@ export async function callGroqChat(params: {
   const candidateModels = await getCandidateModels(apiKey, params.preferWebSearch);
   let lastError = 'Groq API request failed.';
 
-  for (const model of candidateModels.slice(0, 6)) {
+  modelLoop: for (const model of candidateModels.slice(0, 6)) {
     const attemptModes = params.jsonMode ? [true, false] : [false];
 
-    for (const useJsonFormat of attemptModes) {
-      try {
-        const payload: Record<string, unknown> = {
-          model,
-          messages: params.messages,
-          temperature: params.temperature ?? 0.25,
-          max_completion_tokens: params.maxTokens ?? 2400,
-        };
-        if (useJsonFormat) {
-          payload.response_format = { type: 'json_object' };
-        }
+    formatLoop: for (const useJsonFormat of attemptModes) {
+      let effectiveMaxTokens = Math.max(256, Math.min(params.maxTokens ?? 2400, 4096));
+      let retriedTokenLimit = false;
 
-        const res = await fetch(GROQ_CHAT_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(45000),
-        });
-
-        const data = (await res.json()) as GroqChatResponse;
-        if (!res.ok) {
-          lastError = data?.error?.message || `Groq HTTP ${res.status}`;
-          if (res.status === 401) {
-            throw new Error(`Groq authentication error: ${lastError}`);
+      while (true) {
+        try {
+          const payload: Record<string, unknown> = {
+            model,
+            messages: params.messages,
+            temperature: params.temperature ?? 0.25,
+            max_completion_tokens: effectiveMaxTokens,
+          };
+          if (useJsonFormat) {
+            payload.response_format = { type: 'json_object' };
           }
-          if (res.status === 404 || lastError.toLowerCase().includes('does not exist')) {
-            cachedModels = null;
-            break;
-          }
-          if (
-            useJsonFormat &&
-            res.status === 400 &&
-            (lastError.toLowerCase().includes('response_format') ||
-              lastError.toLowerCase().includes('json'))
-          ) {
-            continue;
-          }
-          break;
-        }
 
-        const content = data?.choices?.[0]?.message?.content?.trim();
-        if (!content) {
-          lastError = 'Groq returned an empty response.';
-          break;
-        }
+          const res = await fetch(GROQ_CHAT_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(45000),
+          });
 
-        const toolSources: GroqSourceCitation[] = [];
-        const seenUrls = new Set<string>();
-        const executedTools = data?.choices?.[0]?.message?.executed_tools ?? [];
-        for (const tool of executedTools) {
-          const results = tool.search_results?.results ?? [];
-          for (const item of results) {
-            if (item.url && isSafeHttpUrl(item.url) && !seenUrls.has(item.url)) {
-              seenUrls.add(item.url);
-              toolSources.push({
-                title: (item.title || item.url).slice(0, 140),
-                url: item.url,
-              });
+          const data = (await res.json()) as GroqChatResponse;
+          if (!res.ok) {
+            lastError = data?.error?.message || `Groq HTTP ${res.status}`;
+            const lowerErr = lastError.toLowerCase();
+            if (res.status === 401) {
+              throw new Error(`Groq authentication error: ${lastError}`);
+            }
+            if (res.status === 404 || lowerErr.includes('does not exist')) {
+              cachedModels = null;
+              continue modelLoop;
+            }
+            if (
+              !retriedTokenLimit &&
+              res.status === 400 &&
+              (lowerErr.includes('max_completion_tokens') ||
+                lowerErr.includes('max_tokens') ||
+                lowerErr.includes('context_window'))
+            ) {
+              retriedTokenLimit = true;
+              const capMatch = lastError.match(/less than or equal to\s+`?(\d+)`?/i);
+              const parsedCap = capMatch ? Number.parseInt(capMatch[1], 10) : NaN;
+              const nextTokens =
+                Number.isFinite(parsedCap) && parsedCap >= 512
+                  ? Math.min(parsedCap, 4096)
+                  : Math.max(1024, Math.floor(effectiveMaxTokens * 0.65));
+              if (nextTokens < effectiveMaxTokens) {
+                effectiveMaxTokens = nextTokens;
+                continue;
+              }
+            }
+            if (
+              useJsonFormat &&
+              res.status === 400 &&
+              (lowerErr.includes('response_format') || lowerErr.includes('json'))
+            ) {
+              continue formatLoop;
+            }
+            continue modelLoop;
+          }
+
+          const content = data?.choices?.[0]?.message?.content?.trim();
+          if (!content) {
+            lastError = 'Groq returned an empty response.';
+            continue modelLoop;
+          }
+
+          const toolSources: GroqSourceCitation[] = [];
+          const seenUrls = new Set<string>();
+          const executedTools = data?.choices?.[0]?.message?.executed_tools ?? [];
+          for (const tool of executedTools) {
+            const results = tool.search_results?.results ?? [];
+            for (const item of results) {
+              if (item.url && isSafeHttpUrl(item.url) && !seenUrls.has(item.url)) {
+                seenUrls.add(item.url);
+                toolSources.push({
+                  title: (item.title || item.url).slice(0, 140),
+                  url: item.url,
+                });
+              }
             }
           }
-        }
 
-        return {
-          content,
-          modelUsed: data.model || model,
-          toolSources: toolSources.slice(0, 8),
-        };
-      } catch (error) {
-        lastError = error instanceof Error ? error.message : String(error);
-        if (lastError.startsWith('Groq authentication error')) {
-          throw error;
+          return {
+            content,
+            modelUsed: data.model || model,
+            toolSources: toolSources.slice(0, 8),
+          };
+        } catch (error) {
+          lastError = error instanceof Error ? error.message : String(error);
+          if (lastError.startsWith('Groq authentication error')) {
+            throw error;
+          }
+          continue modelLoop;
         }
-        break;
       }
     }
   }

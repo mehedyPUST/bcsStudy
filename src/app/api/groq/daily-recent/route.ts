@@ -218,7 +218,7 @@ export async function POST(req: NextRequest) {
       preferWebSearch: true,
       jsonMode: true,
       temperature: forceRefresh ? 0.45 : 0.2,
-      maxTokens: 7000,
+      maxTokens: 4096,
       messages: [
         {
           role: 'system',
