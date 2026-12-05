@@ -322,6 +322,31 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [bankQuestions, setBankQuestions] = useState<BankQuestionRecord[]>([]);
   const [bankLoaded, setBankLoaded] = useState(false);
   const [archiveQuestions, setArchiveQuestions] = useState<McqQuestion[]>([]);
+  const [archiveLoadingByScope, setArchiveLoadingByScope] = useState<
+    Record<'bcs' | 'psc' | 'other' | 'live-mcq', boolean>
+  >({
+    bcs: true,
+    psc: true,
+    other: true,
+    'live-mcq': true,
+  });
+  const [archiveProgressByScope, setArchiveProgressByScope] = useState<
+    Record<'bcs' | 'psc' | 'other' | 'live-mcq', { loaded: number; total: number }>
+  >({
+    bcs: { loaded: 0, total: 1 },
+    psc: { loaded: 0, total: 1 },
+    other: { loaded: 0, total: 4 },
+    'live-mcq': { loaded: 0, total: 2 },
+  });
+  const [archiveErrorsByScope, setArchiveErrorsByScope] = useState<
+    Record<'bcs' | 'psc' | 'other' | 'live-mcq', string | null>
+  >({
+    bcs: null,
+    psc: null,
+    other: null,
+    'live-mcq': null,
+  });
+  const [archiveRetryToken, setArchiveRetryToken] = useState(0);
   const [customQuestions, setCustomQuestions] = useState<CustomQuestionRecord[]>([]);
   const [modelTests, setModelTests] = useState<ModelTestResultRecord[]>([]);
   const [notes, setNotes] = useState<StudyNoteRecord[]>([]);
@@ -341,6 +366,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const seededForUidRef = useRef<string | null>(null);
   const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const archiveMapRef = useRef<Map<string, McqQuestion>>(new Map());
+  const loadedArchiveKeysRef = useRef<Set<string>>(new Set());
+  const preferredArchiveScopeRef = useRef<'bcs' | 'psc' | 'other' | 'live-mcq'>(
+    initialResolvedRoute.view === 'other-question-bank'
+      ? 'other'
+      : initialResolvedRoute.view === 'psc-question-bank'
+        ? 'psc'
+        : initialResolvedRoute.view === 'live-mcq-bank'
+          ? 'live-mcq'
+          : 'bcs'
+  );
+  preferredArchiveScopeRef.current =
+    activeView === 'other-question-bank'
+      ? 'other'
+      : activeView === 'psc-question-bank'
+        ? 'psc'
+        : activeView === 'live-mcq-bank'
+          ? 'live-mcq'
+          : 'bcs';
 
   type PullRefreshStage = 'idle' | 'pulling' | 'ready' | 'refreshing';
   const [pullStage, setPullStage] = useState<PullRefreshStage>('idle');
@@ -523,100 +567,207 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     }
   };
 
-  // Load 10th–50th BCS, PSC Non-BCS, and Other Competitive Exams static archives lazily so Firestore Spark reads stay minimal
+  // Load BCS, PSC Non-BCS, Other Exams & Live MCQ archives incrementally, prioritizing the active view
   useEffect(() => {
     let cancelled = false;
-    const fetchArrayJson = (url: string) =>
-      fetch(url)
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []);
+    type ArchiveScopeKey = 'bcs' | 'psc' | 'other' | 'live-mcq';
+    interface ArchiveTask {
+      key: string;
+      scope: ArchiveScopeKey;
+      url: string;
+      transform?: (payload: unknown) => McqQuestion[];
+    }
 
-    Promise.all([
-      fetchArrayJson('/data/bcs_archive.json'),
-      fetchArrayJson('/data/psc_non_bcs_archive.json'),
-      fetchArrayJson('/data/other_exams_part1.json'),
-      fetchArrayJson('/data/other_exams_part2.json'),
-      fetchArrayJson('/data/other_exams_part3.json'),
-      fetchArrayJson('/data/other_exams_part4.json'),
-      fetch(LIVE_MCQ_07_OCT_2022_JSON_PATH)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((payload) =>
+    const fetchWithTimeout = async (url: string, timeoutMs = 25000): Promise<unknown> => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return await res.json();
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
+    const allTasks: ArchiveTask[] = [
+      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json' },
+      { key: 'psc_archive', scope: 'psc', url: '/data/psc_non_bcs_archive.json' },
+      { key: 'other_1', scope: 'other', url: '/data/other_exams_part1.json' },
+      { key: 'other_2', scope: 'other', url: '/data/other_exams_part2.json' },
+      { key: 'other_3', scope: 'other', url: '/data/other_exams_part3.json' },
+      { key: 'other_4', scope: 'other', url: '/data/other_exams_part4.json' },
+      {
+        key: 'live_oct07',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_07_OCT_2022_JSON_PATH,
+        transform: (payload) =>
           normalizeExtractedLiveMcqJson(payload, {
             idPrefix: 'livemcq_07oct2022',
             batchGroup: 'live-mcq',
             shortBatch: 'Live MCQ (07 Oct 2022)',
-          })
-        )
-        .catch(() => []),
-      fetch(LIVE_MCQ_18_NOV_2022_JSON_PATH)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((payload) =>
+          }),
+      },
+      {
+        key: 'live_nov18',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_18_NOV_2022_JSON_PATH,
+        transform: (payload) =>
           normalizeExtractedLiveMcqJson(payload, {
             idPrefix: 'livemcq_18nov2022',
             batchGroup: 'live-mcq',
             shortBatch: 'Live MCQ (18 Nov 2022)',
-          })
-        )
-        .catch(() => []),
-    ])
-      .then(
-        ([
-          bcsData,
-          pscData,
-          otherPart1,
-          otherPart2,
-          otherPart3,
-          otherPart4,
-          liveMcqOct07Data,
-          liveMcqNov18Data,
-        ]) => {
+          }),
+      },
+    ];
+
+    const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
+    if (pendingTasks.length === 0) {
+      setArchiveLoadingByScope({ bcs: false, psc: false, other: false, 'live-mcq': false });
+      return;
+    }
+
+    const totalByScope: Record<ArchiveScopeKey, number> = {
+      bcs: 1,
+      psc: 1,
+      other: 4,
+      'live-mcq': 2,
+    };
+    const loadedCountByScope: Record<ArchiveScopeKey, number> = {
+      bcs: 0,
+      psc: 0,
+      other: 0,
+      'live-mcq': 0,
+    };
+    const remainingByScope: Record<ArchiveScopeKey, number> = {
+      bcs: 0,
+      psc: 0,
+      other: 0,
+      'live-mcq': 0,
+    };
+    const failedCountByScope: Record<ArchiveScopeKey, number> = {
+      bcs: 0,
+      psc: 0,
+      other: 0,
+      'live-mcq': 0,
+    };
+
+    allTasks.forEach((t) => {
+      if (loadedArchiveKeysRef.current.has(t.key)) {
+        loadedCountByScope[t.scope] += 1;
+      } else {
+        remainingByScope[t.scope] += 1;
+      }
+    });
+
+    setArchiveLoadingByScope({
+      bcs: remainingByScope.bcs > 0,
+      psc: remainingByScope.psc > 0,
+      other: remainingByScope.other > 0,
+      'live-mcq': remainingByScope['live-mcq'] > 0,
+    });
+    setArchiveErrorsByScope({
+      bcs: null,
+      psc: null,
+      other: null,
+      'live-mcq': null,
+    });
+    setArchiveProgressByScope({
+      bcs: { loaded: loadedCountByScope.bcs, total: totalByScope.bcs },
+      psc: { loaded: loadedCountByScope.psc, total: totalByScope.psc },
+      other: { loaded: loadedCountByScope.other, total: totalByScope.other },
+      'live-mcq': { loaded: loadedCountByScope['live-mcq'], total: totalByScope['live-mcq'] },
+    });
+
+    const queue = [...pendingTasks];
+    const takeNextTask = (): ArchiveTask | undefined => {
+      if (queue.length === 0) return undefined;
+      const preferred = preferredArchiveScopeRef.current;
+      const idx = queue.findIndex((t) => t.scope === preferred);
+      if (idx >= 0) {
+        return queue.splice(idx, 1)[0];
+      }
+      return queue.shift();
+    };
+
+    const runWorker = async () => {
+      while (!cancelled) {
+        const task = takeNextTask();
+        if (!task) return;
+
+        try {
+          const payload = await fetchWithTimeout(task.url);
           if (cancelled) return;
-          const mergedMap = new Map<string, McqQuestion>();
-          if (Array.isArray(bcsData)) {
-            (bcsData as McqQuestion[]).forEach((item) => {
-              if (item?.id) mergedMap.set(item.id, item);
-            });
-          }
-          if (Array.isArray(liveMcqOct07Data)) {
-            (liveMcqOct07Data as McqQuestion[]).forEach((item) => {
-              if (item?.id && !mergedMap.has(item.id)) {
-                mergedMap.set(item.id, item);
-              }
-            });
-          }
-          if (Array.isArray(liveMcqNov18Data)) {
-            (liveMcqNov18Data as McqQuestion[]).forEach((item) => {
-              if (item?.id && !mergedMap.has(item.id)) {
-                mergedMap.set(item.id, item);
-              }
-            });
-          }
-          if (Array.isArray(pscData)) {
-            (pscData as McqQuestion[]).forEach((item) => {
-              if (item?.id && !mergedMap.has(item.id)) {
-                mergedMap.set(item.id, item);
-              }
-            });
-          }
-          [otherPart1, otherPart2, otherPart3, otherPart4].forEach((part) => {
-            if (Array.isArray(part)) {
-              (part as McqQuestion[]).forEach((item) => {
-                if (item?.id && !mergedMap.has(item.id)) {
-                  mergedMap.set(item.id, item);
-                }
-              });
+          const items = task.transform
+            ? task.transform(payload)
+            : Array.isArray(payload)
+              ? (payload as McqQuestion[])
+              : [];
+
+          let addedNew = false;
+          for (let i = 0; i < items.length; i += 1) {
+            const item = items[i];
+            if (item?.id && !archiveMapRef.current.has(item.id)) {
+              archiveMapRef.current.set(item.id, item);
+              addedNew = true;
             }
-          });
-          setArchiveQuestions(Array.from(mergedMap.values()));
+          }
+
+          loadedArchiveKeysRef.current.add(task.key);
+          loadedCountByScope[task.scope] += 1;
+
+          if (addedNew) {
+            const nextSnapshot = Array.from(archiveMapRef.current.values());
+            React.startTransition(() => {
+              if (!cancelled) {
+                setArchiveQuestions(nextSnapshot);
+              }
+            });
+          }
+        } catch {
+          if (!cancelled) {
+            failedCountByScope[task.scope] += 1;
+          }
+        } finally {
+          if (!cancelled) {
+            remainingByScope[task.scope] = Math.max(0, remainingByScope[task.scope] - 1);
+            const scopeDone = remainingByScope[task.scope] === 0;
+            const scopeFailures = failedCountByScope[task.scope];
+            setArchiveProgressByScope((prev) => ({
+              ...prev,
+              [task.scope]: {
+                loaded: loadedCountByScope[task.scope],
+                total: totalByScope[task.scope],
+              },
+            }));
+            if (scopeDone) {
+              setArchiveLoadingByScope((prev) => ({
+                ...prev,
+                [task.scope]: false,
+              }));
+              if (scopeFailures > 0) {
+                setArchiveErrorsByScope((prev) => ({
+                  ...prev,
+                  [task.scope]:
+                    scopeFailures === totalByScope[task.scope]
+                      ? 'Could not load question archive. Check your connection and retry.'
+                      : `${scopeFailures} archive part(s) failed to load. Some questions may be missing.`,
+                }));
+              }
+            }
+          }
         }
-      )
-      .catch(() => {
-        // Keep curated highlights available even if offline
-      });
+      }
+    };
+
+    void Promise.all([runWorker(), runWorker()]);
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [archiveRetryToken]);
 
   useEffect(() => {
     if (!user || !profileReady || accessStatus !== 'approved') {
@@ -922,20 +1073,40 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     return map;
   }, [questionProgItems, localQuestionFlags, mergedQuestions, user?.uid]);
 
+  // Stabilize allQuestions & trashedQuestions so toggling read/bookmark never forces 49k-item recalculations
+  const { trashedSignature, trashedSet, purgedSet } = useMemo(() => {
+    const tIds: string[] = [];
+    const pIds: string[] = [];
+    Object.values(questionProgressMap).forEach((prog) => {
+      if (prog.purged) {
+        pIds.push(prog.questionId);
+      } else if (prog.trashed) {
+        tIds.push(prog.questionId);
+      }
+    });
+    tIds.sort();
+    pIds.sort();
+    return {
+      trashedSignature: `T:${tIds.join(',')}|P:${pIds.join(',')}`,
+      trashedSet: new Set(tIds),
+      purgedSet: new Set(pIds),
+    };
+  }, [questionProgressMap]);
+
   const { allQuestions, trashedQuestions } = useMemo(() => {
     const active: McqQuestion[] = [];
     const trashed: McqQuestion[] = [];
     mergedQuestions.forEach((q) => {
-      const prog = questionProgressMap[q.id];
-      if (prog?.purged) return;
-      if (prog?.trashed) {
+      if (purgedSet.has(q.id)) return;
+      if (trashedSet.has(q.id)) {
         trashed.push(q);
       } else {
         active.push(q);
       }
     });
     return { allQuestions: active, trashedQuestions: trashed };
-  }, [mergedQuestions, questionProgressMap]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mergedQuestions, trashedSignature]);
 
   const mistakeCount = useMemo(
     () =>
@@ -2281,6 +2452,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  isLoadingArchives={archiveLoadingByScope.bcs}
+                  archiveProgress={archiveProgressByScope.bcs}
+                  archiveError={archiveErrorsByScope.bcs}
+                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
                   routeState={routeState.bank}
                   onUrlSync={(nextBank, opts) =>
                     syncBankRoute('question-bank', nextBank, opts)
@@ -2309,6 +2484,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  isLoadingArchives={archiveLoadingByScope.psc}
+                  archiveProgress={archiveProgressByScope.psc}
+                  archiveError={archiveErrorsByScope.psc}
+                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
                   routeState={routeState.bank}
                   onUrlSync={(nextBank, opts) =>
                     syncBankRoute('psc-question-bank', nextBank, opts)
@@ -2320,15 +2499,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
             )}
             {activeView === 'other-question-bank' && (
-              <div className="space-y-4 sm:space-y-5">
-                <div className="no-print hidden lg:block">
-                  <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
-                    Other Competitive Exams Bank
-                  </h2>
-                  <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-1">
-                    Practice questions outside BCS and PSC across Bangladesh Bank &amp; Combined Banks,
-                    Primary Teachers (DPE), NTRCA, Judicial Service &amp; Bar Council, Ministries, and Global GK Digest.
-                  </p>
+              <div className="space-y-3.5 sm:space-y-4">
+                <div className="no-print hidden lg:flex items-baseline justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
+                      Other Competitive Exams Bank
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-0.5">
+                      Bank &amp; Bima, Primary (DPE), NTRCA, Judicial &amp; Law, Ministries, and Global GK Digest.
+                    </p>
+                  </div>
                 </div>
                 <QuestionBankPanel
                   key="other"
@@ -2337,6 +2517,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  isLoadingArchives={archiveLoadingByScope.other}
+                  archiveProgress={archiveProgressByScope.other}
+                  archiveError={archiveErrorsByScope.other}
+                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
                   routeState={routeState.bank}
                   onUrlSync={(nextBank, opts) =>
                     syncBankRoute('other-question-bank', nextBank, opts)
@@ -2387,6 +2571,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
                   dbSyncedCount={bankQuestions.length}
+                  isLoadingArchives={archiveLoadingByScope['live-mcq']}
+                  archiveProgress={archiveProgressByScope['live-mcq']}
+                  archiveError={archiveErrorsByScope['live-mcq']}
+                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
                   routeState={routeState.bank}
                   onUrlSync={(nextBank, opts) =>
                     syncBankRoute('live-mcq-bank', nextBank, opts)

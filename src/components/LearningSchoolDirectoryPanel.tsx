@@ -1,9 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
-  BookOpenCheck,
-  Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +10,7 @@ import {
   Filter,
   Layers,
   Play,
+  RefreshCw,
   Search,
   Timer,
   X,
@@ -31,6 +30,8 @@ interface LearningSchoolDirectoryPanelProps {
   allQuestions: McqQuestion[];
   activeBatchFilter?: string;
   activeCustomLabel?: string | null;
+  controlledOpen?: boolean;
+  onClose?: () => void;
   onFilterByBatch?: (batch: string) => void;
   onFilterByIds?: (ids: string[], label: string) => void;
   onClearCustomFilter?: () => void;
@@ -42,13 +43,13 @@ interface LearningSchoolDirectoryPanelProps {
 type DirectoryTab = 'papers' | 'taxonomy';
 
 const TRACK_LABELS: Record<'all' | LearningSchoolTrack, string> = {
-  all: 'সকল পরীক্ষা',
-  ministry: 'মন্ত্রণালয় ও অধিদপ্তর',
-  bank: 'ব্যাংক ও আর্থিক',
-  judicial: 'জুডিসিয়াল ও কোর্ট',
-  ntrca: 'NTRCA (নিবন্ধন)',
-  primary: 'প্রাথমিক (DPE)',
-  bcs: 'BCS (৪৭তম–৫০তম)',
+  all: 'All Papers',
+  ministry: 'Ministry & Govt',
+  bank: 'Bank & Bima',
+  judicial: 'Judicial & Law',
+  ntrca: 'NTRCA',
+  primary: 'Primary (DPE)',
+  bcs: 'BCS',
 };
 
 function matchSubjectQuestions(
@@ -69,8 +70,12 @@ function matchSubjectQuestions(
 
   const lowerKeywords = entry.keywords.map((k) => k.toLowerCase());
   const keywordMatched = subjectMatched.filter((q) => {
-    const hay = `${q.question} ${q.explanation} ${q.bcsBatch ?? ''}`.toLowerCase();
-    return lowerKeywords.some((kw) => hay.includes(kw));
+    const qLower = q.question.toLowerCase();
+    if (lowerKeywords.some((kw) => qLower.includes(kw))) return true;
+    const bLower = (q.bcsBatch ?? '').toLowerCase();
+    if (bLower && lowerKeywords.some((kw) => bLower.includes(kw))) return true;
+    const eLower = q.explanation.toLowerCase();
+    return lowerKeywords.some((kw) => eLower.includes(kw));
   });
 
   return keywordMatched.length >= 3 ? keywordMatched : subjectMatched;
@@ -97,8 +102,10 @@ function matchChapterQuestions(
   }
 
   const needle = chapter.name.toLowerCase();
-  return pool.filter((q) =>
-    `${q.question} ${q.explanation}`.toLowerCase().includes(needle)
+  return pool.filter(
+    (q) =>
+      q.question.toLowerCase().includes(needle) ||
+      q.explanation.toLowerCase().includes(needle)
   );
 }
 
@@ -106,6 +113,8 @@ export function LearningSchoolDirectoryPanel({
   allQuestions,
   activeBatchFilter = 'all',
   activeCustomLabel = null,
+  controlledOpen,
+  onClose,
   onFilterByBatch,
   onFilterByIds,
   onClearCustomFilter,
@@ -113,13 +122,19 @@ export function LearningSchoolDirectoryPanel({
   onLaunchPracticeSet,
   onLaunchModelTest,
 }: LearningSchoolDirectoryPanelProps) {
-  const [expanded, setExpanded] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const expanded = isControlled ? Boolean(controlledOpen) : internalExpanded;
+
   const [activeTab, setActiveTab] = useState<DirectoryTab>('papers');
   const [papers, setPapers] = useState<LearningSchoolPaper[]>([]);
   const [papersLoaded, setPapersLoaded] = useState(false);
   const [papersLoading, setPapersLoading] = useState(false);
+  const [papersError, setPapersError] = useState<string | null>(null);
+  const [papersRetryTick, setPapersRetryTick] = useState(0);
 
   const [paperSearch, setPaperSearch] = useState('');
+  const deferredPaperSearch = useDeferredValue(paperSearch);
   const [trackFilter, setTrackFilter] = useState<'all' | LearningSchoolTrack>('all');
   const [paperPage, setPaperPage] = useState(0);
 
@@ -132,9 +147,19 @@ export function LearningSchoolDirectoryPanel({
   useEffect(() => {
     if (!expanded || papersLoaded || papersLoading) return;
     let cancelled = false;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+
     setPapersLoading(true);
-    fetch('/data/learning_school_papers.json')
-      .then((res) => (res.ok ? res.json() : []))
+    setPapersError(null);
+
+    fetch('/data/learning_school_papers.json', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      })
       .then((rows) => {
         if (cancelled) return;
         if (Array.isArray(rows)) {
@@ -142,31 +167,42 @@ export function LearningSchoolDirectoryPanel({
         }
         setPapersLoaded(true);
       })
-      .catch(() => {
-        if (!cancelled) setPapersLoaded(true);
+      .catch((err) => {
+        if (cancelled) return;
+        setPapersError(
+          err instanceof Error && err.name === 'AbortError'
+            ? 'Loading exam papers timed out.'
+            : 'Could not load the exam papers index.'
+        );
       })
       .finally(() => {
+        window.clearTimeout(timer);
         if (!cancelled) setPapersLoading(false);
       });
+
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, [expanded, papersLoaded, papersLoading]);
+  }, [expanded, papersLoaded, papersLoading, papersRetryTick]);
 
-  const otherPool = useMemo(
-    () => allQuestions.filter((q) => q.batchGroup === 'other-exams'),
-    [allQuestions]
-  );
+  const otherPool = useMemo(() => {
+    if (!expanded && isControlled) return [];
+    return allQuestions.filter((q) => q.batchGroup === 'other-exams');
+  }, [allQuestions, expanded, isControlled]);
 
   const questionsById = useMemo(() => {
     const map = new Map<string, McqQuestion>();
-    allQuestions.forEach((q) => map.set(q.id, q));
+    if (!expanded || activeTab !== 'taxonomy') return map;
+    otherPool.forEach((q) => map.set(q.id, q));
     return map;
-  }, [allQuestions]);
+  }, [otherPool, expanded, activeTab]);
 
   const questionsByBatch = useMemo(() => {
     const map = new Map<string, McqQuestion[]>();
-    allQuestions.forEach((q) => {
+    if (!expanded || activeTab !== 'papers') return map;
+    otherPool.forEach((q) => {
       if (!q.bcsBatch) return;
       const list = map.get(q.bcsBatch);
       if (list) {
@@ -176,7 +212,7 @@ export function LearningSchoolDirectoryPanel({
       }
     });
     return map;
-  }, [allQuestions]);
+  }, [otherPool, expanded, activeTab]);
 
   const trackCounts = useMemo(() => {
     const counts: Record<LearningSchoolTrack, number> = {
@@ -187,39 +223,53 @@ export function LearningSchoolDirectoryPanel({
       judicial: 0,
       ministry: 0,
     };
+    if (!expanded) return counts;
     papers.forEach((p) => {
       if (counts[p.track] !== undefined) counts[p.track] += 1;
     });
     return counts;
-  }, [papers]);
+  }, [papers, expanded]);
 
   const filteredPapers = useMemo(() => {
-    const needle = paperSearch.trim().toLowerCase();
+    if (!expanded || activeTab !== 'papers') return [];
+    const needle = deferredPaperSearch.trim().toLowerCase();
     return papers.filter((p) => {
       if (trackFilter !== 'all' && p.track !== trackFilter) return false;
       if (needle) {
-        const hay = `${p.title} ${p.examName} ${p.postName} ${p.year} ${p.meta}`.toLowerCase();
-        if (!hay.includes(needle)) return false;
+        return (
+          p.title.toLowerCase().includes(needle) ||
+          p.examName.toLowerCase().includes(needle) ||
+          p.postName.toLowerCase().includes(needle) ||
+          p.year.toLowerCase().includes(needle) ||
+          p.meta.toLowerCase().includes(needle)
+        );
       }
       return true;
     });
-  }, [papers, trackFilter, paperSearch]);
+  }, [papers, trackFilter, deferredPaperSearch, expanded, activeTab]);
 
+  // Only run heavy taxonomy matching when the user actually expands and opens Subjects & Chapters
   const subjectMatchesMap = useMemo(() => {
     const map = new Map<string, McqQuestion[]>();
+    if (!expanded || activeTab !== 'taxonomy' || otherPool.length === 0) return map;
     LEARNING_SCHOOL_SUBJECTS.forEach((sub) => {
       map.set(sub.id, matchSubjectQuestions(otherPool, sub));
     });
     return map;
-  }, [otherPool]);
+  }, [otherPool, expanded, activeTab]);
 
   const chapterMatchesMap = useMemo(() => {
     const map = new Map<string, McqQuestion[]>();
+    if (!expanded || activeTab !== 'taxonomy' || otherPool.length === 0) return map;
     LEARNING_SCHOOL_CHAPTERS.forEach((ch) => {
       map.set(ch.name, matchChapterQuestions(questionsById, otherPool, ch));
     });
     return map;
-  }, [questionsById, otherPool]);
+  }, [questionsById, otherPool, expanded, activeTab]);
+
+  if (isControlled && !expanded) {
+    return null;
+  }
 
   const pageSize = 12;
   const totalPages = Math.max(1, Math.ceil(filteredPapers.length / pageSize));
@@ -256,73 +306,118 @@ export function LearningSchoolDirectoryPanel({
     }
   };
 
+  const handleFilterPaper = (batchMatch: string) => {
+    onFilterByBatch?.(batchMatch);
+    if (isControlled && onClose && typeof window !== 'undefined' && window.innerWidth < 768) {
+      onClose();
+    }
+  };
+
   return (
-    <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/70 dark:bg-[#0E2634]">
-      {/* Compact Always-Available Toggle Strip */}
-      <div className="px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-xl bg-violet-50 border border-violet-200 text-violet-700 dark:bg-[#22193B] dark:border-[#5B21B6]/60 dark:text-[#C084FC] flex items-center justify-center shrink-0">
-            <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
-              Other Exams Archive — Papers, Subjects &amp; Chapters
-            </div>
-            <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
-              {LEARNING_SCHOOL_META.stats.totalPapers} Exam Papers ·{' '}
-              {otherPool.length.toLocaleString()} Merged MCQs ·{' '}
-              {LEARNING_SCHOOL_SUBJECTS.length} Subjects · {LEARNING_SCHOOL_CHAPTERS.length} Chapters
+    <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/55 dark:bg-[#0E2634]">
+      {/* Header Row */}
+      {!isControlled ? (
+        <div className="px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] flex items-center justify-center shrink-0">
+              <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
+                Exam Papers, Subjects &amp; Chapters
+              </div>
+              <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
+                {LEARNING_SCHOOL_META.stats.totalPapers} Papers · {LEARNING_SCHOOL_SUBJECTS.length} Subjects · {LEARNING_SCHOOL_CHAPTERS.length} Chapters
+              </div>
             </div>
           </div>
+
+          <div className="bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('papers');
+                setInternalExpanded((prev) => (prev && activeTab === 'papers' ? false : true));
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                expanded && activeTab === 'papers'
+                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
+                  : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+              }`}
+            >
+              Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('taxonomy');
+                setInternalExpanded((prev) => (prev && activeTab === 'taxonomy' ? false : true));
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                expanded && activeTab === 'taxonomy'
+                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
+                  : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+              }`}
+            >
+              Subjects &amp; Chapters
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setInternalExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Collapse papers directory' : 'Expand papers directory'}
+              className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+            >
+              {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
+      ) : (
+        <div className="px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-[#1C3442]">
+          <div className="bcs-slide-bar gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('papers')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeTab === 'papers'
+                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
+                  : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+              }`}
+            >
+              Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('taxonomy')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeTab === 'taxonomy'
+                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
+                  : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+              }`}
+            >
+              Subjects ({LEARNING_SCHOOL_SUBJECTS.length}) &amp; Chapters ({LEARNING_SCHOOL_CHAPTERS.length})
+            </button>
+          </div>
 
-        <div className="bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('papers');
-              setExpanded((prev) => (prev && activeTab === 'papers' ? false : true));
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              expanded && activeTab === 'papers'
-                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
-            }`}
-          >
-            Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('taxonomy');
-              setExpanded((prev) => (prev && activeTab === 'taxonomy' ? false : true));
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              expanded && activeTab === 'taxonomy'
-                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
-            }`}
-          >
-            Subjects &amp; Chapters
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
-            aria-label={expanded ? 'Collapse Learning School directory' : 'Expand Learning School directory'}
-            className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
-          >
-            {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close papers and chapters explorer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-200/70 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Close</span>
+            </button>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Expandable Content Area */}
       {expanded && (
-        <div className="px-4 pb-5 sm:px-6 pt-2 border-t border-slate-200/80 dark:border-[#1C3442] space-y-4">
-          {/* Tab 1: 172 Exam Papers */}
+        <div className="px-4 py-4 sm:px-6 space-y-4">
           {activeTab === 'papers' && (
             <div className="space-y-3.5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -335,9 +430,9 @@ export function LearningSchoolDirectoryPanel({
                       setPaperSearch(e.target.value);
                       setPaperPage(0);
                     }}
-                    placeholder="পরীক্ষা, প্রতিষ্ঠান, পদ বা সাল লিখে খুঁজুন (যেমন: NTRCA, ব্যাংক, প্রাইমারি, ২০২৬)..."
-                    aria-label="Search Learning School exam papers"
-                    className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    placeholder="Search exam papers by post, ministry, bank, or year..."
+                    aria-label="Search exam papers"
+                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </div>
 
@@ -354,13 +449,14 @@ export function LearningSchoolDirectoryPanel({
                             setTrackFilter(trk);
                             setPaperPage(0);
                           }}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
-                              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                              : 'bg-white text-slate-700 border-slate-300/80 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                              ? 'bg-emerald-50 text-emerald-950 border-emerald-400 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
                           }`}
                         >
-                          {TRACK_LABELS[trk]} ({count})
+                          {TRACK_LABELS[trk]}
+                          {papersLoaded ? ` (${count})` : ''}
                         </button>
                       );
                     }
@@ -369,8 +465,32 @@ export function LearningSchoolDirectoryPanel({
               </div>
 
               {papersLoading ? (
-                <div className="py-8 text-center text-xs text-slate-600 dark:text-[#8899A0]">
-                  Loading {LEARNING_SCHOOL_META.stats.totalPapers} exam papers...
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="h-[104px] rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3.5 animate-pulse space-y-2.5"
+                    >
+                      <div className="h-3 w-28 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                      <div className="h-4 w-4/5 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                      <div className="h-6 w-32 rounded bg-slate-100 dark:bg-[#112733]" />
+                    </div>
+                  ))}
+                </div>
+              ) : papersError ? (
+                <div className="py-6 px-4 rounded-xl border border-rose-200 dark:border-[#FB7185]/40 bg-rose-50/70 dark:bg-[#2D1419] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-[#FFE4E6]">
+                  <span>{papersError}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPapersLoaded(false);
+                      setPapersRetryTick((t) => t + 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[#0B2230] border border-rose-300 dark:border-[#FB7185]/60 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Retry</span>
+                  </button>
                 </div>
               ) : pagePapers.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-600 dark:text-[#8899A0]">
@@ -382,53 +502,53 @@ export function LearningSchoolDirectoryPanel({
                     {pagePapers.map((paper) => {
                       const matchedQs = questionsByBatch.get(paper.bcsBatchMatch) ?? [];
                       const isActiveBatch = activeBatchFilter === paper.bcsBatchMatch;
+                      const displayCount = matchedQs.length > 0 ? matchedQs.length : paper.questionCount;
 
                       return (
                         <article
                           key={paper.id}
-                          className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition-colors ${
+                          className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
                             isActiveBatch
-                              ? 'border-emerald-500 bg-emerald-50/70 dark:border-[#00ED64] dark:bg-[#023430]/75'
+                              ? 'border-emerald-500 bg-emerald-50/60 dark:border-[#00ED64] dark:bg-[#023430]/75'
                               : 'border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]'
                           }`}
                         >
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#8899A0]">
-                              <span className="inline-flex items-center gap-1 font-mono-tabular">
-                                <Calendar className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                {paper.date || paper.year || 'Archived'}
-                              </span>
-                              <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] font-mono-tabular font-semibold">
-                                {matchedQs.length > 0 ? matchedQs.length : paper.questionCount} MCQs
+                          <div className="space-y-1.5">
+                            <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] flex items-center gap-1.5">
+                              <span>{paper.date || paper.year || 'Archived'}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                                {displayCount} MCQs
                               </span>
                             </div>
 
-                            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] leading-snug">
+                            <h4 className="text-xs sm:text-[13.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-snug line-clamp-2">
                               {paper.title}
                             </h4>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-[#1C3442]">
+                          <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-[#1C3442]">
                             {paper.track === 'bcs' ? (
                               onOpenBcsBatch && (
                                 <button
                                   type="button"
                                   onClick={() => onOpenBcsBatch(paper.bcsBatchMatch)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 dark:bg-[#0A273B] dark:text-[#38BDF8] dark:border-[#1E40AF]/60 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer"
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
-                                  <span>BCS Bank</span>
+                                  <span>Open in BCS</span>
                                 </button>
                               )
                             ) : (
-                              onFilterByBatch && matchedQs.length > 0 && (
+                              onFilterByBatch && (
                                 <button
                                   type="button"
-                                  onClick={() => onFilterByBatch(paper.bcsBatchMatch)}
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border cursor-pointer ${
+                                  disabled={matchedQs.length === 0}
+                                  onClick={() => handleFilterPaper(paper.bcsBatchMatch)}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-45 ${
                                     isActiveBatch
                                       ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252]'
+                                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
                                   }`}
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
@@ -441,7 +561,7 @@ export function LearningSchoolDirectoryPanel({
                               <button
                                 type="button"
                                 onClick={() => onLaunchPracticeSet(matchedQs, paper.bcsBatchMatch)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 dark:bg-[#023430] dark:text-[#00ED64] dark:border-[#00684A] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 dark:bg-[#023430] dark:text-[#00ED64] dark:border-[#00684A] cursor-pointer"
                               >
                                 <Play className="w-3 h-3" aria-hidden="true" />
                                 <span>Practice</span>
@@ -452,7 +572,7 @@ export function LearningSchoolDirectoryPanel({
                               <button
                                 type="button"
                                 onClick={() => onLaunchModelTest(matchedQs, paper.bcsBatchMatch)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 dark:bg-[#29200A] dark:text-[#FFC010] dark:border-[#78350F] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer"
                               >
                                 <Timer className="w-3 h-3" aria-hidden="true" />
                                 <span>Exam</span>
@@ -467,7 +587,7 @@ export function LearningSchoolDirectoryPanel({
                   {totalPages > 1 && (
                     <div className="flex items-center justify-between pt-1 text-xs text-slate-600 dark:text-[#8899A0]">
                       <span className="font-mono-tabular">
-                        Showing {safePage * pageSize + 1}–
+                        {safePage * pageSize + 1}–
                         {Math.min((safePage + 1) * pageSize, filteredPapers.length)} of{' '}
                         {filteredPapers.length} papers
                       </span>
@@ -501,18 +621,17 @@ export function LearningSchoolDirectoryPanel({
             </div>
           )}
 
-          {/* Tab 2: Interactive Subjects & Chapters (100% Local Data, Zero External Links) */}
           {activeTab === 'taxonomy' && (
             <div className="space-y-4">
               {selectedCollection && (
-                <div className="rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430]/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430]/75 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="text-xs sm:text-sm text-emerald-950 dark:text-[#E3FCF7]">
                     <span className="font-semibold">
-                      {selectedCollection.kind === 'subject' ? 'বিষয়' : 'অধ্যায়'}:{' '}
+                      {selectedCollection.kind === 'subject' ? 'Subject' : 'Chapter'}:{' '}
                       {selectedCollection.label}
                     </span>{' '}
                     <span className="font-mono-tabular text-xs opacity-85">
-                      ({selectedCollection.questions.length.toLocaleString()} MCQs loaded below)
+                      ({selectedCollection.questions.length.toLocaleString()} MCQs)
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -561,144 +680,61 @@ export function LearningSchoolDirectoryPanel({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 space-y-4">
-                  <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
-                        <Layers className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
-                        <span>Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
-                      </h4>
-                      <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
-                        যেকোনো বিষয়ে ক্লিক করলে নিচে সরাসরি প্রশ্ন ফিল্টার হবে
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {LEARNING_SCHOOL_SUBJECTS.map((sub) => {
-                        const matched = subjectMatchesMap.get(sub.id) ?? [];
-                        const isActive = activeCustomLabel === sub.name;
-                        return (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            onClick={() => handleSelectSubject(sub)}
-                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
-                              isActive
-                                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                                : 'border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
-                            }`}
-                          >
-                            <span>{sub.name}</span>{' '}
-                            <span className="font-mono-tabular opacity-75">
-                              ({matched.length.toLocaleString()})
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
-                        Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
-                      </h4>
-                      <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
-                        অধ্যায়ভিত্তিক সংরক্ষিত প্রশ্নসমূহ
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto scrollbar-subtle">
-                      {LEARNING_SCHOOL_CHAPTERS.map((ch) => {
-                        const matched = chapterMatchesMap.get(ch.name) ?? [];
-                        const isActive = activeCustomLabel === ch.name;
-                        return (
-                          <button
-                            key={ch.name}
-                            type="button"
-                            onClick={() => handleSelectChapter(ch)}
-                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
-                              isActive
-                                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                                : 'border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
-                            }`}
-                          >
-                            <strong
-                              className={
-                                isActive ? 'text-inherit' : 'text-slate-900 dark:text-[#E8EDEB]'
-                              }
-                            >
-                              {ch.name}
-                            </strong>{' '}
-                            · {matched.length} প্রশ্ন
-                          </button>
-                        );
-                      })}
-                    </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#8899A0] flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                    <span>Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {LEARNING_SCHOOL_SUBJECTS.map((sub) => {
+                      const matched = subjectMatchesMap.get(sub.id) ?? [];
+                      const isActive = activeCustomLabel === sub.name;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => handleSelectSubject(sub)}
+                          className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
+                              : 'border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
+                          }`}
+                        >
+                          <span>{sub.name}</span>{' '}
+                          <span className="font-mono-tabular opacity-75">
+                            ({matched.length.toLocaleString()})
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-3 h-fit">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
-                    <BookOpenCheck className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
-                    <span>{LEARNING_SCHOOL_META.organization}</span>
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#8899A0]">
+                    Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
                   </h4>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
-                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Total MCQs</div>
-                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
-                        {otherPool.length.toLocaleString()}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
-                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Exam Papers</div>
-                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
-                        {LEARNING_SCHOOL_META.stats.totalPapers}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
-                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Subjects</div>
-                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
-                        {LEARNING_SCHOOL_SUBJECTS.length}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
-                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Chapters</div>
-                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
-                        {LEARNING_SCHOOL_CHAPTERS.length}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="pt-2 border-t border-slate-100 dark:border-[#1C3442] flex flex-wrap gap-2">
-                    {onLaunchPracticeSet && otherPool.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onLaunchPracticeSet(
-                            otherPool.slice(0, 40),
-                            'Other Exams Quick Practice'
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#00ED64] dark:text-[#001E2B] dark:hover:bg-[#19F576] cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Practice Archive</span>
-                      </button>
-                    )}
-                    {onLaunchModelTest && otherPool.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onLaunchModelTest(
-                            otherPool.slice(0, 100),
-                            'Other Exams 100-MCQ Model Test'
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] cursor-pointer"
-                      >
-                        <Timer className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>100-MCQ Test</span>
-                      </button>
-                    )}
+                  <div className="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto scrollbar-subtle pr-1">
+                    {LEARNING_SCHOOL_CHAPTERS.map((ch) => {
+                      const matched = chapterMatchesMap.get(ch.name) ?? [];
+                      const isActive = activeCustomLabel === ch.name;
+                      return (
+                        <button
+                          key={ch.name}
+                          type="button"
+                          onClick={() => handleSelectChapter(ch)}
+                          className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
+                              : 'border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
+                          }`}
+                        >
+                          <span className="font-medium">{ch.name}</span>{' '}
+                          <span className="font-mono-tabular opacity-75">· {matched.length}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

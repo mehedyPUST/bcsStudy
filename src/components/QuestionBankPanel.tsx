@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
+  FileSpreadsheet,
   PanelLeftOpen,
   Play,
   Plus,
@@ -23,6 +24,7 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Timer,
   Trash2,
   Upload,
   X,
@@ -33,6 +35,7 @@ import { LearningSchoolDirectoryPanel } from '@/src/components/LearningSchoolDir
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
+import { LEARNING_SCHOOL_META } from '@/src/data/learningSchoolCatalog';
 import {
   importQuestionsToFirestore,
   mergeVerificationIntoExplanation,
@@ -65,6 +68,10 @@ interface QuestionBankPanelProps {
   dbSyncedCount: number;
   bankScope?: 'all' | 'bcs' | 'psc' | 'other' | 'live-mcq';
   compact?: boolean;
+  isLoadingArchives?: boolean;
+  archiveProgress?: { loaded: number; total: number };
+  archiveError?: string | null;
+  onRetryArchives?: () => void;
   routeState?: BankRouteState;
   onUrlSync?: (next: BankRouteState, options?: { replace?: boolean }) => void;
   onNavigate?: (
@@ -168,6 +175,10 @@ export function QuestionBankPanel({
   dbSyncedCount,
   bankScope = 'all',
   compact = false,
+  isLoadingArchives = false,
+  archiveProgress,
+  archiveError = null,
+  onRetryArchives,
   routeState,
   onUrlSync,
   onNavigate,
@@ -179,6 +190,7 @@ export function QuestionBankPanel({
 
   const initialRoute = !compact ? routeState : undefined;
   const [searchQuery, setSearchQuery] = useState(initialRoute?.query ?? '');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [activeTab, setActiveTab] = useState<BankTab>(initialRoute?.tab ?? 'all');
   const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>(
     initialRoute?.readFilter ?? 'all'
@@ -191,6 +203,7 @@ export function QuestionBankPanel({
     label: string;
     ids: Set<string>;
   } | null>(null);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
@@ -279,6 +292,7 @@ export function QuestionBankPanel({
     );
     setMobileSidebarOpen(false);
     setDesktopFilterModalOpen(false);
+    setDirectoryOpen(false);
     setCustomPoolFilter(null);
     if (compact || !routeState) {
       setActiveTab('all');
@@ -640,7 +654,7 @@ export function QuestionBankPanel({
 
   // Filter before read/unread split so Read/Unread counts match the active tab, subject, batch & search
   const preReadFilteredQuestions = useMemo(() => {
-    const needle = searchQuery.trim().toLowerCase();
+    const needle = deferredSearchQuery.trim().toLowerCase();
     const sourcePool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
 
     return sourcePool.filter((q) => {
@@ -675,19 +689,18 @@ export function QuestionBankPanel({
 
       if (needle) {
         const subject = SUBJECT_MAP[q.subjectId];
-        const haystack = [
-          q.question,
-          ...q.options,
-          q.explanation,
-          q.updatedNote ?? '',
-          q.bcsBatch ?? '',
-          q.source,
-          subject?.nameBn ?? '',
-          subject?.nameEn ?? '',
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(needle)) return false;
+        const matchesNeedle =
+          q.question.toLowerCase().includes(needle) ||
+          (q.bcsBatch ? q.bcsBatch.toLowerCase().includes(needle) : false) ||
+          q.options[0].toLowerCase().includes(needle) ||
+          q.options[1].toLowerCase().includes(needle) ||
+          q.options[2].toLowerCase().includes(needle) ||
+          q.options[3].toLowerCase().includes(needle) ||
+          q.explanation.toLowerCase().includes(needle) ||
+          (q.updatedNote ? q.updatedNote.toLowerCase().includes(needle) : false) ||
+          q.source.toLowerCase().includes(needle) ||
+          (subject ? subject.nameBn.toLowerCase().includes(needle) || subject.nameEn.toLowerCase().includes(needle) : false);
+        if (!matchesNeedle) return false;
       }
 
       return true;
@@ -699,7 +712,7 @@ export function QuestionBankPanel({
     subjectFilter,
     specificBatch,
     customPoolFilter,
-    searchQuery,
+    deferredSearchQuery,
     questionProgress,
   ]);
 
@@ -1417,8 +1430,263 @@ export function QuestionBankPanel({
         !compact ? 'touch-pan-y overscroll-x-contain' : ''
       }`}
     >
-      {/* Compact Top Strip when viewing a full Question List (Mobile Drawer + Desktop Filter Modal) */}
-      {!compact && (
+      {/* Clean Streamlined Header & Inline Filters for Other Exams Bank (!compact && bankScope === 'other') */}
+      {!compact && bankScope === 'other' && (
+        <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
+          {/* Primary Toolbar Row */}
+          <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5">
+            {/* Mobile Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-expanded={mobileSidebarOpen}
+              aria-controls="question-list-mobile-sidebar"
+              className="md:hidden min-h-[42px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+              <span>Filters &amp; Tools</span>
+              {mobileFilterBadgeCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] font-semibold text-[10px] font-mono-tabular">
+                  {mobileFilterBadgeCount}
+                </span>
+              )}
+            </button>
+
+            {/* Desktop Inline Search & Subject Filter */}
+            <div className="hidden md:flex items-center gap-2.5 flex-1 min-w-0">
+              <div className="relative flex-1 max-w-md min-w-[200px]">
+                <Search className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSearchQuery(next);
+                    setPage(0);
+                    emitBankUrlSync({ query: next }, { replace: true });
+                  }}
+                  placeholder="Search Bank, Primary, NTRCA, BJS, Ministry & GK..."
+                  aria-label="Search other competitive exams bank"
+                  className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-slate-50/80 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setPage(0);
+                      emitBankUrlSync({ query: '' }, { replace: true });
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-[#E8EDEB] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <select
+                value={subjectFilter}
+                onChange={(e) => {
+                  const next = e.target.value as SubjectId | 'all';
+                  setSubjectFilter(next);
+                  setPage(0);
+                  emitBankUrlSync({ subject: next });
+                }}
+                aria-label="Filter by subject"
+                className="h-9 max-w-[180px] px-3 text-xs font-medium bg-slate-50/80 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+              >
+                <option value="all">All Subjects</option>
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 shrink-0 ml-auto">
+              <button
+                type="button"
+                onClick={() => setDirectoryOpen((prev) => !prev)}
+                aria-expanded={directoryOpen}
+                className={`min-h-[42px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  directoryOpen
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                    : 'bg-white border-slate-300/80 text-slate-800 hover:bg-slate-50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                }`}
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Papers &amp; Chapters</span>
+                <span className="sm:hidden">Papers</span>
+                <span className="font-mono-tabular opacity-75">
+                  ({LEARNING_SCHOOL_META.stats.totalPapers})
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAllAnswers((prev) => !prev)}
+                className={`min-h-[42px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  showAllAnswers
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                    : 'bg-white border-slate-300/80 text-slate-800 hover:bg-slate-50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                }`}
+              >
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-[#00ED64]" aria-hidden="true" />
+                    <span className="md:hidden">Quiz</span>
+                    <span className="hidden md:inline">Quiz Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                    <span className="md:hidden">Answers</span>
+                    <span className="hidden md:inline">Show Answers</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDesktopFilterModalOpen(true)}
+                aria-expanded={desktopFilterModalOpen}
+                aria-controls="question-list-mobile-sidebar"
+                className="hidden md:inline-flex h-9 items-center gap-1.5 px-3 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Tools</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Quick Search Input */}
+          <div className="md:hidden px-3.5 pb-2.5">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSearchQuery(next);
+                  setPage(0);
+                  emitBankUrlSync({ query: next }, { replace: true });
+                }}
+                placeholder="Search Bank, Primary, NTRCA, BJS, Ministry..."
+                aria-label="Search other competitive exams bank"
+                className="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setPage(0);
+                    emitBankUrlSync({ query: '' }, { replace: true });
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-[#E8EDEB] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Track Tabs & Read Filter Row */}
+          <div className="px-3.5 py-2.5 sm:px-6 border-t border-slate-100 dark:border-[#1C3442] bg-slate-50/60 dark:bg-[#0E2634] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="bcs-slide-bar lg:flex-wrap gap-1.5 min-w-0">
+              {bankTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setSpecificBatch('all');
+                      setPage(0);
+                      emitBankUrlSync({ tab: tab.id, batch: 'all' });
+                    }}
+                    className={`min-h-[34px] md:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                        : 'bg-white border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#B8C7CC] dark:hover:bg-[#132E3D]'
+                    }`}
+                  >
+                    {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+              {activeTab !== 'trash' && (
+                <div
+                  role="group"
+                  aria-label="Filter questions by read status"
+                  className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] p-0.5 text-[11.5px]"
+                >
+                  {(['all', 'unread', 'read'] as const).map((status) => {
+                    const active = readFilter === status;
+                    const label =
+                      status === 'all'
+                        ? 'All'
+                        : status === 'unread'
+                          ? `Unread (${unreadCount.toLocaleString()})`
+                          : `Read (${readCount.toLocaleString()})`;
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => {
+                          setReadFilter(status);
+                          setPage(0);
+                          emitBankUrlSync({ readFilter: status });
+                        }}
+                        className={`px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap cursor-pointer ${
+                          active
+                            ? 'bg-emerald-700 text-white font-semibold dark:bg-[#023430] dark:text-[#00ED64]'
+                            : 'text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0] whitespace-nowrap">
+                <span>
+                  {isLoadingArchives && scopedQuestions.length === 0
+                    ? 'Loading…'
+                    : `${filteredQuestions.length.toLocaleString()} Qs`}
+                </span>
+                {mobileFilterBadgeCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomPoolFilter(null);
+                      resetBankFilters();
+                    }}
+                    className="font-sans font-semibold text-emerald-800 dark:text-[#00ED64] hover:underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Compact Top Strip for BCS / PSC / Live MCQ Views (!compact && bankScope !== 'other') */}
+      {!compact && bankScope !== 'other' && (
         <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/85 dark:bg-[#112733]">
           <div className="min-h-[54px] px-3.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -2344,12 +2612,14 @@ export function QuestionBankPanel({
         </div>
       )}
 
-      {/* Learning School Public Directory (172 Exam Papers, Subjects & Chapters — 100% In-App) */}
+      {/* Controlled Exam Papers, Subjects & Chapters Directory */}
       {!compact && bankScope === 'other' && activeTab !== 'trash' && (
         <LearningSchoolDirectoryPanel
           allQuestions={allQuestions}
           activeBatchFilter={specificBatch}
           activeCustomLabel={customPoolFilter?.label ?? null}
+          controlledOpen={directoryOpen}
+          onClose={() => setDirectoryOpen(false)}
           onFilterByBatch={(batch) => {
             setCustomPoolFilter(null);
             setActiveTab('all');
@@ -2382,27 +2652,118 @@ export function QuestionBankPanel({
         />
       )}
 
-      {!compact && customPoolFilter && activeTab !== 'trash' && (
-        <div className="no-print px-4 py-2.5 sm:px-6 bg-emerald-50/70 dark:bg-[#023430]/70 border-b border-emerald-200 dark:border-[#00684A] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-emerald-950 dark:text-[#E3FCF7]">
-            Filtered Collection: {customPoolFilter.label} ({filteredQuestions.length.toLocaleString()} MCQs)
+      {/* Active Paper / Collection Context Bar */}
+      {!compact && (specificBatch !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-emerald-50/70 dark:bg-[#023430]/65 border-b border-emerald-200/80 dark:border-[#00684A] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="min-w-0 font-medium text-emerald-950 dark:text-[#E3FCF7] truncate">
+            <span className="opacity-75">
+              {customPoolFilter ? 'Collection: ' : 'Paper: '}
+            </span>
+            <span className="font-semibold">
+              {customPoolFilter ? customPoolFilter.label : specificBatch}
+            </span>{' '}
+            <span className="font-mono-tabular opacity-80">
+              ({filteredQuestions.length.toLocaleString()} MCQs)
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onLaunchPracticeSet && filteredQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onLaunchPracticeSet(filteredQuestions, buildFilterLabel())}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] font-semibold cursor-pointer"
+              >
+                <Play className="w-3 h-3" aria-hidden="true" />
+                <span>Practice</span>
+              </button>
+            )}
+            {onLaunchModelTest && filteredQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onLaunchModelTest(filteredQuestions, buildFilterLabel())}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#00ED64] font-semibold cursor-pointer"
+              >
+                <Timer className="w-3 h-3" aria-hidden="true" />
+                <span>Model Test</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setCustomPoolFilter(null);
+                setSpecificBatch('all');
+                setPage(0);
+                emitBankUrlSync({ batch: 'all' });
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300/80 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-slate-700 dark:text-[#B8C7CC] font-medium cursor-pointer"
+            >
+              <X className="w-3 h-3" aria-hidden="true" />
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Subtle Streaming Archive Progress & Error Retry Strip */}
+      {!compact && isLoadingArchives && scopedQuestions.length > 0 && (
+        <div className="no-print px-4 py-2 sm:px-6 bg-slate-50 dark:bg-[#0E2634] border-b border-slate-200/80 dark:border-[#1C3442] flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8899A0]">
+          <span className="inline-flex items-center gap-2 font-mono-tabular">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+            <span>
+              Loading remaining archive parts
+              {archiveProgress ? ` (${archiveProgress.loaded}/${archiveProgress.total})` : ''} ·{' '}
+              {scopedQuestions.length.toLocaleString()} loaded
+            </span>
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              setCustomPoolFilter(null);
-              setPage(0);
-            }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-300 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#00ED64] font-semibold cursor-pointer"
-          >
-            <X className="w-3 h-3" aria-hidden="true" />
-            <span>Clear Collection Filter</span>
-          </button>
+        </div>
+      )}
+
+      {!compact && archiveError && (
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-[#29200A] border-b border-amber-200 dark:border-[#78350F] flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-[#FEF3C7]">
+          <span>{archiveError}</span>
+          {onRetryArchives && (
+            <button
+              type="button"
+              onClick={onRetryArchives}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-white dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/60 text-amber-900 dark:text-[#FFC010] cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          )}
         </div>
       )}
 
       {/* Question List */}
       {pageItems.length === 0 ? (
+        isLoadingArchives && activeTab !== 'trash' && scopedQuestions.length === 0 ? (
+          <div className="divide-y divide-slate-200 dark:divide-[#1C3442]" aria-busy="true" aria-label="Loading questions">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`p-4 sm:p-6 space-y-4 animate-pulse ${
+                  idx % 2 === 1 ? 'bg-slate-50/70 dark:bg-[#112733]/50' : 'bg-white dark:bg-[#0B2230]'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="h-3.5 w-8 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                  <div className="h-3.5 w-44 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                  <div className="h-3.5 w-24 rounded bg-slate-100 dark:bg-[#112733]" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-5 w-11/12 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                  <div className="h-5 w-2/3 rounded bg-slate-200 dark:bg-[#1C3442]" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="p-10 text-center space-y-2">
           <p className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB]">
             {activeTab === 'trash'
@@ -2412,7 +2773,9 @@ export function QuestionBankPanel({
           <p className="text-xs text-slate-500 dark:text-[#8899A0]">
             {activeTab === 'trash'
               ? 'Deleted questions appear here so you can restore them anytime.'
-              : 'Try clearing the search query, read filter, or switching back to All Bank.'}
+              : isLoadingArchives
+                ? 'Remaining exam archive parts are still loading. You can wait a moment or reset your filters.'
+                : 'Try clearing the search query, read filter, or switching back to All Bank.'}
           </p>
           {activeTab !== 'trash' ? (
             <button
@@ -2451,6 +2814,7 @@ export function QuestionBankPanel({
             </button>
           )}
         </div>
+        )
       ) : (
         <div className="divide-y divide-slate-200 dark:divide-[#1C3442]">
           {pageItems.map((q, idx) => {
@@ -2472,14 +2836,19 @@ export function QuestionBankPanel({
               >
                 {/* Unboxed Metadata Line + Actions (top-right on sm+, actions move below question on mobile) */}
                 <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1">
+                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1 min-w-0">
                     <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
                       #{String(globalNumber).padStart(2, '0')}
                     </span>
                     {q.bcsBatch && (
                       <>
                         <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-semibold text-slate-800 dark:text-[#E8EDEB]">{q.bcsBatch}</span>
+                        <span
+                          title={q.bcsBatch}
+                          className="font-semibold text-slate-800 dark:text-[#E8EDEB] max-w-[230px] sm:max-w-[380px] truncate"
+                        >
+                          {q.bcsBatch}
+                        </span>
                       </>
                     )}
                     <span className="mx-2" aria-hidden="true">·</span>

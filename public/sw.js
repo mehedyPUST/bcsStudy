@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bcs-prep-desk-v3';
+const CACHE_NAME = 'bcs-prep-desk-v4';
 const STATIC_ASSETS = [
   '/',
   '/signup',
@@ -63,15 +63,20 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/data/')) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
-          }
-          return response;
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(request).then((cached) => {
+          const networkPromise = fetch(request)
+            .then((response) => {
+              if (response.ok) {
+                cache.put(request, response.clone()).catch(() => undefined);
+              }
+              return response;
+            })
+            .catch(() => cached);
+
+          return cached || networkPromise;
         })
-        .catch(() => caches.match(request))
+      )
     );
     return;
   }
