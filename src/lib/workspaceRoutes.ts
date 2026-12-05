@@ -87,7 +87,7 @@ export interface WeeklyTestsRouteState {
   page: number;
 }
 
-export type TopicReadFilter = 'all' | 'unread' | 'read' | 'bookmarked' | 'mistakes';
+export type TopicReadFilter = 'all' | 'unread' | 'read' | 'bookmarked' | 'mistakes' | 'trash';
 
 export interface TopicBankRouteState {
   topicId: string;
@@ -358,7 +358,8 @@ export function parseWorkspaceUrl(
       readParam === 'unread' ||
       readParam === 'read' ||
       readParam === 'bookmarked' ||
-      readParam === 'mistakes'
+      readParam === 'mistakes' ||
+      readParam === 'trash'
     ) {
       route.topicBank.readFilter = readParam;
     }

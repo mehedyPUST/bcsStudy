@@ -13,7 +13,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
+  Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   Feather,
   FilePlus2,
   Globe,
@@ -25,9 +28,24 @@ import {
   Mountain,
   Printer,
   Search,
+  Sparkles,
   Table2,
+  Trash2,
   X,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import {
+  McqEditorModal,
+  type McqEditorSavePayload,
+} from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import {
+  OPTION_LABELS,
+  ShonarBanglaText,
+  resolveOptionIndexFromAnswer,
+  stripMcqOptionPrefix,
+} from '@/src/components/ShonarBanglaText';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
   BLOG_META_MAP,
@@ -43,17 +61,31 @@ import {
   type SubjectBlogMeta,
   type SubjectBlogPost,
 } from '@/src/data/subjectBlogs';
-import { saveStudyNote } from '@/src/lib/bcsStore';
+import {
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
+  saveBankQuestion,
+  saveStudyNote,
+} from '@/src/lib/bcsStore';
 import {
   readBlogProgressMap,
   subscribeBlogProgress,
   updateBlogProgress,
   type BlogProgressEntry,
 } from '@/src/lib/blogProgress';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import type { BlogsRouteState, BlogStatusFilter } from '@/src/lib/workspaceRoutes';
+import type {
+  AnswerVerificationResult,
+  McqQuestion,
+  QuestionProgressRecord,
+  SubjectId,
+} from '@/src/types/bcs';
 
 interface SubjectBlogsViewProps {
   routeState?: BlogsRouteState;
+  questionOverrides?: Record<string, McqQuestion>;
+  questionProgress?: Record<string, QuestionProgressRecord>;
   onUrlSync?: (next: BlogsRouteState, options?: { replace?: boolean }) => void;
   onOpenTopicBank?: (topicId: string) => void;
 }
@@ -139,33 +171,281 @@ function InlineRuns({ runs }: { runs: InlineRun[] }) {
 }
 
 function BlogInlineQuiz({
+  quizId,
+  subjectId,
+  postTitle,
   question,
   source,
   options,
   answer,
+  overrideQuestion,
+  onNotify,
 }: {
+  quizId: string;
+  subjectId: SubjectId;
+  postTitle: string;
   question: string;
   source?: string;
   options: string[];
   answer: string;
+  overrideQuestion?: McqQuestion;
+  onNotify?: (type: 'ok' | 'err', text: string) => void;
 }) {
+  const { user } = useAuth();
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  const [verifyResult, setVerifyResult] = useState<AnswerVerificationResult | undefined>(undefined);
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [applyingVerify, setApplyingVerify] = useState(false);
+  const [appliedVerify, setAppliedVerify] = useState(false);
+  const [addingExplanation, setAddingExplanation] = useState(false);
+  const [addedExplanation, setAddedExplanation] = useState(false);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  const mcqQuestion = useMemo<McqQuestion>(() => {
+    if (overrideQuestion) return overrideQuestion;
+    const cleanOpts = [0, 1, 2, 3].map(
+      (i) => stripMcqOptionPrefix(options[i] ?? '') || (options[i] ?? `Option ${OPTION_LABELS[i]}`)
+    ) as [string, string, string, string];
+    const correctIndex = resolveOptionIndexFromAnswer(options, answer, 0);
+    return {
+      id: quizId,
+      subjectId,
+      question,
+      options: cleanOpts,
+      correctIndex,
+      explanation: `সঠিক উত্তর: (${OPTION_LABELS[correctIndex]}) ${cleanOpts[correctIndex]}`,
+      source: source || 'বিষয়ভিত্তিক ব্লগ অনুশীলনী',
+      bcsBatch: `Blog: ${postTitle}`.slice(0, 80),
+      batchGroup: 'custom',
+      isCustom: false,
+      inDatabase: false,
+    };
+  }, [overrideQuestion, quizId, subjectId, postTitle, question, source, options, answer]);
+
+  const handleCheckLatest = async () => {
+    if (!user || verifyLoading) return;
+    setVerifyLoading(true);
+    setVerifyError(null);
+    setAppliedVerify(false);
+    setAddedExplanation(false);
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: mcqQuestion.question,
+          options: mcqQuestion.options,
+          currentCorrectIndex: mcqQuestion.correctIndex,
+          explanation: mcqQuestion.explanation,
+          bcsBatch: mcqQuestion.bcsBatch,
+          source: mcqQuestion.source,
+          updatedNote: mcqQuestion.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResult(data);
+    } catch (err) {
+      setVerifyError(err instanceof Error ? err.message : 'Could not verify answer.');
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
+
+  const handleApplyVerification = async () => {
+    if (!user || !verifyResult) return;
+    setApplyingVerify(true);
+    try {
+      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verifyResult.latestFacts}`;
+      await saveBankQuestion(user.uid, {
+        id: mcqQuestion.id,
+        subjectId: mcqQuestion.subjectId,
+        bcsBatch: (mcqQuestion.bcsBatch || 'Blog Quiz').slice(0, 80),
+        batchGroup: 'custom',
+        question: mcqQuestion.question,
+        options: mcqQuestion.options,
+        correctIndex: verifyResult.suggestedCorrectIndex,
+        explanation: mcqQuestion.explanation,
+        source: mcqQuestion.source || 'বিষয়ভিত্তিক ব্লগ',
+        updatedNote,
+        isCustom: false,
+        existsInDb: Boolean(mcqQuestion.inDatabase),
+      });
+      setAppliedVerify(true);
+      onNotify?.('ok', 'হালনাগাদ উত্তর প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
+    } catch (err) {
+      onNotify?.('err', err instanceof Error ? err.message : 'সংরক্ষণ করা যায়নি।');
+    } finally {
+      setApplyingVerify(false);
+    }
+  };
+
+  const handleAddToExplanation = async () => {
+    if (!user || !verifyResult) return;
+    setAddingExplanation(true);
+    try {
+      const merged = mergeVerificationIntoExplanation(
+        mcqQuestion.explanation,
+        verifyResult,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: mcqQuestion.id,
+        subjectId: mcqQuestion.subjectId,
+        bcsBatch: (mcqQuestion.bcsBatch || 'Blog Quiz').slice(0, 80),
+        batchGroup: 'custom',
+        question: mcqQuestion.question,
+        options: mcqQuestion.options,
+        correctIndex: mcqQuestion.correctIndex,
+        explanation: merged,
+        source: mcqQuestion.source || 'বিষয়ভিত্তিক ব্লগ',
+        updatedNote: mcqQuestion.updatedNote ?? '',
+        isCustom: false,
+        existsInDb: Boolean(mcqQuestion.inDatabase),
+      });
+      setAddedExplanation(true);
+      setShowExplanation(true);
+      onNotify?.('ok', 'নতুন তথ্য ব্যাখ্যায় যুক্ত হয়েছে।');
+    } catch (err) {
+      onNotify?.('err', err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।');
+    } finally {
+      setAddingExplanation(false);
+    }
+  };
+
+  const handleSaveEdit = async (payload: McqEditorSavePayload) => {
+    if (!user) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: mcqQuestion.id,
+        subjectId: payload.subjectId,
+        bcsBatch: (mcqQuestion.bcsBatch || 'Blog Quiz').slice(0, 80),
+        batchGroup: 'custom',
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source || mcqQuestion.source || 'বিষয়ভিত্তিক ব্লগ',
+        updatedNote: payload.updatedNote,
+        isCustom: false,
+        existsInDb: Boolean(mcqQuestion.inDatabase),
+      });
+      setEditOpen(false);
+      onNotify?.('ok', 'প্রশ্নটি আপডেট ও সংরক্ষণ করা হয়েছে।');
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'আপডেট সেভ করা যায়নি।');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!user) return;
+    setDeleteBusy(true);
+    try {
+      await moveQuestionToTrash(user.uid, mcqQuestion.id, mcqQuestion.subjectId);
+      setDeleteOpen(false);
+      onNotify?.('ok', 'প্রশ্নটি Trash-এ সরানো হয়েছে।');
+    } catch (err) {
+      onNotify?.('err', err instanceof Error ? err.message : 'Trash-এ সরানো যায়নি।');
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const explanationVisible = showExplanation || revealed;
 
   return (
-    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 space-y-3">
-      <div className="space-y-1">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0]">
-          অনুশীলনী প্রশ্ন{source ? ` · ${source}` : ''}
+    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 space-y-3 font-sans">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-1 min-w-0 flex-1">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0]">
+            অনুশীলনী প্রশ্ন{mcqQuestion.source ? ` · ${mcqQuestion.source}` : ''}
+          </div>
+          <p className="font-semibold text-slate-900 dark:text-[#E8EDEB] leading-relaxed">
+            <ShonarBanglaText text={mcqQuestion.question} />
+          </p>
         </div>
-        <p className="font-semibold text-slate-900 dark:text-[#E8EDEB] leading-relaxed">
-          {question}
-        </p>
+
+        <div className="no-print flex flex-wrap items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowExplanation((v) => !v)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+          >
+            {explanationVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+            <span>{explanationVisible ? 'লুকান' : 'ব্যাখ্যা'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={verifyLoading}
+            onClick={() => void handleCheckLatest()}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          >
+            <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+            <span>{verifyLoading ? 'যাচাই...' : 'Check Latest'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditError(null);
+              setEditOpen(true);
+            }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+          >
+            <Edit3 className="w-3 h-3" />
+            <span>Edit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDeleteOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+          >
+            <Trash2 className="w-3 h-3" />
+            <span>Delete</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {options.map((opt, idx) => {
+        {mcqQuestion.options.map((opt, idx) => {
           const isPicked = selectedIdx === idx;
+          const isCorrectOption = mcqQuestion.correctIndex === idx;
+          let optionBtnCls =
+            'bg-white border-slate-200 text-slate-800 hover:border-emerald-400 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60';
+          if (revealed) {
+            if (isCorrectOption) {
+              optionBtnCls =
+                'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-medium';
+            } else if (isPicked && !isCorrectOption) {
+              optionBtnCls =
+                'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2D1419] dark:border-[#FB7185] dark:text-[#FFE4E6]';
+            }
+          } else if (isPicked) {
+            optionBtnCls =
+              'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-medium';
+          }
+
           return (
             <button
               key={idx}
@@ -174,13 +454,14 @@ function BlogInlineQuiz({
                 setSelectedIdx(idx);
                 setRevealed(true);
               }}
-              className={`text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer ${
-                isPicked
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-medium'
-                  : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60'
-              }`}
+              className={`text-left px-3.5 py-2.5 rounded-lg border text-sm flex items-baseline gap-2 transition-colors cursor-pointer ${optionBtnCls}`}
             >
-              {opt}
+              <span className="font-shonar-bangla text-[16px] font-semibold shrink-0">
+                ({OPTION_LABELS[idx]})
+              </span>
+              <span className="font-shonar-bangla text-[16px] leading-relaxed">
+                <ShonarBanglaText text={opt} />
+              </span>
             </button>
           );
         })}
@@ -196,10 +477,76 @@ function BlogInlineQuiz({
         </button>
         {revealed && (
           <div className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-[#00ED64]">
-            সঠিক উত্তর: {answer}
+            সঠিক উত্তর:{' '}
+            <span className="font-shonar-bangla text-[15px] sm:text-[16px]">
+              ({OPTION_LABELS[mcqQuestion.correctIndex]}) {mcqQuestion.options[mcqQuestion.correctIndex]}
+            </span>
           </div>
         )}
       </div>
+
+      {explanationVisible && (mcqQuestion.explanation || mcqQuestion.updatedNote) && (
+        <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/80 dark:border-[#00684A] space-y-1.5 text-xs sm:text-[13.5px] text-slate-800 dark:text-[#E3FCF7] leading-relaxed">
+          {mcqQuestion.explanation && (
+            <p>
+              <span className="font-semibold text-slate-950 dark:text-[#00ED64]">ব্যাখ্যা: </span>
+              <RichTextWithLinks text={mcqQuestion.explanation} kind="link" />
+            </p>
+          )}
+          {mcqQuestion.updatedNote && (
+            <p className="pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
+              <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                Updated Note:{' '}
+              </span>
+              <RichTextWithLinks text={mcqQuestion.updatedNote} kind="link" />
+            </p>
+          )}
+        </div>
+      )}
+
+      <AnswerFreshnessPanel
+        question={mcqQuestion}
+        result={verifyResult}
+        loading={verifyLoading}
+        error={verifyError}
+        applying={applyingVerify}
+        applied={appliedVerify}
+        addingToExplanation={addingExplanation}
+        addedToExplanation={addedExplanation}
+        onRetry={() => void handleCheckLatest()}
+        onApplyUpdate={() => void handleApplyVerification()}
+        onAddToExplanation={() => void handleAddToExplanation()}
+      />
+
+      <McqEditorModal
+        open={editOpen}
+        initialValues={{
+          id: mcqQuestion.id,
+          subjectId: mcqQuestion.subjectId,
+          bcsBatch: mcqQuestion.bcsBatch,
+          batchGroup: mcqQuestion.batchGroup,
+          question: mcqQuestion.question,
+          options: mcqQuestion.options,
+          correctIndex: mcqQuestion.correctIndex,
+          explanation: mcqQuestion.explanation,
+          source: mcqQuestion.source,
+          updatedNote: mcqQuestion.updatedNote ?? '',
+        }}
+        hideBatchFields
+        busy={editBusy}
+        error={editError}
+        onClose={() => !editBusy && setEditOpen(false)}
+        onSave={handleSaveEdit}
+      />
+
+      <McqTrashConfirmModal
+        open={deleteOpen}
+        mode="trash"
+        questionText={mcqQuestion.question}
+        busy={deleteBusy}
+        onClose={() => !deleteBusy && setDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
@@ -228,6 +575,8 @@ function BlogImageFigure({ src, alt }: { src: string; alt: string }) {
 
 export function SubjectBlogsView({
   routeState,
+  questionOverrides = {},
+  questionProgress = {},
   onUrlSync,
   onOpenTopicBank,
 }: SubjectBlogsViewProps) {
@@ -900,13 +1249,23 @@ export function SubjectBlogsView({
                     }
 
                     if (block.type === 'quiz') {
+                      const quizId = `${activeFullPost.id}_q_${idx}`;
+                      const prog = questionProgress[quizId];
+                      if (prog?.trashed || prog?.purged) {
+                        return null;
+                      }
                       return (
                         <BlogInlineQuiz
-                          key={idx}
+                          key={quizId}
+                          quizId={quizId}
+                          subjectId={activeFullPost.subjectId}
+                          postTitle={activeFullPost.title}
                           question={block.question}
                           source={block.source}
                           options={block.options}
                           answer={block.answer}
+                          overrideQuestion={questionOverrides[quizId]}
+                          onNotify={(type, text) => setToast({ type, text })}
                         />
                       );
                     }

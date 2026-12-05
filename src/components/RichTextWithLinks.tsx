@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
+import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 
 const URL_REGEX = /(https?:\/\/[^\s<>"{}|\\^`[\]]+)/gi;
 const TRAILING_PUNCT_REGEX = /[),.;:!?'"।\]]+$/;
@@ -62,7 +63,7 @@ export function LinkButton({
 }) {
   const safe = parseSafeHttpUrl(href);
   if (!safe) {
-    return <span>{label ?? href}</span>;
+    return <ShonarBanglaText text={label ?? href} />;
   }
 
   const displayLabel =
@@ -79,7 +80,7 @@ export function LinkButton({
       onClick={(e) => e.stopPropagation()}
       className="no-print-underline inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-md border border-sky-300/90 bg-sky-50/90 hover:bg-sky-100 text-sky-900 dark:border-[#244252] dark:bg-[#112733] dark:text-[#00ED64] dark:hover:bg-[#023430] dark:hover:border-[#00ED64]/60 text-[11.5px] font-semibold leading-tight align-baseline transition-colors max-w-[240px]"
     >
-      <span className="truncate">{displayLabel}</span>
+      <span className="truncate"><ShonarBanglaText text={displayLabel} /></span>
       <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
     </a>
   );
@@ -122,7 +123,9 @@ export function RichTextWithLinks({
     const rawToken = match[0];
 
     if (matchIndex > lastIndex) {
-      parts.push(text.slice(lastIndex, matchIndex));
+      parts.push(
+        <ShonarBanglaText key={`txt-${lastIndex}`} text={text.slice(lastIndex, matchIndex)} />
+      );
     }
 
     const parsed = parseSafeHttpUrl(rawToken);
@@ -136,17 +139,17 @@ export function RichTextWithLinks({
         />
       );
       if (parsed.trailing) {
-        parts.push(parsed.trailing);
+        parts.push(<ShonarBanglaText key={`tr-${matchIndex}`} text={parsed.trailing} />);
       }
     } else {
-      parts.push(rawToken);
+      parts.push(<ShonarBanglaText key={`raw-${matchIndex}`} text={rawToken} />);
     }
 
     lastIndex = matchIndex + rawToken.length;
   }
 
   if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
+    parts.push(<ShonarBanglaText key={`end-${lastIndex}`} text={text.slice(lastIndex)} />);
   }
 
   return <span className={className}>{parts}</span>;

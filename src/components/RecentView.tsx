@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   Database,
+  Edit3,
   Eye,
   EyeOff,
   FilePlus2,
@@ -18,18 +19,31 @@ import {
   Search,
   Sparkles,
   Timer,
+  Trash2,
   XCircle,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import {
+  McqEditorModal,
+  type McqEditorSavePayload,
+} from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
 import {
   formatShortUrlLabel,
   LinkButton,
   RichTextWithLinks,
 } from '@/src/components/RichTextWithLinks';
+import {
+  OPTION_LABELS,
+  ShonarBanglaText,
+} from '@/src/components/ShonarBanglaText';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
   listRecentDailyDigests,
   listUserDailyDigests,
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
   type DailyDigestItemRecord,
@@ -47,7 +61,11 @@ import {
 } from '@/src/lib/dailyDigestSync';
 import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
-import type { McqQuestion, SubjectId } from '@/src/types/bcs';
+import type {
+  AnswerVerificationResult,
+  McqQuestion,
+  SubjectId,
+} from '@/src/types/bcs';
 
 interface RecentViewProps {
   initialDate?: string | null;
@@ -56,8 +74,6 @@ interface RecentViewProps {
   onLaunchPracticeSet: (questions: McqQuestion[], label: string) => void;
   onLaunchModelTest: (questions: McqQuestion[], label: string) => void;
 }
-
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
 const FOCUS_AREA_OPTIONS: Array<{ id: RecentFocusArea; label: string }> = [
   { id: 'mixed', label: 'সমন্বিত (সব বিষয়)' },
@@ -150,6 +166,20 @@ export function RecentView({
   const [savedBankIds, setSavedBankIds] = useState<Record<string, boolean>>({});
   const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+
+  // Check Latest, Edit, and Delete state
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
+  const [editingItem, setEditingItem] = useState<DailyDigestItemRecord | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deletingItem, setDeletingItem] = useState<DailyDigestItemRecord | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const hydratedQuizKeyRef = useRef<string>('');
   const prevDateRef = useRef<string>(resolvedInitialDate);
@@ -486,6 +516,253 @@ export function RecentView({
     }
   };
 
+  const persistUpdatedItems = async (
+    nextItems: DailyDigestItemRecord[],
+    notice: string
+  ) => {
+    if (!user) return;
+    if (nextItems.length === 0) {
+      setItems([]);
+      setDigest(null);
+      setStatusNotice(notice);
+      return;
+    }
+
+    const baseDigest: DailyDigestRecord = digest ?? {
+      id: `${selectedDate}__${focusArea}`,
+      dateKey: selectedDate,
+      focusArea,
+      title: `বিসিএস সাম্প্রতিক বিষয়াবলি (${selectedDate})`,
+      summary:
+        'বাংলাদেশ ও আন্তর্জাতিক অঙ্গনের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলি বিসিএস প্রিলিমিনারি উপযোগী বাংলা MCQ ও ব্যাখ্যাসহ সংকলিত হয়েছে।',
+      itemCount: nextItems.length,
+      collectedByUid: user.uid,
+      modelUsed: 'groq/compound',
+      createdAt: null,
+      updatedAt: null,
+    };
+    const nextDigest: DailyDigestRecord = {
+      ...baseDigest,
+      itemCount: nextItems.length,
+    };
+    setItems(nextItems);
+    setDigest(nextDigest);
+
+    const saved = await saveExistingDigestForDate(
+      user.uid,
+      nextDigest,
+      nextItems,
+      focusArea,
+      isAdmin
+    );
+    setIsFirestoreSynced(saved.firestoreSynced);
+    setRulesNotice(Boolean(saved.rulesPendingDeploy));
+    refreshLocalArchive();
+    setStatusNotice(notice);
+  };
+
+  const handleCheckLatest = async (item: DailyDigestItemRecord) => {
+    if (!user || verifyLoading[item.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [item.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [item.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [item.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [item.id]: false }));
+    try {
+      const q = toMcqQuestion(item);
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `যাচাই ব্যর্থ হয়েছে (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [item.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [item.id]: err instanceof Error ? err.message : 'উত্তর যাচাই করা যায়নি।',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [item.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (item: DailyDigestItemRecord) => {
+    const verdict = verifyResults[item.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(item.id);
+    setError(null);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        item.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      const nextItem: DailyDigestItemRecord = {
+        ...item,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: mergedExplanation,
+      };
+      const nextItems = items.map((entry) => (entry.id === item.id ? nextItem : entry));
+      await persistUpdatedItems(
+        nextItems,
+        'সর্বশেষ যাচাইকৃত উত্তর ও ব্যাখ্যা এই তারিখের প্রশ্নে সংরক্ষিত হয়েছে।'
+      );
+      if (savedBankIds[item.id]) {
+        await saveBankQuestion(user.uid, {
+          id: `recent_${item.digestDate}_${item.id}`,
+          subjectId: nextItem.subjectId,
+          bcsBatch: `Recent (${nextItem.digestDate})`,
+          batchGroup: '45th-50th',
+          question: nextItem.question,
+          options: nextItem.options,
+          correctIndex: nextItem.correctIndex,
+          explanation: nextItem.explanation,
+          source: nextItem.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+          updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
+          isCustom: true,
+          existsInDb: true,
+        });
+      }
+      setAppliedVerifyIds((prev) => ({ ...prev, [item.id]: true }));
+      setRevealedIds((prev) => ({ ...prev, [item.id]: true }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'হালনাগাদ সংরক্ষণ করা যায়নি।');
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (item: DailyDigestItemRecord) => {
+    const verdict = verifyResults[item.id];
+    if (!user || !verdict) return;
+    setAddingExplanationId(item.id);
+    setError(null);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        item.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      const nextItem: DailyDigestItemRecord = {
+        ...item,
+        explanation: mergedExplanation,
+      };
+      const nextItems = items.map((entry) => (entry.id === item.id ? nextItem : entry));
+      await persistUpdatedItems(nextItems, 'যাচাইকৃত তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।');
+      if (savedBankIds[item.id]) {
+        await saveBankQuestion(user.uid, {
+          id: `recent_${item.digestDate}_${item.id}`,
+          subjectId: nextItem.subjectId,
+          bcsBatch: `Recent (${nextItem.digestDate})`,
+          batchGroup: '45th-50th',
+          question: nextItem.question,
+          options: nextItem.options,
+          correctIndex: nextItem.correctIndex,
+          explanation: nextItem.explanation,
+          source: nextItem.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+          updatedNote: `সংগ্রহ তারিখ ${nextItem.digestDate} · ${nextItem.topicTag}`,
+          isCustom: true,
+          existsInDb: true,
+        });
+      }
+      setAddedExplanationIds((prev) => ({ ...prev, [item.id]: true }));
+      setRevealedIds((prev) => ({ ...prev, [item.id]: true }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।');
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveEditItem = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingItem) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      const safeUrl =
+        payload.sourceUrl && /^https?:\/\//i.test(payload.sourceUrl.trim())
+          ? payload.sourceUrl.trim()
+          : '';
+      const nextItem: DailyDigestItemRecord = {
+        ...editingItem,
+        subjectId: payload.subjectId,
+        topicTag: payload.topicTag || editingItem.topicTag || 'সাম্প্রতিক বিষয়াবলি',
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        sourceTitle: payload.source || editingItem.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+        sourceUrl: safeUrl,
+      };
+      const nextItems = items.map((entry) => (entry.id === editingItem.id ? nextItem : entry));
+      await persistUpdatedItems(nextItems, 'সাম্প্রতিক প্রশ্নটি আপডেট ও সেভ করা হয়েছে।');
+      if (savedBankIds[editingItem.id]) {
+        await saveBankQuestion(user.uid, {
+          id: `recent_${nextItem.digestDate}_${nextItem.id}`,
+          subjectId: nextItem.subjectId,
+          bcsBatch: `Recent (${nextItem.digestDate})`,
+          batchGroup: '45th-50th',
+          question: nextItem.question,
+          options: nextItem.options,
+          correctIndex: nextItem.correctIndex,
+          explanation: nextItem.explanation,
+          source: nextItem.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+          updatedNote: `সংগ্রহ তারিখ ${nextItem.digestDate} · ${nextItem.topicTag}`,
+          isCustom: true,
+          existsInDb: true,
+        });
+      }
+      setEditingItem(null);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'প্রশ্ন আপডেট করা যায়নি।');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmDeleteItem = async () => {
+    if (!user || !deletingItem) return;
+    setDeleteBusy(true);
+    setError(null);
+    try {
+      const target = deletingItem;
+      const nextItems = items.filter((entry) => entry.id !== target.id);
+      await persistUpdatedItems(
+        nextItems,
+        nextItems.length === 0
+          ? 'এই তারিখের সব প্রশ্ন সরানো হয়েছে। প্রয়োজনে নতুন প্রশ্ন তৈরি করতে পারেন।'
+          : 'প্রশ্নটি এই তারিখের তালিকা থেকে ডিলিট করা হয়েছে।'
+      );
+      if (savedBankIds[target.id]) {
+        await moveQuestionToTrash(
+          user.uid,
+          `recent_${target.digestDate}_${target.id}`,
+          target.subjectId
+        );
+      }
+      setDeletingItem(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'প্রশ্ন ডিলিট করা যায়নি।');
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   const handleSelectDate = (nextDate: string) => {
     if (!isValidDateKey(nextDate) || nextDate > todayKey) return;
     setSelectedDate(nextDate);
@@ -567,7 +844,9 @@ export function RecentView({
 
             <div className="space-y-1 text-sm text-slate-700 dark:text-[#B8C7CC] leading-relaxed max-w-3xl">
               {summaryLines.map((line, idx) => (
-                <p key={idx}>{line}</p>
+                <p key={idx}>
+                  <ShonarBanglaText text={line} />
+                </p>
               ))}
             </div>
           </div>
@@ -965,17 +1244,49 @@ export function RecentView({
                         onClick={() =>
                           setRevealedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                         }
-                        className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
                       >
-                        {isRevealed ? 'লুকান' : 'উত্তর'}
+                        {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
                       </button>
                     )}
 
                     <button
                       type="button"
+                      disabled={Boolean(verifyLoading[item.id])}
+                      onClick={() => void handleCheckLatest(item)}
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+                      <span>{verifyLoading[item.id] ? 'যাচাই...' : 'Check Latest'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditError(null);
+                        setEditingItem(item);
+                      }}
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeletingItem(item)}
+                      className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
+                    </button>
+
+                    <button
+                      type="button"
                       disabled={savingNoteId === item.id}
                       onClick={() => void handleSaveToNote(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap ${
                         savedNoteIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                           : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:text-emerald-900 dark:hover:bg-[#18384A]'
@@ -994,7 +1305,7 @@ export function RecentView({
                     <button
                       type="button"
                       onClick={() => void handleSaveToBank(item)}
-                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg cursor-pointer whitespace-nowrap ${
                         savedBankIds[item.id]
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
                           : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:text-emerald-900 dark:hover:bg-[#18384A]'
@@ -1008,7 +1319,7 @@ export function RecentView({
 
                 {/* Question */}
                 <h3 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-[1.65]">
-                  {item.question}
+                  <ShonarBanglaText text={item.question} />
                 </h3>
 
                 {/* 4 Options with Shonar Bangla Font */}
@@ -1043,7 +1354,7 @@ export function RecentView({
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
                           <span
-                            className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                            className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
                                 ? 'text-emerald-800 dark:text-[#00ED64]'
                                 : isRevealed && isPicked && !isCorrect
@@ -1054,7 +1365,7 @@ export function RecentView({
                             ({OPTION_LABELS[optIdx]})
                           </span>
                           <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
-                            {opt}
+                            <ShonarBanglaText text={opt} />
                           </span>
                         </div>
                         {isRevealed && isCorrect && (
@@ -1083,11 +1394,59 @@ export function RecentView({
                     <RichTextWithLinks text={item.explanation} kind="link" />
                   </div>
                 )}
+
+                <AnswerFreshnessPanel
+                  question={toMcqQuestion(item)}
+                  result={verifyResults[item.id]}
+                  loading={Boolean(verifyLoading[item.id])}
+                  error={verifyErrors[item.id] ?? null}
+                  applying={applyingVerifyId === item.id}
+                  applied={Boolean(appliedVerifyIds[item.id])}
+                  addingToExplanation={addingExplanationId === item.id}
+                  addedToExplanation={Boolean(addedExplanationIds[item.id])}
+                  onRetry={() => void handleCheckLatest(item)}
+                  onApplyUpdate={() => void handleApplyVerification(item)}
+                  onAddToExplanation={() => void handleAddVerificationToExplanation(item)}
+                />
               </article>
             );
           })}
         </div>
       )}
+
+      <McqEditorModal
+        open={Boolean(editingItem)}
+        recentMode
+        title="সাম্প্রতিক প্রশ্ন সম্পাদনা করুন"
+        initialValues={
+          editingItem
+            ? {
+                id: editingItem.id,
+                subjectId: editingItem.subjectId,
+                question: editingItem.question,
+                options: editingItem.options,
+                correctIndex: editingItem.correctIndex,
+                explanation: editingItem.explanation,
+                source: editingItem.sourceTitle,
+                topicTag: editingItem.topicTag,
+                sourceUrl: editingItem.sourceUrl,
+              }
+            : null
+        }
+        busy={editBusy}
+        error={editError}
+        onClose={() => !editBusy && setEditingItem(null)}
+        onSave={handleSaveEditItem}
+      />
+
+      <McqTrashConfirmModal
+        open={Boolean(deletingItem)}
+        mode="digest-delete"
+        questionText={deletingItem?.question}
+        busy={deleteBusy}
+        onClose={() => !deleteBusy && setDeletingItem(null)}
+        onConfirm={handleConfirmDeleteItem}
+      />
     </div>
   );
 }

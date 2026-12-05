@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Cpu,
   Download,
+  Edit3,
   Eye,
   EyeOff,
   Feather,
@@ -25,16 +26,21 @@ import {
   PanelLeftOpen,
   Play,
   Printer,
+  RotateCcw,
   Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
   Timer,
+  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { McqEditorModal, type McqEditorSavePayload } from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal, type McqTrashConfirmMode } from '@/src/components/McqTrashConfirmModal';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import {
   TOPIC_MODULE_MAP,
   TOPIC_MODULES,
@@ -47,11 +53,17 @@ import {
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
+  permanentlyDeleteTrashedQuestion,
   recordQuestionAttempt,
+  restoreQuestionFromTrash,
+  saveBankQuestion,
   saveStudyNote,
   toggleQuestionBookmark,
   toggleQuestionRead,
 } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import type { TopicBankRouteState, TopicReadFilter } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -61,6 +73,7 @@ import type {
 
 interface TopicBankViewProps {
   questionProgress: Record<string, QuestionProgressRecord>;
+  questionOverrides?: Record<string, McqQuestion>;
   routeState?: TopicBankRouteState;
   onUrlSync?: (next: TopicBankRouteState, options?: { replace?: boolean }) => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
@@ -102,6 +115,7 @@ function getTopicIcon(mod: TopicModule) {
 
 export function TopicBankView({
   questionProgress,
+  questionOverrides = {},
   routeState,
   onUrlSync,
   onLaunchPracticeSet,
@@ -136,11 +150,27 @@ export function TopicBankView({
   >({});
   const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
+
+  const [editingItem, setEditingItem] = useState<TopicMcqItem | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [confirmDialog, setConfirmDialog] = useState<{
+    mode: McqTrashConfirmMode;
+    item?: TopicMcqItem;
+    count?: number;
+  } | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const modalOpenRef = useRef(false);
   useEffect(() => {
-    modalOpenRef.current = mobileSidebarOpen || desktopFilterModalOpen;
-  }, [mobileSidebarOpen, desktopFilterModalOpen]);
+    modalOpenRef.current =
+      mobileSidebarOpen || desktopFilterModalOpen || Boolean(editingItem) || Boolean(confirmDialog);
+  }, [mobileSidebarOpen, desktopFilterModalOpen, editingItem, confirmDialog]);
 
   useEffect(() => {
     if (!floatingToast) return;
@@ -243,12 +273,46 @@ export function TopicBankView({
     };
   }, [activeModule, reloadToken]);
 
-  const topicQuestions = loadedQuestions;
+  const topicQuestions = useMemo(() => {
+    return loadedQuestions.map((q) => {
+      const ov = questionOverrides[q.id];
+      if (!ov) return q;
+      return {
+        ...q,
+        subjectId: ov.subjectId,
+        question: ov.question,
+        options: ov.options,
+        correctIndex: ov.correctIndex,
+        explanation: ov.explanation,
+        source: ov.source,
+        bcsBatch: ov.bcsBatch ?? q.bcsBatch,
+        updatedNote: ov.updatedNote ?? q.updatedNote,
+      };
+    });
+  }, [loadedQuestions, questionOverrides]);
+
+  const activeTopicQuestions = useMemo(
+    () =>
+      topicQuestions.filter((q) => {
+        const prog = questionProgress[q.id];
+        return !prog?.purged && !prog?.trashed;
+      }),
+    [topicQuestions, questionProgress]
+  );
+
+  const trashedTopicQuestions = useMemo(
+    () =>
+      topicQuestions.filter((q) => {
+        const prog = questionProgress[q.id];
+        return Boolean(prog?.trashed) && !prog?.purged;
+      }),
+    [topicQuestions, questionProgress]
+  );
 
   const subtopicCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    if (topicQuestions.length > 0) {
-      for (const q of topicQuestions) {
+    if (activeTopicQuestions.length > 0) {
+      for (const q of activeTopicQuestions) {
         counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
       }
       return counts;
@@ -260,10 +324,12 @@ export function TopicBankView({
       }
     }
     return counts;
-  }, [topicQuestions, activeModule]);
+  }, [activeTopicQuestions, activeModule]);
 
   const moduleDisplayTotal =
-    topicQuestions.length > 0 ? topicQuestions.length : (activeModule?.totalCount ?? 0);
+    activeTopicQuestions.length > 0
+      ? activeTopicQuestions.length
+      : (activeModule?.totalCount ?? 0);
 
   const statsSummary = useMemo(() => {
     let read = 0;
@@ -271,7 +337,7 @@ export function TopicBankView({
     let mistakes = 0;
     let attempted = 0;
     let correct = 0;
-    for (const q of topicQuestions) {
+    for (const q of activeTopicQuestions) {
       const prog = questionProgress[q.id];
       if (!prog) continue;
       if (prog.isRead) read += 1;
@@ -284,18 +350,20 @@ export function TopicBankView({
     }
     const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : null;
     return {
-      total: topicQuestions.length,
+      total: activeTopicQuestions.length,
       read,
-      unread: Math.max(0, topicQuestions.length - read),
+      unread: Math.max(0, activeTopicQuestions.length - read),
       bookmarked,
       mistakes,
+      trashed: trashedTopicQuestions.length,
       accuracy,
     };
-  }, [topicQuestions, questionProgress]);
+  }, [activeTopicQuestions, trashedTopicQuestions.length, questionProgress]);
 
   const filteredQuestions = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
-    return topicQuestions.filter((q) => {
+    const pool = readFilter === 'trash' ? trashedTopicQuestions : activeTopicQuestions;
+    return pool.filter((q) => {
       if (subtopicId !== 'all' && q.subtopicId !== subtopicId) {
         return false;
       }
@@ -321,7 +389,14 @@ export function TopicBankView({
       }
       return true;
     });
-  }, [topicQuestions, subtopicId, readFilter, searchQuery, questionProgress]);
+  }, [
+    activeTopicQuestions,
+    trashedTopicQuestions,
+    subtopicId,
+    readFilter,
+    searchQuery,
+    questionProgress,
+  ]);
 
   const pageSize = 15;
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
@@ -350,7 +425,9 @@ export function TopicBankView({
             ? 'অপঠিত (Unread)'
             : readFilter === 'bookmarked'
               ? 'সংরক্ষিত (Saved)'
-              : 'ভুল উত্তর (Mistakes)'
+              : readFilter === 'trash'
+                ? 'ট্র্যাশ (Trash)'
+                : 'ভুল উত্তর (Mistakes)'
       );
     }
     if (searchQuery.trim()) {
@@ -448,6 +525,8 @@ export function TopicBankView({
     if (!user || verifyLoading[q.id]) return;
     setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
     setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
       const token = await user.getIdToken();
       const res = await fetch('/api/groq/verify-answer', {
@@ -478,6 +557,170 @@ export function TopicBankView({
       }));
     } finally {
       setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const getTopicBatchLabel = (q: TopicMcqItem) =>
+    (q.bcsBatch ?? q.articleRef ?? activeModule?.titleEn ?? 'Topic Bank').slice(0, 80);
+
+  const handleApplyVerification = async (q: TopicMcqItem) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: getTopicBatchLabel(q),
+        batchGroup: 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source,
+        updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
+        isCustom: false,
+        existsInDb: Boolean(questionOverrides[q.id]?.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setFloatingToast({
+        type: 'ok',
+        text: 'হালনাগাদ উত্তর ও যাচাইকৃত তথ্য সংরক্ষিত হয়েছে।',
+      });
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'হালনাগাদ সংরক্ষণ করা যায়নি।',
+      }));
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: TopicMcqItem) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict || addingExplanationId === q.id) return;
+    setAddingExplanationId(q.id);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: getTopicBatchLabel(q),
+        batchGroup: 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source,
+        updatedNote: q.updatedNote ?? '',
+        isCustom: false,
+        existsInDb: Boolean(questionOverrides[q.id]?.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+      setFloatingToast({
+        type: 'ok',
+        text: 'যাচাইকৃত তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।',
+      });
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।',
+      }));
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveEdit = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingItem || editBusy) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingItem.id,
+        subjectId: payload.subjectId,
+        bcsBatch: payload.bcsBatch || getTopicBatchLabel(editingItem),
+        batchGroup: payload.batchGroup,
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source,
+        updatedNote: payload.updatedNote,
+        isCustom: Boolean(questionOverrides[editingItem.id]?.isCustom),
+        existsInDb: Boolean(questionOverrides[editingItem.id]?.inDatabase),
+      });
+      setEditingItem(null);
+      setFloatingToast({
+        type: 'ok',
+        text: 'প্রশ্ন ও ব্যাখ্যা সফলভাবে আপডেট হয়েছে।',
+      });
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'প্রশ্ন সেভ করা যায়নি।');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleRestoreItem = async (q: TopicMcqItem) => {
+    if (!user) return;
+    try {
+      await restoreQuestionFromTrash(user.uid, q.id, q.subjectId, questionProgress[q.id]);
+      setFloatingToast({
+        type: 'ok',
+        text: 'প্রশ্নটি ট্র্যাশ থেকে পুনরুদ্ধার করা হয়েছে।',
+      });
+    } catch (err) {
+      setFloatingToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'পুনরুদ্ধার করা যায়নি।',
+      });
+    }
+  };
+
+  const handleConfirmTrashAction = async () => {
+    if (!user || !confirmDialog || confirmBusy) return;
+    setConfirmBusy(true);
+    try {
+      if (confirmDialog.mode === 'trash' && confirmDialog.item) {
+        const q = confirmDialog.item;
+        await moveQuestionToTrash(user.uid, q.id, q.subjectId, questionProgress[q.id]);
+        setFloatingToast({
+          type: 'ok',
+          text: 'প্রশ্নটি Trash-এ সরানো হয়েছে।',
+        });
+      } else if (confirmDialog.mode === 'purge' && confirmDialog.item) {
+        const q = confirmDialog.item;
+        const mcqObj = questionOverrides[q.id] ?? toMcqQuestion(q);
+        await permanentlyDeleteTrashedQuestion(user.uid, mcqObj, questionProgress[q.id]);
+        setFloatingToast({
+          type: 'ok',
+          text: 'প্রশ্নটি স্থায়ীভাবে মুছে ফেলা হয়েছে।',
+        });
+      } else if (confirmDialog.mode === 'empty-trash') {
+        for (const q of trashedTopicQuestions) {
+          const mcqObj = questionOverrides[q.id] ?? toMcqQuestion(q);
+          await permanentlyDeleteTrashedQuestion(user.uid, mcqObj, questionProgress[q.id]);
+        }
+        setFloatingToast({
+          type: 'ok',
+          text: `${trashedTopicQuestions.length}টি প্রশ্ন ট্র্যাশ থেকে স্থায়ীভাবে মুছে ফেলা হয়েছে।`,
+        });
+      }
+      setConfirmDialog(null);
+    } catch (err) {
+      setFloatingToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'ডিলিট সম্পন্ন করা যায়নি।',
+      });
+    } finally {
+      setConfirmBusy(false);
     }
   };
 
@@ -949,6 +1192,7 @@ export function TopicBankView({
                       { id: 'read', label: `Read (${statsSummary.read})` },
                       { id: 'bookmarked', label: `Saved (${statsSummary.bookmarked})` },
                       { id: 'mistakes', label: `Mistakes (${statsSummary.mistakes})` },
+                      { id: 'trash', label: `Trash (${statsSummary.trashed})` },
                     ] as Array<{ id: TopicReadFilter; label: string }>
                   ).map((item) => (
                     <button
@@ -970,9 +1214,26 @@ export function TopicBankView({
                   ))}
                 </div>
 
-                <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
-                  {filteredQuestions.length} matching questions
-                </span>
+                <div className="flex items-center gap-2">
+                  {readFilter === 'trash' && statsSummary.trashed > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmDialog({
+                          mode: 'empty-trash',
+                          count: trashedTopicQuestions.length,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-200 dark:border-[#FB7185]/50 rounded-md hover:bg-rose-100 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Empty Trash</span>
+                    </button>
+                  )}
+                  <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
+                    {filteredQuestions.length} matching questions
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -1100,93 +1361,139 @@ export function TopicBankView({
                     </div>
 
                     <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => void handleCheckLatest(q)}
-                        disabled={Boolean(verifyLoading[q.id])}
-                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        <span>
-                          {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
-                        </span>
-                      </button>
+                      {readFilter === 'trash' ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleRestoreItem(q)}
+                            className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Restore</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDialog({ mode: 'purge', item: q })}
+                            className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-100 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete Forever</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleCheckLatest(q)}
+                            disabled={Boolean(verifyLoading[q.id])}
+                            className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>
+                              {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
+                            </span>
+                          </button>
 
-                      {!showAllAnswers && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                          }
-                          className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          {isRevealed ? 'Hide' : 'Answer'}
-                        </button>
+                          {!showAllAnswers && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                              }
+                              className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                            >
+                              {isRevealed ? 'Hide' : 'Answer'}
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleRead(q)}
+                            aria-pressed={isRead}
+                            aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                            className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                              isRead
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            {isRead ? (
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                            ) : (
+                              <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                            )}
+                            <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleSaveToNotes(q)}
+                            disabled={savingNoteId === q.id}
+                            aria-label="Save question to Revision Notes"
+                            className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                              savedNoteIds[q.id]
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            {savedNoteIds[q.id] ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <FilePlus2 className="w-3 h-3" />
+                            )}
+                            <span>
+                              {savingNoteId === q.id
+                                ? 'Saving...'
+                                : savedNoteIds[q.id]
+                                  ? 'Noted'
+                                  : 'Note'}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleBookmark(q)}
+                            aria-label="Bookmark question"
+                            className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                              progress?.bookmarked
+                                ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            <Bookmark className="w-3 h-3" />
+                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditError(null);
+                              setEditingItem(q);
+                            }}
+                            aria-label="Edit question"
+                            className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
+                            aria-label="Move question to Trash"
+                            className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleRead(q)}
-                        aria-pressed={isRead}
-                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                          isRead
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                        }`}
-                      >
-                        {isRead ? (
-                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                        ) : (
-                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                        )}
-                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleSaveToNotes(q)}
-                        disabled={savingNoteId === q.id}
-                        aria-label="Save question to Revision Notes"
-                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                          savedNoteIds[q.id]
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                        }`}
-                      >
-                        {savedNoteIds[q.id] ? (
-                          <CheckCircle2 className="w-3 h-3" />
-                        ) : (
-                          <FilePlus2 className="w-3 h-3" />
-                        )}
-                        <span>
-                          {savingNoteId === q.id
-                            ? 'Saving...'
-                            : savedNoteIds[q.id]
-                              ? 'Noted'
-                              : 'Note'}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleBookmark(q)}
-                        aria-label="Bookmark question"
-                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                          progress?.bookmarked
-                            ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
-                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                        }`}
-                      >
-                        <Bookmark className="w-3 h-3" />
-                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                      </button>
                     </div>
                   </div>
 
                   {/* Question Prompt */}
                   <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
-                    {q.question}
+                    <ShonarBanglaText text={q.question} />
                   </h4>
 
                   {/* 4 Options Grid */}
@@ -1219,7 +1526,7 @@ export function TopicBankView({
                         >
                           <div className="flex items-baseline gap-3 min-w-0">
                             <span
-                              className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                              className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                                 isRevealed && isCorrect
                                   ? 'text-emerald-800 dark:text-[#00ED64]'
                                   : isRevealed && isPicked && !isCorrect
@@ -1258,7 +1565,11 @@ export function TopicBankView({
                           ব্যাখ্যা:{' '}
                         </span>
                         <span className="whitespace-pre-line">
-                          <RichTextWithLinks text={q.explanation} kind="link" />
+                          {q.explanation ? (
+                            <RichTextWithLinks text={q.explanation} kind="link" />
+                          ) : (
+                            'কোনো ব্যাখ্যা যুক্ত করা হয়নি।'
+                          )}
                         </span>
                       </div>
                       {q.updatedNote && (
@@ -1281,7 +1592,13 @@ export function TopicBankView({
                     result={verifyResults[q.id]}
                     loading={Boolean(verifyLoading[q.id])}
                     error={verifyErrors[q.id] ?? null}
+                    applying={applyingVerifyId === q.id}
+                    applied={Boolean(appliedVerifyIds[q.id])}
+                    addingToExplanation={addingExplanationId === q.id}
+                    addedToExplanation={Boolean(addedExplanationIds[q.id])}
                     onRetry={() => void handleCheckLatest(q)}
+                    onApplyUpdate={() => void handleApplyVerification(q)}
+                    onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
                   />
                 </article>
               );
@@ -1339,6 +1656,41 @@ export function TopicBankView({
           {floatingToast.text}
         </div>
       )}
+
+      <McqEditorModal
+        open={Boolean(editingItem)}
+        initialValues={
+          editingItem
+            ? {
+                id: editingItem.id,
+                subjectId: editingItem.subjectId,
+                bcsBatch: getTopicBatchLabel(editingItem),
+                batchGroup: 'custom',
+                question: editingItem.question,
+                options: editingItem.options,
+                correctIndex: editingItem.correctIndex,
+                explanation: editingItem.explanation,
+                source: editingItem.source,
+                updatedNote: editingItem.updatedNote,
+              }
+            : null
+        }
+        title="Edit Topic Question"
+        busy={editBusy}
+        error={editError}
+        onClose={() => !editBusy && setEditingItem(null)}
+        onSave={handleSaveEdit}
+      />
+
+      <McqTrashConfirmModal
+        open={Boolean(confirmDialog)}
+        mode={confirmDialog?.mode ?? 'trash'}
+        questionText={confirmDialog?.item?.question}
+        count={confirmDialog?.count}
+        busy={confirmBusy}
+        onClose={() => !confirmBusy && setConfirmDialog(null)}
+        onConfirm={handleConfirmTrashAction}
+      />
     </div>
   );
 }

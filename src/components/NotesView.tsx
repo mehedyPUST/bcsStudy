@@ -7,26 +7,44 @@ import {
   CheckCircle2,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   FilePlus2,
   Pin,
   Plus,
   Printer,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import {
+  McqEditorModal,
+  type McqEditorSavePayload,
+} from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import {
+  OPTION_LABELS,
+  ShonarBanglaText,
+} from '@/src/components/ShonarBanglaText';
 import { StudyInfographicPanel } from '@/src/components/StudyInfographicPanel';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import {
   deleteStudyNote,
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
+  saveBankQuestion,
   saveStudyNote,
   toggleStudyNotePin,
 } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type { NotesRouteState } from '@/src/lib/workspaceRoutes';
 import type {
+  AnswerVerificationResult,
   AppView,
   McqQuestion,
   QuestionProgressRecord,
@@ -38,6 +56,7 @@ interface NotesViewProps {
   notes: StudyNoteRecord[];
   allQuestions: McqQuestion[];
   questionProgress: Record<string, QuestionProgressRecord>;
+  questionOverrides?: Record<string, McqQuestion>;
   initialTab?: 'notes' | 'mistakes' | 'infographics';
   initialSubject?: SubjectId | 'all';
   initialQuery?: string;
@@ -47,12 +66,11 @@ interface NotesViewProps {
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
 }
 
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
-
 export function NotesView({
   notes,
   allQuestions,
   questionProgress,
+  questionOverrides = {},
   initialTab = 'notes',
   initialSubject = 'all',
   initialQuery = '',
@@ -75,6 +93,23 @@ export function NotesView({
     kind: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  // Mistake Vault explanation toggle, verification, edit, and delete state
+  const [mistakeHiddenExplanations, setMistakeHiddenExplanations] = useState<
+    Record<string, boolean>
+  >({});
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
+  const [editingMistake, setEditingMistake] = useState<McqQuestion | null>(null);
+  const [editMistakeBusy, setEditMistakeBusy] = useState(false);
+  const [editMistakeError, setEditMistakeError] = useState<string | null>(null);
+  const [deletingMistake, setDeletingMistake] = useState<McqQuestion | null>(null);
+  const [deleteMistakeBusy, setDeleteMistakeBusy] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -262,6 +297,178 @@ export function NotesView({
     }
   };
 
+  const handleCheckLatest = async (q: McqQuestion) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Could not verify answer.',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    try {
+      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source || 'Question Bank',
+        updatedNote,
+        isCustom: q.isCustom ?? false,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setActionFeedback({
+        kind: 'success',
+        text: 'Updated answer & latest note saved to Question Bank.',
+      });
+    } catch (err) {
+      setActionFeedback({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not save verified update.',
+      });
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setAddingExplanationId(q.id);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source || 'Question Bank',
+        updatedNote: q.updatedNote ?? '',
+        isCustom: q.isCustom ?? false,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setMistakeHiddenExplanations((prev) => ({ ...prev, [q.id]: false }));
+      setActionFeedback({
+        kind: 'success',
+        text: 'Latest facts appended to question explanation.',
+      });
+    } catch (err) {
+      setActionFeedback({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not append to explanation.',
+      });
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveMistakeEdit = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingMistake) return;
+    setEditMistakeBusy(true);
+    setEditMistakeError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingMistake.id,
+        subjectId: payload.subjectId,
+        bcsBatch: payload.bcsBatch,
+        batchGroup: payload.batchGroup,
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source,
+        updatedNote: payload.updatedNote,
+        isCustom: editingMistake.isCustom ?? false,
+        existsInDb: Boolean(editingMistake.inDatabase),
+      });
+      setEditingMistake(null);
+      setActionFeedback({
+        kind: 'success',
+        text: 'Question updated and synced to your Question Bank.',
+      });
+    } catch (err) {
+      setEditMistakeError(
+        err instanceof Error ? err.message : 'Could not save question changes.'
+      );
+    } finally {
+      setEditMistakeBusy(false);
+    }
+  };
+
+  const handleConfirmDeleteMistake = async () => {
+    if (!user || !deletingMistake) return;
+    setDeleteMistakeBusy(true);
+    try {
+      await moveQuestionToTrash(
+        user.uid,
+        deletingMistake.id,
+        deletingMistake.subjectId,
+        questionProgress[deletingMistake.id]
+      );
+      setDeletingMistake(null);
+      setActionFeedback({
+        kind: 'success',
+        text: 'Question moved to Trash.',
+      });
+    } catch (err) {
+      setActionFeedback({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not move question to Trash.',
+      });
+    } finally {
+      setDeleteMistakeBusy(false);
+    }
+  };
+
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return [...notes]
@@ -278,17 +485,19 @@ export function NotesView({
 
   const mistakeQuestions = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
-    return allQuestions.filter((q) => {
-      const prog = questionProgress[q.id];
-      if (!prog?.lastWrong) return false;
-      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
-      if (needle) {
-        const hay = `${q.question} ${q.explanation} ${q.updatedNote ?? ''}`.toLowerCase();
-        if (!hay.includes(needle)) return false;
-      }
-      return true;
-    });
-  }, [allQuestions, questionProgress, subjectFilter, searchQuery]);
+    return allQuestions
+      .map((q) => questionOverrides[q.id] ?? q)
+      .filter((q) => {
+        const prog = questionProgress[q.id];
+        if (!prog?.lastWrong || prog.trashed || prog.purged) return false;
+        if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
+        if (needle) {
+          const hay = `${q.question} ${q.explanation} ${q.updatedNote ?? ''}`.toLowerCase();
+          if (!hay.includes(needle)) return false;
+        }
+        return true;
+      });
+  }, [allQuestions, questionOverrides, questionProgress, subjectFilter, searchQuery]);
 
   const filteredInfographics = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
@@ -509,6 +718,8 @@ export function NotesView({
         <StudyInfographicPanel
           infographics={filteredInfographics}
           focusedId={focusedInfographicId}
+          questionOverrides={questionOverrides}
+          questionProgress={questionProgress}
           onFocusInfographic={(id) => {
             setFocusedInfographicId(id);
             emitNotesUrlSync({ tab: 'infographics', infographicId: id });
@@ -581,7 +792,7 @@ export function NotesView({
                       </div>
                     </div>
                     <h3 className="text-base font-semibold text-slate-950 dark:text-[#E8EDEB] mb-2 leading-snug">
-                      {note.title}
+                      <ShonarBanglaText text={note.title} />
                     </h3>
                     <p className="text-[14px] text-slate-800 dark:text-[#B8C7CC] whitespace-pre-line leading-relaxed">
                       <RichTextWithLinks text={note.content} kind="link" />
@@ -616,6 +827,7 @@ export function NotesView({
             {mistakeQuestions.map((q) => {
               const isSavingMistake = savingMistakeId === q.id;
               const isSaved = Boolean(savedFromMistake[q.id]);
+              const isExplanationOpen = !mistakeHiddenExplanations[q.id];
               return (
                 <div key={q.id} className="p-4 sm:p-6 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -636,44 +848,112 @@ export function NotesView({
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isSavingMistake || isSaved}
-                      onClick={() => void handleSaveMistakeAsNote(q)}
-                      className={`no-print min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg sm:rounded-md transition-colors cursor-pointer disabled:cursor-default ${
-                        isSaved
-                          ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                          : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
-                      }`}
-                    >
-                      <FilePlus2 className="w-3.5 h-3.5" />
-                      <span>
-                        {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
-                      </span>
-                    </button>
+                    <div className="no-print flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMistakeHiddenExplanations((prev) => ({
+                            ...prev,
+                            [q.id]: isExplanationOpen,
+                          }))
+                        }
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                      >
+                        {isExplanationOpen ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isExplanationOpen ? 'Hide' : 'ব্যাখ্যা'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={Boolean(verifyLoading[q.id])}
+                        onClick={() => void handleCheckLatest(q)}
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                        <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditMistakeError(null);
+                          setEditingMistake(q);
+                        }}
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeletingMistake(q)}
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isSavingMistake || isSaved}
+                        onClick={() => void handleSaveMistakeAsNote(q)}
+                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg sm:rounded-md transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
+                          isSaved
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
+                        }`}
+                      >
+                        <FilePlus2 className="w-3.5 h-3.5" />
+                        <span>
+                          {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                   <h4 className="text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
-                    {q.question}
+                    <ShonarBanglaText text={q.question} />
                   </h4>
-                  <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] space-y-2">
-                    <p className="text-sm text-emerald-950 dark:text-[#E3FCF7]">
-                      <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span>{' '}
-                      <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
-                        ({OPTION_LABELS[q.correctIndex] ?? 'ক'}) {q.options[q.correctIndex]}
-                      </span>
-                    </p>
-                    {q.explanation && (
-                      <p className="text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.7]">
-                        <RichTextWithLinks text={q.explanation} kind="link" />
+                  {isExplanationOpen && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] space-y-2">
+                      <p className="text-sm text-emerald-950 dark:text-[#E3FCF7]">
+                        <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span>{' '}
+                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
+                          ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
+                          <ShonarBanglaText text={q.options[q.correctIndex]} />
+                        </span>
                       </p>
-                    )}
-                    {q.updatedNote && (
-                      <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#E3FCF7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
-                        <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
-                        <RichTextWithLinks text={q.updatedNote} kind="link" />
-                      </p>
-                    )}
-                  </div>
+                      {q.explanation && (
+                        <p className="text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.7]">
+                          <RichTextWithLinks text={q.explanation} kind="link" />
+                        </p>
+                      )}
+                      {q.updatedNote && (
+                        <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#E3FCF7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
+                          <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
+                          <RichTextWithLinks text={q.updatedNote} kind="link" />
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <AnswerFreshnessPanel
+                    question={q}
+                    result={verifyResults[q.id]}
+                    loading={Boolean(verifyLoading[q.id])}
+                    error={verifyErrors[q.id] ?? null}
+                    applying={applyingVerifyId === q.id}
+                    applied={Boolean(appliedVerifyIds[q.id])}
+                    addingToExplanation={addingExplanationId === q.id}
+                    addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                    onRetry={() => void handleCheckLatest(q)}
+                    onApplyUpdate={() => void handleApplyVerification(q)}
+                    onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                  />
                 </div>
               );
             })}
@@ -794,6 +1074,39 @@ export function NotesView({
           </div>
         </div>
       )}
+
+      <McqEditorModal
+        open={Boolean(editingMistake)}
+        initialValues={
+          editingMistake
+            ? {
+                id: editingMistake.id,
+                subjectId: editingMistake.subjectId,
+                bcsBatch: editingMistake.bcsBatch,
+                batchGroup: editingMistake.batchGroup,
+                question: editingMistake.question,
+                options: editingMistake.options,
+                correctIndex: editingMistake.correctIndex,
+                explanation: editingMistake.explanation,
+                source: editingMistake.source,
+                updatedNote: editingMistake.updatedNote ?? '',
+              }
+            : null
+        }
+        busy={editMistakeBusy}
+        error={editMistakeError}
+        onClose={() => !editMistakeBusy && setEditingMistake(null)}
+        onSave={handleSaveMistakeEdit}
+      />
+
+      <McqTrashConfirmModal
+        open={Boolean(deletingMistake)}
+        mode="trash"
+        questionText={deletingMistake?.question}
+        busy={deleteMistakeBusy}
+        onClose={() => !deleteMistakeBusy && setDeletingMistake(null)}
+        onConfirm={handleConfirmDeleteMistake}
+      />
 
       {/* Bottom Floating Toast */}
       {actionFeedback && (

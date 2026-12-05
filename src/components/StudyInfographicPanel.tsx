@@ -7,32 +7,59 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   FilePlus2,
   Play,
   RotateCcw,
+  Sparkles,
+  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import {
+  McqEditorModal,
+  type McqEditorSavePayload,
+} from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import {
+  OPTION_LABELS,
+  ShonarBanglaText,
+} from '@/src/components/ShonarBanglaText';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import type { StudyInfographic } from '@/src/data/studyInfographics';
-import { saveStudyNote } from '@/src/lib/bcsStore';
+import {
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
+  saveBankQuestion,
+  saveStudyNote,
+} from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
-import type { McqQuestion } from '@/src/types/bcs';
+import type {
+  AnswerVerificationResult,
+  McqQuestion,
+  QuestionProgressRecord,
+} from '@/src/types/bcs';
 
 interface StudyInfographicPanelProps {
   infographics: StudyInfographic[];
   focusedId?: string | null;
+  questionOverrides?: Record<string, McqQuestion>;
+  questionProgress?: Record<string, QuestionProgressRecord>;
   onFocusInfographic?: (id: string | null) => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
 }
 
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
-
 export function StudyInfographicPanel({
   infographics,
   focusedId = null,
+  questionOverrides = {},
+  questionProgress = {},
   onFocusInfographic,
   onLaunchPracticeSet,
 }: StudyInfographicPanelProps) {
@@ -46,6 +73,193 @@ export function StudyInfographicPanel({
     kind: 'success' | 'error';
     text: string;
   } | null>(null);
+  const [revealedExplanations, setRevealedExplanations] = useState<Record<string, boolean>>({});
+
+  // Check Latest AI freshness verification
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
+
+  // Edit & Delete modals
+  const [editingQuestion, setEditingQuestion] = useState<McqQuestion | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deletingQuestion, setDeletingQuestion] = useState<McqQuestion | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  const handleCheckLatest = async (q: McqQuestion) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Could not verify answer.',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    try {
+      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'Study Infographic').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source || 'Study Infographic',
+        updatedNote,
+        isCustom: q.isCustom ?? false,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setSheetNotice({
+        kind: 'success',
+        text: 'Updated answer & latest note saved to your question bank.',
+      });
+    } catch (err) {
+      setSheetNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not save verified update.',
+      });
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setAddingExplanationId(q.id);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'Study Infographic').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source || 'Study Infographic',
+        updatedNote: q.updatedNote ?? '',
+        isCustom: q.isCustom ?? false,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setRevealedExplanations((prev) => ({ ...prev, [q.id]: true }));
+      setSheetNotice({
+        kind: 'success',
+        text: 'Latest facts appended to question explanation.',
+      });
+    } catch (err) {
+      setSheetNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not append to explanation.',
+      });
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveEdit = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingQuestion) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingQuestion.id,
+        subjectId: payload.subjectId,
+        bcsBatch: (editingQuestion.bcsBatch || 'Study Infographic').slice(0, 80),
+        batchGroup: editingQuestion.batchGroup ?? 'custom',
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source || editingQuestion.source || 'Study Infographic',
+        updatedNote: payload.updatedNote,
+        isCustom: editingQuestion.isCustom ?? false,
+        existsInDb: Boolean(editingQuestion.inDatabase),
+      });
+      setEditingQuestion(null);
+      setSheetNotice({
+        kind: 'success',
+        text: 'Question updated and saved.',
+      });
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Could not save question edits.');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!user || !deletingQuestion) return;
+    setDeleteBusy(true);
+    try {
+      await moveQuestionToTrash(
+        user.uid,
+        deletingQuestion.id,
+        deletingQuestion.subjectId,
+        questionProgress[deletingQuestion.id]
+      );
+      setDeletingQuestion(null);
+      setSheetNotice({
+        kind: 'success',
+        text: 'Question moved to Trash. You can restore it from Question Bank -> Trash.',
+      });
+    } catch (err) {
+      setSheetNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not move question to Trash.',
+      });
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
 
   const handleSaveSheetToNotes = async (info: StudyInfographic) => {
     if (!user || savingId === info.id) return;
@@ -128,8 +342,14 @@ export function StudyInfographicPanel({
       )}
       {infographics.map((info) => {
         const subject = SUBJECT_MAP[info.subjectId];
-        const answeredCount = info.mcqs.filter((q) => selectedAnswers[q.id] !== undefined).length;
-        const correctCount = info.mcqs.filter(
+        const visibleMcqs = info.mcqs
+          .map((q) => questionOverrides[q.id] ?? q)
+          .filter((q) => {
+            const prog = questionProgress[q.id];
+            return !prog?.trashed && !prog?.purged;
+          });
+        const answeredCount = visibleMcqs.filter((q) => selectedAnswers[q.id] !== undefined).length;
+        const correctCount = visibleMcqs.filter(
           (q) => selectedAnswers[q.id] === q.correctIndex
         ).length;
 
@@ -150,7 +370,7 @@ export function StudyInfographicPanel({
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">{info.publishedDate}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{info.mcqs.length} MCQs</span>
+                  <span>{visibleMcqs.length} MCQs</span>
                 </div>
                 <h3 className="font-display text-lg sm:text-xl font-bold text-slate-950 dark:text-[#E8EDEB] leading-snug">
                   {onFocusInfographic ? (
@@ -161,14 +381,14 @@ export function StudyInfographicPanel({
                       }
                       className="text-left hover:underline cursor-pointer"
                     >
-                      {info.titleBn}
+                      <ShonarBanglaText text={info.titleBn} />
                     </button>
                   ) : (
-                    info.titleBn
+                    <ShonarBanglaText text={info.titleBn} />
                   )}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-[#B8C7CC]">
-                  {info.subtitleBn}
+                  <ShonarBanglaText text={info.subtitleBn} />
                 </p>
               </div>
 
@@ -182,14 +402,14 @@ export function StudyInfographicPanel({
                     <span>All Guides</span>
                   </button>
                 )}
-                {onLaunchPracticeSet && info.mcqs.length > 0 && (
+                {onLaunchPracticeSet && visibleMcqs.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => onLaunchPracticeSet(info.mcqs, info.titleEn)}
+                    onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Practice {info.mcqs.length} MCQs</span>
+                    <span>Practice {visibleMcqs.length} MCQs</span>
                   </button>
                 )}
 
@@ -393,11 +613,11 @@ export function StudyInfographicPanel({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h4 className="font-display text-base font-bold text-slate-950 dark:text-[#E8EDEB]">
-                      জিয়াউর রহমান সম্পর্কে MCQ অনুশীলন ({info.mcqs.length}টি প্রশ্ন)
+                      <ShonarBanglaText text={`জিয়াউর রহমান সম্পর্কে MCQ অনুশীলন (${visibleMcqs.length}টি প্রশ্ন)`} />
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-0.5 font-mono-tabular">
-                      Answered {answeredCount}/{info.mcqs.length} · Score {correctCount}/
-                      {info.mcqs.length}
+                      Answered {answeredCount}/{visibleMcqs.length} · Score {correctCount}/
+                      {visibleMcqs.length}
                     </p>
                   </div>
 
@@ -408,7 +628,7 @@ export function StudyInfographicPanel({
                         onClick={() => {
                           setSelectedAnswers((prev) => {
                             const next = { ...prev };
-                            info.mcqs.forEach((q) => {
+                            visibleMcqs.forEach((q) => {
                               delete next[q.id];
                             });
                             return next;
@@ -420,10 +640,10 @@ export function StudyInfographicPanel({
                         <span>Reset Quiz</span>
                       </button>
                     )}
-                    {onLaunchPracticeSet && (
+                    {onLaunchPracticeSet && visibleMcqs.length > 0 && (
                       <button
                         type="button"
-                        onClick={() => onLaunchPracticeSet(info.mcqs, info.titleEn)}
+                        onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 dark:text-[#001E2B] bg-emerald-50 dark:bg-[#00ED64] border border-emerald-300 dark:border-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#19F576] rounded-lg cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -433,105 +653,232 @@ export function StudyInfographicPanel({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {info.mcqs.map((q, qIdx) => {
-                    const picked = selectedAnswers[q.id];
-                    const isAnswered = picked !== undefined;
-                    const isCorrect = picked === q.correctIndex;
+                {visibleMcqs.length === 0 ? (
+                  <div className="p-6 rounded-xl border border-slate-200 dark:border-[#1C3442] text-center text-xs text-slate-600 dark:text-[#8899A0]">
+                    No active MCQs left in this guide (trashed items can be restored from Question Bank &rarr; Trash).
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {visibleMcqs.map((q, qIdx) => {
+                      const picked = selectedAnswers[q.id];
+                      const isAnswered = picked !== undefined;
+                      const isCorrect = picked === q.correctIndex;
+                      const showExplanation = revealedExplanations[q.id] ?? isAnswered;
 
-                    return (
-                      <div
-                        key={q.id}
-                        className="p-4 sm:p-5 rounded-xl border border-slate-300/90 dark:border-[#1C3442] bg-white dark:bg-[#001E2B]/55 space-y-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <h5 className="text-[15px] sm:text-base font-semibold text-slate-950 dark:text-[#E8EDEB] leading-relaxed">
-                            <span className="font-mono-tabular text-slate-600 dark:text-[#8899A0] mr-1.5">
-                              {qIdx + 1}.
-                            </span>
-                            {q.question}
-                          </h5>
-                          {isAnswered && (
-                            <span
-                              className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
-                                isCorrect
-                                  ? 'text-emerald-800 dark:text-[#00ED64]'
-                                  : 'text-rose-700 dark:text-[#FB7185]'
-                              }`}
-                            >
-                              {isCorrect ? (
-                                <>
-                                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                                  <span>সঠিক</span>
-                                </>
-                              ) : (
-                                <>
-                                  <XCircle className="w-4 h-4" aria-hidden="true" />
-                                  <span>ভুল</span>
-                                </>
-                              )}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {q.options.map((opt, optIdx) => {
-                            const selectedThis = picked === optIdx;
-                            const correctThis = q.correctIndex === optIdx;
-
-                            let optionCls =
-                              'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] hover:border-emerald-600 dark:hover:border-[#00ED64] dark:hover:bg-[#18384A]';
-                            if (isAnswered) {
-                              if (correctThis) {
-                                optionCls =
-                                  'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-semibold';
-                              } else if (selectedThis) {
-                                optionCls =
-                                  'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
-                              } else {
-                                optionCls =
-                                  'bg-slate-100/80 dark:bg-[#0B2230] border-slate-300/80 dark:border-[#1C3442] text-slate-700 dark:text-[#8899A0]';
-                              }
-                            }
-
-                            return (
-                              <button
-                                key={optIdx}
-                                type="button"
-                                disabled={isAnswered}
-                                onClick={() =>
-                                  setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
-                                }
-                                className={`min-h-[42px] px-3 py-2 rounded-lg border text-left text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:cursor-default ${optionCls}`}
+                      return (
+                        <div
+                          key={q.id}
+                          className="p-4 sm:p-5 rounded-xl border border-slate-300/90 dark:border-[#1C3442] bg-white dark:bg-[#001E2B]/55 space-y-3"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <h5 className="text-[15px] sm:text-base font-semibold text-slate-950 dark:text-[#E8EDEB] leading-relaxed">
+                              <span className="font-mono-tabular text-slate-600 dark:text-[#8899A0] mr-1.5">
+                                {qIdx + 1}.
+                              </span>
+                              <ShonarBanglaText text={q.question} />
+                            </h5>
+                            {isAnswered && (
+                              <span
+                                className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
+                                  isCorrect
+                                    ? 'text-emerald-800 dark:text-[#00ED64]'
+                                    : 'text-rose-700 dark:text-[#FB7185]'
+                                }`}
                               >
-                                <span className="font-semibold shrink-0">
-                                  {OPTION_LABELS[optIdx]})
-                                </span>
-                                <span className="font-shonar-bangla text-[16px] leading-snug">
-                                  {opt}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                                {isCorrect ? (
+                                  <>
+                                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                                    <span>সঠিক</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <XCircle className="w-4 h-4" aria-hidden="true" />
+                                    <span>ভুল</span>
+                                  </>
+                                )}
+                              </span>
+                            )}
+                          </div>
 
-                        {isAnswered && (
-                          <p className="text-xs sm:text-[13.5px] text-slate-800 dark:text-[#E3FCF7] pt-2 border-t border-slate-200 dark:border-[#1C3442] leading-relaxed">
-                            <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
-                              ব্যাখ্যা:{' '}
-                            </span>
-                            <RichTextWithLinks text={q.explanation} kind="link" />
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {q.options.map((opt, optIdx) => {
+                              const selectedThis = picked === optIdx;
+                              const correctThis = q.correctIndex === optIdx;
+
+                              let optionCls =
+                                'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] hover:border-emerald-600 dark:hover:border-[#00ED64] dark:hover:bg-[#18384A]';
+                              if (isAnswered) {
+                                if (correctThis) {
+                                  optionCls =
+                                    'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-semibold';
+                                } else if (selectedThis) {
+                                  optionCls =
+                                    'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
+                                } else {
+                                  optionCls =
+                                    'bg-slate-100/80 dark:bg-[#0B2230] border-slate-300/80 dark:border-[#1C3442] text-slate-700 dark:text-[#8899A0]';
+                                }
+                              }
+
+                              return (
+                                <button
+                                  key={optIdx}
+                                  type="button"
+                                  disabled={isAnswered}
+                                  onClick={() =>
+                                    setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+                                  }
+                                  className={`min-h-[42px] px-3 py-2 rounded-lg border text-left text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:cursor-default ${optionCls}`}
+                                >
+                                  <span className="font-shonar-bangla text-[16px] font-semibold shrink-0">
+                                    ({OPTION_LABELS[optIdx]})
+                                  </span>
+                                  <span className="font-shonar-bangla text-[16px] leading-snug">
+                                    <ShonarBanglaText text={opt} />
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Question CRUD & Verification Bar */}
+                          <div className="no-print flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/80 dark:border-[#1C3442]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedExplanations((prev) => ({
+                                  ...prev,
+                                  [q.id]: !showExplanation,
+                                }))
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                            >
+                              {showExplanation ? (
+                                <EyeOff className="w-3 h-3" />
+                              ) : (
+                                <Eye className="w-3 h-3" />
+                              )}
+                              <span>{showExplanation ? 'লুকান' : 'ব্যাখ্যা'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(verifyLoading[q.id])}
+                              onClick={() => void handleCheckLatest(q)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                            >
+                              <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+                              <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditError(null);
+                                setEditingQuestion(q);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setDeletingQuestion(q)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+
+                          {showExplanation && (q.explanation || q.updatedNote || isAnswered) && (
+                            <div className="p-3 rounded-lg bg-emerald-50/55 dark:bg-[#023430]/70 border border-emerald-200/80 dark:border-[#00684A] space-y-1.5 text-xs sm:text-[13.5px] text-slate-800 dark:text-[#E3FCF7] leading-relaxed">
+                              <p className="font-semibold text-emerald-950 dark:text-[#00ED64]">
+                                সঠিক উত্তর:{' '}
+                                <span className="font-shonar-bangla text-[15.5px]">
+                                  ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
+                                </span>
+                              </p>
+                              {q.explanation && (
+                                <p>
+                                  <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                                    ব্যাখ্যা:{' '}
+                                  </span>
+                                  <RichTextWithLinks text={q.explanation} kind="link" />
+                                </p>
+                              )}
+                              {q.updatedNote && (
+                                <p className="pt-1 border-t border-emerald-200/80 dark:border-[#00684A]">
+                                  <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                                    Updated Note:{' '}
+                                  </span>
+                                  <RichTextWithLinks text={q.updatedNote} kind="link" />
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          <AnswerFreshnessPanel
+                            question={q}
+                            result={verifyResults[q.id]}
+                            loading={Boolean(verifyLoading[q.id])}
+                            error={verifyErrors[q.id] ?? null}
+                            applying={applyingVerifyId === q.id}
+                            applied={Boolean(appliedVerifyIds[q.id])}
+                            addingToExplanation={addingExplanationId === q.id}
+                            addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                            onRetry={() => void handleCheckLatest(q)}
+                            onApplyUpdate={() => void handleApplyVerification(q)}
+                            onAddToExplanation={() =>
+                              void handleAddVerificationToExplanation(q)
+                            }
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             </div>
           </article>
         );
       })}
+
+      <McqEditorModal
+        open={Boolean(editingQuestion)}
+        initialValues={
+          editingQuestion
+            ? {
+                id: editingQuestion.id,
+                subjectId: editingQuestion.subjectId,
+                bcsBatch: editingQuestion.bcsBatch,
+                batchGroup: editingQuestion.batchGroup,
+                question: editingQuestion.question,
+                options: editingQuestion.options,
+                correctIndex: editingQuestion.correctIndex,
+                explanation: editingQuestion.explanation,
+                source: editingQuestion.source,
+                updatedNote: editingQuestion.updatedNote ?? '',
+              }
+            : null
+        }
+        hideBatchFields
+        busy={editBusy}
+        error={editError}
+        onClose={() => !editBusy && setEditingQuestion(null)}
+        onSave={handleSaveEdit}
+      />
+
+      <McqTrashConfirmModal
+        open={Boolean(deletingQuestion)}
+        mode="trash"
+        questionText={deletingQuestion?.question}
+        busy={deleteBusy}
+        onClose={() => !deleteBusy && setDeletingQuestion(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

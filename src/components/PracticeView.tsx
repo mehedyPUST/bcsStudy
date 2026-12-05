@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   mergeVerificationIntoExplanation,
@@ -46,6 +47,7 @@ import type {
 
 interface PracticeViewProps {
   allQuestions: McqQuestion[];
+  questionOverrides?: Record<string, McqQuestion>;
   questionProgress: Record<string, QuestionProgressRecord>;
   initialSubject?: SubjectId | 'all';
   initialMode?: PracticeFilterMode;
@@ -71,6 +73,7 @@ function shuffleItems<T>(items: T[]): T[] {
 
 export function PracticeView({
   allQuestions,
+  questionOverrides = {},
   questionProgress,
   initialSubject = 'all',
   initialMode = 'all',
@@ -181,7 +184,12 @@ export function PracticeView({
 
   const baseQuestions = useMemo(() => {
     if (launchQuestions && launchQuestions.length > 0) {
-      return launchQuestions;
+      return launchQuestions
+        .filter((q) => {
+          const prog = questionProgress[q.id];
+          return !prog?.trashed && !prog?.purged;
+        })
+        .map((q) => questionOverrides[q.id] ?? q);
     }
     const needle = searchQuery.trim().toLowerCase();
     return allQuestions.filter((q) => {
@@ -211,6 +219,7 @@ export function PracticeView({
   }, [
     launchQuestions,
     allQuestions,
+    questionOverrides,
     subjectFilter,
     batchFilter,
     bankFilter,
@@ -1109,7 +1118,7 @@ export function PracticeView({
 
           {/* Prompt */}
           <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
-            {activeQuestion.question}
+            <ShonarBanglaText text={activeQuestion.question} />
           </h3>
 
           {studyStyle === 'flashcard' ? (
@@ -1206,7 +1215,7 @@ export function PracticeView({
                     >
                       <div className="flex items-baseline gap-3.5">
                         <span
-                          className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                          className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                             revealed && isCorrect
                               ? 'text-emerald-800 dark:text-[#00ED64]'
                               : revealed && isSelected && !isCorrect
@@ -1414,12 +1423,12 @@ export function PracticeView({
                   <select
                     value={cCorrect}
                     onChange={(e) => setCCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
-                    <option value={0}>Option ক (A)</option>
-                    <option value={1}>Option খ (B)</option>
-                    <option value={2}>Option গ (C)</option>
-                    <option value={3}>Option ঘ (D)</option>
+                    <option value={0}>Option (ক) A</option>
+                    <option value={1}>Option (খ) B</option>
+                    <option value={2}>Option (গ) C</option>
+                    <option value={3}>Option (ঘ) D</option>
                   </select>
                 </label>
 
@@ -1579,12 +1588,12 @@ export function PracticeView({
                   <select
                     value={editCorrect}
                     onChange={(e) => setEditCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
-                    <option value={0}>Option ক (A)</option>
-                    <option value={1}>Option খ (B)</option>
-                    <option value={2}>Option গ (C)</option>
-                    <option value={3}>Option ঘ (D)</option>
+                    <option value={0}>Option (ক) A</option>
+                    <option value={1}>Option (খ) B</option>
+                    <option value={2}>Option (গ) C</option>
+                    <option value={3}>Option (ঘ) D</option>
                   </select>
                 </label>
 
@@ -1690,7 +1699,7 @@ export function PracticeView({
             </div>
 
             <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-xs sm:text-sm text-slate-900 dark:text-[#E8EDEB] line-clamp-3">
-              {pendingTrashQuestion.question}
+              <ShonarBanglaText text={pendingTrashQuestion.question} />
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-1">

@@ -744,12 +744,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     return map;
   }, [syllabusItems]);
 
-  const mergedQuestions: McqQuestion[] = useMemo(() => {
-    const dbById = new Map<string, McqQuestion>();
-    const customFromDb: McqQuestion[] = [];
-
+  const questionOverrides: Record<string, McqQuestion> = useMemo(() => {
+    const map: Record<string, McqQuestion> = {};
     bankQuestions.forEach((bq) => {
-      const mapped: McqQuestion = {
+      map[bq.id] = {
         id: bq.id,
         subjectId: bq.subjectId,
         question: bq.question,
@@ -763,15 +761,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         isCustom: bq.isCustom,
         inDatabase: true,
       };
-      dbById.set(bq.id, mapped);
-      if (bq.isCustom) {
-        customFromDb.push(mapped);
-      }
     });
 
-    const localOverrideExtra: McqQuestion[] = [];
     Object.values(localFallback.bankOverrides).forEach((bq) => {
-      const mapped: McqQuestion = {
+      map[bq.id] = {
         id: bq.id,
         subjectId: bq.subjectId,
         question: bq.question,
@@ -783,8 +776,30 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         batchGroup: bq.batchGroup,
         updatedNote: bq.updatedNote || undefined,
         isCustom: bq.isCustom,
-        inDatabase: dbById.has(bq.id),
+        inDatabase: Boolean(map[bq.id]?.inDatabase),
       };
+    });
+    return map;
+  }, [bankQuestions, localFallback.bankOverrides]);
+
+  const mergedQuestions: McqQuestion[] = useMemo(() => {
+    const dbById = new Map<string, McqQuestion>();
+    const customFromDb: McqQuestion[] = [];
+
+    bankQuestions.forEach((bq) => {
+      const mapped = questionOverrides[bq.id];
+      if (mapped) {
+        dbById.set(bq.id, mapped);
+        if (bq.isCustom) {
+          customFromDb.push(mapped);
+        }
+      }
+    });
+
+    const localOverrideExtra: McqQuestion[] = [];
+    Object.values(localFallback.bankOverrides).forEach((bq) => {
+      const mapped = questionOverrides[bq.id];
+      if (!mapped) return;
       const wasExisting = dbById.has(bq.id);
       dbById.set(bq.id, mapped);
       if (!wasExisting && bq.isCustom) {
@@ -833,7 +848,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
 
     return [...filteredExtraCustom, ...legacyCustom, ...curatedMerged, ...archiveMerged];
-  }, [bankQuestions, localFallback.bankOverrides, customQuestions, archiveQuestions]);
+  }, [bankQuestions, localFallback.bankOverrides, questionOverrides, customQuestions, archiveQuestions]);
 
   const mergedNotes: StudyNoteRecord[] = useMemo(() => {
     const deletedSet = new Set(localFallback.deletedNoteIds);
@@ -2369,6 +2384,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {activeView === 'topic-bank' && (
               <TopicBankView
                 questionProgress={questionProgressMap}
+                questionOverrides={questionOverrides}
                 routeState={routeState.topicBank}
                 onUrlSync={syncTopicBankRoute}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
@@ -2378,6 +2394,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {activeView === 'subject-blogs' && (
               <SubjectBlogsView
                 routeState={routeState.subjectBlogs}
+                questionOverrides={questionOverrides}
+                questionProgress={questionProgressMap}
                 onUrlSync={syncBlogsRoute}
                 onOpenTopicBank={handleOpenTopicFromBlog}
               />
@@ -2397,6 +2415,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {activeView === 'practice' && (
               <PracticeView
                 allQuestions={allQuestions}
+                questionOverrides={questionOverrides}
                 questionProgress={questionProgressMap}
                 initialSubject={routeState.practice.subject}
                 initialMode={routeState.practice.mode}
@@ -2439,6 +2458,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <NotesView
                 notes={mergedNotes}
                 allQuestions={allQuestions}
+                questionOverrides={questionOverrides}
                 questionProgress={questionProgressMap}
                 initialTab={routeState.notes.tab}
                 initialSubject={routeState.notes.subject}

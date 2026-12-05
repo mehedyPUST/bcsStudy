@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   importQuestionsToFirestore,
@@ -2557,7 +2558,7 @@ export function QuestionBankPanel({
 
                 {/* Question Prompt */}
                 <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
-                  {q.question}
+                  <ShonarBanglaText text={q.question} />
                 </h4>
 
                 {/* 4 Options Grid */}
@@ -2590,7 +2591,7 @@ export function QuestionBankPanel({
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
                           <span
-                            className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                            className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
                                 ? 'text-emerald-800 dark:text-[#00ED64]'
                                 : 'text-slate-600 dark:text-[#8899A0]'
@@ -2759,7 +2760,7 @@ export function QuestionBankPanel({
                   </div>
                 )}
                 <p className="text-xs font-medium text-slate-800 dark:text-[#E8EDEB] line-clamp-3 leading-relaxed">
-                  {confirmDialog.question.question}
+                  <ShonarBanglaText text={confirmDialog.question.question} />
                 </p>
               </div>
             )}
@@ -2928,12 +2929,12 @@ export function QuestionBankPanel({
                 <select
                   value={fCorrect}
                   onChange={(e) => setFCorrect(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
-                  <option value={0}>Option ক (A)</option>
-                  <option value={1}>Option খ (B)</option>
-                  <option value={2}>Option গ (C)</option>
-                  <option value={3}>Option ঘ (D)</option>
+                  <option value={0}>Option (ক) A</option>
+                  <option value={1}>Option (খ) B</option>
+                  <option value={2}>Option (গ) C</option>
+                  <option value={3}>Option (ঘ) D</option>
                 </select>
               </label>
 

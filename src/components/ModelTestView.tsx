@@ -5,26 +5,39 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Edit3,
+  Eye,
+  EyeOff,
   FilePlus2,
   Flag,
   LayoutGrid,
   Play,
   RotateCcw,
+  Sparkles,
   Trash2,
   X,
   XCircle,
 } from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { McqEditorModal, type McqEditorSavePayload } from '@/src/components/McqEditorModal';
+import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   deleteModelTestResult,
+  mergeVerificationIntoExplanation,
+  moveQuestionToTrash,
   recordQuestionAttempt,
+  saveBankQuestion,
   saveModelTestResult,
   saveStudyNote,
 } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
+  AnswerVerificationResult,
   BcsBatchGroup,
   McqQuestion,
   ModelTestMode,
@@ -131,6 +144,21 @@ export function ModelTestView({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [mobileOmrOpen, setMobileOmrOpen] = useState(false);
+
+  const [hiddenExplanationIds, setHiddenExplanationIds] = useState<Record<string, boolean>>({});
+  const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+  const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
+  const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
+  const [addingExplanationId, setAddingExplanationId] = useState<string | null>(null);
+  const [addedExplanationIds, setAddedExplanationIds] = useState<Record<string, boolean>>({});
+
+  const [editingQuestion, setEditingQuestion] = useState<McqQuestion | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [pendingTrashQuestion, setPendingTrashQuestion] = useState<McqQuestion | null>(null);
+  const [trashBusy, setTrashBusy] = useState(false);
 
   const submitRef = useRef<() => Promise<void>>(async () => {});
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -384,6 +412,208 @@ export function ModelTestView({
     }
   };
 
+  const handleCheckLatest = async (q: McqQuestion) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Could not verify answer.',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleApplyVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    try {
+      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: q.explanation,
+        source: q.source,
+        updatedNote,
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setExamQuestions((prev) =>
+        prev.map((item) =>
+          item.id === q.id
+            ? { ...item, correctIndex: verdict.suggestedCorrectIndex, updatedNote, inDatabase: true }
+            : item
+        )
+      );
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setActionNotice({
+        kind: 'success',
+        text: 'হালনাগাদ উত্তর ও তথ্য প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।',
+      });
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'Failed to save updated answer.',
+      }));
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict || addingExplanationId === q.id) return;
+    setAddingExplanationId(q.id);
+    try {
+      const mergedExplanation = mergeVerificationIntoExplanation(
+        q.explanation,
+        verdict,
+        getDhakaDateKey()
+      );
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
+        batchGroup: q.batchGroup ?? 'custom',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source,
+        updatedNote: q.updatedNote ?? '',
+        isCustom: Boolean(q.isCustom),
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setExamQuestions((prev) =>
+        prev.map((item) =>
+          item.id === q.id ? { ...item, explanation: mergedExplanation, inDatabase: true } : item
+        )
+      );
+      setHiddenExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setActionNotice({
+        kind: 'success',
+        text: 'যাচাইকৃত তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।',
+      });
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।',
+      }));
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveEditQuestion = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingQuestion || editBusy) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingQuestion.id,
+        subjectId: payload.subjectId,
+        bcsBatch: payload.bcsBatch.slice(0, 80),
+        batchGroup: payload.batchGroup,
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source,
+        updatedNote: payload.updatedNote,
+        isCustom: Boolean(editingQuestion.isCustom),
+        existsInDb: Boolean(editingQuestion.inDatabase),
+      });
+      setExamQuestions((prev) =>
+        prev.map((item) =>
+          item.id === editingQuestion.id
+            ? {
+                ...item,
+                subjectId: payload.subjectId,
+                bcsBatch: payload.bcsBatch,
+                batchGroup: payload.batchGroup,
+                question: payload.question,
+                options: payload.options,
+                correctIndex: payload.correctIndex,
+                explanation: payload.explanation,
+                source: payload.source,
+                updatedNote: payload.updatedNote || undefined,
+                inDatabase: true,
+              }
+            : item
+        )
+      );
+      setEditingQuestion(null);
+      setActionNotice({
+        kind: 'success',
+        text: 'Question edits saved to your bank.',
+      });
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Could not save question edits.');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmTrashQuestion = async () => {
+    if (!user || !pendingTrashQuestion || trashBusy) return;
+    setTrashBusy(true);
+    try {
+      await moveQuestionToTrash(
+        user.uid,
+        pendingTrashQuestion.id,
+        pendingTrashQuestion.subjectId,
+        questionProgress[pendingTrashQuestion.id]
+      );
+      setExamQuestions((prev) => prev.filter((item) => item.id !== pendingTrashQuestion.id));
+      setPendingTrashQuestion(null);
+      setActionNotice({
+        kind: 'success',
+        text: 'Moved question to Trash. You can restore it anytime from Trash.',
+      });
+    } catch (err) {
+      setActionNotice({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'Could not move question to Trash.',
+      });
+    } finally {
+      setTrashBusy(false);
+    }
+  };
+
   if (phase === 'running' && examQuestions.length > 0) {
     const activeQ = examQuestions[activeIdx];
     const answeredTotal = Object.keys(answers).length;
@@ -561,7 +791,7 @@ export function ModelTestView({
             </div>
 
             <h3 className="text-[18px] sm:text-[21px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
-              {activeQ.question}
+              <ShonarBanglaText text={activeQ.question} />
             </h3>
 
             <div className="space-y-3">
@@ -584,7 +814,7 @@ export function ModelTestView({
                     }`}
                   >
                     <span
-                      className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                      className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                         selected
                           ? 'text-emerald-800 dark:text-[#00ED64]'
                           : 'text-slate-600 dark:text-[#8899A0]'
@@ -908,6 +1138,7 @@ export function ModelTestView({
                 const isSkipped = chosen === undefined;
                 const isSavingNote = savingNoteId === q.id;
                 const isNoted = Boolean(savedNoteIds[q.id]);
+                const showExplanation = !hiddenExplanationIds[q.id];
                 return (
                   <div key={q.id} className="p-6 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -923,7 +1154,31 @@ export function ModelTestView({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleCheckLatest(q)}
+                          disabled={Boolean(verifyLoading[q.id])}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>{verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHiddenExplanationIds((prev) => ({
+                              ...prev,
+                              [q.id]: !prev[q.id],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-md transition-colors cursor-pointer"
+                        >
+                          {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                          <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
+                        </button>
+
                         <button
                           type="button"
                           disabled={isSavingNote || isNoted}
@@ -944,6 +1199,27 @@ export function ModelTestView({
                           </span>
                         </button>
 
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditError(null);
+                            setEditingQuestion(q);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-md transition-colors cursor-pointer"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setPendingTrashQuestion(q)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>Delete</span>
+                        </button>
+
                         {isSkipped ? (
                           <span className="text-xs font-semibold text-slate-600 dark:text-[#8899A0]">Skipped (0.00)</span>
                         ) : isCorrect ? (
@@ -961,40 +1237,94 @@ export function ModelTestView({
                     </div>
 
                     <h4 className="text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
-                      {q.question}
+                      <ShonarBanglaText text={q.question} />
                     </h4>
 
-                    <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#023430]/60 border border-emerald-200/90 dark:border-[#00684A] text-[13.5px] sm:text-sm space-y-1.5">
-                      <p className="text-emerald-950 dark:text-[#E3FCF7]">
-                        <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span> ({OPTION_LABELS[q.correctIndex]}){' '}
-                        <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
-                          {q.options[q.correctIndex]}
-                        </span>
-                      </p>
-                      {!isSkipped && !isCorrect && (
-                        <p className="text-rose-800 dark:text-[#FFE4E6]">
-                          <span className="font-semibold dark:text-[#FB7185]">Your Answer:</span> ({OPTION_LABELS[chosen]}){' '}
-                          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
-                            {q.options[chosen]}
+                    {showExplanation && (
+                      <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#023430]/60 border border-emerald-200/90 dark:border-[#00684A] text-[13.5px] sm:text-sm space-y-1.5">
+                        <p className="text-emerald-950 dark:text-[#E3FCF7]">
+                          <span className="font-semibold dark:text-[#00ED64]">Correct Answer:</span>{' '}
+                          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
+                            ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                           </span>
                         </p>
-                      )}
-                      <p className="text-slate-800 dark:text-[#E8EDEB] pt-1 leading-[1.7] whitespace-pre-line">
-                        <RichTextWithLinks text={q.explanation} kind="link" />
-                      </p>
-                      {q.updatedNote && (
-                        <p className="text-emerald-950 dark:text-[#B8C7CC] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
-                          <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
-                          <RichTextWithLinks text={q.updatedNote} kind="link" />
+                        {!isSkipped && !isCorrect && (
+                          <p className="text-rose-800 dark:text-[#FFE4E6]">
+                            <span className="font-semibold dark:text-[#FB7185]">Your Answer:</span>{' '}
+                            <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
+                              ({OPTION_LABELS[chosen]}) {q.options[chosen]}
+                            </span>
+                          </p>
+                        )}
+                        <p className="text-slate-800 dark:text-[#E8EDEB] pt-1 leading-[1.7] whitespace-pre-line">
+                          {q.explanation ? (
+                            <RichTextWithLinks text={q.explanation} kind="link" />
+                          ) : (
+                            'কোনো ব্যাখ্যা যুক্ত করা হয়নি।'
+                          )}
                         </p>
-                      )}
-                    </div>
+                        {q.updatedNote && (
+                          <p className="text-emerald-950 dark:text-[#B8C7CC] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
+                            <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note:</span>{' '}
+                            <RichTextWithLinks text={q.updatedNote} kind="link" />
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <AnswerFreshnessPanel
+                      question={q}
+                      result={verifyResults[q.id]}
+                      loading={Boolean(verifyLoading[q.id])}
+                      error={verifyErrors[q.id] ?? null}
+                      applying={applyingVerifyId === q.id}
+                      applied={Boolean(appliedVerifyIds[q.id])}
+                      addingToExplanation={addingExplanationId === q.id}
+                      addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                      onRetry={() => void handleCheckLatest(q)}
+                      onApplyUpdate={() => void handleApplyVerification(q)}
+                      onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                    />
                   </div>
                 );
               })}
             </div>
           )}
         </div>
+
+        <McqEditorModal
+          open={Boolean(editingQuestion)}
+          initialValues={
+            editingQuestion
+              ? {
+                  id: editingQuestion.id,
+                  subjectId: editingQuestion.subjectId,
+                  bcsBatch: editingQuestion.bcsBatch ?? 'BCS Archive',
+                  batchGroup: editingQuestion.batchGroup ?? 'custom',
+                  question: editingQuestion.question,
+                  options: editingQuestion.options,
+                  correctIndex: editingQuestion.correctIndex,
+                  explanation: editingQuestion.explanation,
+                  source: editingQuestion.source,
+                  updatedNote: editingQuestion.updatedNote,
+                }
+              : null
+          }
+          title="Edit Model Test Question"
+          busy={editBusy}
+          error={editError}
+          onClose={() => !editBusy && setEditingQuestion(null)}
+          onSave={handleSaveEditQuestion}
+        />
+
+        <McqTrashConfirmModal
+          open={Boolean(pendingTrashQuestion)}
+          mode="trash"
+          questionText={pendingTrashQuestion?.question}
+          busy={trashBusy}
+          onClose={() => !trashBusy && setPendingTrashQuestion(null)}
+          onConfirm={handleConfirmTrashQuestion}
+        />
       </div>
     );
   }
