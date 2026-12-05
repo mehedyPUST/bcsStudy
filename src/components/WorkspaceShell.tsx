@@ -79,9 +79,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
-  LIVE_MCQ_07_OCT_2022_PDF_PATH,
   LIVE_MCQ_18_NOV_2022_JSON_PATH,
-  LIVE_MCQ_18_NOV_2022_PDF_PATH,
   normalizeExtractedLiveMcqJson,
 } from '@/src/lib/liveMcqAttachment';
 import {
@@ -2305,34 +2303,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   </button>
 
                   <a
-                    href={LIVE_MCQ_07_OCT_2022_PDF_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileNavOpen(false)}
-                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <FileText className="w-4 h-4 text-rose-700 dark:text-[#FB7185] shrink-0" aria-hidden="true" />
-                      <span className="truncate">Live MCQ PDF (07 Oct)</span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
-                  </a>
-
-                  <a
-                    href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileNavOpen(false)}
-                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <FileText className="w-4 h-4 text-rose-700 dark:text-[#FB7185] shrink-0" aria-hidden="true" />
-                      <span className="truncate">Live MCQ PDF (18 Nov)</span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
-                  </a>
-
-                  <a
                     href="https://bpsc.gov.bd/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -2538,35 +2508,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'live-mcq-bank' && (
               <div className="space-y-4 sm:space-y-5">
-                <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                  <div className="hidden lg:block">
-                    <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+                <div className="no-print hidden lg:flex items-baseline justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       Live MCQ Question Bank
                     </h2>
-                    <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-1">
+                    <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-0.5">
                       Separate dedicated bank for the Live MCQ Free Weekly Model Tests (07 October &amp; 18 November 2022)
-                      with 400 BCS Preliminary MCQs, full explanations, and original PDF references.
+                      with 400 BCS Preliminary MCQs and full explanations.
                     </p>
-                  </div>
-                  <div className="bcs-slide-bar gap-2 sm:flex-wrap self-start sm:self-auto shrink-0">
-                    <a
-                      href={LIVE_MCQ_07_OCT_2022_PDF_PATH}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 dark:text-[#FB7185]" aria-hidden="true" />
-                      <span>PDF (07 Oct 2022)</span>
-                    </a>
-                    <a
-                      href={LIVE_MCQ_18_NOV_2022_PDF_PATH}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-[#881337]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#881337]/45 text-xs font-semibold text-rose-900 dark:text-[#FFE4E6] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 dark:text-[#FB7185]" aria-hidden="true" />
-                      <span>PDF (18 Nov 2022)</span>
-                    </a>
                   </div>
                 </div>
                 <QuestionBankPanel
@@ -2733,7 +2683,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               },
               {
                 key: 'drill-mistakes',
-                label: 'Drill Mistakes',
+                label: 'Mistakes',
                 ariaLabel: 'Drill Mistakes',
                 icon: AlertCircle,
                 active:

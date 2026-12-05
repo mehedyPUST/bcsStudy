@@ -2,12 +2,8 @@ import type { BcsBatchGroup, McqQuestion, SubjectId } from '@/src/types/bcs';
 
 export const LIVE_MCQ_07_OCT_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_07Oct2022_MCQs_4f8a3ab0.json';
-export const LIVE_MCQ_07_OCT_2022_PDF_PATH =
-  '/assets/aistudio/ll_529f7936.pdf';
 export const LIVE_MCQ_18_NOV_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_18Nov2022_MCQs.json';
-export const LIVE_MCQ_18_NOV_2022_PDF_PATH =
-  '/assets/aistudio/kk_87204c36.pdf';
 
 interface RawExtractedQuestion {
   id: number | string;
