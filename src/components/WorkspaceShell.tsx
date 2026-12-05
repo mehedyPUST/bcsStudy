@@ -12,7 +12,6 @@ import {
   CornerDownLeft,
   Database,
   ExternalLink,
-  FileSpreadsheet,
   FileText,
   Globe,
   GraduationCap,
@@ -50,7 +49,6 @@ import { SubjectBlogsView } from '@/src/components/SubjectBlogsView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { TopicBankView } from '@/src/components/TopicBankView';
-import { WeeklyTestsView } from '@/src/components/WeeklyTestsView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK } from '@/src/data/bcsData';
@@ -62,8 +60,6 @@ import {
   TOPIC_TOTAL_COUNT,
   inferTopicSubjectByQuestionId,
 } from '@/src/data/topicQuestions';
-import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
-import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
   seedQuestionBankToFirestore,
   subscribeApprovedUsers,
@@ -109,7 +105,6 @@ import {
   type RecentRouteState,
   type SyllabusRouteState,
   type TopicBankRouteState,
-  type WeeklyTestsRouteState,
 } from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
@@ -126,7 +121,7 @@ interface NavItemConfig {
   id: AppView;
   label: string;
   shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   group: NavGroup;
   iconColor: NavIconColor;
 }
@@ -219,14 +214,6 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Timer,
     group: 'exams',
     iconColor: 'amber',
-  },
-  {
-    id: 'weekly-tests',
-    label: 'Weekly Model Tests',
-    shortLabel: 'Weekly PDFs',
-    icon: FileSpreadsheet,
-    group: 'exams',
-    iconColor: 'sky',
   },
   {
     id: 'notes',
@@ -364,7 +351,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   });
 
   const seededForUidRef = useRef<string | null>(null);
-  const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
   const archiveMapRef = useRef<Map<string, McqQuestion>>(new Map());
   const loadedArchiveKeysRef = useRef<Set<string>>(new Set());
@@ -889,20 +875,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     }
   }, [user, profileReady, accessStatus, bankLoaded, bankQuestions]);
 
-  // Trigger daily current affairs collection once per day on approved session load
-  useEffect(() => {
-    if (!user || !profileReady || accessStatus !== 'approved') {
-      dailyCheckUidRef.current = null;
-      return;
-    }
-    if (dailyCheckUidRef.current === user.uid) return;
-    dailyCheckUidRef.current = user.uid;
-
-    void ensureDailyDigestForToday(user.uid, () => user.getIdToken()).catch(() => {
-      // Surfacing configuration/network errors inside RecentView if opened
-    });
-  }, [user, profileReady, accessStatus]);
-
   const syllabusMap = useMemo(() => {
     const map: Record<string, SyllabusProgressRecord> = {};
     syllabusItems.forEach((item) => {
@@ -1288,18 +1260,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
-  const syncWeeklyTestsRoute = React.useCallback(
-    (nextWeeklyTests: WeeklyTestsRouteState, options?: { replace?: boolean }) => {
-      const prev = routeStateRef.current;
-      if (prev.view !== 'weekly-tests') return;
-      commitRoute(
-        { ...prev, isRoot: false, weeklyTests: nextWeeklyTests },
-        options?.replace ? 'replace' : 'push'
-      );
-    },
-    [commitRoute]
-  );
-
   const handleNavigate = (
     view: AppView,
     subjectFilter: SubjectId | 'all' = 'all',
@@ -1382,11 +1342,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       next.recent = {
         date: null,
         subject: subjectFilter,
-      };
-    } else if (view === 'weekly-tests') {
-      next.weeklyTests = {
-        paperId: WEEKLY_MODEL_TESTS[0].id,
-        page: 1,
       };
     }
 
@@ -1576,7 +1531,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
     if (id === 'topic-bank' && TOPIC_TOTAL_COUNT > 0) return TOPIC_TOTAL_COUNT;
     if (id === 'subject-blogs' && BLOG_TOTAL_COUNT > 0) return BLOG_TOTAL_COUNT;
-    if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -1718,13 +1672,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             },
           ]
         : []),
-      {
-        id: 'action-recent',
-        title: "Today's Recent Affairs (বাংলা)",
-        subtitle: 'Read daily news digest and practice fresh Bengali MCQs',
-        badge: 'Daily',
-        run: () => handleNavigate('recent'),
-      },
       {
         id: 'action-theme',
         title: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to MongoDB Dark Mode',
@@ -1922,22 +1869,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               Start Model Test
             </button>
           </div>
-
-          <button
-            type="button"
-            aria-label="Open workspace apps"
-            title="Workspace Apps"
-            onClick={() => setMobileNavOpen(true)}
-            className="lg:hidden relative w-9 h-9 rounded-lg bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0"
-          >
-            {initials}
-            {(mistakeCount > 0 || (isAdmin && pendingRequestCount > 0)) && (
-              <span
-                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
-                aria-hidden="true"
-              />
-            )}
-          </button>
         </div>
       </header>
 
@@ -2614,17 +2545,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onClearLaunch={() => setModelTestLaunch(null)}
               />
             )}
-            {activeView === 'weekly-tests' && (
-              <WeeklyTestsView
-                initialPaperId={routeState.weeklyTests.paperId}
-                initialPage={routeState.weeklyTests.page}
-                allQuestions={allQuestions}
-                onUrlSync={syncWeeklyTestsRoute}
-                onOpenNotes={() => handleNavigate('notes')}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
-            )}
             {activeView === 'notes' && (
               <NotesView
                 notes={mergedNotes}
@@ -2661,59 +2581,54 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         </div>
       </main>
 
-      {/* Mobile Labeled Bottom Dock */}
+      {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white dark:bg-[#0B2230] border-t border-slate-200 dark:border-[#1C3442] pb-[env(safe-area-inset-bottom)]"
+        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#1C3442] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 px-1.5 py-0.5">
-          {(['overview', 'question-bank', 'psc-question-bank', 'practice'] as AppView[]).map((id) => {
+        <div className="grid grid-cols-5 h-[56px]">
+          {(
+            [
+              { id: 'overview', label: 'Home' },
+              { id: 'question-bank', label: 'Bank' },
+              { id: 'practice', label: 'Practice' },
+              { id: 'model-test', label: 'Mock' },
+            ] as Array<{ id: AppView; label: string }>
+          ).map(({ id, label }) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
-            const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
             const active = activeView === id && !mobileNavOpen;
-            const dockLabel =
-              id === 'overview'
-                ? 'Home'
-                : id === 'question-bank'
-                  ? 'BCS'
-                  : id === 'psc-question-bank'
-                    ? 'PSC'
-                    : 'Practice';
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => handleNavigate(id)}
                 aria-label={item.label}
-                title={item.label}
                 aria-current={active ? 'page' : undefined}
-                className="relative min-h-[46px] py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
+                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 cursor-pointer ${
+                  active
+                    ? 'text-emerald-700 dark:text-[#00ED64]'
+                    : 'text-slate-500 dark:text-[#8899A0] hover:text-slate-800 dark:hover:text-[#E8EDEB]'
+                }`}
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute -top-0.5 left-4 right-4 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
+                    className="absolute top-0 w-7 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
                     aria-hidden="true"
                   />
                 )}
+                <Icon
+                  className="w-[19px] h-[19px]"
+                  strokeWidth={active ? 2.25 : 1.75}
+                  aria-hidden="true"
+                />
                 <span
-                  className={`w-8 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                    active
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-[#023430] dark:text-[#00ED64]'
-                      : `${chip.icon} opacity-80`
+                  className={`text-[10.5px] leading-none whitespace-nowrap ${
+                    active ? 'font-semibold' : 'font-medium'
                   }`}
                 >
-                  <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
-                </span>
-                <span
-                  className={`text-[10px] leading-none whitespace-nowrap ${
-                    active
-                      ? 'font-bold text-emerald-800 dark:text-[#00ED64]'
-                      : 'font-medium text-slate-600 dark:text-[#9FB1B8]'
-                  }`}
-                >
-                  {dockLabel}
+                  {label}
                 </span>
               </button>
             );
@@ -2722,14 +2637,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           {(() => {
             const isMoreView = (
               [
+                'psc-question-bank',
                 'other-question-bank',
                 'live-mcq-bank',
                 'topic-bank',
                 'subject-blogs',
                 'recent',
                 'syllabus',
-                'model-test',
-                'weekly-tests',
                 'notes',
                 'study-log',
                 'admin',
@@ -2741,41 +2655,40 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <button
                 type="button"
                 onClick={() => setMobileNavOpen((prev) => !prev)}
-                aria-label="Workspace Apps"
-                title="Workspace Apps"
+                aria-label="More workspace modules"
                 aria-expanded={mobileNavOpen}
-                className="relative min-h-[46px] py-1 flex flex-col items-center justify-center gap-0.5 transition-transform active:scale-95 cursor-pointer"
+                className={`relative flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 cursor-pointer ${
+                  active
+                    ? 'text-emerald-700 dark:text-[#00ED64]'
+                    : 'text-slate-500 dark:text-[#8899A0] hover:text-slate-800 dark:hover:text-[#E8EDEB]'
+                }`}
               >
                 {active && (
                   <motion.span
                     layoutId="bcs-mobile-tab-line"
-                    className="absolute -top-0.5 left-4 right-4 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
+                    className="absolute top-0 w-7 h-[2px] rounded-b-full bg-emerald-600 dark:bg-[#00ED64]"
                     aria-hidden="true"
                   />
                 )}
-                <span
-                  className={`relative w-8 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                    active
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-[#023430] dark:text-[#00ED64]'
-                      : 'text-slate-600 dark:text-[#9FB1B8]'
-                  }`}
-                >
-                  <LayoutGrid className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="relative inline-flex items-center justify-center">
+                  <LayoutGrid
+                    className="w-[19px] h-[19px]"
+                    strokeWidth={active ? 2.25 : 1.75}
+                    aria-hidden="true"
+                  />
                   {hasAttentionDot && (
                     <span
-                      className="absolute top-0 right-0.5 w-2 h-2 rounded-full bg-amber-500 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
+                      className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-amber-500 dark:bg-[#FFC010] ring-2 ring-white dark:ring-[#0B2230]"
                       aria-hidden="true"
                     />
                   )}
                 </span>
                 <span
-                  className={`text-[10px] leading-none whitespace-nowrap ${
-                    active
-                      ? 'font-bold text-emerald-800 dark:text-[#00ED64]'
-                      : 'font-medium text-slate-600 dark:text-[#9FB1B8]'
+                  className={`text-[10.5px] leading-none whitespace-nowrap ${
+                    active ? 'font-semibold' : 'font-medium'
                   }`}
                 >
-                  Apps
+                  More
                 </span>
               </button>
             );

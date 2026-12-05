@@ -207,7 +207,7 @@ export function SiteFooter(props: SiteFooterProps) {
 
             <p className="text-[13px] text-slate-600 dark:text-[#B8C7CC] leading-relaxed max-w-sm">
               Structured preliminary preparation combining 10th–50th BCS and PSC Non-Cadre archives,
-              topic blogs, daily recent affairs, and negative-marked 200-mark simulations.
+              topic blogs, syllabus tracking, and negative-marked 200-mark simulations.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-[#8899A0] font-mono-tabular">

@@ -6,18 +6,11 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
-  Briefcase,
   CheckCircle2,
   CheckSquare,
-  Clock,
   Database,
   Download,
   FileCheck2,
-  FileSpreadsheet,
-  FileText,
-  Globe,
-  Landmark,
-  Layers,
   Plus,
   Settings,
   Square,
@@ -28,7 +21,6 @@ import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
-import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
 import type {
   AppView,
@@ -450,147 +442,15 @@ export function OverviewView({
 
             <button
               type="button"
-              onClick={() => onNavigate('recent')}
+              onClick={() => onNavigate('syllabus')}
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-50 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010]" aria-hidden="true" />
-              <span>Today&apos;s Recent (বাংলা)</span>
+              <CheckSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00ED64]" aria-hidden="true" />
+              <span>Syllabus Tracker</span>
             </button>
           </div>
         </div>
       </SurfaceCard>
-
-      {/* Mobile Workspace Launcher Grid (Zero overlapping corner pills) */}
-      <section
-        aria-label="Workspace Apps"
-        className="no-print lg:hidden rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3"
-      >
-        <div className="grid grid-cols-3 min-[380px]:grid-cols-4 gap-2">
-          {[
-            {
-              key: 'bcs-bank',
-              label: 'BCS Bank',
-              icon: Database,
-              box: 'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#0A273B] dark:border-[#1E40AF]/60 dark:text-[#38BDF8]',
-              meta: bcsBankCount > 999 ? `${Math.floor(bcsBankCount / 1000)}k+` : String(bcsBankCount),
-              onClick: () => onNavigate('question-bank'),
-            },
-            {
-              key: 'psc-bank',
-              label: 'PSC Bank',
-              icon: Briefcase,
-              box: 'bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#072D32] dark:border-[#134E4A] dark:text-[#2DD4BF]',
-              meta: pscBankCount > 999 ? `${Math.floor(pscBankCount / 1000)}k+` : String(pscBankCount),
-              onClick: () => onNavigate('psc-question-bank'),
-            },
-            {
-              key: 'other-bank',
-              label: 'Other Bank',
-              icon: Landmark,
-              box: 'bg-violet-50 border-violet-200 text-violet-700 dark:bg-[#22193B] dark:border-[#5B21B6]/60 dark:text-[#C084FC]',
-              meta: otherBankCount > 999 ? `${Math.floor(otherBankCount / 1000)}k+` : String(otherBankCount),
-              onClick: () => onNavigate('other-question-bank'),
-            },
-            {
-              key: 'live-mcq-bank',
-              label: 'Live MCQ',
-              icon: Layers,
-              box: 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-[#2D1419] dark:border-[#881337] dark:text-[#FB7185]',
-              meta: liveMcqBankCount > 0 ? String(liveMcqBankCount) : null,
-              onClick: () => onNavigate('live-mcq-bank'),
-            },
-            {
-              key: 'recent',
-              label: 'Recent',
-              icon: Globe,
-              box: 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-[#29200A] dark:border-[#78350F] dark:text-[#FFC010]',
-              meta: 'Daily',
-              onClick: () => onNavigate('recent'),
-            },
-            {
-              key: 'syllabus',
-              label: 'Syllabus',
-              icon: CheckSquare,
-              box: 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]',
-              meta: `${stats.syllabusPct}%`,
-              onClick: () => onNavigate('syllabus'),
-            },
-            {
-              key: 'practice',
-              label: 'Practice',
-              icon: BookOpen,
-              box: 'bg-violet-50 border-violet-200 text-violet-700 dark:bg-[#22193B] dark:border-[#5B21B6]/60 dark:text-[#C084FC]',
-              meta: 'MCQ',
-              onClick: () => onNavigate('practice'),
-            },
-            {
-              key: 'model-test',
-              label: 'Mock Exam',
-              icon: Timer,
-              box: 'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#0A273B] dark:border-[#1E40AF]/60 dark:text-[#38BDF8]',
-              meta: modelTests.length > 0 ? `${modelTests.length} done` : '200m',
-              onClick: () => onNavigate('model-test'),
-            },
-            {
-              key: 'weekly-tests',
-              label: 'Weekly PDFs',
-              icon: FileSpreadsheet,
-              box: 'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#0A273B] dark:border-[#1E40AF]/60 dark:text-[#38BDF8]',
-              meta: `${WEEKLY_MODEL_TESTS.length} sets`,
-              onClick: () => onNavigate('weekly-tests'),
-            },
-            {
-              key: 'mistakes',
-              label: 'Mistakes',
-              icon: AlertCircle,
-              box: 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-[#2D1419] dark:border-[#881337] dark:text-[#FB7185]',
-              meta: stats.mistakeCount > 0 ? `${stats.mistakeCount}` : '0',
-              onClick: () => onNavigate('practice', 'all', stats.mistakeCount > 0 ? 'mistakes' : 'all'),
-            },
-            {
-              key: 'notes',
-              label: 'Notes',
-              icon: FileText,
-              box: 'bg-amber-50 border-amber-200 text-amber-700 dark:bg-[#29200A] dark:border-[#78350F] dark:text-[#FFC010]',
-              meta: 'Vault',
-              onClick: () => onNavigate('notes'),
-            },
-            {
-              key: 'study-log',
-              label: 'Focus Log',
-              icon: Clock,
-              box: 'bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#072D32] dark:border-[#134E4A] dark:text-[#2DD4BF]',
-              meta: stats.todayMinutes > 0 ? `${stats.todayMinutes}m` : 'Timer',
-              onClick: () => onNavigate('study-log'),
-            },
-          ].map((app) => {
-            const Icon = app.icon;
-            return (
-              <button
-                key={app.key}
-                type="button"
-                onClick={app.onClick}
-                aria-label={app.label}
-                className="flex flex-col items-center gap-1 py-1.5 px-1 rounded-xl transition-transform active:scale-95 cursor-pointer"
-              >
-                <span
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center ${app.box}`}
-                >
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] truncate max-w-full leading-tight">
-                  {app.label}
-                </span>
-                {app.meta && (
-                  <span className="text-[10px] font-mono-tabular text-slate-500 dark:text-[#8899A0] leading-none">
-                    {app.meta}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
 
       {/* Inline Goal Editor */}
       {editingGoal && (
