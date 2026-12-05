@@ -743,7 +743,7 @@ export function StudyInfographicPanel({
                           </div>
 
                           {/* Question CRUD & Verification Bar */}
-                          <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-[#1C3442]">
+                          <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-slate-200/80 dark:border-[#1C3442]">
                             <button
                               type="button"
                               onClick={() =>

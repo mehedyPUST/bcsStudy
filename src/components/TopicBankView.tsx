@@ -1787,7 +1787,7 @@ export function TopicBankView({
                     </div>
 
                     {/* Actions Row (Below MCQ) */}
-                    <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
+                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
                       {readFilter === 'trash' ? (
                         <>
                           <button

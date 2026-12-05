@@ -852,7 +852,7 @@ export function NotesView({
                     <ShonarBanglaText text={q.question} />
                   </h4>
 
-                  <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 w-full pt-2 border-t border-slate-100 dark:border-[#1C3442]/80">
+                  <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-slate-100 dark:border-[#1C3442]/80">
                     <button
                       type="button"
                       onClick={() =>
