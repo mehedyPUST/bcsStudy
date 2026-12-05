@@ -1392,8 +1392,9 @@ export function ModelTestView({
         </div>
       )}
 
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       {/* Test Configurator */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="xl:col-span-7 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -1469,7 +1470,7 @@ export function ModelTestView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {!usingCustomLaunch && (
             <label className="block min-w-0">
               <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Exam Cycle / Stream</span>
@@ -1599,7 +1600,7 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History Table */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
+      <div className="xl:col-span-5 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">Past Model Test History</h3>
           <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
@@ -1691,6 +1692,7 @@ export function ModelTestView({
             </div>
           </>
         )}
+      </div>
       </div>
     </div>
   );

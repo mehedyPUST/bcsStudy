@@ -23,7 +23,6 @@ import {
   Timer,
   Trash2,
 } from 'lucide-react';
-import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
@@ -69,7 +68,6 @@ function getTimeGreeting(date: Date = new Date()): string {
 
 export function OverviewView({
   allQuestions,
-  trashedQuestions = [],
   dbSyncedCount,
   syllabusProgress,
   questionProgress,
@@ -77,8 +75,6 @@ export function OverviewView({
   tasks,
   sessions,
   onNavigate,
-  onLaunchPracticeSet,
-  onLaunchModelTest,
 }: OverviewViewProps) {
   const { user, profile } = useAuth();
   const [greeting, setGreeting] = useState('Welcome back');
@@ -86,6 +82,7 @@ export function OverviewView({
   const [newTaskSubject, setNewTaskSubject] = useState<SubjectId>('bangla');
   const [taskBusy, setTaskBusy] = useState(false);
   const [taskError, setTaskError] = useState<string | null>(null);
+  const [taskFilter, setTaskFilter] = useState<'pending' | 'all'>('pending');
 
   useEffect(() => {
     const updateGreeting = () => setGreeting(getTimeGreeting());
@@ -233,6 +230,18 @@ export function OverviewView({
     [allQuestions]
   );
 
+  const completedTasksCount = useMemo(
+    () => tasks.filter((t) => t.completed).length,
+    [tasks]
+  );
+
+  const visibleTasks = useMemo(() => {
+    if (taskFilter === 'pending') {
+      return tasks.filter((t) => !t.completed);
+    }
+    return tasks;
+  }, [tasks, taskFilter]);
+
   const handleToggleTask = async (task: StudyTaskRecord) => {
     if (!user) return;
     setTaskError(null);
@@ -276,120 +285,101 @@ export function OverviewView({
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
 
-  const formatCompactCount = (count: number): string | null => {
-    if (count <= 0) return null;
-    if (count >= 1000) return `${Math.floor(count / 1000)}k+`;
-    return String(count);
-  };
-
-  const mobileHomeModules: Array<{
+  const archiveStreams: Array<{
     id: AppView;
-    label: string;
-    count: string | null;
+    title: string;
+    subtitle: string;
+    countLabel: string;
     icon: React.ComponentType<{ className?: string }>;
-    chipBox: string;
-    chipIcon: string;
+    iconWrap: string;
+    iconColor: string;
   }> = [
     {
       id: 'question-bank',
-      label: 'BCS Bank',
-      count: formatCompactCount(bcsBankCount),
+      title: 'BCS 10th–50th',
+      subtitle: 'Preliminary archives',
+      countLabel: bcsBankCount > 0 ? `${bcsBankCount.toLocaleString()} MCQs` : 'Open bank',
       icon: Database,
-      chipBox: 'bg-sky-50/95 border-sky-200/85 dark:bg-[#0A273B] dark:border-[#1E40AF]/60',
-      chipIcon: 'text-sky-700 dark:text-[#38BDF8]',
+      iconWrap: 'bg-sky-50 border-sky-200/90 dark:bg-[#0A273B] dark:border-[#1E40AF]/60',
+      iconColor: 'text-sky-700 dark:text-[#38BDF8]',
     },
     {
       id: 'psc-question-bank',
-      label: 'PSC Bank',
-      count: formatCompactCount(pscBankCount),
+      title: 'PSC Non-Cadre',
+      subtitle: 'ATEO, Teacher, SAE',
+      countLabel: pscBankCount > 0 ? `${pscBankCount.toLocaleString()} MCQs` : 'Open bank',
       icon: Briefcase,
-      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
-      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
+      iconWrap: 'bg-teal-50 border-teal-200/90 dark:bg-[#072D32] dark:border-[#134E4A]',
+      iconColor: 'text-teal-700 dark:text-[#2DD4BF]',
     },
     {
       id: 'other-question-bank',
-      label: 'Other Bank',
-      count: formatCompactCount(otherBankCount),
+      title: 'Other Exams',
+      subtitle: 'Bank, Bar, NTRCA, Primary',
+      countLabel: otherBankCount > 0 ? `${otherBankCount.toLocaleString()} MCQs` : 'Open bank',
       icon: Landmark,
-      chipBox: 'bg-violet-50/95 border-violet-200/85 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
-      chipIcon: 'text-violet-700 dark:text-[#C084FC]',
+      iconWrap: 'bg-violet-50 border-violet-200/90 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
+      iconColor: 'text-violet-700 dark:text-[#C084FC]',
     },
     {
       id: 'live-mcq-bank',
-      label: 'Live MCQ',
-      count: formatCompactCount(liveMcqBankCount),
+      title: 'Live MCQ',
+      subtitle: 'Weekly tests & topical sets',
+      countLabel: liveMcqBankCount > 0 ? `${liveMcqBankCount.toLocaleString()} MCQs` : 'Open bank',
       icon: Layers,
-      chipBox: 'bg-rose-50/95 border-rose-200/85 dark:bg-[#2D1419] dark:border-[#881337]/60',
-      chipIcon: 'text-rose-700 dark:text-[#FB7185]',
+      iconWrap: 'bg-rose-50 border-rose-200/90 dark:bg-[#2D1419] dark:border-[#881337]/60',
+      iconColor: 'text-rose-700 dark:text-[#FB7185]',
     },
     {
       id: 'topic-bank',
-      label: 'Topics',
-      count: formatCompactCount(TOPIC_TOTAL_COUNT),
+      title: 'Topic Chapters',
+      subtitle: '12 structured modules',
+      countLabel: `${TOPIC_TOTAL_COUNT.toLocaleString()} MCQs`,
       icon: BookMarked,
-      chipBox: 'bg-emerald-50/90 border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A]',
-      chipIcon: 'text-emerald-700 dark:text-[#00ED64]',
+      iconWrap: 'bg-emerald-50 border-emerald-200/90 dark:bg-[#023430] dark:border-[#00684A]',
+      iconColor: 'text-emerald-700 dark:text-[#00ED64]',
     },
+  ];
+
+  const studyWorkspaceTools: Array<{
+    id: AppView;
+    title: string;
+    detail: string;
+    icon: React.ComponentType<{ className?: string }>;
+    iconColor: string;
+  }> = [
     {
       id: 'subject-blogs',
-      label: 'Blogs',
-      count: formatCompactCount(BLOG_TOTAL_COUNT),
+      title: 'Subject Blogs',
+      detail: `${BLOG_TOTAL_COUNT.toLocaleString()} concise study notes`,
       icon: Newspaper,
-      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
-      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
-    },
-    {
-      id: 'practice',
-      label: 'Practice',
-      count: null,
-      icon: BookOpen,
-      chipBox: 'bg-violet-50/95 border-violet-200/85 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
-      chipIcon: 'text-violet-700 dark:text-[#C084FC]',
-    },
-    {
-      id: 'model-test',
-      label: 'Model Test',
-      count: modelTests.length > 0 ? String(modelTests.length) : null,
-      icon: Timer,
-      chipBox: 'bg-amber-50/95 border-amber-200/85 dark:bg-[#29200A] dark:border-[#78350F]',
-      chipIcon: 'text-amber-700 dark:text-[#FFC010]',
-    },
-    {
-      id: 'syllabus',
-      label: 'Syllabus',
-      count: `${stats.syllabusPct}%`,
-      icon: CheckSquare,
-      chipBox: 'bg-emerald-50/90 border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A]',
-      chipIcon: 'text-emerald-700 dark:text-[#00ED64]',
-    },
-    {
-      id: 'notes',
-      label: 'Notes',
-      count: stats.mistakeCount > 0 ? `${stats.mistakeCount} missed` : null,
-      icon: FileText,
-      chipBox: 'bg-rose-50/95 border-rose-200/85 dark:bg-[#2D1419] dark:border-[#881337]/60',
-      chipIcon: 'text-rose-700 dark:text-[#FB7185]',
-    },
-    {
-      id: 'study-log',
-      label: 'Study Log',
-      count: stats.todayMinutes > 0 ? `${stats.todayMinutes}m` : null,
-      icon: Clock,
-      chipBox: 'bg-teal-50/90 border-teal-200/80 dark:bg-[#072D32] dark:border-[#134E4A]',
-      chipIcon: 'text-teal-700 dark:text-[#2DD4BF]',
+      iconColor: 'text-teal-700 dark:text-[#2DD4BF]',
     },
     {
       id: 'recent',
-      label: 'Recent',
-      count: null,
+      title: 'Recent Affairs',
+      detail: 'Daily current GK & digest',
       icon: Globe,
-      chipBox: 'bg-amber-50/95 border-amber-200/85 dark:bg-[#29200A] dark:border-[#78350F]',
-      chipIcon: 'text-amber-700 dark:text-[#FFC010]',
+      iconColor: 'text-amber-700 dark:text-[#FFC010]',
+    },
+    {
+      id: 'notes',
+      title: 'Notes & Mistakes',
+      detail: `${stats.bookmarkedCount} saved · ${stats.mistakeCount} missed`,
+      icon: FileText,
+      iconColor: 'text-rose-700 dark:text-[#FB7185]',
+    },
+    {
+      id: 'study-log',
+      title: 'Focus & Study Log',
+      detail: `${stats.todayMinutes}m today · ${stats.activeWeekDays}/7d streak`,
+      icon: Clock,
+      iconColor: 'text-sky-700 dark:text-[#38BDF8]',
     },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Command-Center Hero */}
       <SurfaceCard
         as="section"
@@ -423,7 +413,7 @@ export function OverviewView({
               ·
             </span>
             <span className="hidden sm:inline font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
-              {dbSyncedCount} Synced
+              {dbSyncedCount.toLocaleString()} Synced
             </span>
           </div>
           <p className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0] leading-tight pt-0.5">
@@ -495,49 +485,6 @@ export function OverviewView({
           </div>
         </div>
       </SurfaceCard>
-
-      {/* Mobile Study Modules Icon Launcher */}
-      <section
-        aria-label="Study Modules"
-        className="no-print lg:hidden rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3.5 space-y-2.5"
-      >
-        <div className="flex items-center justify-between gap-2 px-0.5">
-          <h3 className="font-display text-xs font-semibold text-slate-900 dark:text-[#E8EDEB]">
-            Study Modules
-          </h3>
-          <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
-            {mobileHomeModules.length} tools
-          </span>
-        </div>
-
-        <div className="grid grid-cols-3 min-[350px]:grid-cols-4 gap-2">
-          {mobileHomeModules.map((mod) => {
-            const Icon = mod.icon;
-            return (
-              <button
-                key={mod.id}
-                type="button"
-                onClick={() => onNavigate(mod.id)}
-                className="min-h-[44px] flex flex-col items-center gap-1 py-2 px-1 rounded-xl hover:bg-slate-50 dark:hover:bg-[#112733] transition-transform active:scale-95 cursor-pointer"
-              >
-                <span
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${mod.chipBox}`}
-                >
-                  <Icon className={`w-5 h-5 ${mod.chipIcon}`} aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] leading-tight text-center truncate max-w-full">
-                  {mod.label}
-                </span>
-                {mod.count && (
-                  <span className="text-[10px] font-mono-tabular text-slate-500 dark:text-[#8899A0] leading-none truncate max-w-full">
-                    {mod.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
 
       {/* Unified 4-Column Hairline Telemetry Band */}
       <section
@@ -612,50 +559,106 @@ export function OverviewView({
 
         <div className="p-3.5 sm:p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
-            <span>Question Banks</span>
+            <span>Question Library</span>
             <Database className="w-4 h-4 text-violet-600 dark:text-[#C084FC] shrink-0" aria-hidden="true" />
           </div>
           <div className="mt-2 text-xl sm:text-2xl font-bold tracking-tight font-mono-tabular text-slate-900 dark:text-[#E8EDEB]">
-            {allQuestions.length.toLocaleString()}
+            {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0]">
-            <button
-              type="button"
-              onClick={() => onNavigate('question-bank')}
-              className="font-semibold text-sky-700 dark:text-[#38BDF8] hover:underline cursor-pointer"
-            >
-              {bcsBankCount.toLocaleString()} BCS
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('psc-question-bank')}
-              className="font-semibold text-teal-700 dark:text-[#2DD4BF] hover:underline cursor-pointer"
-            >
-              {pscBankCount.toLocaleString()} PSC
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('other-question-bank')}
-              className="font-semibold text-violet-700 dark:text-[#C084FC] hover:underline cursor-pointer"
-            >
-              {otherBankCount.toLocaleString()} Other
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('live-mcq-bank')}
-              className="font-semibold text-rose-700 dark:text-[#FB7185] hover:underline cursor-pointer"
-            >
-              {liveMcqBankCount.toLocaleString()} Live
-            </button>
+          <div className="mt-2 text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0] truncate">
+            {allQuestions.length.toLocaleString()} archive · {TOPIC_TOTAL_COUNT.toLocaleString()} topical
           </div>
         </div>
       </section>
 
+      {/* Organized Study Library & Tools Hub */}
+      <section aria-label="Study Library" className="no-print space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <div>
+            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+              Question Archives &amp; Study Library
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-0.5">
+              Jump directly into any exam stream, topical chapter bank, or reading hub.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('question-bank')}
+            className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Open Archive →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {archiveStreams.map((stream) => {
+            const Icon = stream.icon;
+            return (
+              <button
+                key={stream.id}
+                type="button"
+                onClick={() => onNavigate(stream.id)}
+                className="group rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-300 dark:hover:border-[#00684A] p-3.5 text-left transition-colors flex flex-col justify-between gap-2.5 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${stream.iconWrap}`}
+                  >
+                    <Icon className={`w-4 h-4 ${stream.iconColor}`} aria-hidden="true" />
+                  </span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 text-slate-400 dark:text-[#637882] group-hover:text-emerald-700 dark:group-hover:text-[#00ED64] transition-colors shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
+                    {stream.title}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate mt-0.5">
+                    {stream.subtitle}
+                  </div>
+                </div>
+                <div className="text-xs font-mono-tabular font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                  {stream.countLabel}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {studyWorkspaceTools.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => onNavigate(tool.id)}
+                className="group rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-slate-300 dark:hover:border-[#244252] px-3.5 py-2.5 text-left transition-colors flex items-center gap-3 cursor-pointer"
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${tool.iconColor}`} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
+                    {tool.title}
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
+                    {tool.detail}
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 text-slate-400 dark:text-[#637882] group-hover:text-slate-700 dark:group-hover:text-[#E8EDEB] shrink-0"
+                  aria-hidden="true"
+                />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Priority Execution Tracks (Clean Single-Elevation Cards) */}
-      <section className="no-print grid grid-cols-1 md:grid-cols-3 gap-3">
+      <section aria-label="Next Best Actions" className="no-print grid grid-cols-1 md:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={() => onNavigate('practice', stats.prioritySubject.id)}
@@ -732,20 +735,6 @@ export function OverviewView({
           </div>
         </button>
       </section>
-
-      {/* Real BCS Question Bank Directly in Dashboard (Desktop only) */}
-      <div className="hidden lg:block">
-        <QuestionBankPanel
-          allQuestions={allQuestions}
-          trashedQuestions={trashedQuestions}
-          questionProgress={questionProgress}
-          dbSyncedCount={dbSyncedCount}
-          compact
-          onNavigate={onNavigate}
-          onLaunchPracticeSet={onLaunchPracticeSet}
-          onLaunchModelTest={onLaunchModelTest}
-        />
-      </div>
 
       {/* Main Split: 10-Subject Readiness Matrix + Daily Checklist */}
       <div className="no-print grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
@@ -834,7 +823,7 @@ export function OverviewView({
                   <th className="py-2.5 px-5 font-semibold">Subject</th>
                   <th className="py-2.5 px-3 font-semibold text-right">Marks</th>
                   <th className="py-2.5 px-3 font-semibold text-right">Bank Qs</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Topics</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Syllabus</th>
                   <th className="py-2.5 px-3 font-semibold text-right">Accuracy</th>
                   <th className="py-2.5 px-5 font-semibold text-right">Action</th>
                 </tr>
@@ -846,6 +835,8 @@ export function OverviewView({
                     const st = syllabusProgress[t.id]?.status;
                     return st === 'mastered' || st === 'revised';
                   }).length;
+                  const topicPct =
+                    subTopics.length > 0 ? Math.round((subDone / subTopics.length) * 100) : 0;
 
                   const subQProgress = Object.values(questionProgress).filter(
                     (q) => q.subjectId === sub.id
@@ -865,10 +856,20 @@ export function OverviewView({
                         {sub.marks}
                       </td>
                       <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-[#B8C7CC]">
-                        {subjectBankCounts[sub.id] ?? 0}
+                        {(subjectBankCounts[sub.id] ?? 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-[#B8C7CC]">
-                        {subDone}/{subTopics.length}
+                      <td className="py-3 px-3 text-right">
+                        <div className="inline-flex flex-col items-end gap-1">
+                          <span className="font-mono-tabular text-xs text-slate-700 dark:text-[#B8C7CC]">
+                            {subDone}/{subTopics.length}
+                          </span>
+                          <div className="w-16 h-1 rounded-full bg-slate-200 dark:bg-[#132E3D] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-emerald-600 dark:bg-[#00ED64]"
+                              style={{ width: `${topicPct}%` }}
+                            />
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-right font-mono-tabular text-slate-700 dark:text-[#B8C7CC]">
                         {subAcc}
@@ -892,11 +893,51 @@ export function OverviewView({
 
         {/* Daily Study Checklist */}
         <div className="xl:col-span-5 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl flex flex-col overflow-hidden">
-          <div className="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-[#1C3442]">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Daily Study Checklist</h3>
-            <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-0.5">
-              Plan today&apos;s chapters, constitutional articles, and revisions.
-            </p>
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+                Daily Study Checklist
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-0.5 font-mono-tabular">
+                {tasks.length > 0
+                  ? `${completedTasksCount} of ${tasks.length} completed`
+                  : "Plan today's chapters and revisions."}
+              </p>
+            </div>
+            {tasks.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Filter study tasks"
+                className="inline-flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] shrink-0"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={taskFilter === 'pending'}
+                  onClick={() => setTaskFilter('pending')}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    taskFilter === 'pending'
+                      ? 'bg-white dark:bg-[#023430] text-slate-900 dark:text-[#00ED64] shadow-xs'
+                      : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
+                  }`}
+                >
+                  Pending
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={taskFilter === 'all'}
+                  onClick={() => setTaskFilter('all')}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    taskFilter === 'all'
+                      ? 'bg-white dark:bg-[#023430] text-slate-900 dark:text-[#00ED64] shadow-xs'
+                      : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
+                  }`}
+                >
+                  All
+                </button>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleAddTask} className="p-4 border-b border-slate-200 dark:border-[#1C3442] space-y-2.5">
@@ -937,8 +978,21 @@ export function OverviewView({
                 No study tasks yet. Add your first target above to organize today&apos;s study
                 block.
               </div>
+            ) : visibleTasks.length === 0 ? (
+              <div className="p-6 text-center space-y-2">
+                <p className="text-xs font-medium text-emerald-700 dark:text-[#00ED64]">
+                  All scheduled study tasks completed.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTaskFilter('all')}
+                  className="text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:underline cursor-pointer"
+                >
+                  Show completed tasks ({completedTasksCount})
+                </button>
+              </div>
             ) : (
-              tasks.map((task) => {
+              visibleTasks.map((task) => {
                 const subject = SUBJECT_MAP[task.subjectId];
                 return (
                   <div

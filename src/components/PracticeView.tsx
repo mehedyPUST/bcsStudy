@@ -1054,23 +1054,28 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
-              <span>Jump to #</span>
-              <input
-                type="number"
-                min={1}
-                max={filteredQuestions.length}
-                value={safeIndex + 1}
-                onChange={(e) => {
-                  const next = Number(e.target.value);
-                  if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
-                    setCurrentIndex(next - 1);
-                    setFlashcardRevealed(false);
-                  }
-                }}
-                aria-label="Jump to question number"
-                className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#244252] rounded-md bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              />
+            <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+              <span className="hidden xl:inline text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                1–4 Answer · ←/→ Next/Prev · S Save · R Read
+              </span>
+              <div className="flex items-center gap-2">
+                <span>Jump to #</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={filteredQuestions.length}
+                  value={safeIndex + 1}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
+                      setCurrentIndex(next - 1);
+                      setFlashcardRevealed(false);
+                    }
+                  }}
+                  aria-label="Jump to question number"
+                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#244252] rounded-md bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                />
+              </div>
             </div>
           </div>
           <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#112733] overflow-hidden">
@@ -1094,17 +1099,37 @@ export function PracticeView({
             </p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
+          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
               {bankFilter === 'mistakes'
                 ? 'No missed questions in this filter'
                 : 'No questions found in this filter'}
             </p>
-            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
+            <p className="text-xs text-slate-600 dark:text-[#8899A0] max-w-md mx-auto">
               {bankFilter === 'mistakes'
                 ? 'Great job—every question you missed in this view has been cleared, or try switching subject/stream to All.'
                 : 'Switch to All Questions, clear your search, or add your own custom MCQ above.'}
             </p>
+            {activeFilterCount > 0 && !(launchQuestions && launchQuestions.length > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSubjectFilter('all');
+                  setBatchFilter('all');
+                  setBankFilter('all');
+                  setSearchQuery('');
+                  emitPracticeUrlSync({
+                    subject: 'all',
+                    batchGroup: 'all',
+                    mode: 'all',
+                    query: '',
+                  });
+                }}
+                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-800 dark:text-[#00ED64] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+              >
+                Reset All Filters
+              </button>
+            )}
           </div>
         )
       ) : (

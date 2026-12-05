@@ -132,7 +132,7 @@ export function SiteFooter(props: SiteFooterProps) {
             <span className="font-mono-tabular">
               {targetBcs} Target · {totalQuestions.toLocaleString()} Archive MCQs
             </span>
-            <span>Private Firestore Sync &amp; Offline Study Archive</span>
+            <span>Synced to Firestore &amp; MongoDB Atlas</span>
           </div>
         </div>
       </footer>
@@ -180,7 +180,7 @@ export function SiteFooter(props: SiteFooterProps) {
               ·
             </span>
             <span className="text-slate-500 dark:text-[#8899A0] whitespace-nowrap">
-              Firestore &amp; Google Auth
+              Firestore &amp; MongoDB Atlas
             </span>
           </div>
         </div>
@@ -329,7 +329,7 @@ export function SiteFooter(props: SiteFooterProps) {
         </span>
         <div className="flex items-center gap-3">
           <span className="hidden md:inline">
-            Firebase Auth &amp; Firestore Persistence
+            Firestore &amp; MongoDB Atlas Sync
           </span>
           <button
             type="button"

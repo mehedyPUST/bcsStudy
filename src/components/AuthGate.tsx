@@ -63,8 +63,8 @@ const HERO_METRICS: Array<{
   {
     key: 'cloud',
     kicker: 'Private Sync',
-    meta: 'Cloud Desk',
-    value: 'Firestore',
+    meta: 'Firestore & MongoDB',
+    value: 'Dual Cloud',
     sublabel: 'Mistake vault, custom MCQs, study notes, and daily focus logs.',
     accentClass: 'text-violet-700 dark:text-[#C4B5FD]',
   },

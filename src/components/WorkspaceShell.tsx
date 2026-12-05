@@ -9,6 +9,7 @@ import {
   BookOpen,
   Briefcase,
   CheckSquare,
+  ChevronDown,
   Clock,
   CornerDownLeft,
   Database,
@@ -37,6 +38,7 @@ import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AccessStatusGate } from '@/src/components/AccessStatusGate';
 import { AdminPanelView } from '@/src/components/AdminPanelView';
 import { AuthGate } from '@/src/components/AuthGate';
+import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
 import { ModelTestView } from '@/src/components/ModelTestView';
 import { NotesView } from '@/src/components/NotesView';
@@ -55,7 +57,7 @@ import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
-import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
+import { BLOG_SUBJECTS, BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import {
   ALL_TOPIC_QUESTIONS,
   TOPIC_MODULES,
@@ -114,7 +116,7 @@ import type {
   SyllabusProgressRecord,
 } from '@/src/types/bcs';
 
-type NavGroup = 'core' | 'exams' | 'revision' | 'admin';
+type NavGroup = 'plan' | 'learn' | 'archives' | 'tools' | 'admin';
 type NavIconColor = 'emerald' | 'teal' | 'sky' | 'violet' | 'amber' | 'rose';
 
 interface NavItemConfig {
@@ -126,45 +128,77 @@ interface NavItemConfig {
   iconColor: NavIconColor;
 }
 
+const NAV_GROUP_LABELS: Record<NavGroup, string> = {
+  plan: 'Plan & Progress',
+  learn: 'Learn & Current',
+  archives: 'Exam Archives',
+  tools: 'Practice & Review',
+  admin: 'Administration',
+};
+
 const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'overview',
     label: 'Overview',
     shortLabel: 'Overview',
     icon: LayoutDashboard,
-    group: 'core',
+    group: 'plan',
     iconColor: 'emerald',
+  },
+  {
+    id: 'syllabus',
+    label: 'Syllabus Tracker',
+    shortLabel: 'Syllabus',
+    icon: CheckSquare,
+    group: 'plan',
+    iconColor: 'teal',
+  },
+  {
+    id: 'topic-bank',
+    label: 'Topic Chapters',
+    shortLabel: 'Topics',
+    icon: BookMarked,
+    group: 'learn',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'subject-blogs',
+    label: 'Subject Blogs',
+    shortLabel: 'Blogs',
+    icon: Newspaper,
+    group: 'learn',
+    iconColor: 'teal',
   },
   {
     id: 'recent',
     label: 'Recent Affairs',
     shortLabel: 'Recent',
     icon: Globe,
-    group: 'core',
+    group: 'learn',
     iconColor: 'amber',
   },
   {
     id: 'question-bank',
-    label: 'BCS Question Bank',
+    label: 'BCS Bank (10th–50th)',
     shortLabel: 'BCS Bank',
     icon: Database,
-    group: 'core',
+    group: 'archives',
     iconColor: 'sky',
   },
   {
     id: 'psc-question-bank',
-    label: 'PSC Question Bank',
+    label: 'PSC Non-Cadre',
     shortLabel: 'PSC Bank',
     icon: Briefcase,
-    group: 'core',
+    group: 'archives',
     iconColor: 'teal',
   },
   {
     id: 'other-question-bank',
-    label: 'Other Exams Bank',
+    label: 'Other Exams',
     shortLabel: 'Other Bank',
     icon: Landmark,
-    group: 'core',
+    group: 'archives',
     iconColor: 'violet',
   },
   {
@@ -172,47 +206,23 @@ const NAV_ITEMS: NavItemConfig[] = [
     label: 'Live MCQ Bank',
     shortLabel: 'Live MCQ',
     icon: Layers,
-    group: 'core',
+    group: 'archives',
     iconColor: 'rose',
   },
   {
-    id: 'topic-bank',
-    label: 'Topic Question Bank',
-    shortLabel: 'Topics',
-    icon: BookMarked,
-    group: 'core',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'subject-blogs',
-    label: 'বিষয়ভিত্তিক ব্লগ',
-    shortLabel: 'Blogs',
-    icon: Newspaper,
-    group: 'core',
-    iconColor: 'teal',
-  },
-  {
-    id: 'syllabus',
-    label: 'Syllabus Tracker',
-    shortLabel: 'Syllabus',
-    icon: CheckSquare,
-    group: 'core',
-    iconColor: 'teal',
-  },
-  {
     id: 'practice',
-    label: 'MCQ Practice',
+    label: 'MCQ & Flashcards',
     shortLabel: 'Practice',
     icon: BookOpen,
-    group: 'exams',
+    group: 'tools',
     iconColor: 'violet',
   },
   {
     id: 'model-test',
-    label: 'Model Test',
+    label: 'Timed Model Test',
     shortLabel: 'Test',
     icon: Timer,
-    group: 'exams',
+    group: 'tools',
     iconColor: 'amber',
   },
   {
@@ -220,7 +230,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     label: 'Notes & Mistakes',
     shortLabel: 'Notes',
     icon: FileText,
-    group: 'revision',
+    group: 'tools',
     iconColor: 'rose',
   },
   {
@@ -228,7 +238,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     label: 'Focus & Study Log',
     shortLabel: 'Focus',
     icon: Clock,
-    group: 'revision',
+    group: 'tools',
     iconColor: 'teal',
   },
   {
@@ -287,6 +297,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const [activeView, setActiveView] = useState<AppView>(initialResolvedRoute.view);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [archivesExpanded, setArchivesExpanded] = useState(true);
   const [practiceLaunch, setPracticeLaunch] = useState<{
     questions: McqQuestion[];
     label: string;
@@ -1931,7 +1942,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     return <AccessStatusGate />;
   }
 
-  const activeNavLabel = NAV_ITEMS.find((n) => n.id === activeView)?.label ?? 'Overview';
+  const activeNavConfig = NAV_ITEMS.find((n) => n.id === activeView);
+  const activeNavLabel = activeNavConfig?.label ?? 'Overview';
+  const activeGroupLabel = activeNavConfig ? NAV_GROUP_LABELS[activeNavConfig.group] : 'Plan & Progress';
   const displayName = profile?.displayName ?? user.displayName ?? 'Aspirant';
   const initials =
     displayName
@@ -1950,6 +1963,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
   const otherQuestionCount = allQuestions.filter((q) => q.batchGroup === 'other-exams').length;
   const liveMcqQuestionCount = allQuestions.filter((q) => q.batchGroup === 'live-mcq').length;
+
+  const isArchiveViewActive =
+    activeView === 'question-bank' ||
+    activeView === 'psc-question-bank' ||
+    activeView === 'other-question-bank' ||
+    activeView === 'live-mcq-bank';
 
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
@@ -1979,7 +1998,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
         className={`relative group w-full rounded-lg flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
-          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[7px] text-[13.5px]'
+          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[6.5px] text-[13.5px]'
         } ${
           isActive
             ? 'bg-emerald-50/90 text-emerald-950 border border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#E3FCF7] font-semibold'
@@ -2035,10 +2054,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const renderGroupedNav = (isMobile = false) => {
     const groups: Array<{ id: NavGroup; label: string }> = [
-      { id: 'core', label: 'Study Core' },
-      { id: 'exams', label: 'Practice & Exams' },
-      { id: 'revision', label: 'Revision & Focus' },
-      ...(isAdmin ? [{ id: 'admin' as const, label: 'Administration' }] : []),
+      { id: 'plan', label: NAV_GROUP_LABELS.plan },
+      { id: 'learn', label: NAV_GROUP_LABELS.learn },
+      { id: 'archives', label: NAV_GROUP_LABELS.archives },
+      { id: 'tools', label: NAV_GROUP_LABELS.tools },
+      ...(isAdmin ? [{ id: 'admin' as const, label: NAV_GROUP_LABELS.admin }] : []),
     ];
     const collapsed = !isMobile && sidebarCollapsed;
 
@@ -2046,6 +2066,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       <div className="space-y-3">
         {groups.map((grp, idx) => {
           const items = NAV_ITEMS.filter((i) => i.group === grp.id);
+          const isCollapsibleArchives = !isMobile && !collapsed && grp.id === 'archives';
+          const showItems = !isCollapsibleArchives || archivesExpanded || isArchiveViewActive;
+
           return (
             <div
               key={grp.id}
@@ -2065,13 +2088,32 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#8899A0] truncate whitespace-nowrap">
-                      {grp.label}
-                    </div>
+                    {isCollapsibleArchives ? (
+                      <button
+                        type="button"
+                        onClick={() => setArchivesExpanded((prev) => !prev)}
+                        aria-expanded={showItems}
+                        className="w-full px-2.5 pb-0.5 flex items-center justify-between gap-2 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] transition-colors cursor-pointer"
+                      >
+                        <span className="truncate whitespace-nowrap">{grp.label}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${
+                            showItems ? '' : '-rotate-90'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ) : (
+                      <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#8899A0] truncate whitespace-nowrap">
+                        {grp.label}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
-              <div className="space-y-0.5">{items.map((item) => renderNavButton(item, isMobile))}</div>
+              {showItems && (
+                <div className="space-y-0.5">{items.map((item) => renderNavButton(item, isMobile))}</div>
+              )}
             </div>
           );
         })}
@@ -2102,7 +2144,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         : []),
       {
         id: 'action-theme',
-        title: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to MongoDB Dark Mode',
+        title: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
         subtitle: 'Toggle high-comfort reading theme',
         badge: 'Theme',
         run: () => toggleTheme(),
@@ -2110,16 +2152,43 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       ...NAV_ITEMS.filter((n) => n.group !== 'admin' || isAdmin).map((item) => ({
         id: `nav-${item.id}`,
         title: item.label,
-        subtitle:
-          item.group === 'core'
-            ? 'Study Core module'
-            : item.group === 'exams'
-              ? 'Practice & Exam desk'
-              : item.group === 'revision'
-                ? 'Revision & Focus tool'
-                : 'Workspace Administration',
+        subtitle: NAV_GROUP_LABELS[item.group],
         badge: navBadgeCount(item.id)?.toLocaleString(),
         run: () => handleNavigate(item.id),
+      })),
+      ...TOPIC_MODULES.map((mod) => ({
+        id: `topic-mod-${mod.id}`,
+        title: `Topics · ${mod.titleBn}`,
+        subtitle: `${mod.titleEn} · ${mod.subtopics.length} chapters`,
+        badge: `${mod.totalCount.toLocaleString()} Qs`,
+        run: () => handleOpenTopicFromBlog(mod.id),
+      })),
+      ...BLOG_SUBJECTS.map((subj) => ({
+        id: `blog-sub-${subj.slug}`,
+        title: `Blog · ${subj.titleBn}`,
+        subtitle: `${subj.titleEn} · ${subj.postCount} study notes`,
+        badge: 'Blog',
+        run: () => {
+          setPracticeLaunch(null);
+          setModelTestLaunch(null);
+          setMobileNavOpen(false);
+          const prev = routeStateRef.current;
+          commitRoute(
+            {
+              ...prev,
+              view: 'subject-blogs',
+              isRoot: false,
+              subjectBlogs: {
+                subjectSlug: subj.slug,
+                postId: null,
+                statusFilter: 'all',
+                onlyTables: false,
+                query: '',
+              },
+            },
+            'push'
+          );
+        },
       })),
       ...BCS_SUBJECTS.map((sub) => ({
         id: `practice-sub-${sub.id}`,
@@ -2215,7 +2284,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
           <span className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-[#1C3442]" aria-hidden="true" />
 
-          <div className="min-w-0 flex flex-col lg:flex-row lg:items-baseline lg:gap-2.5">
+          <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
+            <span className="hidden lg:inline text-xs font-medium text-slate-500 dark:text-[#8899A0] whitespace-nowrap">
+              {activeGroupLabel}
+            </span>
+            <span className="hidden lg:inline text-xs text-slate-300 dark:text-[#244252]" aria-hidden="true">
+              /
+            </span>
             <AnimatePresence mode="wait">
               <motion.h1
                 key={activeView}
@@ -2231,13 +2306,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <span className="lg:hidden text-[11px] text-slate-500 dark:text-[#8899A0] font-mono-tabular truncate leading-tight">
               {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
             </span>
-            <span className="hidden lg:inline text-xs text-slate-500 dark:text-[#8899A0] font-mono-tabular whitespace-nowrap">
-              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
-            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -2270,18 +2342,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          {mistakeCount > 0 && (
-            <button
-              type="button"
-              onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-              aria-label={`${mistakeCount} mistakes to review`}
-              className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-amber-200 dark:border-[#78350F] bg-amber-50 dark:bg-[#29200A] hover:bg-amber-100/80 dark:hover:bg-[#78350F]/55 text-xs font-medium text-amber-800 dark:text-[#FEF3C7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010]" aria-hidden="true" />
-              <span className="font-mono-tabular">{mistakeCount} Mistakes</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => setMobileNavOpen((prev) => !prev)}
@@ -2294,7 +2354,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
           <div className="hidden lg:flex items-center gap-2">
             <ThemeToggle variant="compact" />
-            <PWAInstallButton variant="compact" />
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
@@ -2765,7 +2824,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchCancel={handleMainTouchEnd}
           className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:px-4 lg:py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-4 print:overflow-visible print:p-0"
         >
-          <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
+          <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto min-h-full flex flex-col">
             <motion.div
               key={activeView}
               initial={{ opacity: 0, y: 6 }}
@@ -2798,15 +2857,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               />
             )}
             {activeView === 'question-bank' && (
-              <div className="space-y-4 sm:space-y-5">
-                <div className="no-print hidden lg:block">
-                  <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
-                    BCS Question Bank
-                  </h2>
-                  <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-1">
-                    Search 10th–50th BCS Preliminary questions, review updated statutory answers,
-                    edit records, or import and export JSON backups.
-                  </p>
+              <div className="space-y-4">
+                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                  <div className="hidden lg:block">
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
+                      BCS Question Bank
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-0.5">
+                      10th–50th BCS Preliminary archives with statutory updates, read tracking, and instant drills.
+                    </p>
+                  </div>
+                  <BankStreamSwitcher
+                    activeView="question-bank"
+                    counts={{
+                      bcs: bcsQuestionCount,
+                      psc: pscQuestionCount,
+                      other: otherQuestionCount,
+                      liveMcq: liveMcqQuestionCount,
+                      topic: TOPIC_TOTAL_COUNT,
+                    }}
+                    onNavigate={(view) => handleNavigate(view)}
+                  />
                 </div>
                 <QuestionBankPanel
                   key="bcs"
@@ -2830,15 +2901,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
             )}
             {activeView === 'psc-question-bank' && (
-              <div className="space-y-4 sm:space-y-5">
-                <div className="no-print hidden lg:block">
-                  <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
-                    PSC Non-Cadre Question Bank
-                  </h2>
-                  <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-1">
-                    Search BPSC Non-Cadre recruitment questions across ATEO, Govt Secondary Teacher,
-                    Senior Staff Nurse, SAE, Sub-Registrar, Auditor, Food Inspector, and Officer exams.
-                  </p>
+              <div className="space-y-4">
+                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                  <div className="hidden lg:block">
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
+                      PSC Non-Cadre Question Bank
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-0.5">
+                      BPSC Non-Cadre papers across ATEO, Teacher, Senior Staff Nurse, SAE, Sub-Registrar, and Officer tracks.
+                    </p>
+                  </div>
+                  <BankStreamSwitcher
+                    activeView="psc-question-bank"
+                    counts={{
+                      bcs: bcsQuestionCount,
+                      psc: pscQuestionCount,
+                      other: otherQuestionCount,
+                      liveMcq: liveMcqQuestionCount,
+                      topic: TOPIC_TOTAL_COUNT,
+                    }}
+                    onNavigate={(view) => handleNavigate(view)}
+                  />
                 </div>
                 <QuestionBankPanel
                   key="psc"
@@ -2862,9 +2945,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
             )}
             {activeView === 'other-question-bank' && (
-              <div className="space-y-3.5 sm:space-y-4">
-                <div className="no-print hidden lg:flex items-baseline justify-between gap-4">
-                  <div>
+              <div className="space-y-4">
+                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                  <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       Other Competitive Exams Bank
                     </h2>
@@ -2872,6 +2955,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       Bank &amp; Bima, Primary (DPE), NTRCA, Judicial &amp; Law, Ministries, and Global GK Digest.
                     </p>
                   </div>
+                  <BankStreamSwitcher
+                    activeView="other-question-bank"
+                    counts={{
+                      bcs: bcsQuestionCount,
+                      psc: pscQuestionCount,
+                      other: otherQuestionCount,
+                      liveMcq: liveMcqQuestionCount,
+                      topic: TOPIC_TOTAL_COUNT,
+                    }}
+                    onNavigate={(view) => handleNavigate(view)}
+                  />
                 </div>
                 <QuestionBankPanel
                   key="other"
@@ -2895,17 +2989,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
             )}
             {activeView === 'live-mcq-bank' && (
-              <div className="space-y-4 sm:space-y-5">
-                <div className="no-print hidden lg:flex items-baseline justify-between gap-4">
-                  <div>
+              <div className="space-y-4">
+                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                  <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       Live MCQ Question Bank
                     </h2>
                     <p className="text-sm text-slate-600 dark:text-[#9FB1B8] mt-0.5">
-                      Separate dedicated bank for the Live MCQ Free Weekly Model Tests (07 October &amp; 18 November 2022)
-                      with 400 BCS Preliminary MCQs and full explanations.
+                      Live MCQ weekly full model tests and topical archives with detailed explanations.
                     </p>
                   </div>
+                  <BankStreamSwitcher
+                    activeView="live-mcq-bank"
+                    counts={{
+                      bcs: bcsQuestionCount,
+                      psc: pscQuestionCount,
+                      other: otherQuestionCount,
+                      liveMcq: liveMcqQuestionCount,
+                      topic: TOPIC_TOTAL_COUNT,
+                    }}
+                    onNavigate={(view) => handleNavigate(view)}
+                  />
                 </div>
                 <QuestionBankPanel
                   key="live-mcq"
@@ -2929,14 +3033,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
             )}
             {activeView === 'topic-bank' && (
-              <TopicBankView
-                questionProgress={questionProgressMap}
-                questionOverrides={questionOverrides}
-                routeState={routeState.topicBank}
-                onUrlSync={syncTopicBankRoute}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
+              <div className="space-y-4">
+                <BankStreamSwitcher
+                  activeView="topic-bank"
+                  counts={{
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  }}
+                  onNavigate={(view) => handleNavigate(view)}
+                />
+                <TopicBankView
+                  questionProgress={questionProgressMap}
+                  questionOverrides={questionOverrides}
+                  routeState={routeState.topicBank}
+                  onUrlSync={syncTopicBankRoute}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              </div>
             )}
             {activeView === 'subject-blogs' && (
               <SubjectBlogsView
