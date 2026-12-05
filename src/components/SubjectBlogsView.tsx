@@ -1,0 +1,1493 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Atom,
+  BookOpen,
+  BookOpenCheck,
+  Bookmark,
+  Calculator,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Cpu,
+  ExternalLink,
+  Feather,
+  FilePlus2,
+  Globe,
+  HeartHandshake,
+  Landmark,
+  Languages,
+  ListTree,
+  Loader2,
+  Mountain,
+  Printer,
+  Search,
+  Table2,
+  X,
+} from 'lucide-react';
+import { useAuth } from '@/src/contexts/AuthContext';
+import {
+  BLOG_META_MAP,
+  BLOG_POSTS_META,
+  BLOG_SUBJECTS,
+  BLOG_SUBJECT_MAP,
+  BLOG_TOTAL_COUNT,
+  getCachedSubjectBlogs,
+  loadSubjectBlogs,
+  mapBlogSlugToTopicModuleId,
+  type BlogBlock,
+  type InlineRun,
+  type SubjectBlogMeta,
+  type SubjectBlogPost,
+} from '@/src/data/subjectBlogs';
+import { saveStudyNote } from '@/src/lib/bcsStore';
+import {
+  readBlogProgressMap,
+  subscribeBlogProgress,
+  updateBlogProgress,
+  type BlogProgressEntry,
+} from '@/src/lib/blogProgress';
+import type { BlogsRouteState, BlogStatusFilter } from '@/src/lib/workspaceRoutes';
+
+interface SubjectBlogsViewProps {
+  routeState?: BlogsRouteState;
+  onUrlSync?: (next: BlogsRouteState, options?: { replace?: boolean }) => void;
+  onOpenTopicBank?: (topicId: string) => void;
+}
+
+type FontScale = 'sm' | 'md' | 'lg';
+
+function getBlogSubjectIcon(slug: string) {
+  switch (slug) {
+    case 'bangla-literature':
+    case 'english-literature':
+      return Feather;
+    case 'bangla-grammar':
+      return Languages;
+    case 'english-grammar':
+      return BookOpen;
+    case 'bangladesh-affairs':
+      return Landmark;
+    case 'international-affairs':
+      return Globe;
+    case 'daily-science':
+      return Atom;
+    case 'mathematics':
+      return Calculator;
+    case 'computer-ict':
+      return Cpu;
+    case 'geography-environment':
+      return Mountain;
+    case 'ethics-governance':
+      return HeartHandshake;
+    default:
+      return BookOpen;
+  }
+}
+
+function InlineRuns({ runs }: { runs: InlineRun[] }) {
+  return (
+    <>
+      {runs.map((run, idx) => {
+        if (typeof run === 'string') {
+          return <React.Fragment key={idx}>{run}</React.Fragment>;
+        }
+        const content = run.t;
+        if (run.href) {
+          return (
+            <a
+              key={idx}
+              href={run.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`underline decoration-emerald-600/50 dark:decoration-white/50 underline-offset-2 text-emerald-800 dark:text-white hover:text-emerald-950 ${
+                run.b ? 'font-semibold' : ''
+              } ${run.i ? 'italic' : ''}`}
+            >
+              {content}
+            </a>
+          );
+        }
+        if (run.b && run.i) {
+          return (
+            <strong key={idx} className="font-semibold italic text-slate-950 dark:text-white">
+              {content}
+            </strong>
+          );
+        }
+        if (run.b) {
+          return (
+            <strong key={idx} className="font-semibold text-slate-950 dark:text-white">
+              {content}
+            </strong>
+          );
+        }
+        if (run.i) {
+          return (
+            <em key={idx} className="italic">
+              {content}
+            </em>
+          );
+        }
+        return <React.Fragment key={idx}>{content}</React.Fragment>;
+      })}
+    </>
+  );
+}
+
+function BlogInlineQuiz({
+  question,
+  source,
+  options,
+  answer,
+}: {
+  question: string;
+  source?: string;
+  options: string[];
+  answer: string;
+}) {
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-white/25 bg-slate-50/75 dark:bg-white/[0.04] space-y-3">
+      <div className="space-y-1">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-white/60">
+          অনুশীলনী প্রশ্ন{source ? ` · ${source}` : ''}
+        </div>
+        <p className="font-semibold text-slate-900 dark:text-white leading-relaxed">
+          {question}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {options.map((opt, idx) => {
+          const isPicked = selectedIdx === idx;
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setSelectedIdx(idx);
+                setRevealed(true);
+              }}
+              className={`text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer ${
+                isPicked
+                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-medium'
+                  : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400 dark:bg-black dark:border-white/25 dark:text-white/90 dark:hover:border-white/60'
+              }`}
+            >
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => setRevealed((v) => !v)}
+          className="px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {revealed ? 'উত্তর লুকান' : 'উত্তর দেখুন'}
+        </button>
+        {revealed && (
+          <div className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-white">
+            সঠিক উত্তর: {answer}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BlogImageFigure({ src, alt }: { src: string; alt: string }) {
+  const [hidden, setHidden] = useState(false);
+  if (hidden || !src) return null;
+  return (
+    <figure className="my-5 rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/20 bg-slate-50 dark:bg-white/[0.03]">
+      <img
+        src={src}
+        alt={alt || 'বিষয়ভিত্তিক ব্লগ চিত্র'}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setHidden(true)}
+        className="w-full max-h-[420px] object-contain mx-auto"
+      />
+      {alt && (
+        <figcaption className="px-4 py-2 text-xs text-slate-500 dark:text-white/60 border-t border-slate-200/70 dark:border-white/15 text-center">
+          {alt}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+export function SubjectBlogsView({
+  routeState,
+  onUrlSync,
+  onOpenTopicBank,
+}: SubjectBlogsViewProps) {
+  const { user } = useAuth();
+  const uid = user?.uid ?? 'guest';
+
+  const [subjectSlug, setSubjectSlug] = useState<string>(routeState?.subjectSlug || 'all');
+  const [activePostId, setActivePostId] = useState<string | null>(routeState?.postId ?? null);
+  const [statusFilter, setStatusFilter] = useState<BlogStatusFilter>(
+    routeState?.statusFilter ?? 'all'
+  );
+  const [onlyTables, setOnlyTables] = useState<boolean>(routeState?.onlyTables ?? false);
+  const [searchQuery, setSearchQuery] = useState<string>(routeState?.query ?? '');
+  const [page, setPage] = useState<number>(0);
+
+  const [progressMap, setProgressMap] = useState<Record<string, BlogProgressEntry>>(() =>
+    readBlogProgressMap(uid)
+  );
+  const [subjectPosts, setSubjectPosts] = useState<SubjectBlogPost[] | null>(null);
+  const [loadingPost, setLoadingPost] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState<number>(0);
+
+  const [fontScale, setFontScale] = useState<FontScale>('md');
+  const [tocQuery, setTocQuery] = useState<string>('');
+  const [mobileTocOpen, setMobileTocOpen] = useState<boolean>(false);
+  const [savingNote, setSavingNote] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [readProgressPct, setReadProgressPct] = useState<number>(0);
+
+  const articleRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setProgressMap(readBlogProgressMap(uid));
+    return subscribeBlogProgress(uid, setProgressMap);
+  }, [uid]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 3000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  // Sync from browser URL navigation
+  useEffect(() => {
+    if (!routeState) return;
+    setSubjectSlug(routeState.subjectSlug || 'all');
+    setActivePostId(routeState.postId ?? null);
+    setStatusFilter(routeState.statusFilter ?? 'all');
+    setOnlyTables(Boolean(routeState.onlyTables));
+    setSearchQuery(routeState.query ?? '');
+    setPage(0);
+  }, [
+    routeState?.subjectSlug,
+    routeState?.postId,
+    routeState?.statusFilter,
+    routeState?.onlyTables,
+    routeState?.query,
+  ]);
+
+  const emitUrlSync = (
+    partial: Partial<BlogsRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if (!onUrlSync) return;
+    onUrlSync(
+      {
+        subjectSlug: partial.subjectSlug ?? subjectSlug,
+        postId: partial.postId !== undefined ? partial.postId : activePostId,
+        statusFilter: partial.statusFilter ?? statusFilter,
+        onlyTables: partial.onlyTables ?? onlyTables,
+        query: partial.query ?? searchQuery,
+      },
+      options
+    );
+  };
+
+  const activeMeta: SubjectBlogMeta | null = useMemo(
+    () => (activePostId ? BLOG_META_MAP[activePostId] ?? null : null),
+    [activePostId]
+  );
+
+  // Load full blocks JSON when an article is opened
+  useEffect(() => {
+    if (!activeMeta) {
+      setSubjectPosts(null);
+      setLoadingPost(false);
+      setLoadError(null);
+      return;
+    }
+
+    const cached = getCachedSubjectBlogs(activeMeta.subjectSlug);
+    if (cached) {
+      setSubjectPosts(cached);
+      setLoadingPost(false);
+      setLoadError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingPost(true);
+    setLoadError(null);
+    loadSubjectBlogs(activeMeta.subjectSlug)
+      .then((posts) => {
+        if (!cancelled) {
+          setSubjectPosts(posts);
+          setLoadingPost(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSubjectPosts(null);
+          setLoadError(err instanceof Error ? err.message : 'ব্লগ লোড করা যায়নি।');
+          setLoadingPost(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeMeta, reloadTick]);
+
+  const activeFullPost: SubjectBlogPost | null = useMemo(() => {
+    if (!activeMeta || !subjectPosts) return null;
+    return subjectPosts.find((p) => p.id === activeMeta.id) ?? null;
+  }, [activeMeta, subjectPosts]);
+
+  // Track reading scroll progress when viewing an article
+  useEffect(() => {
+    if (!activeFullPost) {
+      setReadProgressPct(0);
+      return;
+    }
+    const scroller = articleRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
+    const handleScroll = () => {
+      if (scroller) {
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        if (max <= 0) {
+          setReadProgressPct(100);
+          return;
+        }
+        setReadProgressPct(Math.min(100, Math.max(0, Math.round((scroller.scrollTop / max) * 100))));
+      } else {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        if (max <= 0) {
+          setReadProgressPct(100);
+          return;
+        }
+        setReadProgressPct(Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))));
+      }
+    };
+    handleScroll();
+    const target = scroller ?? window;
+    target.addEventListener('scroll', handleScroll, { passive: true });
+    return () => target.removeEventListener('scroll', handleScroll);
+  }, [activeFullPost]);
+
+  const overallStats = useMemo(() => {
+    let readCount = 0;
+    let bookmarkedCount = 0;
+    for (const meta of BLOG_POSTS_META) {
+      const prog = progressMap[meta.id];
+      if (prog?.isRead) readCount += 1;
+      if (prog?.bookmarked) bookmarkedCount += 1;
+    }
+    return {
+      total: BLOG_TOTAL_COUNT,
+      readCount,
+      bookmarkedCount,
+      unreadCount: Math.max(0, BLOG_TOTAL_COUNT - readCount),
+    };
+  }, [progressMap]);
+
+  const subjectReadCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const meta of BLOG_POSTS_META) {
+      if (progressMap[meta.id]?.isRead) {
+        map[meta.subjectSlug] = (map[meta.subjectSlug] ?? 0) + 1;
+      }
+    }
+    return map;
+  }, [progressMap]);
+
+  const filteredPosts = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
+    return BLOG_POSTS_META.filter((p) => {
+      if (subjectSlug !== 'all' && p.subjectSlug !== subjectSlug) return false;
+      const prog = progressMap[p.id];
+      if (statusFilter === 'unread' && prog?.isRead) return false;
+      if (statusFilter === 'read' && !prog?.isRead) return false;
+      if (statusFilter === 'bookmarked' && !prog?.bookmarked) return false;
+      if (onlyTables && !p.hasTables) return false;
+      if (needle) {
+        const subj = BLOG_SUBJECT_MAP[p.subjectSlug];
+        const hay = `${p.title} ${p.excerpt} ${subj?.titleBn ?? ''} ${subj?.titleEn ?? ''}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [subjectSlug, statusFilter, onlyTables, searchQuery, progressMap]);
+
+  const pageSize = 24;
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const pagePosts = filteredPosts.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const openPost = (meta: SubjectBlogMeta) => {
+    setActivePostId(meta.id);
+    setTocQuery('');
+    setMobileTocOpen(false);
+    emitUrlSync({ subjectSlug: meta.subjectSlug, postId: meta.id });
+    const scroller = document.querySelector('main .overflow-y-auto');
+    scroller?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closePost = () => {
+    setActivePostId(null);
+    setTocQuery('');
+    setMobileTocOpen(false);
+    emitUrlSync({ postId: null });
+  };
+
+  const handleToggleRead = (postId: string) => {
+    const current = Boolean(progressMap[postId]?.isRead);
+    const next = updateBlogProgress(uid, postId, { isRead: !current });
+    setProgressMap(next);
+  };
+
+  const handleToggleBookmark = (postId: string) => {
+    const current = Boolean(progressMap[postId]?.bookmarked);
+    const next = updateBlogProgress(uid, postId, { bookmarked: !current });
+    setProgressMap(next);
+  };
+
+  const handleSaveBlogToNotes = async (post: SubjectBlogPost) => {
+    if (!user || savingNote) return;
+    setSavingNote(true);
+    try {
+      const subj = BLOG_SUBJECT_MAP[post.subjectSlug];
+      const sectionLines = post.toc.slice(0, 12).map((t) => `• ${t.text}`);
+      const contentParts = [
+        `বিষয়ভিত্তিক ব্লগ: ${subj?.titleBn ?? post.subjectSlug}`,
+        post.excerpt,
+        sectionLines.length > 0 ? `মূল আলোচ্য বিষয়:\n${sectionLines.join('\n')}` : '',
+        post.sourceUrl ? `উৎস: ${post.sourceUrl}` : '',
+      ].filter(Boolean);
+
+      await saveStudyNote(user.uid, {
+        subjectId: post.subjectId,
+        title: post.title.slice(0, 120),
+        content: contentParts.join('\n\n'),
+        pinned: false,
+      });
+      setToast({
+        type: 'ok',
+        text: 'ব্লগ সারসংক্ষেপ Revision Notes-এ সংরক্ষিত হয়েছে।',
+      });
+    } catch (err) {
+      setToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Revision Notes-এ সংরক্ষণ করা যায়নি।',
+      });
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  const jumpToSection = (secId: string) => {
+    setMobileTocOpen(false);
+    const el = document.getElementById(`blog-sec-${secId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // Sibling Prev / Next articles within same subject
+  const { prevPostMeta, nextPostMeta } = useMemo(() => {
+    if (!activeMeta) return { prevPostMeta: null, nextPostMeta: null };
+    const sameSubject = BLOG_POSTS_META.filter(
+      (p) => p.subjectSlug === activeMeta.subjectSlug
+    );
+    const idx = sameSubject.findIndex((p) => p.id === activeMeta.id);
+    return {
+      prevPostMeta: idx > 0 ? sameSubject[idx - 1] : null,
+      nextPostMeta: idx >= 0 && idx < sameSubject.length - 1 ? sameSubject[idx + 1] : null,
+    };
+  }, [activeMeta]);
+
+  // =========================================================================
+  // READER VIEW (when an article is selected)
+  // =========================================================================
+  if (activeMeta) {
+    const subjInfo = BLOG_SUBJECT_MAP[activeMeta.subjectSlug];
+    const prog = progressMap[activeMeta.id];
+    const isRead = Boolean(prog?.isRead);
+    const isBookmarked = Boolean(prog?.bookmarked);
+    const matchingTopicId = mapBlogSlugToTopicModuleId(activeMeta.subjectSlug);
+
+    const proseSizeClass =
+      fontScale === 'sm'
+        ? 'text-[15.5px] leading-[1.78]'
+        : fontScale === 'lg'
+          ? 'text-[19px] leading-[1.88]'
+          : 'text-[17px] leading-[1.82]';
+
+    const filteredToc = (activeFullPost?.toc ?? []).filter((item) =>
+      tocQuery.trim()
+        ? item.text.toLowerCase().includes(tocQuery.trim().toLowerCase())
+        : true
+    );
+
+    return (
+      <div className="space-y-4 sm:space-y-5">
+        {/* Hairline Reading Progress Bar */}
+        <div
+          aria-hidden="true"
+          className="no-print sticky top-0 z-30 h-[3px] w-full bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden"
+        >
+          <div
+            className="h-full bg-emerald-600 dark:bg-white origin-left transition-transform duration-150"
+            style={{ transform: `scaleX(${readProgressPct / 100})` }}
+          />
+        </div>
+
+        {/* Reader Top Action Bar */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-200/90 dark:border-white/20">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={closePost}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-semibold text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>ব্লগ তালিকা</span>
+            </button>
+
+            {onOpenTopicBank && (
+              <button
+                type="button"
+                onClick={() => onOpenTopicBank(matchingTopicId)}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-white/35 bg-emerald-50/90 dark:bg-white/10 text-xs font-semibold text-emerald-900 dark:text-white hover:bg-emerald-100 dark:hover:bg-white/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>এই বিষয়ের MCQ পড়ুন</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Font comfort control */}
+            <div
+              role="group"
+              aria-label="Reading text size"
+              className="inline-flex items-center p-0.5 rounded-xl border border-slate-200 dark:border-white/25 bg-slate-100/80 dark:bg-white/[0.06]"
+            >
+              {(
+                [
+                  { id: 'sm', label: 'A-' },
+                  { id: 'md', label: 'A' },
+                  { id: 'lg', label: 'A+' },
+                ] as Array<{ id: FontScale; label: string }>
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setFontScale(s.id)}
+                  className={`px-2.5 py-1.5 text-xs font-mono-tabular rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    fontScale === s.id
+                      ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-xs'
+                      : 'text-slate-600 dark:text-white/75 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            {activeFullPost && activeFullPost.toc.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMobileTocOpen((v) => !v)}
+                className="lg:hidden min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ListTree className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>সূচিপত্র ({activeFullPost.toc.length})</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleToggleRead(activeMeta.id)}
+              aria-pressed={isRead}
+              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                isRead
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+              }`}
+            >
+              {isRead ? (
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <BookOpenCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{isRead ? 'পঠিত' : 'পঠিত চিহ্নিত'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleToggleBookmark(activeMeta.id)}
+              aria-pressed={isBookmarked}
+              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                isBookmarked
+                  ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                  : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+              }`}
+            >
+              <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ'}</span>
+            </button>
+
+            {activeFullPost && user && (
+              <button
+                type="button"
+                onClick={() => void handleSaveBlogToNotes(activeFullPost)}
+                disabled={savingNote}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{savingNote ? 'Saving…' : 'নোট করুন'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Collapsible TOC Drawer */}
+        {mobileTocOpen && activeFullPost && activeFullPost.toc.length > 0 && (
+          <div className="no-print lg:hidden p-4 rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                সূচিপত্র ({activeFullPost.toc.length})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMobileTocOpen(false)}
+                aria-label="Close table of contents"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-white/75 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="max-h-64 overflow-y-auto space-y-1">
+              {activeFullPost.toc.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => jumpToSection(t.id)}
+                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10 truncate cursor-pointer ${
+                    t.level === 3 ? 'pl-5' : t.level === 4 ? 'pl-8' : 'font-semibold'
+                  }`}
+                >
+                  {t.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Loading / Error / Article Content Grid */}
+        {loadingPost ? (
+          <div className="p-14 text-center rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black space-y-3">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-white mx-auto" />
+            <p className="text-sm font-medium text-slate-800 dark:text-white">
+              “{activeMeta.title}” লোড হচ্ছে…
+            </p>
+          </div>
+        ) : loadError ? (
+          <div className="p-10 text-center rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black space-y-3">
+            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="px-4 py-2 rounded-xl bg-emerald-700 dark:bg-white text-white dark:text-black text-xs font-semibold cursor-pointer"
+            >
+              আবার চেষ্টা করুন
+            </button>
+          </div>
+        ) : activeFullPost ? (
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start">
+            {/* Main Editorial Prose Column */}
+            <article
+              ref={articleRef}
+              className="bg-white dark:bg-black border border-slate-200/90 dark:border-white/25 rounded-2xl p-5 sm:p-8 lg:p-10"
+            >
+              <div className="max-w-[74ch] mx-auto">
+                {/* Clean Unboxed Metadata Header */}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-white/65">
+                  <span className="text-emerald-800 dark:text-white font-semibold">
+                    {subjInfo?.titleBn ?? activeFullPost.subjectSlug}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">
+                    {activeFullPost.readingMinutes} মিনিট পাঠ
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">
+                    {activeFullPost.wordCount.toLocaleString()} শব্দ
+                  </span>
+                  {activeFullPost.toc.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-tabular">
+                        {activeFullPost.toc.length}টি পরিচ্ছেদ
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white leading-tight [text-wrap:balance]">
+                  {activeFullPost.title}
+                </h1>
+
+                {activeFullPost.sourceUrl && (
+                  <div className="mt-3 flex items-center gap-3 text-xs text-slate-500 dark:text-white/60">
+                    <a
+                      href={activeFullPost.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 hover:text-emerald-800 dark:hover:text-white underline underline-offset-2"
+                    >
+                      <span>মূল আর্টিকেল সূত্র (w3classroom)</span>
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+
+                <hr className="my-6 border-slate-200 dark:border-white/20" />
+
+                {/* Structured Article Blocks */}
+                <div className={`font-shonar-bangla text-slate-800 dark:text-white/90 space-y-4 ${proseSizeClass}`}>
+                  {activeFullPost.blocks.map((block: BlogBlock, idx: number) => {
+                    if (block.type === 'heading') {
+                      if (block.level === 2) {
+                        return (
+                          <h2
+                            key={idx}
+                            id={`blog-sec-${block.id}`}
+                            className="scroll-mt-16 pt-4 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white border-b border-slate-200/80 dark:border-white/15 pb-2"
+                          >
+                            {block.text}
+                          </h2>
+                        );
+                      }
+                      if (block.level === 3) {
+                        return (
+                          <h3
+                            key={idx}
+                            id={`blog-sec-${block.id}`}
+                            className="scroll-mt-16 pt-3 font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white"
+                          >
+                            {block.text}
+                          </h3>
+                        );
+                      }
+                      return (
+                        <h4
+                          key={idx}
+                          id={`blog-sec-${block.id}`}
+                          className="scroll-mt-16 pt-2 font-display text-base sm:text-lg font-semibold text-emerald-900 dark:text-white"
+                        >
+                          {block.text}
+                        </h4>
+                      );
+                    }
+
+                    if (block.type === 'paragraph') {
+                      return (
+                        <p key={idx} className="whitespace-pre-line">
+                          <InlineRuns runs={block.runs} />
+                        </p>
+                      );
+                    }
+
+                    if (block.type === 'list') {
+                      const ListTag = block.ordered ? 'ol' : 'ul';
+                      return (
+                        <ListTag
+                          key={idx}
+                          className={`pl-5 space-y-2 ${
+                            block.ordered ? 'list-decimal' : 'list-disc'
+                          } marker:text-emerald-700 dark:marker:text-white/70`}
+                        >
+                          {block.items.map((itemRuns, liIdx) => (
+                            <li key={liIdx} className="pl-1">
+                              <InlineRuns runs={itemRuns} />
+                            </li>
+                          ))}
+                        </ListTag>
+                      );
+                    }
+
+                    if (block.type === 'blockquote') {
+                      return (
+                        <blockquote
+                          key={idx}
+                          className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-white/25 bg-slate-50/80 dark:bg-white/[0.04] text-slate-800 dark:text-white/90 whitespace-pre-line"
+                        >
+                          {block.text}
+                        </blockquote>
+                      );
+                    }
+
+                    if (block.type === 'table') {
+                      return (
+                        <div
+                          key={idx}
+                          className="my-5 rounded-xl border border-slate-200/90 dark:border-white/25 overflow-hidden bg-white dark:bg-black"
+                        >
+                          {block.caption && (
+                            <div className="px-4 py-2.5 bg-slate-50 dark:bg-white/[0.05] border-b border-slate-200/80 dark:border-white/15 font-sans text-xs sm:text-sm font-semibold text-slate-800 dark:text-white">
+                              {block.caption}
+                            </div>
+                          )}
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse text-sm sm:text-[15px]">
+                              {block.headers.length > 0 && (
+                                <thead>
+                                  <tr className="bg-slate-50/90 dark:bg-white/[0.06] border-b border-slate-200 dark:border-white/20">
+                                    {block.headers.map((h, hIdx) => (
+                                      <th
+                                        key={hIdx}
+                                        className="px-3.5 py-2.5 font-sans font-semibold text-xs sm:text-sm text-slate-900 dark:text-white whitespace-nowrap"
+                                      >
+                                        {h}
+                                      </th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                              )}
+                              <tbody className="divide-y divide-slate-200/80 dark:divide-white/15">
+                                {block.rows.map((row, rIdx) => (
+                                  <tr
+                                    key={rIdx}
+                                    className="even:bg-slate-50/55 dark:even:bg-white/[0.03]"
+                                  >
+                                    {row.map((cell, cIdx) => (
+                                      <td
+                                        key={cIdx}
+                                        className="px-3.5 py-2.5 align-top text-slate-800 dark:text-white/90"
+                                      >
+                                        {cell}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (block.type === 'quiz') {
+                      return (
+                        <BlogInlineQuiz
+                          key={idx}
+                          question={block.question}
+                          source={block.source}
+                          options={block.options}
+                          answer={block.answer}
+                        />
+                      );
+                    }
+
+                    if (block.type === 'image') {
+                      return <BlogImageFigure key={idx} src={block.src} alt={block.alt} />;
+                    }
+
+                    return null;
+                  })}
+                </div>
+
+                {/* Article End Bar: Mark Read + Topic Bank Link + Prev/Next */}
+                <div className="no-print mt-10 pt-6 border-t border-slate-200 dark:border-white/20 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200/90 dark:border-white/25 bg-slate-50/80 dark:bg-white/[0.04]">
+                    <div>
+                      <div className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                        পড়া শেষ হয়েছে?
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-white/70 mt-0.5">
+                        ব্লগটি পঠিত চিহ্নিত করুন অথবা সরাসরি এই বিষয়ের MCQ অনুশীলন করুন।
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleRead(activeMeta.id)}
+                        className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          isRead
+                            ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-white dark:text-black'
+                            : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white'
+                        }`}
+                      >
+                        {isRead ? '✓ পঠিত সম্পন্ন' : 'পঠিত হিসেবে চিহ্নিত করুন'}
+                      </button>
+                      {onOpenTopicBank && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenTopicBank(matchingTopicId)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 text-white dark:text-black text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <span>MCQ অনুশীলন</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {(prevPostMeta || nextPostMeta) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {prevPostMeta ? (
+                        <button
+                          type="button"
+                          onClick={() => openPost(prevPostMeta)}
+                          className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-white/25 hover:border-emerald-400 dark:hover:border-white/50 transition-colors cursor-pointer"
+                        >
+                          <div className="text-[11px] font-medium text-slate-500 dark:text-white/60 flex items-center gap-1">
+                            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>পূর্ববর্তী ব্লগ</span>
+                          </div>
+                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">
+                            {prevPostMeta.title}
+                          </div>
+                        </button>
+                      ) : (
+                        <div />
+                      )}
+
+                      {nextPostMeta && (
+                        <button
+                          type="button"
+                          onClick={() => openPost(nextPostMeta)}
+                          className="text-right p-3.5 rounded-xl border border-slate-200 dark:border-white/25 hover:border-emerald-400 dark:hover:border-white/50 transition-colors cursor-pointer"
+                        >
+                          <div className="text-[11px] font-medium text-slate-500 dark:text-white/60 flex items-center justify-end gap-1">
+                            <span>পরবর্তী ব্লগ</span>
+                            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </div>
+                          <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">
+                            {nextPostMeta.title}
+                          </div>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+
+            {/* Right Margin Rail: Sticky TOC + Quick Progress (Desktop) */}
+            <aside className="no-print hidden lg:block sticky top-4 space-y-4">
+              {activeFullPost.toc.length > 0 && (
+                <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                      সূচিপত্র
+                    </h3>
+                    <span className="font-mono-tabular text-xs text-slate-500 dark:text-white/60">
+                      {activeFullPost.toc.length}টি অংশ
+                    </span>
+                  </div>
+
+                  {activeFullPost.toc.length > 10 && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={tocQuery}
+                        onChange={(e) => setTocQuery(e.target.value)}
+                        placeholder="অধ্যায় খুঁজুন…"
+                        aria-label="Filter table of contents"
+                        className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-white/25 bg-slate-50 dark:bg-white/[0.04] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                      />
+                    </div>
+                  )}
+
+                  <nav
+                    aria-label="Article sections"
+                    className="max-h-[58vh] overflow-y-auto scrollbar-subtle space-y-0.5 pr-1"
+                  >
+                    {filteredToc.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => jumpToSection(t.id)}
+                        className={`w-full text-left px-2 py-1.5 rounded-lg text-xs text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-emerald-900 dark:hover:text-white transition-colors truncate cursor-pointer ${
+                          t.level === 3
+                            ? 'pl-4'
+                            : t.level === 4
+                              ? 'pl-6 text-[11px]'
+                              : 'font-semibold text-slate-900 dark:text-white'
+                        }`}
+                        title={t.text}
+                      >
+                        {t.text}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+              )}
+
+              <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black space-y-2.5">
+                <div className="text-xs font-medium text-slate-500 dark:text-white/65">
+                  পঠন অগ্রগতি
+                </div>
+                <div className="flex items-center justify-between text-xs font-mono-tabular text-slate-800 dark:text-white">
+                  <span>এই ব্লগ</span>
+                  <span>{readProgressPct}%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-200 dark:bg-white/15 overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-600 dark:bg-white transition-all"
+                    style={{ width: `${readProgressPct}%` }}
+                  />
+                </div>
+              </div>
+            </aside>
+          </div>
+        ) : null}
+
+        {toast && (
+          <div
+            role="status"
+            className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
+              toast.type === 'ok'
+                ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
+                : 'bg-rose-700 border-rose-600 text-white'
+            }`}
+          >
+            {toast.text}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // CATALOG / LIBRARY VIEW
+  // =========================================================================
+  const activeSubjectInfo = subjectSlug !== 'all' ? BLOG_SUBJECT_MAP[subjectSlug] : null;
+  const featuredPost = safePage === 0 && !searchQuery.trim() ? pagePosts[0] ?? null : null;
+  const gridPosts = featuredPost ? pagePosts.slice(1) : pagePosts;
+
+  return (
+    <div className="space-y-5">
+      {/* Masthead */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200/90 dark:border-white/20">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white [text-wrap:balance]">
+            বিষয়ভিত্তিক ব্লগ ও স্টাডি নোট
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-white/75 mt-1 max-w-2xl">
+            বিসিএস প্রিলিমিনারি ও লিখিত প্রস্তুতির ১১টি বিষয়ের{' '}
+            <span className="font-mono-tabular font-semibold text-slate-900 dark:text-white">
+              {BLOG_TOTAL_COUNT.toLocaleString()}টি
+            </span>{' '}
+            বিস্তারিত অধ্যায়ভিত্তিক ব্লগ, তুলনামূলক সারণি ও সংক্ষিপ্ত নোট পড়ুন।
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4 text-xs font-mono-tabular text-slate-600 dark:text-white/75 shrink-0">
+          <span>
+            পঠিত: <strong className="text-slate-900 dark:text-white">{overallStats.readCount}</strong> /{' '}
+            {overallStats.total}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            সংরক্ষিত:{' '}
+            <strong className="text-slate-900 dark:text-white">{overallStats.bookmarkedCount}</strong>
+          </span>
+        </div>
+      </div>
+
+      {/* Subject Selector Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            setSubjectSlug('all');
+            setPage(0);
+            emitUrlSync({ subjectSlug: 'all' });
+          }}
+          className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+            subjectSlug === 'all'
+              ? 'bcs-card-emerald dark:bg-white/[0.10] dark:border-white/55'
+              : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/20 hover:border-emerald-300 dark:hover:border-white/45'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+              সব বিষয়
+            </span>
+            <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-white">
+              {BLOG_TOTAL_COUNT}
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] font-mono-tabular text-slate-500 dark:text-white/65">
+            পঠিত {overallStats.readCount}/{BLOG_TOTAL_COUNT}
+          </div>
+        </button>
+
+        {BLOG_SUBJECTS.map((subj) => {
+          const Icon = getBlogSubjectIcon(subj.slug);
+          const selected = subjectSlug === subj.slug;
+          const readCount = subjectReadCounts[subj.slug] ?? 0;
+          return (
+            <button
+              key={subj.slug}
+              type="button"
+              onClick={() => {
+                setSubjectSlug(subj.slug);
+                setPage(0);
+                emitUrlSync({ subjectSlug: subj.slug });
+              }}
+              className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                selected
+                  ? 'bcs-card-emerald dark:bg-white/[0.10] dark:border-white/55'
+                  : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/20 hover:border-emerald-300 dark:hover:border-white/45'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      selected
+                        ? 'text-emerald-700 dark:text-white'
+                        : 'text-slate-500 dark:text-white/70'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    {subj.titleBn}
+                  </span>
+                </span>
+                <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-white shrink-0">
+                  {subj.postCount}
+                </span>
+              </div>
+              <div className="mt-1 text-[11px] font-mono-tabular text-slate-500 dark:text-white/65">
+                পঠিত {readCount}/{subj.postCount}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search & Status Filter Bar */}
+      <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-0">
+          <Search
+            className="w-4 h-4 text-slate-400 dark:text-white/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSearchQuery(next);
+              setPage(0);
+              emitUrlSync({ query: next }, { replace: true });
+            }}
+            placeholder={
+              activeSubjectInfo
+                ? `${activeSubjectInfo.titleBn}-এর ব্লগ খুঁজুন…`
+                : 'সব ৫০৮টি ব্লগের শিরোনাম বা বিষয়বস্তু খুঁজুন…'
+            }
+            aria-label="Search subject blogs"
+            className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300/90 dark:border-white/30 bg-slate-50/70 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Filter blogs by read status"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.08] border border-slate-200/80 dark:border-white/20"
+          >
+            {(
+              [
+                { id: 'all', label: 'সবগুলো' },
+                { id: 'unread', label: 'অপঠিত' },
+                { id: 'read', label: 'পঠিত' },
+                { id: 'bookmarked', label: 'সংরক্ষিত' },
+              ] as Array<{ id: BlogStatusFilter; label: string }>
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(tab.id);
+                  setPage(0);
+                  emitUrlSync({ statusFilter: tab.id });
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-xs'
+                    : 'font-medium text-slate-600 dark:text-white/75 hover:text-slate-950 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !onlyTables;
+              setOnlyTables(next);
+              setPage(0);
+              emitUrlSync({ onlyTables: next });
+            }}
+            aria-pressed={onlyTables}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              onlyTables
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 dark:bg-black dark:border-white/30 dark:text-white dark:hover:bg-white/10'
+            }`}
+          >
+            <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>সারণিযুক্ত</span>
+          </button>
+
+          <span className="font-mono-tabular text-xs text-slate-500 dark:text-white/70 whitespace-nowrap">
+            {filteredPosts.length.toLocaleString()}টি ব্লগ
+          </span>
+        </div>
+      </div>
+
+      {/* Empty State */}
+      {pagePosts.length === 0 ? (
+        <div className="p-12 text-center rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black space-y-2.5">
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            আপনার ফিল্টারের সাথে কোনো ব্লগ মেলেনি
+          </p>
+          <p className="text-xs text-slate-500 dark:text-white/65">
+            সার্চ শব্দ বা বিষয় ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSubjectSlug('all');
+              setStatusFilter('all');
+              setOnlyTables(false);
+              setSearchQuery('');
+              setPage(0);
+              emitUrlSync({
+                subjectSlug: 'all',
+                statusFilter: 'all',
+                onlyTables: false,
+                query: '',
+              });
+            }}
+            className="mt-2 px-4 py-2 rounded-xl bg-emerald-700 dark:bg-white text-white dark:text-black text-xs font-semibold cursor-pointer"
+          >
+            ফিল্টার রিসেট করুন
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Featured / Lead Article Spotlight */}
+          {featuredPost && (
+            <button
+              type="button"
+              onClick={() => openPost(featuredPost)}
+              className="w-full text-left p-5 sm:p-7 rounded-2xl border border-slate-300/85 dark:border-white/30 bg-white dark:bg-black hover:border-emerald-500 dark:hover:border-white/60 transition-colors cursor-pointer group"
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-white/65">
+                <span className="font-semibold text-emerald-800 dark:text-white">
+                  {BLOG_SUBJECT_MAP[featuredPost.subjectSlug]?.titleBn}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono-tabular">{featuredPost.readingMinutes} মিনিট পাঠ</span>
+                {featuredPost.sectionCount > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">{featuredPost.sectionCount}টি পরিচ্ছেদ</span>
+                  </>
+                )}
+                {featuredPost.hasTables && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>সারণি যুক্ত</span>
+                  </>
+                )}
+                {progressMap[featuredPost.id]?.isRead && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-semibold text-emerald-700 dark:text-white">পঠিত</span>
+                  </>
+                )}
+              </div>
+
+              <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-white transition-colors [text-wrap:balance]">
+                {featuredPost.title}
+              </h3>
+
+              <p className="mt-2.5 text-sm sm:text-[15px] text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2 max-w-4xl">
+                {featuredPost.excerpt}
+              </p>
+
+              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-white">
+                <span>বিস্তারিত পড়ুন</span>
+                <ArrowRight
+                  className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </button>
+          )}
+
+          {/* Editorial Catalog Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            {gridPosts.map((post) => {
+              const prog = progressMap[post.id];
+              const isRead = Boolean(prog?.isRead);
+              const isBookmarked = Boolean(prog?.bookmarked);
+              const subj = BLOG_SUBJECT_MAP[post.subjectSlug];
+
+              return (
+                <article
+                  key={post.id}
+                  className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-white/25 bg-white dark:bg-black hover:border-emerald-400 dark:hover:border-white/55 transition-colors flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-white/65">
+                      <div className="flex items-center gap-1.5 min-w-0 truncate">
+                        <span className="font-medium text-emerald-800 dark:text-white truncate">
+                          {subj?.titleBn}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-tabular shrink-0">
+                          {post.readingMinutes} মি.
+                        </span>
+                        {post.hasTables && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="shrink-0">সারণি</span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRead(post.id)}
+                          aria-label={isRead ? 'Mark unread' : 'Mark read'}
+                          title={isRead ? 'পঠিত' : 'পঠিত চিহ্নিত করুন'}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            isRead
+                              ? 'text-emerald-700 dark:text-white'
+                              : 'text-slate-400 hover:text-slate-700 dark:text-white/45 dark:hover:text-white'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleBookmark(post.id)}
+                          aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark article'}
+                          title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            isBookmarked
+                              ? 'text-amber-600 dark:text-white'
+                              : 'text-slate-400 hover:text-slate-700 dark:text-white/45 dark:hover:text-white'
+                          }`}
+                        >
+                          <Bookmark className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openPost(post)}
+                      className="mt-2 text-left block w-full cursor-pointer group"
+                    >
+                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-white/85 leading-snug line-clamp-2">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 text-xs sm:text-[13px] text-slate-600 dark:text-white/70 leading-relaxed line-clamp-3">
+                        {post.excerpt}
+                      </p>
+                    </button>
+                  </div>
+
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono-tabular text-slate-500 dark:text-white/60">
+                      {post.wordCount.toLocaleString()} শব্দ
+                      {post.sectionCount > 0 ? ` · ${post.sectionCount} পরিচ্ছেদ` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openPost(post)}
+                      className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-white hover:underline cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <span>পড়ুন</span>
+                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Pagination */}
+          {filteredPosts.length > pageSize && (
+            <div className="px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black flex items-center justify-between gap-3">
+              <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75">
+                দেখানো হচ্ছে {safePage * pageSize + 1}–
+                {Math.min((safePage + 1) * pageSize, filteredPosts.length)} /{' '}
+                {filteredPosts.length}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={safePage === 0}
+                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Prev</span>
+                </button>
+                <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/85 px-1">
+                  {safePage + 1} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                  disabled={safePage >= totalPages - 1}
+                  className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

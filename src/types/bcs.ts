@@ -248,6 +248,7 @@ export type AppView =
   | 'other-question-bank'
   | 'live-mcq-bank'
   | 'topic-bank'
+  | 'subject-blogs'
   | 'syllabus'
   | 'practice'
   | 'model-test'

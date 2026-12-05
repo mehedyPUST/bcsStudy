@@ -1,5 +1,6 @@
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { BLOG_META_MAP, BLOG_SUBJECT_MAP } from '@/src/data/subjectBlogs';
 import { TOPIC_MODULE_MAP, TOPIC_MODULES } from '@/src/data/topicQuestions';
 import { WEEKLY_MODEL_TEST_MAP, WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import type { AppView, BcsBatchGroup, SubjectId, SyllabusStatus } from '@/src/types/bcs';
@@ -95,11 +96,22 @@ export interface TopicBankRouteState {
   query: string;
 }
 
+export type BlogStatusFilter = 'all' | 'unread' | 'read' | 'bookmarked';
+
+export interface BlogsRouteState {
+  subjectSlug: string;
+  postId: string | null;
+  statusFilter: BlogStatusFilter;
+  onlyTables: boolean;
+  query: string;
+}
+
 export interface ParsedWorkspaceRoute {
   view: AppView;
   isRoot?: boolean;
   bank: BankRouteState;
   topicBank: TopicBankRouteState;
+  subjectBlogs: BlogsRouteState;
   practice: PracticeRouteState;
   syllabus: SyllabusRouteState;
   notes: NotesRouteState;
@@ -177,6 +189,13 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
       topicId: TOPIC_MODULES[0]?.id ?? 'bd-constitution',
       subtopicId: 'all',
       readFilter: 'all',
+      query: '',
+    },
+    subjectBlogs: {
+      subjectSlug: 'all',
+      postId: null,
+      statusFilter: 'all',
+      onlyTables: false,
       query: '',
     },
     practice: {
@@ -346,6 +365,31 @@ export function parseWorkspaceUrl(
     const qParam = params.get('q');
     if (qParam) {
       route.topicBank.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'blogs' || first === 'subject-blogs') {
+    const route = createDefaultWorkspaceRoute('subject-blogs');
+    const slugCandidate = second || params.get('subject') || '';
+    if (slugCandidate && BLOG_SUBJECT_MAP[slugCandidate]) {
+      route.subjectBlogs.subjectSlug = slugCandidate;
+    }
+    const postCandidate = third || params.get('post') || '';
+    if (postCandidate && BLOG_META_MAP[postCandidate]) {
+      route.subjectBlogs.postId = postCandidate;
+      route.subjectBlogs.subjectSlug = BLOG_META_MAP[postCandidate].subjectSlug;
+    }
+    const statusParam = params.get('status');
+    if (statusParam === 'unread' || statusParam === 'read' || statusParam === 'bookmarked') {
+      route.subjectBlogs.statusFilter = statusParam;
+    }
+    if (params.get('tables') === '1') {
+      route.subjectBlogs.onlyTables = true;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.subjectBlogs.query = qParam;
     }
     return route;
   }
@@ -581,6 +625,34 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       description =
         mod?.description ??
         'Topic-wise BCS & PSC MCQs with detailed explanations, article references, and instant practice.';
+      break;
+    }
+
+    case 'subject-blogs': {
+      const post = route.subjectBlogs.postId ? BLOG_META_MAP[route.subjectBlogs.postId] : null;
+      const slug = post?.subjectSlug ?? route.subjectBlogs.subjectSlug;
+      const subjectInfo = slug !== 'all' ? BLOG_SUBJECT_MAP[slug] : null;
+
+      if (post && subjectInfo) {
+        path = `/blogs/${subjectInfo.slug}/${post.id}`;
+        pageTitle = `${post.title} · বিষয়ভিত্তিক ব্লগ`;
+        description = post.excerpt;
+      } else {
+        path = subjectInfo ? `/blogs/${subjectInfo.slug}` : '/blogs';
+        if (route.subjectBlogs.statusFilter !== 'all') {
+          params.set('status', route.subjectBlogs.statusFilter);
+        }
+        if (route.subjectBlogs.onlyTables) {
+          params.set('tables', '1');
+        }
+        if (route.subjectBlogs.query.trim()) {
+          params.set('q', route.subjectBlogs.query.trim());
+        }
+        pageTitle = subjectInfo ? `বিষয়ভিত্তিক ব্লগ · ${subjectInfo.titleBn}` : 'বিষয়ভিত্তিক ব্লগ';
+        description =
+          subjectInfo?.description ??
+          'বিসিএস ও সরকারি চাকরি প্রস্তুতির ১১টি বিষয়ের ৫০৮টি অধ্যায়ভিত্তিক বিস্তারিত ব্লগ, সারণি ও স্টাডি নোট।';
+      }
       break;
     }
 

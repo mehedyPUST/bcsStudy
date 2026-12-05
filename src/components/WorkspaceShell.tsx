@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
@@ -41,6 +42,7 @@ import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
 import { RecentView } from '@/src/components/RecentView';
 import { StudyLogView } from '@/src/components/StudyLogView';
+import { SubjectBlogsView } from '@/src/components/SubjectBlogsView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { TopicBankView } from '@/src/components/TopicBankView';
@@ -48,6 +50,7 @@ import { WeeklyTestsView } from '@/src/components/WeeklyTestsView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import {
   ALL_TOPIC_QUESTIONS,
   TOPIC_MODULES,
@@ -93,6 +96,7 @@ import {
   createDefaultWorkspaceRoute,
   parseWorkspaceUrl,
   type BankRouteState,
+  type BlogsRouteState,
   type ModelTestRouteState,
   type NotesRouteState,
   type ParsedWorkspaceRoute,
@@ -178,6 +182,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: BookMarked,
     group: 'core',
     iconColor: 'emerald',
+  },
+  {
+    id: 'subject-blogs',
+    label: 'বিষয়ভিত্তিক ব্লগ',
+    shortLabel: 'Blogs',
+    icon: Newspaper,
+    group: 'core',
+    iconColor: 'teal',
   },
   {
     id: 'syllabus',
@@ -993,6 +1005,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
+  const syncBlogsRoute = React.useCallback(
+    (nextBlogs: BlogsRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'subject-blogs') return;
+      commitRoute(
+        { ...prev, isRoot: false, subjectBlogs: nextBlogs },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const syncPracticeRoute = React.useCallback(
     (nextPractice: PracticeRouteState, options?: { replace?: boolean }) => {
       const prev = routeStateRef.current;
@@ -1102,6 +1126,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         readFilter: 'all',
         query: '',
       };
+    } else if (view === 'subject-blogs') {
+      next.subjectBlogs = {
+        subjectSlug: 'all',
+        postId: null,
+        statusFilter: 'all',
+        onlyTables: false,
+        query: '',
+      };
     } else if (view === 'syllabus') {
       next.syllabus = {
         subject: subjectFilter,
@@ -1167,6 +1199,29 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           subject: 'all',
           query: '',
           infographicId: STUDY_INFOGRAPHICS[0]?.id ?? null,
+        },
+      },
+      'push'
+    );
+  };
+
+  const handleOpenTopicFromBlog = (topicId: string) => {
+    setPracticeLaunch(null);
+    setModelTestLaunch(null);
+    setMobileNavOpen(false);
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const prev = routeStateRef.current;
+    commitRoute(
+      {
+        ...prev,
+        view: 'topic-bank',
+        isRoot: false,
+        topicBank: {
+          topicId,
+          subtopicId: 'all',
+          readFilter: 'all',
+          query: '',
         },
       },
       'push'
@@ -1280,6 +1335,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
     if (id === 'topic-bank' && TOPIC_TOTAL_COUNT > 0) return TOPIC_TOTAL_COUNT;
+    if (id === 'subject-blogs' && BLOG_TOTAL_COUNT > 0) return BLOG_TOTAL_COUNT;
     if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
@@ -2030,6 +2086,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onLaunchModelTest={handleLaunchModelTest}
               />
             )}
+            {activeView === 'subject-blogs' && (
+              <SubjectBlogsView
+                routeState={routeState.subjectBlogs}
+                onUrlSync={syncBlogsRoute}
+                onOpenTopicBank={handleOpenTopicFromBlog}
+              />
+            )}
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
@@ -2156,6 +2219,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 'other-question-bank',
                 'live-mcq-bank',
                 'topic-bank',
+                'subject-blogs',
                 'recent',
                 'syllabus',
                 'model-test',
