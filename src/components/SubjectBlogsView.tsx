@@ -194,7 +194,7 @@ function BlogInlineQuiz({
   const { user } = useAuth();
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [showExplanation, setShowExplanation] = useState(false);
+  const [showExplanation, setShowExplanation] = useState<boolean | null>(null);
 
   const [verifyResult, setVerifyResult] = useState<AnswerVerificationResult | undefined>(undefined);
   const [verifyLoading, setVerifyLoading] = useState(false);
@@ -370,7 +370,7 @@ function BlogInlineQuiz({
     }
   };
 
-  const explanationVisible = showExplanation || revealed;
+  const explanationVisible = showExplanation ?? revealed;
 
   return (
     <div className="my-5 p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/70 flex flex-col gap-3 font-sans">
@@ -387,7 +387,7 @@ function BlogInlineQuiz({
         <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
-            onClick={() => setShowExplanation((v) => !v)}
+            onClick={() => setShowExplanation(!explanationVisible)}
             className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
           >
             {explanationVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -453,6 +453,7 @@ function BlogInlineQuiz({
               onClick={() => {
                 setSelectedIdx(idx);
                 setRevealed(true);
+                setShowExplanation(null);
               }}
               className={`min-h-[44px] text-left px-3.5 py-2.5 rounded-lg border text-sm flex items-baseline gap-2 transition-colors cursor-pointer ${optionBtnCls}`}
             >
@@ -470,7 +471,14 @@ function BlogInlineQuiz({
       <div className="order-3 sm:order-none flex flex-wrap items-center justify-between gap-2 pt-1">
         <button
           type="button"
-          onClick={() => setRevealed((v) => !v)}
+          onClick={() => {
+            const next = !revealed;
+            setRevealed(next);
+            setShowExplanation(null);
+            if (!next) {
+              setSelectedIdx(null);
+            }
+          }}
           className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer whitespace-nowrap"
         >
           {revealed ? 'উত্তর লুকান' : 'উত্তর দেখুন'}

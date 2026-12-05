@@ -444,6 +444,11 @@ export function TopicBankView({
     emitTopicUrlSync({ subtopicId: 'all', readFilter: 'all', query: '' });
   };
 
+  const handleToggleShowAllAnswers = () => {
+    setShowAllAnswers((prev) => !prev);
+    setRevealedIds({});
+  };
+
   const handleSelectOption = async (q: TopicMcqItem, optIdx: number) => {
     if (selectedOptions[q.id] !== undefined) return;
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
@@ -901,7 +906,7 @@ export function TopicBankView({
 
               <button
                 type="button"
-                onClick={() => setShowAllAnswers((prev) => !prev)}
+                onClick={handleToggleShowAllAnswers}
                 className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {showAllAnswers ? (
@@ -1061,7 +1066,7 @@ export function TopicBankView({
               <div className="no-print grid grid-cols-2 gap-2 md:flex md:items-center md:flex-wrap">
                 <button
                   type="button"
-                  onClick={() => setShowAllAnswers((prev) => !prev)}
+                  onClick={handleToggleShowAllAnswers}
                   className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {showAllAnswers ? (
@@ -1307,7 +1312,9 @@ export function TopicBankView({
               const isRead = Boolean(progress?.isRead);
               const picked = selectedOptions[q.id];
               const isRevealed =
-                showAllAnswers || Boolean(revealedIds[q.id]) || picked !== undefined;
+                revealedIds[q.id] !== undefined
+                  ? revealedIds[q.id]
+                  : showAllAnswers || picked !== undefined;
               const rowSurfaceClass = isEvenRow
                 ? 'bg-slate-50 dark:bg-[#112733]/70'
                 : 'bg-white dark:bg-[#0B2230]';
@@ -1394,17 +1401,23 @@ export function TopicBankView({
                             </span>
                           </button>
 
-                          {!showAllAnswers && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextRevealed = !isRevealed;
+                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                              if (!nextRevealed && picked !== undefined) {
+                                setSelectedOptions((prev) => {
+                                  const next = { ...prev };
+                                  delete next[q.id];
+                                  return next;
+                                });
                               }
-                              className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              {isRevealed ? 'Hide' : 'Answer'}
-                            </button>
-                          )}
+                            }}
+                            className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            {isRevealed ? 'Hide' : 'Answer'}
+                          </button>
 
                           <button
                             type="button"

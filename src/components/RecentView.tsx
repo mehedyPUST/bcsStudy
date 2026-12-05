@@ -985,7 +985,10 @@ export function RecentView({
               )}
               <button
                 type="button"
-                onClick={() => setShowAllAnswers((v) => !v)}
+                onClick={() => {
+                  setShowAllAnswers((v) => !v);
+                  setRevealedIds({});
+                }}
                 className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
               >
                 {showAllAnswers ? (
@@ -1186,7 +1189,9 @@ export function RecentView({
           {filteredItems.map((item, idx) => {
             const picked = selectedOptions[item.id];
             const isRevealed =
-              showAllAnswers || Boolean(revealedIds[item.id]) || picked !== undefined;
+              revealedIds[item.id] !== undefined
+                ? revealedIds[item.id]
+                : showAllAnswers || picked !== undefined;
             const subject = SUBJECT_MAP[item.subjectId];
             const safeUrl =
               item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) ? item.sourceUrl : '';
@@ -1238,18 +1243,24 @@ export function RecentView({
                   </div>
 
                   <div className="order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
-                    {!showAllAnswers && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRevealedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextRevealed = !isRevealed;
+                        setRevealedIds((prev) => ({ ...prev, [item.id]: nextRevealed }));
+                        if (!nextRevealed && picked !== undefined) {
+                          setSelectedOptions((prev) => {
+                            const next = { ...prev };
+                            delete next[item.id];
+                            return next;
+                          });
                         }
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
-                      >
-                        {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                        <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
-                      </button>
-                    )}
+                      }}
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:text-slate-950 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
+                    </button>
 
                     <button
                       type="button"
@@ -1347,9 +1358,10 @@ export function RecentView({
                       <button
                         key={optIdx}
                         type="button"
-                        onClick={() =>
-                          setSelectedOptions((prev) => ({ ...prev, [item.id]: optIdx }))
-                        }
+                        onClick={() => {
+                          setSelectedOptions((prev) => ({ ...prev, [item.id]: optIdx }));
+                          setRevealedIds((prev) => ({ ...prev, [item.id]: true }));
+                        }}
                         className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
