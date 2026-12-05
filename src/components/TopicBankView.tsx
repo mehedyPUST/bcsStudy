@@ -1,0 +1,1234 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookMarked,
+  Bookmark,
+  BookOpenCheck,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  EyeOff,
+  FilePlus2,
+  PanelLeftOpen,
+  Play,
+  Printer,
+  Scale,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Timer,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
+import {
+  TOPIC_MODULE_MAP,
+  TOPIC_MODULES,
+  toMcqQuestion,
+  type TopicMcqItem,
+} from '@/src/data/topicQuestions';
+import { useAuth } from '@/src/contexts/AuthContext';
+import {
+  recordQuestionAttempt,
+  saveStudyNote,
+  toggleQuestionBookmark,
+  toggleQuestionRead,
+} from '@/src/lib/bcsStore';
+import type { TopicBankRouteState, TopicReadFilter } from '@/src/lib/workspaceRoutes';
+import type {
+  AnswerVerificationResult,
+  McqQuestion,
+  QuestionProgressRecord,
+} from '@/src/types/bcs';
+
+interface TopicBankViewProps {
+  questionProgress: Record<string, QuestionProgressRecord>;
+  routeState?: TopicBankRouteState;
+  onUrlSync?: (next: TopicBankRouteState, options?: { replace?: boolean }) => void;
+  onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
+  onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
+}
+
+const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
+export function TopicBankView({
+  questionProgress,
+  routeState,
+  onUrlSync,
+  onLaunchPracticeSet,
+  onLaunchModelTest,
+}: TopicBankViewProps) {
+  const { user } = useAuth();
+  const defaultTopicId = TOPIC_MODULES[0]?.id ?? 'bd-constitution';
+
+  const [topicId, setTopicId] = useState<string>(routeState?.topicId || defaultTopicId);
+  const [subtopicId, setSubtopicId] = useState<string>(routeState?.subtopicId || 'all');
+  const [readFilter, setReadFilter] = useState<TopicReadFilter>(
+    routeState?.readFilter ?? 'all'
+  );
+  const [searchQuery, setSearchQuery] = useState<string>(routeState?.query ?? '');
+  const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
+  const [page, setPage] = useState<number>(0);
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopFilterModalOpen, setDesktopFilterModalOpen] = useState(false);
+
+  const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
+  const [floatingToast, setFloatingToast] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+
+  const [verifyResults, setVerifyResults] = useState<
+    Record<string, AnswerVerificationResult>
+  >({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
+
+  const modalOpenRef = useRef(false);
+  useEffect(() => {
+    modalOpenRef.current = mobileSidebarOpen || desktopFilterModalOpen;
+  }, [mobileSidebarOpen, desktopFilterModalOpen]);
+
+  useEffect(() => {
+    if (!floatingToast) return;
+    const timer = window.setTimeout(() => setFloatingToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [floatingToast]);
+
+  // Sync from URL route changes (back/forward navigation)
+  useEffect(() => {
+    if (!routeState) return;
+    setTopicId(routeState.topicId || defaultTopicId);
+    setSubtopicId(routeState.subtopicId || 'all');
+    setReadFilter(routeState.readFilter ?? 'all');
+    setSearchQuery(routeState.query ?? '');
+    setPage(0);
+  }, [
+    routeState?.topicId,
+    routeState?.subtopicId,
+    routeState?.readFilter,
+    routeState?.query,
+    defaultTopicId,
+  ]);
+
+  useEffect(() => {
+    if (!desktopFilterModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDesktopFilterModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [desktopFilterModalOpen]);
+
+  const emitTopicUrlSync = (
+    partial: Partial<TopicBankRouteState>,
+    options?: { replace?: boolean }
+  ) => {
+    if (!onUrlSync) return;
+    onUrlSync(
+      {
+        topicId: partial.topicId ?? topicId,
+        subtopicId: partial.subtopicId ?? subtopicId,
+        readFilter: partial.readFilter ?? readFilter,
+        query: partial.query ?? searchQuery,
+      },
+      options
+    );
+  };
+
+  const activeModule = useMemo(
+    () => TOPIC_MODULE_MAP[topicId] ?? TOPIC_MODULES[0],
+    [topicId]
+  );
+
+  const topicQuestions = activeModule?.questions ?? [];
+
+  const subtopicCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const q of topicQuestions) {
+      counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
+    }
+    return counts;
+  }, [topicQuestions]);
+
+  const statsSummary = useMemo(() => {
+    let read = 0;
+    let bookmarked = 0;
+    let mistakes = 0;
+    let attempted = 0;
+    let correct = 0;
+    for (const q of topicQuestions) {
+      const prog = questionProgress[q.id];
+      if (!prog) continue;
+      if (prog.isRead) read += 1;
+      if (prog.bookmarked) bookmarked += 1;
+      if (prog.lastWrong) mistakes += 1;
+      if (prog.attempts > 0) {
+        attempted += prog.attempts;
+        correct += prog.correctCount;
+      }
+    }
+    const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : null;
+    return {
+      total: topicQuestions.length,
+      read,
+      unread: Math.max(0, topicQuestions.length - read),
+      bookmarked,
+      mistakes,
+      accuracy,
+    };
+  }, [topicQuestions, questionProgress]);
+
+  const filteredQuestions = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
+    return topicQuestions.filter((q) => {
+      if (subtopicId !== 'all' && q.subtopicId !== subtopicId) {
+        return false;
+      }
+      const prog = questionProgress[q.id];
+      if (readFilter === 'unread' && prog?.isRead) return false;
+      if (readFilter === 'read' && !prog?.isRead) return false;
+      if (readFilter === 'bookmarked' && !prog?.bookmarked) return false;
+      if (readFilter === 'mistakes' && !prog?.lastWrong) return false;
+
+      if (needle) {
+        const hay = [
+          q.question,
+          q.explanation,
+          q.subtopicLabel,
+          q.articleRef ?? '',
+          q.bcsBatch ?? '',
+          q.updatedNote ?? '',
+          ...q.options,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [topicQuestions, subtopicId, readFilter, searchQuery, questionProgress]);
+
+  const pageSize = 15;
+  const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageItems = filteredQuestions.slice(
+    safePage * pageSize,
+    (safePage + 1) * pageSize
+  );
+
+  const activeFilterCount =
+    (subtopicId !== 'all' ? 1 : 0) +
+    (readFilter !== 'all' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
+
+  const buildFilterLabel = () => {
+    const parts: string[] = [activeModule?.titleBn ?? 'টপিক ব্যাংক'];
+    if (subtopicId !== 'all') {
+      const sub = activeModule?.subtopics.find((s) => s.id === subtopicId);
+      if (sub) parts.push(sub.titleBn);
+    }
+    if (readFilter !== 'all') {
+      parts.push(
+        readFilter === 'read'
+          ? 'পঠিত (Read)'
+          : readFilter === 'unread'
+            ? 'অপঠিত (Unread)'
+            : readFilter === 'bookmarked'
+              ? 'সংরক্ষিত (Saved)'
+              : 'ভুল উত্তর (Mistakes)'
+      );
+    }
+    if (searchQuery.trim()) {
+      parts.push(`"${searchQuery.trim()}"`);
+    }
+    return parts.join(' · ');
+  };
+
+  const resetFilters = () => {
+    setSubtopicId('all');
+    setReadFilter('all');
+    setSearchQuery('');
+    setPage(0);
+    emitTopicUrlSync({ subtopicId: 'all', readFilter: 'all', query: '' });
+  };
+
+  const handleSelectOption = async (q: TopicMcqItem, optIdx: number) => {
+    if (selectedOptions[q.id] !== undefined) return;
+    setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
+    setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+    if (user) {
+      await recordQuestionAttempt(
+        user.uid,
+        q.id,
+        q.subjectId,
+        optIdx === q.correctIndex,
+        questionProgress[q.id]
+      );
+    }
+  };
+
+  const handleToggleRead = async (q: TopicMcqItem) => {
+    if (!user) return;
+    try {
+      const nextRead = !(questionProgress[q.id]?.isRead ?? false);
+      await toggleQuestionRead(
+        user.uid,
+        q.id,
+        q.subjectId,
+        nextRead,
+        questionProgress[q.id]
+      );
+    } catch (err) {
+      setFloatingToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Read status আপডেট করা যায়নি।',
+      });
+    }
+  };
+
+  const handleBookmark = async (q: TopicMcqItem) => {
+    if (!user) return;
+    await toggleQuestionBookmark(
+      user.uid,
+      q.id,
+      q.subjectId,
+      !(questionProgress[q.id]?.bookmarked ?? false),
+      questionProgress[q.id]
+    );
+  };
+
+  const handleSaveToNotes = async (q: TopicMcqItem) => {
+    if (!user || savingNoteId === q.id) return;
+    setSavingNoteId(q.id);
+    try {
+      const answerLabel = OPTION_LABELS[q.correctIndex] ?? 'ক';
+      const contentLines = [
+        `টপিক (${q.subtopicLabel}${q.articleRef ? ` · ${q.articleRef}` : ''}): ${q.question}`,
+        `সঠিক উত্তর: (${answerLabel}) ${q.options[q.correctIndex]}`,
+        q.explanation ? `ব্যাখ্যা: ${q.explanation}` : '',
+        q.updatedNote ? `হালনাগাদ তথ্য: ${q.updatedNote}` : '',
+      ].filter(Boolean);
+      await saveStudyNote(user.uid, {
+        subjectId: q.subjectId,
+        title: `${q.articleRef ? `[${q.articleRef}] ` : ''}${q.question}`.slice(0, 90),
+        content: contentLines.join('\n\n'),
+        pinned: false,
+      });
+      setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+      setFloatingToast({
+        type: 'ok',
+        text: 'প্রশ্ন ও ব্যাখ্যা Revision Notes-এ সংরক্ষিত হয়েছে।',
+      });
+    } catch (err) {
+      setFloatingToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Revision Notes-এ সেভ করা যায়নি।',
+      });
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
+  const handleCheckLatest = async (q: TopicMcqItem) => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: true }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch ?? q.articleRef ?? q.subtopicLabel,
+          source: q.source,
+          updatedNote: q.updatedNote,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({ ...prev, [q.id]: data }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'তথ্য যাচাই করা যায়নি।',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: false }));
+    }
+  };
+
+  const handleExportJson = () => {
+    const payload = {
+      topicId: activeModule?.id,
+      titleBn: activeModule?.titleBn,
+      exportedAt: new Date().toISOString(),
+      total: filteredQuestions.length,
+      questions: filteredQuestions,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bcs-topic-${activeModule?.id ?? 'bank'}-${filteredQuestions.length}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {/* Page Heading (Desktop) */}
+      <div className="no-print hidden lg:block">
+        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          Topic-Based Question Bank (টপিক ভিত্তিক প্রশ্ন ব্যাংক)
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+          বিসিএস প্রিলিমিনারির নির্দিষ্ট ও গুরুত্বপূর্ণ টপিক ধরে অধ্যায়ভিত্তিক প্রশ্ন, অনুচ্ছেদ রেফারেন্স ও বিস্তারিত ব্যাখ্যাসহ অনুশীলন করুন।
+        </p>
+      </div>
+
+      {/* Topic Selector Cards */}
+      <div className="no-print grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {TOPIC_MODULES.map((mod) => {
+          const isSelected = mod.id === activeModule?.id;
+          const modReadCount = mod.questions.filter(
+            (q) => questionProgress[q.id]?.isRead
+          ).length;
+          const pct =
+            mod.questions.length > 0
+              ? Math.round((modReadCount / mod.questions.length) * 100)
+              : 0;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              onClick={() => {
+                setTopicId(mod.id);
+                setSubtopicId('all');
+                setReadFilter('all');
+                setSearchQuery('');
+                setPage(0);
+                emitTopicUrlSync({
+                  topicId: mod.id,
+                  subtopicId: 'all',
+                  readFilter: 'all',
+                  query: '',
+                });
+              }}
+              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                isSelected
+                  ? 'bcs-card-emerald dark:bg-white/[0.08] dark:border-white/55'
+                  : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/25 hover:border-emerald-300 dark:hover:border-white/45'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-black dark:border-white/30 dark:text-white'
+                    }`}
+                  >
+                    <Scale className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">
+                      {mod.titleBn}
+                    </div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-white/65 truncate">
+                      {mod.titleEn} · {mod.subtopics.length} অধ্যায়/ভাগ
+                    </div>
+                  </div>
+                </div>
+                <span className="font-mono-tabular text-xs font-bold px-2.5 py-1 rounded-lg bg-white/90 dark:bg-black border border-emerald-200 dark:border-white/30 text-emerald-900 dark:text-white shrink-0">
+                  {mod.questions.length} MCQ
+                </span>
+              </div>
+              <p className="mt-2.5 text-xs text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2">
+                {mod.description}
+              </p>
+              <div className="mt-3 flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
+                <span>
+                  Read: {modReadCount}/{mod.questions.length} ({pct}%)
+                </span>
+                {statsSummary.accuracy !== null && isSelected && (
+                  <span className="font-semibold text-emerald-800 dark:text-white">
+                    Accuracy: {statsSummary.accuracy}%
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+
+        <div className="p-4 rounded-2xl border border-dashed border-slate-300/90 dark:border-white/25 bg-slate-50/70 dark:bg-white/[0.02] flex flex-col justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black text-slate-500 dark:text-white/70 flex items-center justify-center shrink-0">
+              <BookMarked className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="font-display font-semibold text-sm text-slate-800 dark:text-white">
+                আরও টপিক আসছে...
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-white/60">
+                মুক্তিযুদ্ধ, বাংলা সাহিত্য, আন্তর্জাতিক সংস্থা ও অন্যান্য টপিক এখানে যুক্ত হবে
+              </div>
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono-tabular">
+            বর্তমানে সক্রিয়: বাংলাদেশের সংবিধান ({topicQuestions.length} প্রশ্ন)
+          </div>
+        </div>
+      </div>
+
+      {/* Main Topic Question Bank Card */}
+      <section
+        aria-labelledby="topic-bank-heading"
+        className="bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden touch-pan-y overscroll-x-contain"
+      >
+        {/* Compact Top Strip (Desktop Filter Modal + Mobile Drawer + Show Answers Toggle) */}
+        <div className="no-print border-b border-slate-200 dark:border-white/20 bg-slate-50/85 dark:bg-white/[0.04]">
+          <div className="min-h-[54px] px-3.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-expanded={mobileSidebarOpen}
+                aria-controls="topic-bank-filter-panel"
+                className="md:hidden min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <PanelLeftOpen
+                  className="w-4 h-4 text-emerald-700 dark:text-white shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Filters &amp; Tools</span>
+                {activeFilterCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-white dark:text-black text-[10px] font-mono-tabular">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+
+              <div className="hidden md:flex items-center gap-3 min-w-0">
+                <h3
+                  id="topic-bank-heading"
+                  className="font-display text-base font-bold text-slate-900 dark:text-white truncate"
+                >
+                  {activeModule?.titleBn ?? 'টপিক ভিত্তিক প্রশ্ন'}
+                </h3>
+                <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 whitespace-nowrap shrink-0">
+                  {filteredQuestions.length.toLocaleString()} /{' '}
+                  {topicQuestions.length.toLocaleString()} questions
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 min-w-0 shrink-0">
+              <span className="md:hidden text-xs font-mono-tabular font-semibold text-slate-700 dark:text-white/85 whitespace-nowrap">
+                {filteredQuestions.length.toLocaleString()} Qs
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setDesktopFilterModalOpen(true)}
+                aria-expanded={desktopFilterModalOpen}
+                aria-controls="topic-bank-filter-panel"
+                className={`hidden md:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  desktopFilterModalOpen || activeFilterCount > 0
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100 dark:bg-white dark:border-white dark:text-black dark:hover:bg-white/90'
+                    : 'bg-white border-slate-300/90 text-slate-900 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/10'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Filter</span>
+                {activeFilterCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAllAnswers((prev) => !prev)}
+                className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff
+                      className="w-3.5 h-3.5 text-slate-600 dark:text-white/80"
+                      aria-hidden="true"
+                    />
+                    <span className="md:hidden">Quiz</span>
+                    <span className="hidden md:inline">Quiz Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye
+                      className="w-3.5 h-3.5 text-emerald-700 dark:text-white"
+                      aria-hidden="true"
+                    />
+                    <span className="md:hidden">Answers</span>
+                    <span className="hidden md:inline">Show Answers</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Subtopic Chapter Quick Pills Bar */}
+          {activeModule && activeModule.subtopics.length > 0 && (
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-white/15 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubtopicId('all');
+                  setPage(0);
+                  emitTopicUrlSync({ subtopicId: 'all' });
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  subtopicId === 'all'
+                    ? 'bg-emerald-700 text-white dark:bg-white dark:text-black font-semibold'
+                    : 'bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10'
+                }`}
+              >
+                সব ভাগ ({topicQuestions.length})
+              </button>
+              {activeModule.subtopics.map((sub) => {
+                const count = subtopicCounts[sub.id] ?? 0;
+                const active = subtopicId === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      setSubtopicId(sub.id);
+                      setPage(0);
+                      emitTopicUrlSync({ subtopicId: sub.id });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-emerald-700 text-white dark:bg-white dark:text-black font-semibold'
+                        : 'bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10'
+                    }`}
+                  >
+                    {sub.titleBn} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {activeFilterCount > 0 && (
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-white/15 bg-emerald-50/45 dark:bg-white/[0.03] flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-700 dark:text-white/85 truncate">
+                {buildFilterLabel()}
+              </span>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="font-semibold text-emerald-800 dark:text-white underline shrink-0 cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Backdrop for Mobile Drawer & Desktop Filter Modal */}
+        <div
+          onClick={() => {
+            setMobileSidebarOpen(false);
+            setDesktopFilterModalOpen(false);
+          }}
+          className={`no-print fixed inset-0 z-[55] bg-slate-950/55 dark:bg-black/80 backdrop-blur-[2px] transition-opacity duration-200 ${
+            mobileSidebarOpen
+              ? 'opacity-100 pointer-events-auto'
+              : 'opacity-0 pointer-events-none'
+          } ${
+            desktopFilterModalOpen
+              ? 'md:opacity-100 md:pointer-events-auto'
+              : 'md:opacity-0 md:pointer-events-none'
+          }`}
+          aria-hidden="true"
+        />
+
+        {/* Slide-over Sidebar on Mobile / Centered Filter Modal on Desktop */}
+        <div
+          id="topic-bank-filter-panel"
+          role={desktopFilterModalOpen ? 'dialog' : undefined}
+          aria-modal={desktopFilterModalOpen ? true : undefined}
+          aria-labelledby="topic-bank-modal-title"
+          className={`no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-black border-r border-slate-200 dark:border-white/25 shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+            mobileSidebarOpen
+              ? 'translate-x-0 pointer-events-auto'
+              : '-translate-x-full pointer-events-none'
+          } ${
+            desktopFilterModalOpen
+              ? 'md:flex md:inset-0 md:m-auto md:w-[min(94vw,1040px)] md:max-w-none md:h-fit md:max-h-[88dvh] md:rounded-2xl md:border md:border-slate-300 dark:md:border-white/35 md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto md:overflow-hidden'
+              : 'md:hidden'
+          }`}
+        >
+          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 dark:border-white/20 bg-slate-50/90 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
+            <div className="min-w-0">
+              <div
+                id="topic-bank-modal-title"
+                className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"
+              >
+                Topic Bank Filters &amp; Tools
+              </div>
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-white/65 truncate">
+                অধ্যায় বা অনুচ্ছেদ অনুযায়ী খুঁজুন, পঠিত অবস্থা বাছাই করুন বা প্র্যাকটিস চালু করুন
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setDesktopFilterModalOpen(false);
+              }}
+              aria-label="Close topic bank filters"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle">
+            {/* Header & Actions */}
+            <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col gap-3.5 sm:gap-4">
+              <div>
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  {activeModule?.titleBn} ({activeModule?.titleEn})
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
+                  {statsSummary.total} verified BCS MCQs · {statsSummary.read} read ·{' '}
+                  {statsSummary.bookmarked} saved · {statsSummary.mistakes} mistakes
+                </p>
+              </div>
+
+              <div className="no-print grid grid-cols-2 gap-2 md:flex md:items-center md:flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setShowAllAnswers((prev) => !prev)}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {showAllAnswers ? (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" />
+                      <span>Quiz Mode</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
+                      <span>Show Answers</span>
+                    </>
+                  )}
+                </button>
+
+                {onLaunchPracticeSet && filteredQuestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
+                      onLaunchPracticeSet(
+                        filteredQuestions.map(toMcqQuestion),
+                        buildFilterLabel()
+                      );
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Drill Filtered ({filteredQuestions.length})</span>
+                  </button>
+                )}
+
+                {onLaunchModelTest && filteredQuestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
+                      onLaunchModelTest(
+                        filteredQuestions.map(toMcqQuestion),
+                        buildFilterLabel()
+                      );
+                    }}
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Timer className="w-3.5 h-3.5" />
+                    <span>Test Filtered</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleExportJson}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export JSON</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSidebarOpen(false);
+                    setDesktopFilterModalOpen(false);
+                    window.print();
+                  }}
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print Sheet</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Search & Filter Controls */}
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] space-y-3">
+              <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-slate-500 dark:text-white/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchQuery(next);
+                      setPage(0);
+                      emitTopicUrlSync({ query: next }, { replace: true });
+                    }}
+                    placeholder="প্রশ্ন, অনুচ্ছেদ (যেমন: ২৭, ৭০, ১০২) বা ব্যাখ্যা খুঁজুন..."
+                    aria-label="Search topic question bank"
+                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                  />
+                </div>
+
+                <select
+                  value={subtopicId}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSubtopicId(next);
+                    setPage(0);
+                    emitTopicUrlSync({ subtopicId: next });
+                  }}
+                  aria-label="Filter by constitution chapter or subtopic"
+                  className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+                >
+                  <option value="all">সব ভাগ ও অধ্যায় ({topicQuestions.length})</option>
+                  {activeModule?.subtopics.map((sub) => (
+                    <option key={sub.id} value={sub.id}>
+                      {sub.titleBn} ({subtopicCounts[sub.id] ?? 0})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div
+                  role="group"
+                  aria-label="Filter topic questions by progress"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg"
+                >
+                  {(
+                    [
+                      { id: 'all', label: `All (${statsSummary.total})` },
+                      { id: 'unread', label: `Unread (${statsSummary.unread})` },
+                      { id: 'read', label: `Read (${statsSummary.read})` },
+                      { id: 'bookmarked', label: `Saved (${statsSummary.bookmarked})` },
+                      { id: 'mistakes', label: `Mistakes (${statsSummary.mistakes})` },
+                    ] as Array<{ id: TopicReadFilter; label: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setReadFilter(item.id);
+                        setPage(0);
+                        emitTopicUrlSync({ readFilter: item.id });
+                      }}
+                      className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
+                        readFilter === item.id
+                          ? 'bg-white text-slate-950 font-semibold dark:bg-white dark:text-black shadow-sm dark:shadow-none'
+                          : 'font-medium text-slate-700 dark:text-white/85 hover:text-slate-950 dark:hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/80">
+                  {filteredQuestions.length} matching questions
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4 py-3 sm:px-6 border-t border-slate-200 dark:border-white/20 bg-white dark:bg-black shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setDesktopFilterModalOpen(false);
+              }}
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-black bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 rounded-xl transition-colors cursor-pointer"
+            >
+              Show {filteredQuestions.length.toLocaleString()} Questions
+            </button>
+          </div>
+        </div>
+
+        {/* Question List */}
+        {pageItems.length === 0 ? (
+          <div className="p-10 text-center space-y-2">
+            <p className="text-sm font-medium text-slate-900 dark:text-white">
+              আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি
+            </p>
+            <p className="text-xs text-slate-500 dark:text-white/60">
+              সার্চ শব্দ বা অধ্যায় ফিল্টার রিসেট করে আবার চেষ্টা করুন।
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-2 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-black bg-emerald-50 dark:bg-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200 dark:divide-white/15">
+            {pageItems.map((q, idx) => {
+              const globalNumber = safePage * pageSize + idx + 1;
+              const isEvenRow = globalNumber % 2 === 0;
+              const progress = questionProgress[q.id];
+              const isRead = Boolean(progress?.isRead);
+              const picked = selectedOptions[q.id];
+              const isRevealed =
+                showAllAnswers || Boolean(revealedIds[q.id]) || picked !== undefined;
+              const rowSurfaceClass = isEvenRow
+                ? 'bg-slate-50 dark:bg-white/[0.06]'
+                : 'bg-white dark:bg-black';
+              const mcqForPanel = toMcqQuestion(q);
+
+              return (
+                <article
+                  key={q.id}
+                  className={`p-4 sm:p-6 space-y-3.5 sm:space-y-4 transition-colors ${rowSurfaceClass}`}
+                >
+                  {/* Metadata Line + Actions */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="text-xs text-slate-600 dark:text-white/75 flex flex-wrap items-center gap-y-1">
+                      <span className="font-mono-tabular font-semibold text-slate-800 dark:text-white">
+                        #{String(globalNumber).padStart(2, '0')}
+                      </span>
+                      {q.articleRef && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-white">
+                            {q.articleRef}
+                          </span>
+                        </>
+                      )}
+                      <span className="mx-2" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>{q.subtopicLabel}</span>
+                      {q.updatedNote && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-white">
+                            Updated Note
+                          </span>
+                        </>
+                      )}
+                      {isRead && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-white">
+                            Read
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleCheckLatest(q)}
+                        disabled={Boolean(verifyLoading[q.id])}
+                        className="min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-white bg-emerald-50/90 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/15 border border-emerald-300/80 dark:border-white/40 disabled:opacity-50 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>
+                          {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
+                        </span>
+                      </button>
+
+                      {!showAllAnswers && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                          }
+                          className="min-h-[34px] sm:min-h-0 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/15 dark:hover:border-white/60 rounded-lg sm:rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          {isRevealed ? 'Hide' : 'Answer'}
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleRead(q)}
+                        aria-pressed={isRead}
+                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                          isRead
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                        }`}
+                      >
+                        {isRead ? (
+                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleSaveToNotes(q)}
+                        disabled={savingNoteId === q.id}
+                        aria-label="Save question to Revision Notes"
+                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                          savedNoteIds[q.id]
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                        }`}
+                      >
+                        {savedNoteIds[q.id] ? (
+                          <CheckCircle2 className="w-3 h-3" />
+                        ) : (
+                          <FilePlus2 className="w-3 h-3" />
+                        )}
+                        <span>
+                          {savingNoteId === q.id
+                            ? 'Saving...'
+                            : savedNoteIds[q.id]
+                              ? 'Noted'
+                              : 'Note'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleBookmark(q)}
+                        aria-label="Bookmark question"
+                        className={`min-h-[34px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                          progress?.bookmarked
+                            ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-white dark:border-white dark:text-black font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/15 dark:hover:border-white/60'
+                        }`}
+                      >
+                        <Bookmark className="w-3 h-3" />
+                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Question Prompt */}
+                  <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-white leading-[1.68]">
+                    {q.question}
+                  </h4>
+
+                  {/* 4 Options Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {q.options.map((opt, optIdx) => {
+                      const isCorrect = q.correctIndex === optIdx;
+                      const isPicked = picked === optIdx;
+
+                      let optClass =
+                        'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-black dark:border-white/35 dark:text-white dark:hover:border-white dark:hover:bg-white/[0.08]';
+                      if (isRevealed) {
+                        if (isCorrect) {
+                          optClass =
+                            'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-white dark:border-white dark:text-black';
+                        } else if (isPicked && !isCorrect) {
+                          optClass =
+                            'bg-rose-50 border-rose-600 text-rose-950 dark:bg-white/[0.10] dark:border-2 dark:border-white dark:text-white';
+                        } else {
+                          optClass =
+                            'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-black dark:border-white/25 dark:text-white/80';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          onClick={() => void handleSelectOption(q, optIdx)}
+                          className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        >
+                          <div className="flex items-baseline gap-3 min-w-0">
+                            <span
+                              className={`font-mono-tabular text-sm font-semibold shrink-0 ${
+                                isRevealed && isCorrect
+                                  ? 'text-emerald-800 dark:text-black/80'
+                                  : 'text-slate-600 dark:text-white/75'
+                              }`}
+                            >
+                              ({OPTION_LABELS[optIdx]})
+                            </span>
+                            <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.65]">
+                              {opt}
+                            </span>
+                          </div>
+                          {isRevealed && isCorrect && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-black shrink-0">
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>Correct</span>
+                            </span>
+                          )}
+                          {isRevealed && isPicked && !isCorrect && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-white shrink-0">
+                              <XCircle className="w-4 h-4" />
+                              <span>Wrong</span>
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Explanation & Updated Note */}
+                  {isRevealed && (
+                    <div className="p-4 bg-emerald-50/55 dark:bg-white/[0.06] border border-emerald-200/90 dark:border-white/30 rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-white/95 leading-[1.72]">
+                      <div>
+                        <span className="font-semibold text-slate-950 dark:text-white">
+                          ব্যাখ্যা:{' '}
+                        </span>
+                        <span className="whitespace-pre-line">
+                          <RichTextWithLinks text={q.explanation} kind="link" />
+                        </span>
+                      </div>
+                      {q.updatedNote && (
+                        <div className="pt-2 border-t border-emerald-200/80 dark:border-white/20 text-xs sm:text-[13.5px]">
+                          <span className="font-semibold text-emerald-900 dark:text-white">
+                            হালনাগাদ তথ্য:{' '}
+                          </span>
+                          <RichTextWithLinks
+                            text={q.updatedNote}
+                            kind="link"
+                            className="whitespace-pre-line"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <AnswerFreshnessPanel
+                    question={mcqForPanel}
+                    result={verifyResults[q.id]}
+                    loading={Boolean(verifyLoading[q.id])}
+                    error={verifyErrors[q.id] ?? null}
+                    onRetry={() => void handleCheckLatest(q)}
+                  />
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Pagination Footer */}
+        {filteredQuestions.length > pageSize && (
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/20 flex items-center justify-between gap-3 sm:gap-4">
+            <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/80">
+              Showing {safePage * pageSize + 1}–
+              {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
+              {filteredQuestions.length}
+            </span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={safePage === 0}
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Prev</span>
+              </button>
+
+              <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/90 px-1">
+                {safePage + 1} / {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={safePage >= totalPages - 1}
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {floatingToast && (
+        <div
+          role="status"
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
+            floatingToast.type === 'ok'
+              ? 'bg-emerald-800 border-emerald-700 text-white dark:bg-white dark:border-white dark:text-black'
+              : 'bg-rose-700 border-rose-600 text-white'
+          }`}
+        >
+          {floatingToast.text}
+        </div>
+      )}
+    </div>
+  );
+}

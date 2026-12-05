@@ -247,6 +247,7 @@ export type AppView =
   | 'psc-question-bank'
   | 'other-question-bank'
   | 'live-mcq-bank'
+  | 'topic-bank'
   | 'syllabus'
   | 'practice'
   | 'model-test'

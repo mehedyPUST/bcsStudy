@@ -1,5 +1,6 @@
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { TOPIC_MODULE_MAP, TOPIC_MODULES } from '@/src/data/topicQuestions';
 import { WEEKLY_MODEL_TEST_MAP, WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import type { AppView, BcsBatchGroup, SubjectId, SyllabusStatus } from '@/src/types/bcs';
 
@@ -85,10 +86,20 @@ export interface WeeklyTestsRouteState {
   page: number;
 }
 
+export type TopicReadFilter = 'all' | 'unread' | 'read' | 'bookmarked' | 'mistakes';
+
+export interface TopicBankRouteState {
+  topicId: string;
+  subtopicId: string;
+  readFilter: TopicReadFilter;
+  query: string;
+}
+
 export interface ParsedWorkspaceRoute {
   view: AppView;
   isRoot?: boolean;
   bank: BankRouteState;
+  topicBank: TopicBankRouteState;
   practice: PracticeRouteState;
   syllabus: SyllabusRouteState;
   notes: NotesRouteState;
@@ -160,6 +171,12 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
       tab: 'all',
       readFilter: 'all',
       batch: 'all',
+      query: '',
+    },
+    topicBank: {
+      topicId: TOPIC_MODULES[0]?.id ?? 'bd-constitution',
+      subtopicId: 'all',
+      readFilter: 'all',
       query: '',
     },
     practice: {
@@ -302,6 +319,33 @@ export function parseWorkspaceUrl(
     const qParam = params.get('q');
     if (qParam) {
       route.bank.query = qParam;
+    }
+    return route;
+  }
+
+  if (first === 'topic-bank' || first === 'topics') {
+    const route = createDefaultWorkspaceRoute('topic-bank');
+    const topicCandidate = second || params.get('topic') || '';
+    const matchedTopic = TOPIC_MODULE_MAP[topicCandidate] ?? TOPIC_MODULES[0];
+    if (matchedTopic) {
+      route.topicBank.topicId = matchedTopic.id;
+      const subParam = third || params.get('subtopic') || '';
+      if (subParam && matchedTopic.subtopics.some((s) => s.id === subParam)) {
+        route.topicBank.subtopicId = subParam;
+      }
+    }
+    const readParam = params.get('read');
+    if (
+      readParam === 'unread' ||
+      readParam === 'read' ||
+      readParam === 'bookmarked' ||
+      readParam === 'mistakes'
+    ) {
+      route.topicBank.readFilter = readParam;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.topicBank.query = qParam;
     }
     return route;
   }
@@ -513,6 +557,30 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       ].filter(Boolean);
       pageTitle = detailParts.length > 0 ? `${baseLabel} · ${detailParts.join(' · ')}` : baseLabel;
       description = `Search and practice curated MCQs across ${baseLabel}.`;
+      break;
+    }
+
+    case 'topic-bank': {
+      const mod = TOPIC_MODULE_MAP[route.topicBank.topicId] ?? TOPIC_MODULES[0];
+      const topicId = mod?.id ?? 'bd-constitution';
+      path = `/topic-bank/${topicId}`;
+      if (route.topicBank.subtopicId && route.topicBank.subtopicId !== 'all') {
+        params.set('subtopic', route.topicBank.subtopicId);
+      }
+      if (route.topicBank.readFilter !== 'all') {
+        params.set('read', route.topicBank.readFilter);
+      }
+      if (route.topicBank.query.trim()) {
+        params.set('q', route.topicBank.query.trim());
+      }
+
+      const subtopicObj = mod?.subtopics.find((s) => s.id === route.topicBank.subtopicId);
+      const detailParts = [mod?.titleBn, subtopicObj?.titleBn].filter(Boolean);
+      pageTitle =
+        detailParts.length > 0 ? `Topic Bank · ${detailParts.join(' · ')}` : 'Topic Question Bank';
+      description =
+        mod?.description ??
+        'Topic-wise BCS & PSC MCQs with detailed explanations, article references, and instant practice.';
       break;
     }
 

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  BookMarked,
   BookOpen,
   Briefcase,
   CheckSquare,
@@ -42,10 +43,12 @@ import { RecentView } from '@/src/components/RecentView';
 import { StudyLogView } from '@/src/components/StudyLogView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
+import { TopicBankView } from '@/src/components/TopicBankView';
 import { WeeklyTestsView } from '@/src/components/WeeklyTestsView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
+import { ALL_TOPIC_QUESTIONS, TOPIC_MODULES } from '@/src/data/topicQuestions';
 import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
@@ -91,6 +94,7 @@ import {
   type PracticeRouteState,
   type RecentRouteState,
   type SyllabusRouteState,
+  type TopicBankRouteState,
   type WeeklyTestsRouteState,
 } from '@/src/lib/workspaceRoutes';
 import type {
@@ -161,6 +165,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Layers,
     group: 'core',
     iconColor: 'rose',
+  },
+  {
+    id: 'topic-bank',
+    label: 'Topic Question Bank',
+    shortLabel: 'Topics',
+    icon: BookMarked,
+    group: 'core',
+    iconColor: 'emerald',
   },
   {
     id: 'syllabus',
@@ -818,6 +830,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     mergedQuestions.forEach((q) => {
       subjectById.set(q.id, q.subjectId);
     });
+    ALL_TOPIC_QUESTIONS.forEach((q) => {
+      subjectById.set(q.id, q.subjectId);
+    });
 
     const map: Record<string, QuestionProgressRecord> = {};
     questionProgItems.forEach((item) => {
@@ -961,6 +976,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
+  const syncTopicBankRoute = React.useCallback(
+    (nextTopicBank: TopicBankRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'topic-bank') return;
+      commitRoute(
+        { ...prev, isRoot: false, topicBank: nextTopicBank },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const syncPracticeRoute = React.useCallback(
     (nextPractice: PracticeRouteState, options?: { replace?: boolean }) => {
       const prev = routeStateRef.current;
@@ -1061,6 +1088,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         tab: mode === 'bookmarked' || mode === 'custom' ? mode : 'all',
         readFilter: 'all',
         batch: 'all',
+        query: '',
+      };
+    } else if (view === 'topic-bank') {
+      next.topicBank = {
+        topicId: TOPIC_MODULES[0]?.id ?? 'bd-constitution',
+        subtopicId: 'all',
+        readFilter: 'all',
         query: '',
       };
     } else if (view === 'syllabus') {
@@ -1240,6 +1274,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
+    if (id === 'topic-bank' && ALL_TOPIC_QUESTIONS.length > 0) return ALL_TOPIC_QUESTIONS.length;
     if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
@@ -1981,6 +2016,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 />
               </div>
             )}
+            {activeView === 'topic-bank' && (
+              <TopicBankView
+                questionProgress={questionProgressMap}
+                routeState={routeState.topicBank}
+                onUrlSync={syncTopicBankRoute}
+                onLaunchPracticeSet={handleLaunchPracticeSet}
+                onLaunchModelTest={handleLaunchModelTest}
+              />
+            )}
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
@@ -2106,6 +2150,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               [
                 'other-question-bank',
                 'live-mcq-bank',
+                'topic-bank',
                 'recent',
                 'syllabus',
                 'model-test',
