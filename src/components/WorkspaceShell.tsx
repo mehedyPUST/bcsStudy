@@ -21,6 +21,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  RefreshCw,
   ShieldCheck,
   Timer,
   X,
@@ -301,6 +302,187 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const seededForUidRef = useRef<string | null>(null);
   const dailyCheckUidRef = useRef<string | null>(null);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+
+  type PullRefreshStage = 'idle' | 'pulling' | 'ready' | 'refreshing';
+  const [pullStage, setPullStage] = useState<PullRefreshStage>('idle');
+  const pullStageRef = useRef<PullRefreshStage>('idle');
+  const pullContentRef = useRef<HTMLDivElement | null>(null);
+  const pullIndicatorRef = useRef<HTMLDivElement | null>(null);
+  const pullIconRef = useRef<HTMLSpanElement | null>(null);
+  const pullResetTimerRef = useRef<number | null>(null);
+  const pullGestureRef = useRef<{
+    startX: number;
+    startY: number;
+    active: boolean;
+    blocked: boolean;
+    currentPull: number;
+  } | null>(null);
+
+  const PULL_THRESHOLD = 68;
+  const MAX_PULL = 104;
+
+  const setPullStageSafe = React.useCallback((next: PullRefreshStage) => {
+    if (pullStageRef.current === next) return;
+    pullStageRef.current = next;
+    setPullStage(next);
+  }, []);
+
+  const applyPullVisual = React.useCallback((dist: number, animate: boolean) => {
+    if (pullResetTimerRef.current !== null) {
+      window.clearTimeout(pullResetTimerRef.current);
+      pullResetTimerRef.current = null;
+    }
+
+    const contentEl = pullContentRef.current;
+    const indicatorEl = pullIndicatorRef.current;
+    const iconEl = pullIconRef.current;
+    const transitionVal = animate ? 'transform 180ms ease-out, opacity 180ms ease-out' : 'none';
+
+    if (contentEl) {
+      contentEl.style.transition = animate ? 'transform 180ms ease-out' : 'none';
+      if (dist > 0) {
+        contentEl.style.transform = `translate3d(0, ${Math.round(dist * 0.55)}px, 0)`;
+      } else {
+        contentEl.style.transform = animate ? 'translate3d(0, 0, 0)' : '';
+        if (animate) {
+          pullResetTimerRef.current = window.setTimeout(() => {
+            if (pullContentRef.current && pullStageRef.current === 'idle') {
+              pullContentRef.current.style.transform = '';
+              pullContentRef.current.style.transition = '';
+            }
+          }, 190);
+        } else {
+          contentEl.style.transition = '';
+        }
+      }
+    }
+
+    if (indicatorEl) {
+      indicatorEl.style.transition = transitionVal;
+      indicatorEl.style.opacity = dist > 4 ? String(Math.min(1, dist / 36)) : '0';
+      indicatorEl.style.transform = `translate3d(0, ${Math.round(dist - 48)}px, 0)`;
+    }
+
+    if (iconEl) {
+      iconEl.style.transform = `rotate(${Math.round(dist * 3.2)}deg)`;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pullResetTimerRef.current !== null) {
+        window.clearTimeout(pullResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMainTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (
+      typeof window === 'undefined' ||
+      window.innerWidth >= 1024 ||
+      mobileNavOpen ||
+      pullStageRef.current === 'refreshing' ||
+      e.touches.length !== 1
+    ) {
+      pullGestureRef.current = null;
+      return;
+    }
+    const scrollEl = mainScrollRef.current;
+    if (!scrollEl || scrollEl.scrollTop > 2) {
+      pullGestureRef.current = null;
+      return;
+    }
+
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest(
+        '[role="dialog"], [role="alertdialog"], #question-list-mobile-sidebar, input, textarea, select, iframe, [data-no-pull-refresh="true"]'
+      )
+    ) {
+      pullGestureRef.current = null;
+      return;
+    }
+
+    let node: HTMLElement | null = target;
+    while (node && node !== scrollEl) {
+      if (node.scrollTop > 1) {
+        pullGestureRef.current = null;
+        return;
+      }
+      node = node.parentElement;
+    }
+
+    const touch = e.touches[0];
+    pullGestureRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      active: false,
+      blocked: false,
+      currentPull: 0,
+    };
+  };
+
+  const handleMainTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const g = pullGestureRef.current;
+    if (!g || g.blocked || pullStageRef.current === 'refreshing' || e.touches.length !== 1) {
+      return;
+    }
+    const touch = e.touches[0];
+    const dx = touch.clientX - g.startX;
+    const dy = touch.clientY - g.startY;
+
+    if (!g.active) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        g.blocked = true;
+        return;
+      }
+      if (dy < -6) {
+        g.blocked = true;
+        return;
+      }
+      if (dy > 12 && dy > Math.abs(dx) * 1.35 && (mainScrollRef.current?.scrollTop ?? 0) <= 2) {
+        g.active = true;
+      } else {
+        return;
+      }
+    }
+
+    if ((mainScrollRef.current?.scrollTop ?? 0) > 2) {
+      g.blocked = true;
+      g.currentPull = 0;
+      applyPullVisual(0, true);
+      setPullStageSafe('idle');
+      return;
+    }
+
+    const pull = Math.min(MAX_PULL, Math.max(0, Math.round((dy - 12) * 0.48)));
+    g.currentPull = pull;
+    applyPullVisual(pull, false);
+    setPullStageSafe(pull >= PULL_THRESHOLD ? 'ready' : 'pulling');
+  };
+
+  const handleMainTouchEnd = () => {
+    const g = pullGestureRef.current;
+    pullGestureRef.current = null;
+    if (!g || !g.active || pullStageRef.current === 'refreshing') {
+      return;
+    }
+
+    if (g.currentPull >= PULL_THRESHOLD) {
+      setPullStageSafe('refreshing');
+      applyPullVisual(56, true);
+      window.setTimeout(() => {
+        window.location.reload();
+      }, 150);
+      pullResetTimerRef.current = window.setTimeout(() => {
+        setPullStageSafe('idle');
+        applyPullVisual(0, true);
+      }, 4500);
+    } else {
+      applyPullVisual(0, true);
+      setPullStageSafe('idle');
+    }
+  };
 
   // Load 10th–50th BCS, PSC Non-BCS, and Other Competitive Exams static archives lazily so Firestore Spark reads stay minimal
   useEffect(() => {
@@ -1594,19 +1776,50 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 4: Scrollable Main Workspace Container */}
       <main
         data-surface="app"
-        className="lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col lg:px-5 lg:bg-white/95 dark:lg:bg-black lg:backdrop-blur-xl lg:rounded-2xl lg:border lg:border-slate-200/85 dark:lg:border-white/20 lg:ring-1 lg:ring-inset lg:ring-white/75 dark:lg:ring-0 lg:shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:lg:shadow-none overflow-hidden print:block print:overflow-visible print:border-0 print:shadow-none print:p-0"
+        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col lg:px-5 lg:bg-white/95 dark:lg:bg-black lg:backdrop-blur-xl lg:rounded-2xl lg:border lg:border-slate-200/85 dark:lg:border-white/20 lg:ring-1 lg:ring-inset lg:ring-white/75 dark:lg:ring-0 lg:shadow-[0_4px_20px_-12px_rgba(15,23,42,0.08)] dark:lg:shadow-none overflow-hidden print:block print:overflow-visible print:border-0 print:shadow-none print:p-0"
       >
+        {/* Mobile Pull-to-Refresh Indicator */}
+        <div
+          ref={pullIndicatorRef}
+          aria-live="polite"
+          style={{ opacity: 0, transform: 'translate3d(0, -48px, 0)' }}
+          className="no-print lg:hidden pointer-events-none absolute top-0 inset-x-0 z-20 flex justify-center"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-black border border-slate-200/90 dark:border-white/30 shadow-md dark:shadow-none text-xs font-semibold text-slate-800 dark:text-white">
+            <span ref={pullIconRef} className="inline-flex items-center justify-center">
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-emerald-700 dark:text-white ${
+                  pullStage === 'refreshing' ? 'animate-spin' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </span>
+            <span>
+              {pullStage === 'refreshing'
+                ? 'Reloading...'
+                : pullStage === 'ready'
+                  ? 'Release to reload'
+                  : 'Pull down to reload'}
+            </span>
+          </div>
+        </div>
+
         <div
           ref={mainScrollRef}
+          onTouchStart={handleMainTouchStart}
+          onTouchMove={handleMainTouchMove}
+          onTouchEnd={handleMainTouchEnd}
+          onTouchCancel={handleMainTouchEnd}
           className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3.5 sm:px-5 sm:py-5 lg:px-1 lg:py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
         >
-          <motion.div
-            key={activeView}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14 }}
-            className="w-full"
-          >
+          <div ref={pullContentRef} className="w-full">
+            <motion.div
+              key={activeView}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14 }}
+              className="w-full"
+            >
             {activeView === 'overview' && (
               <OverviewView
                 allQuestions={allQuestions}
@@ -1839,7 +2052,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 approvedUsers={approvedUsers}
               />
             )}
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </main>
 
