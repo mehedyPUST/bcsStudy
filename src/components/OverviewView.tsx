@@ -884,17 +884,19 @@ export function OverviewView({
         </button>
       </section>
 
-      {/* Real BCS Question Bank Directly in Dashboard */}
-      <QuestionBankPanel
-        allQuestions={allQuestions}
-        trashedQuestions={trashedQuestions}
-        questionProgress={questionProgress}
-        dbSyncedCount={dbSyncedCount}
-        compact
-        onNavigate={onNavigate}
-        onLaunchPracticeSet={onLaunchPracticeSet}
-        onLaunchModelTest={onLaunchModelTest}
-      />
+      {/* Real BCS Question Bank Directly in Dashboard (Desktop only) */}
+      <div className="hidden lg:block">
+        <QuestionBankPanel
+          allQuestions={allQuestions}
+          trashedQuestions={trashedQuestions}
+          questionProgress={questionProgress}
+          dbSyncedCount={dbSyncedCount}
+          compact
+          onNavigate={onNavigate}
+          onLaunchPracticeSet={onLaunchPracticeSet}
+          onLaunchModelTest={onLaunchModelTest}
+        />
+      </div>
 
       {/* Main Split: 10-Subject Readiness Matrix + Daily Checklist */}
       <div className="no-print grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
