@@ -1,12 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
+  BookMarked,
+  BookOpen,
   CheckCircle2,
+  Compass,
   ExternalLink,
   FilePlus2,
   Info,
+  Lightbulb,
   Loader2,
   RefreshCw,
   Save,
@@ -16,6 +20,9 @@ import {
   formatShortUrlLabel,
   RichTextWithLinks,
 } from '@/src/components/RichTextWithLinks';
+import { useAuth } from '@/src/contexts/AuthContext';
+import { saveStudyNote } from '@/src/lib/bcsStore';
+import { getDhakaDateKey } from '@/src/lib/validation';
 import type { AnswerVerificationResult, McqQuestion } from '@/src/types/bcs';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -34,6 +41,53 @@ interface AnswerFreshnessPanelProps {
   onAddToExplanation?: () => void;
 }
 
+function buildRevisionNotePayload(
+  question: McqQuestion,
+  result: AnswerVerificationResult
+): { title: string; content: string } {
+  const answerIdx = result.suggestedCorrectIndex ?? question.correctIndex;
+  const answerLabel = OPTION_LABELS[answerIdx] ?? 'ক';
+  const answerText = question.options[answerIdx] ?? question.options[question.correctIndex] ?? '';
+
+  const titleBase = result.topicTitle?.trim() || question.question.trim().slice(0, 72);
+  const title = `শর্ট নোট: ${titleBase}`.slice(0, 180);
+
+  const sections: string[] = [];
+  sections.push(`প্রশ্ন: ${question.question.trim()}`);
+  sections.push(`সঠিক উত্তর: (${answerLabel}) ${answerText}`);
+  if (result.shortNote?.trim()) {
+    sections.push(`সংক্ষিপ্ত স্টাডি নোট:\n${result.shortNote.trim()}`);
+  }
+  if (result.latestFacts?.trim()) {
+    sections.push(`সর্বশেষ তথ্য ও যাচাই (${getDhakaDateKey()}):\n${result.latestFacts.trim()}`);
+  }
+  if (result.keyFacts && result.keyFacts.length > 0) {
+    sections.push(
+      `পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্য:\n${result.keyFacts.map((f) => `• ${f}`).join('\n')}`
+    );
+  }
+  if (result.relatedTopics && result.relatedTopics.length > 0) {
+    sections.push(
+      `সংশ্লিষ্ট ও সম্ভাব্য পরীক্ষার টপিক:\n${result.relatedTopics
+        .map((t) => `• ${t.title}: ${t.detail}`)
+        .join('\n')}`
+    );
+  }
+  if (result.examTip?.trim()) {
+    sections.push(`পরীক্ষার টিপস: ${result.examTip.trim()}`);
+  }
+  if (result.sources.length > 0) {
+    sections.push(
+      `তথ্যসূত্র:\n${result.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n')}`
+    );
+  }
+
+  return {
+    title,
+    content: sections.join('\n\n'),
+  };
+}
+
 export function AnswerFreshnessPanel({
   question,
   result,
@@ -47,6 +101,11 @@ export function AnswerFreshnessPanel({
   onApplyUpdate,
   onAddToExplanation,
 }: AnswerFreshnessPanelProps) {
+  const { user } = useAuth();
+  const [savingNote, setSavingNote] = useState(false);
+  const [savedNoteCheckedAt, setSavedNoteCheckedAt] = useState<string | null>(null);
+  const [noteSaveError, setNoteSaveError] = useState<string | null>(null);
+
   if (!loading && !error && !result) {
     return null;
   }
@@ -55,7 +114,7 @@ export function AnswerFreshnessPanel({
     return (
       <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-[#00684A] bg-emerald-50/50 dark:bg-[#023430]/75 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-[#E3FCF7]">
         <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
-        <span>সর্বশেষ তথ্য ওয়েবে যাচাই করা হচ্ছে...</span>
+        <span>সর্বশেষ তথ্য ওয়েবে যাচাই ও পরীক্ষার সংক্ষিপ্ত নোট তৈরি করা হচ্ছে...</span>
       </div>
     );
   }
@@ -102,8 +161,40 @@ export function AnswerFreshnessPanel({
     (!isUpToDate || suggestedChanged) &&
     !applied;
 
+  const hasStudyNoteContent = Boolean(
+    result.shortNote ||
+      (result.keyFacts && result.keyFacts.length > 0) ||
+      (result.relatedTopics && result.relatedTopics.length > 0) ||
+      result.examTip
+  );
+
+  const isNoteSavedForThisResult = savedNoteCheckedAt === result.checkedAt;
+
+  const handleSaveShortNote = async () => {
+    if (!user || savingNote || isNoteSavedForThisResult) return;
+    setSavingNote(true);
+    setNoteSaveError(null);
+    try {
+      const { title, content } = buildRevisionNotePayload(question, result);
+      await saveStudyNote(user.uid, {
+        subjectId: question.subjectId,
+        title,
+        content,
+        pinned: false,
+      });
+      setSavedNoteCheckedAt(result.checkedAt);
+    } catch (err) {
+      setNoteSaveError(
+        err instanceof Error ? err.message : 'সংক্ষিপ্ত নোট সেভ করা যায়নি।'
+      );
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
   return (
-    <div className={`p-3.5 sm:p-4 rounded-xl border space-y-2.5 text-xs ${containerStyle}`}>
+    <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
+      {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-semibold">
           {isUpToDate ? (
@@ -131,12 +222,15 @@ export function AnswerFreshnessPanel({
         </div>
       </div>
 
-      <p className="text-[13.5px] sm:text-sm font-medium leading-[1.75]">
-        <RichTextWithLinks text={result.summary} kind="link" />
-      </p>
-      <p className="text-[13.5px] sm:text-sm leading-[1.75] text-slate-800 dark:text-[#B8C7CC]">
-        <RichTextWithLinks text={result.latestFacts} kind="link" />
-      </p>
+      {/* Verdict & Latest Fact Comparison */}
+      <div className="space-y-1.5">
+        <p className="text-[13.5px] sm:text-sm font-semibold leading-[1.7]">
+          <RichTextWithLinks text={result.summary} kind="link" />
+        </p>
+        <p className="text-[13.5px] sm:text-sm leading-[1.72] text-slate-800 dark:text-[#C9D6DA]">
+          <RichTextWithLinks text={result.latestFacts} kind="link" />
+        </p>
+      </div>
 
       {suggestedChanged && (
         <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
@@ -148,6 +242,88 @@ export function AnswerFreshnessPanel({
         </div>
       )}
 
+      {/* Exam-Oriented Short Note & Related Topics Block */}
+      {hasStudyNoteContent && (
+        <div className="p-3.5 sm:p-4 rounded-xl bg-white/90 dark:bg-[#0B2230]/95 border border-slate-200/90 dark:border-[#1C3442] space-y-3 text-slate-900 dark:text-[#E8EDEB]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-[#1C3442]">
+            <div className="flex items-center gap-2 min-w-0">
+              <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+              <span className="font-display text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
+                {result.topicTitle || 'টপিক স্টাডি শর্ট নোট'}
+              </span>
+            </div>
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] border border-emerald-200/80 dark:border-[#00684A]">
+              Job Exam Short Note
+            </span>
+          </div>
+
+          {result.shortNote && (
+            <p className="text-[13.5px] sm:text-sm leading-[1.78] text-slate-800 dark:text-[#D9E3E6] whitespace-pre-line">
+              <RichTextWithLinks text={result.shortNote} kind="link" />
+            </p>
+          )}
+
+          {result.keyFacts && result.keyFacts.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11.5px] font-semibold text-emerald-900 dark:text-[#00ED64]">
+                পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্য:
+              </div>
+              <ul className="space-y-1.5 pl-1">
+                {result.keyFacts.map((fact, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2 text-[13px] sm:text-[13.5px] leading-[1.65] text-slate-800 dark:text-[#C9D6DA]"
+                  >
+                    <span
+                      className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-[#00ED64] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <RichTextWithLinks text={fact} kind="link" />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {result.relatedTopics && result.relatedTopics.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-800 dark:text-[#E8EDEB]">
+                <Compass className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                <span>সংশ্লিষ্ট ও সম্ভাব্য পরীক্ষার টপিক:</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {result.relatedTopics.map((topic, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 sm:p-3 rounded-lg bg-slate-50/90 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] space-y-1"
+                  >
+                    <div className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]">
+                      {topic.title}
+                    </div>
+                    <p className="text-[12.5px] leading-[1.6] text-slate-700 dark:text-[#B8C7CC]">
+                      <RichTextWithLinks text={topic.detail} kind="link" />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {result.examTip && (
+            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/75 dark:bg-[#29200A]/75 border border-amber-200/90 dark:border-[#FFC010]/40 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-[#FEF3C7]">
+              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-[#FFC010] shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <span className="font-semibold">পরীক্ষার টিপস: </span>
+                <RichTextWithLinks text={result.examTip} kind="link" />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Sources */}
       {result.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <span className="font-semibold text-slate-700 dark:text-[#B8C7CC]">তথ্যসূত্র:</span>
@@ -173,8 +349,38 @@ export function AnswerFreshnessPanel({
         </div>
       )}
 
-      {(showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
+      {noteSaveError && (
+        <p className="text-[11.5px] text-rose-700 dark:text-[#FB7185] font-medium">
+          {noteSaveError}
+        </p>
+      )}
+
+      {/* Footer Persistence Actions */}
+      {(hasStudyNoteContent || showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
         <div className="pt-1.5 flex flex-wrap items-center justify-end gap-2">
+          {hasStudyNoteContent && user && (
+            isNoteSavedForThisResult ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Revision Notes-এ সেভ হয়েছে
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={savingNote}
+                onClick={() => void handleSaveShortNote()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                {savingNote ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <BookMarked className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                )}
+                <span>{savingNote ? 'সেভ হচ্ছে...' : 'শর্ট নোট সেভ করুন'}</span>
+              </button>
+            )
+          )}
+
           {(Boolean(onAddToExplanation) || addedToExplanation) &&
             (addedToExplanation ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">

@@ -718,6 +718,7 @@ export function TopicBankView({
           bcsBatch: q.bcsBatch ?? q.articleRef ?? q.subtopicLabel,
           source: q.source,
           updatedNote: q.updatedNote,
+          subjectId: q.subjectId,
         }),
       });
       const data = (await res.json()) as AnswerVerificationResult & { error?: string };
@@ -1812,11 +1813,12 @@ export function TopicBankView({
                             type="button"
                             onClick={() => void handleCheckLatest(q)}
                             disabled={Boolean(verifyLoading[q.id])}
+                            title="Verify latest accuracy and generate exam short note + related topics"
                             className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                           >
                             <Sparkles className="w-3 h-3" />
                             <span>
-                              {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
+                              {verifyLoading[q.id] ? 'যাচাই ও নোট...' : 'Verify & Short Note'}
                             </span>
                           </button>
 

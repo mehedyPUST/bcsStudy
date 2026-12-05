@@ -270,6 +270,7 @@ function BlogInlineQuiz({
           bcsBatch: mcqQuestion.bcsBatch,
           source: mcqQuestion.source,
           updatedNote: mcqQuestion.updatedNote,
+          subjectId: mcqQuestion.subjectId,
         }),
       });
       const data = (await res.json()) as AnswerVerificationResult & { error?: string };
@@ -415,10 +416,11 @@ function BlogInlineQuiz({
             type="button"
             disabled={verifyLoading}
             onClick={() => void handleCheckLatest()}
+            title="Verify latest accuracy and generate exam short note + related topics"
             className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
-            <span>{verifyLoading ? 'যাচাই...' : 'Check Latest'}</span>
+            <span>{verifyLoading ? 'যাচাই ও নোট...' : 'Verify & Short Note'}</span>
           </button>
 
           <button

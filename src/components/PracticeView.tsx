@@ -687,6 +687,7 @@ export function PracticeView({
           bcsBatch: q.bcsBatch,
           source: q.source,
           updatedNote: q.updatedNote,
+          subjectId: q.subjectId,
         }),
       });
       const data = (await res.json()) as AnswerVerificationResult & { error?: string };
@@ -1200,10 +1201,11 @@ export function PracticeView({
                 type="button"
                 onClick={() => void handleCheckLatest(activeQuestion)}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
+                title="Verify latest accuracy and generate exam short note + related topics"
                 className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 dark:hover:bg-[#034741] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{verifyLoading[activeQuestion.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
+                <span>{verifyLoading[activeQuestion.id] ? 'যাচাই ও নোট...' : 'Verify & Short Note'}</span>
               </button>
 
               <button

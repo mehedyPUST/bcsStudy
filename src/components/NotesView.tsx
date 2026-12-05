@@ -319,6 +319,7 @@ export function NotesView({
           bcsBatch: q.bcsBatch,
           source: q.source,
           updatedNote: q.updatedNote,
+          subjectId: q.subjectId,
         }),
       });
       const data = (await res.json()) as AnswerVerificationResult & { error?: string };
@@ -874,10 +875,11 @@ export function NotesView({
                       type="button"
                       disabled={Boolean(verifyLoading[q.id])}
                       onClick={() => void handleCheckLatest(q)}
+                      title="Verify latest accuracy and generate exam short note + related topics"
                       className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
-                      <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                      <span>{verifyLoading[q.id] ? 'যাচাই ও নোট...' : 'Verify & Short Note'}</span>
                     </button>
 
                     <button

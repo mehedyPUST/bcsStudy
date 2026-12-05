@@ -258,12 +258,22 @@ export interface UserDailyDigestItemRecord {
   createdAt?: Timestamp | null;
 }
 
+export interface VerificationRelatedTopic {
+  title: string;
+  detail: string;
+}
+
 export interface AnswerVerificationResult {
   status: 'up_to_date' | 'outdated' | 'context_dependent';
   isLatest: boolean;
   suggestedCorrectIndex: number;
   summary: string;
   latestFacts: string;
+  topicTitle?: string;
+  shortNote?: string;
+  keyFacts?: string[];
+  relatedTopics?: VerificationRelatedTopic[];
+  examTip?: string;
   checkedAt: string;
   modelUsed: string;
   sources: Array<{ title: string; url: string }>;

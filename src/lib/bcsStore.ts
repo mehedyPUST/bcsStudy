@@ -695,6 +695,13 @@ export function mergeVerificationIntoExplanation(
   const cleanExisting = (existingExplanation ?? '').trim();
   const summary = verdict.summary.trim();
   const facts = verdict.latestFacts.trim();
+  const shortNote = (verdict.shortNote ?? '').trim();
+  const keyFactsText = (verdict.keyFacts ?? [])
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((f) => `• ${f}`)
+    .join('\n');
 
   const detailParts: string[] = [];
   if (summary && !facts.includes(summary)) {
@@ -702,6 +709,12 @@ export function mergeVerificationIntoExplanation(
   }
   if (facts) {
     detailParts.push(facts);
+  }
+  if (shortNote && !facts.includes(shortNote)) {
+    detailParts.push(`\nসংক্ষিপ্ত নোট: ${shortNote}`);
+  }
+  if (keyFactsText) {
+    detailParts.push(`\nগুরুত্বপূর্ণ তথ্য:\n${keyFactsText}`);
   }
 
   const snippet = detailParts.join(' ').trim();
