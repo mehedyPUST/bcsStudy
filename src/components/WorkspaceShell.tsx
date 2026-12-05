@@ -48,7 +48,12 @@ import { WeeklyTestsView } from '@/src/components/WeeklyTestsView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
-import { ALL_TOPIC_QUESTIONS, TOPIC_MODULES } from '@/src/data/topicQuestions';
+import {
+  ALL_TOPIC_QUESTIONS,
+  TOPIC_MODULES,
+  TOPIC_TOTAL_COUNT,
+  inferTopicSubjectByQuestionId,
+} from '@/src/data/topicQuestions';
 import { WEEKLY_MODEL_TESTS } from '@/src/data/weeklyModelTests';
 import { ensureDailyDigestForToday } from '@/src/lib/dailyDigestSync';
 import {
@@ -850,7 +855,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         map[qId] = {
           userId: user?.uid ?? '',
           questionId: qId,
-          subjectId: subjectById.get(qId) ?? 'bangla',
+          subjectId: subjectById.get(qId) ?? inferTopicSubjectByQuestionId(qId) ?? 'bangla',
           attempts: 0,
           correctCount: 0,
           lastWrong: false,
@@ -1274,7 +1279,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
-    if (id === 'topic-bank' && ALL_TOPIC_QUESTIONS.length > 0) return ALL_TOPIC_QUESTIONS.length;
+    if (id === 'topic-bank' && TOPIC_TOTAL_COUNT > 0) return TOPIC_TOTAL_COUNT;
     if (id === 'weekly-tests') return WEEKLY_MODEL_TESTS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;

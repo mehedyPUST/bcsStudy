@@ -2,16 +2,26 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookMarked,
+  Atom,
+  BookOpen,
   Bookmark,
   BookOpenCheck,
+  Calculator,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Cpu,
   Download,
   Eye,
   EyeOff,
+  Feather,
   FilePlus2,
+  Globe,
+  HeartHandshake,
+  Landmark,
+  Languages,
+  Loader2,
+  Mountain,
   PanelLeftOpen,
   Play,
   Printer,
@@ -28,8 +38,12 @@ import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import {
   TOPIC_MODULE_MAP,
   TOPIC_MODULES,
+  TOPIC_TOTAL_COUNT,
+  getCachedTopicQuestions,
+  loadTopicQuestions,
   toMcqQuestion,
   type TopicMcqItem,
+  type TopicModule,
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
@@ -54,6 +68,37 @@ interface TopicBankViewProps {
 }
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
+function getTopicIcon(mod: TopicModule) {
+  switch (mod.id) {
+    case 'bd-constitution':
+      return Scale;
+    case 'bangla-grammar':
+      return Languages;
+    case 'bangla-literature':
+      return Feather;
+    case 'english-grammar':
+      return BookOpen;
+    case 'english-literature':
+      return Feather;
+    case 'bangladesh-affairs':
+      return Landmark;
+    case 'international-affairs':
+      return Globe;
+    case 'daily-science':
+      return Atom;
+    case 'mathematics':
+      return Calculator;
+    case 'computer-ict':
+      return Cpu;
+    case 'geography-environment':
+      return Mountain;
+    case 'ethics-governance':
+      return HeartHandshake;
+    default:
+      return BookOpen;
+  }
+}
 
 export function TopicBankView({
   questionProgress,
@@ -151,15 +196,74 @@ export function TopicBankView({
     [topicId]
   );
 
-  const topicQuestions = activeModule?.questions ?? [];
+  const [loadedQuestions, setLoadedQuestions] = useState<TopicMcqItem[]>(() =>
+    activeModule ? getCachedTopicQuestions(activeModule) : []
+  );
+  const [loadingTopic, setLoadingTopic] = useState<boolean>(false);
+  const [topicLoadError, setTopicLoadError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState<number>(0);
+
+  useEffect(() => {
+    if (!activeModule) {
+      setLoadedQuestions([]);
+      setLoadingTopic(false);
+      setTopicLoadError(null);
+      return;
+    }
+    const immediate = getCachedTopicQuestions(activeModule);
+    if (immediate.length > 0 || !activeModule.dataUrl) {
+      setLoadedQuestions(immediate);
+      setLoadingTopic(false);
+      setTopicLoadError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingTopic(true);
+    setTopicLoadError(null);
+    loadTopicQuestions(activeModule)
+      .then((items) => {
+        if (!cancelled) {
+          setLoadedQuestions(items);
+          setLoadingTopic(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadedQuestions([]);
+          setTopicLoadError(
+            err instanceof Error ? err.message : 'টপিক প্রশ্ন লোড করা যায়নি।'
+          );
+          setLoadingTopic(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeModule, reloadToken]);
+
+  const topicQuestions = loadedQuestions;
 
   const subtopicCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const q of topicQuestions) {
-      counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
+    if (topicQuestions.length > 0) {
+      for (const q of topicQuestions) {
+        counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
+      }
+      return counts;
+    }
+    for (const sub of activeModule?.subtopics ?? []) {
+      const parsed = Number.parseInt(sub.articleRange ?? '', 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        counts[sub.id] = parsed;
+      }
     }
     return counts;
-  }, [topicQuestions]);
+  }, [topicQuestions, activeModule]);
+
+  const moduleDisplayTotal =
+    topicQuestions.length > 0 ? topicQuestions.length : (activeModule?.totalCount ?? 0);
 
   const statsSummary = useMemo(() => {
     let read = 0;
@@ -399,26 +503,27 @@ export function TopicBankView({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Page Heading (Desktop) */}
-      <div className="no-print hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-          Topic-Based Question Bank (টপিক ভিত্তিক প্রশ্ন ব্যাংক)
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
-          বিসিএস প্রিলিমিনারির নির্দিষ্ট ও গুরুত্বপূর্ণ টপিক ধরে অধ্যায়ভিত্তিক প্রশ্ন, অনুচ্ছেদ রেফারেন্স ও বিস্তারিত ব্যাখ্যাসহ অনুশীলন করুন।
-        </p>
+      <div className="no-print hidden lg:flex lg:items-end lg:justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            Topic-Based Question Bank (টপিক ভিত্তিক প্রশ্ন ব্যাংক)
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-white/70 mt-1">
+            সংবিধান, বাংলা, ইংরেজি, বাংলাদেশ ও আন্তর্জাতিক বিষয়াবলি, বিজ্ঞান, গণিত, আইসিটি, ভূগোল ও নৈতিকতাসহ মোট {TOPIC_MODULES.length}টি বিষয় ({TOPIC_TOTAL_COUNT.toLocaleString()}+ অধ্যায়ভিত্তিক প্রশ্ন) ব্যাখ্যাসহ অনুশীলন করুন।
+          </p>
+        </div>
       </div>
 
       {/* Topic Selector Cards */}
-      <div className="no-print grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {TOPIC_MODULES.map((mod) => {
           const isSelected = mod.id === activeModule?.id;
-          const modReadCount = mod.questions.filter(
-            (q) => questionProgress[q.id]?.isRead
+          const TopicIcon = getTopicIcon(mod);
+          const modTotal = mod.totalCount;
+          const modReadCount = Object.values(questionProgress).filter(
+            (p) => p.isRead && p.questionId.startsWith(mod.idPrefix)
           ).length;
-          const pct =
-            mod.questions.length > 0
-              ? Math.round((modReadCount / mod.questions.length) * 100)
-              : 0;
+          const pct = modTotal > 0 ? Math.round((modReadCount / modTotal) * 100) : 0;
           return (
             <button
               key={mod.id}
@@ -436,13 +541,13 @@ export function TopicBankView({
                   query: '',
                 });
               }}
-              className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+              className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
                 isSelected
                   ? 'bcs-card-emerald dark:bg-white/[0.08] dark:border-white/55'
                   : 'bg-white dark:bg-black border-slate-200/90 dark:border-white/25 hover:border-emerald-300 dark:hover:border-white/45'
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
@@ -451,56 +556,37 @@ export function TopicBankView({
                         : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-black dark:border-white/30 dark:text-white'
                     }`}
                   >
-                    <Scale className="w-4 h-4" aria-hidden="true" />
+                    <TopicIcon className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">
+                    <div className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
                       {mod.titleBn}
                     </div>
                     <div className="text-[11px] font-medium text-slate-500 dark:text-white/65 truncate">
-                      {mod.titleEn} · {mod.subtopics.length} অধ্যায়/ভাগ
+                      {mod.subtopics.length} অধ্যায়
                     </div>
                   </div>
                 </div>
-                <span className="font-mono-tabular text-xs font-bold px-2.5 py-1 rounded-lg bg-white/90 dark:bg-black border border-emerald-200 dark:border-white/30 text-emerald-900 dark:text-white shrink-0">
-                  {mod.questions.length} MCQ
+                <span className="font-mono-tabular text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white/90 dark:bg-black border border-emerald-200 dark:border-white/30 text-emerald-900 dark:text-white shrink-0">
+                  {modTotal.toLocaleString()}
                 </span>
               </div>
-              <p className="mt-2.5 text-xs text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2">
+              <p className="mt-2 text-xs text-slate-600 dark:text-white/75 leading-relaxed line-clamp-2">
                 {mod.description}
               </p>
-              <div className="mt-3 flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-600 dark:text-white/75">
                 <span>
-                  Read: {modReadCount}/{mod.questions.length} ({pct}%)
+                  Read: {modReadCount}/{modTotal.toLocaleString()} ({pct}%)
                 </span>
                 {statsSummary.accuracy !== null && isSelected && (
                   <span className="font-semibold text-emerald-800 dark:text-white">
-                    Accuracy: {statsSummary.accuracy}%
+                    {statsSummary.accuracy}%
                   </span>
                 )}
               </div>
             </button>
           );
         })}
-
-        <div className="p-4 rounded-2xl border border-dashed border-slate-300/90 dark:border-white/25 bg-slate-50/70 dark:bg-white/[0.02] flex flex-col justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-black text-slate-500 dark:text-white/70 flex items-center justify-center shrink-0">
-              <BookMarked className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <div className="font-display font-semibold text-sm text-slate-800 dark:text-white">
-                আরও টপিক আসছে...
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-white/60">
-                মুক্তিযুদ্ধ, বাংলা সাহিত্য, আন্তর্জাতিক সংস্থা ও অন্যান্য টপিক এখানে যুক্ত হবে
-              </div>
-            </div>
-          </div>
-          <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono-tabular">
-            বর্তমানে সক্রিয়: বাংলাদেশের সংবিধান ({topicQuestions.length} প্রশ্ন)
-          </div>
-        </div>
       </div>
 
       {/* Main Topic Question Bank Card */}
@@ -540,7 +626,7 @@ export function TopicBankView({
                 </h3>
                 <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 whitespace-nowrap shrink-0">
                   {filteredQuestions.length.toLocaleString()} /{' '}
-                  {topicQuestions.length.toLocaleString()} questions
+                  {moduleDisplayTotal.toLocaleString()} questions
                 </span>
               </div>
             </div>
@@ -614,7 +700,7 @@ export function TopicBankView({
                     : 'bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 text-slate-700 dark:text-white/85 hover:bg-slate-100 dark:hover:bg-white/10'
                 }`}
               >
-                সব ভাগ ({topicQuestions.length})
+                সব ভাগ ({moduleDisplayTotal.toLocaleString()})
               </button>
               {activeModule.subtopics.map((sub) => {
                 const count = subtopicCounts[sub.id] ?? 0;
@@ -822,7 +908,7 @@ export function TopicBankView({
                       setPage(0);
                       emitTopicUrlSync({ query: next }, { replace: true });
                     }}
-                    placeholder="প্রশ্ন, অনুচ্ছেদ (যেমন: ২৭, ৭০, ১০২) বা ব্যাখ্যা খুঁজুন..."
+                    placeholder="প্রশ্ন, অধ্যায় বা ব্যাখ্যা দিয়ে খুঁজুন..."
                     aria-label="Search topic question bank"
                     className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-white/55 rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                   />
@@ -839,7 +925,9 @@ export function TopicBankView({
                   aria-label="Filter by constitution chapter or subtopic"
                   className="min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 text-slate-900 dark:text-white rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
                 >
-                  <option value="all">সব ভাগ ও অধ্যায় ({topicQuestions.length})</option>
+                  <option value="all">
+                    সব ভাগ ও অধ্যায় ({moduleDisplayTotal.toLocaleString()})
+                  </option>
                   {activeModule?.subtopics.map((sub) => (
                     <option key={sub.id} value={sub.id}>
                       {sub.titleBn} ({subtopicCounts[sub.id] ?? 0})
@@ -913,7 +1001,27 @@ export function TopicBankView({
         </div>
 
         {/* Question List */}
-        {pageItems.length === 0 ? (
+        {loadingTopic ? (
+          <div className="p-12 text-center space-y-3">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-white mx-auto" />
+            <p className="text-sm font-medium text-slate-800 dark:text-white">
+              {activeModule?.titleBn} ({activeModule?.totalCount.toLocaleString()} প্রশ্ন) লোড হচ্ছে...
+            </p>
+          </div>
+        ) : topicLoadError ? (
+          <div className="p-10 text-center space-y-2.5">
+            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">
+              {topicLoadError}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadToken((n) => n + 1)}
+              className="px-4 py-2 text-xs font-semibold text-white dark:text-black bg-emerald-700 dark:bg-white rounded-lg cursor-pointer"
+            >
+              আবার চেষ্টা করুন
+            </button>
+          </div>
+        ) : pageItems.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <p className="text-sm font-medium text-slate-900 dark:text-white">
               আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি
