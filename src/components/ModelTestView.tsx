@@ -37,6 +37,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -1174,7 +1175,7 @@ export function ModelTestView({
                           onClick={() => void handleCheckLatest(q, 'verify')}
                           disabled={Boolean(verifyLoading[q.id])}
                           title="Verify latest accuracy against web sources"
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
@@ -1185,7 +1186,7 @@ export function ModelTestView({
                           onClick={() => void handleCheckLatest(q, 'short_note')}
                           disabled={Boolean(verifyLoading[q.id])}
                           title="Generate job-exam short note and related topics"
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] border border-slate-300 dark:border-[#244252] disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                         >
                           <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
                           <span>
@@ -1201,7 +1202,7 @@ export function ModelTestView({
                               [q.id]: !prev[q.id],
                             }))
                           }
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                         >
                           {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                           <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
@@ -1213,8 +1214,8 @@ export function ModelTestView({
                           onClick={() => void handleSaveQuestionNote(q)}
                           className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
                             isNoted
-                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#00ED64]'
-                              : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
+                              ? MCQ_ACTION_THEME.activeEmerald
+                              : MCQ_ACTION_THEME.emeraldHover
                           }`}
                         >
                           <FilePlus2 className="w-3 h-3" />
@@ -1233,7 +1234,7 @@ export function ModelTestView({
                             setEditError(null);
                             setEditingQuestion(q);
                           }}
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Edit</span>
@@ -1242,7 +1243,7 @@ export function ModelTestView({
                         <button
                           type="button"
                           onClick={() => setPendingTrashQuestion(q)}
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Delete</span>

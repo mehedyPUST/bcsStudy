@@ -44,6 +44,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { NotesRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -874,7 +875,7 @@ export function NotesView({
                           [q.id]: isExplanationOpen,
                         }))
                       }
-                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                     >
                       {isExplanationOpen ? (
                         <EyeOff className="w-3.5 h-3.5" />
@@ -889,7 +890,7 @@ export function NotesView({
                       disabled={Boolean(verifyLoading[q.id])}
                       onClick={() => void handleCheckLatest(q, 'verify')}
                       title="Verify latest accuracy against web sources"
-                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-emerald-300/80 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] text-emerald-900 dark:text-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#03473F] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
@@ -900,7 +901,7 @@ export function NotesView({
                       disabled={Boolean(verifyLoading[q.id])}
                       onClick={() => void handleCheckLatest(q, 'short_note')}
                       title="Generate job-exam short note and related topics"
-                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                     >
                       <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
                       <span>
@@ -914,7 +915,7 @@ export function NotesView({
                         setEditMistakeError(null);
                         setEditingMistake(q);
                       }}
-                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -923,7 +924,7 @@ export function NotesView({
                     <button
                       type="button"
                       onClick={() => setDeletingMistake(q)}
-                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -935,8 +936,8 @@ export function NotesView({
                       onClick={() => void handleSaveMistakeAsNote(q)}
                       className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
                         isSaved
-                          ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                          : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
+                          ? MCQ_ACTION_THEME.activeEmerald
+                          : MCQ_ACTION_THEME.emeraldHover
                       }`}
                     >
                       <FilePlus2 className="w-3.5 h-3.5" />

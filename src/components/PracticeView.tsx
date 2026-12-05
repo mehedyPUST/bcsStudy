@@ -38,6 +38,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { PracticeFilterMode, PracticeRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -1217,9 +1218,7 @@ export function PracticeView({
                 aria-pressed={Boolean(activeProgress?.isRead)}
                 aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
                 className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  activeProgress?.isRead
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                  activeProgress?.isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                 }`}
               >
                 <BookOpenCheck className="w-3.5 h-3.5" />
@@ -1231,7 +1230,7 @@ export function PracticeView({
                 onClick={() => void handleCheckLatest(activeQuestion, 'verify')}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
                 title="Verify latest accuracy against web sources"
-                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 dark:hover:bg-[#034741] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{verifyLoading[activeQuestion.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
@@ -1242,7 +1241,7 @@ export function PracticeView({
                 onClick={() => void handleCheckLatest(activeQuestion, 'short_note')}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
                 title="Generate job-exam short note and related topics"
-                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
                 <span>
@@ -1256,8 +1255,8 @@ export function PracticeView({
                 onClick={() => void handleSaveToNotes()}
                 className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                   savedNoteIds[activeQuestion.id]
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                    : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
+                    ? MCQ_ACTION_THEME.activeEmerald
+                    : MCQ_ACTION_THEME.emeraldHover
                 }`}
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
@@ -1274,7 +1273,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => openEditModal(activeQuestion)}
                 aria-label="Edit question"
-                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit</span>
@@ -1286,8 +1285,8 @@ export function PracticeView({
                 aria-label="Bookmark question"
                 className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
-                    ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7]'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                    ? MCQ_ACTION_THEME.activeAmber
+                    : MCQ_ACTION_THEME.neutral
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
@@ -1298,7 +1297,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => setPendingTrashQuestion(activeQuestion)}
                 aria-label="Delete question to trash"
-                className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FFE4E6] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:border-rose-300 dark:hover:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#2D1419] rounded-lg cursor-pointer transition-colors whitespace-nowrap"
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>

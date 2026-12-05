@@ -41,6 +41,7 @@ import {
 } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type {
   AnswerVerificationResult,
   McqQuestion,
@@ -764,7 +765,7 @@ export function StudyInfographicPanel({
                                   [q.id]: !showExplanation,
                                 }))
                               }
-                              className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                              className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                             >
                               {showExplanation ? (
                                 <EyeOff className="w-3 h-3" />
@@ -779,7 +780,7 @@ export function StudyInfographicPanel({
                               disabled={Boolean(verifyLoading[q.id])}
                               onClick={() => void handleCheckLatest(q, 'verify')}
                               title="Verify latest accuracy against web sources"
-                              className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-emerald-300/80 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] text-emerald-900 dark:text-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#03473F] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                              className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
                             >
                               <Sparkles className="w-3 h-3" />
                               <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
@@ -790,7 +791,7 @@ export function StudyInfographicPanel({
                               disabled={Boolean(verifyLoading[q.id])}
                               onClick={() => void handleCheckLatest(q, 'short_note')}
                               title="Generate job-exam short note and related topics"
-                              className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                              className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                             >
                               <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
                               <span>
@@ -804,7 +805,7 @@ export function StudyInfographicPanel({
                                 setEditError(null);
                                 setEditingQuestion(q);
                               }}
-                              className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                              className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
                             >
                               <Edit3 className="w-3 h-3" />
                               <span>Edit</span>
@@ -813,7 +814,7 @@ export function StudyInfographicPanel({
                             <button
                               type="button"
                               onClick={() => setDeletingQuestion(q)}
-                              className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+                              className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
                             >
                               <Trash2 className="w-3 h-3" />
                               <span>Delete</span>
