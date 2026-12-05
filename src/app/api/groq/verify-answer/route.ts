@@ -4,7 +4,11 @@ import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify'
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { researchQuestionContext } from '@/src/lib/server/newsFeeds';
 import { getDhakaDateKey } from '@/src/lib/validation';
-import type { AnswerVerificationResult, VerificationRelatedTopic } from '@/src/types/bcs';
+import type {
+  AnswerVerificationResult,
+  VerificationMode,
+  VerificationRelatedTopic,
+} from '@/src/types/bcs';
 
 interface VerifyAnswerBody {
   question?: unknown;
@@ -15,6 +19,7 @@ interface VerifyAnswerBody {
   source?: unknown;
   updatedNote?: unknown;
   subjectId?: unknown;
+  mode?: unknown;
 }
 
 interface RawVerdictResponse {
@@ -175,6 +180,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const mode: VerificationMode =
+    body.mode === 'verify' || body.mode === 'short_note' ? body.mode : 'both';
+  const includeVerify = mode === 'verify' || mode === 'both';
+  const includeShortNote = mode === 'short_note' || mode === 'both';
+
   const explanation = typeof body.explanation === 'string' ? body.explanation.trim().slice(0, 1200) : '';
   const bcsBatch = typeof body.bcsBatch === 'string' ? body.bcsBatch.trim().slice(0, 80) : '';
   const source = typeof body.source === 'string' ? body.source.trim().slice(0, 160) : '';
@@ -208,29 +218,48 @@ export async function POST(req: NextRequest) {
         : '';
 
     const systemPrompt =
-      'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank job-exam mentor and live fact-checker. ' +
-      `Today's date is ${todayKey} (Asia/Dhaka). ` +
-      'You have two simultaneous missions for every MCQ:\n' +
-      '1) FACT-CHECK ACCURACY: Verify whether the currently marked answer is still accurate as of today (checking for outdated figures, current officeholders, UN/bloc memberships, GDP/budget/population updates, constitutional amendments, or geographic/institutional changes). If static history/grammar/science, confirm accuracy.\n' +
-      '2) HIGH-YIELD SHORT STUDY NOTE FOR JOB EXAMS: Synthesize a concise, memorable, exam-ready short note explaining the core concept behind this question, plus 3-5 crisp high-yield facts and 2-3 closely related topics that frequently appear alongside this topic in BCS Preliminary, PSC, Bank, and NTRCA exams.\n' +
-      'CRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields ("summary", "latestFacts", "topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Use English technical terms/acronyms in brackets only when helpful for job exams (e.g., IMF, Article 77).\n' +
-      'Respond strictly with a single valid JSON object matching this exact schema (no markdown outside JSON):\n' +
-      '{\n' +
-      '  "status": "up_to_date" | "outdated" | "context_dependent",\n' +
-      '  "isLatest": boolean,\n' +
-      '  "suggestedCorrectIndex": 0 | 1 | 2 | 3,\n' +
-      '  "summary": "প্রমিত বাংলায় ১-২ বাক্যে নির্ভুলতা যাচাইয়ের সিদ্ধান্ত",\n' +
-      '  "latestFacts": "প্রমিত বাংলায় ২-৩ বাক্যে বর্তমান তথ্য ও মূল প্রশ্নের উত্তরের তুলনামূলক ব্যাখ্যা",\n' +
-      '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত ও স্পষ্ট শিরোনাম (৩-৮ শব্দ)",\n' +
-      '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের সমৃদ্ধ সংক্ষিপ্ত স্টাডি নোট — মূল ধারণা, পটভূমি ও কেন এই উত্তর সঠিক তা পরিষ্কারভাবে ব্যাখ্যা করবে",\n' +
-      '  "keyFacts": ["পরীক্ষায় আসার মতো ৩-৫টি সুনির্দিষ্ট তথ্য (সাল, অনুচ্ছেদ, সংখ্যা, প্রতিষ্ঠাতা বা নিয়ম)"],\n' +
-      '  "relatedTopics": [\n' +
-      '    {"title": "সংশ্লিষ্ট টপিক ১ (যেমন পাশের অনুচ্ছেদ / সমজাতীয় সংস্থা / লেখকের অন্য রচনা)", "detail": "চাকরির পরীক্ষার জন্য ১-২ বাক্যের গুরুত্বপূর্ণ তথ্য"},\n' +
-      '    {"title": "সংশ্লিষ্ট টপিক ২", "detail": "১-২ বাক্যের হাই-ইয়েল্ড তথ্য"}\n' +
-      '  ],\n' +
-      '  "examTip": "১-২ বাক্যে মনে রাখার কৌশল বা পরীক্ষায় বিভ্রান্তি এড়ানোর সতর্কতা (প্রযোজ্য হলে)",\n' +
-      '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
-      '}';
+      mode === 'verify'
+        ? 'You are a Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank MCQ fact-checker. ' +
+          `Today's date is ${todayKey} (Asia/Dhaka). Many older BCS questions have answers that change over time (current officeholders, UN/bloc members, GDP/budget/population stats, constitutional amendments, capital/currency/geography updates, updated institutions), while historical/grammar/science facts stay constant. ` +
+          'Use live search context and current factual knowledge as of today to verify whether the currently marked answer is still accurate. ' +
+          'CRITICAL LANGUAGE REQUIREMENT: Write BOTH "summary" and "latestFacts" strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). ' +
+          'Respond strictly with a single valid JSON object matching this schema:\n' +
+          '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"প্রমিত বাংলায় ১-২ বাক্যে সংক্ষিপ্ত সিদ্ধান্ত","latestFacts":"প্রমিত বাংলায় ২-৪ বাক্যে বর্তমান তথ্য ও মূল উত্তরের তুলনামূলক ব্যাখ্যা","sources":[{"title":"source name","url":"https://..."}]}'
+        : mode === 'short_note'
+          ? 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bank job-exam mentor. ' +
+            `Today's date is ${todayKey} (Asia/Dhaka). ` +
+            'Your mission is to generate a concise, high-yield, exam-oriented Short Study Note for this MCQ that increases the candidate’s knowledge of both the core question topic and closely related job-exam topics (such as adjacent constitutional articles, sister organizations, same author works, related grammar/science rules, or current exam comparisons). ' +
+            'CRITICAL LANGUAGE REQUIREMENT: Write ALL fields ("topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Use English terms/acronyms in brackets only when useful for exams (e.g., IMF, Article 77). ' +
+            'Respond strictly with a single valid JSON object matching this schema:\n' +
+            '{\n' +
+            '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত ও স্পষ্ট শিরোনাম (৩-৮ শব্দ)",\n' +
+            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের সমৃদ্ধ সংক্ষিপ্ত স্টাডি নোট — মূল ধারণা, পটভূমি ও কেন এই উত্তর সঠিক তা পরিষ্কারভাবে ব্যাখ্যা করবে",\n' +
+            '  "keyFacts": ["চাকরির পরীক্ষায় আসার মতো ৩-৫টি সুনির্দিষ্ট তথ্য (সাল, অনুচ্ছেদ, সংখ্যা, প্রতিষ্ঠাতা বা নিয়ম)"],\n' +
+            '  "relatedTopics": [\n' +
+            '    {"title": "সংশ্লিষ্ট টপিক ১", "detail": "চাকরির পরীক্ষার জন্য ১-২ বাক্যের গুরুত্বপূর্ণ তথ্য"},\n' +
+            '    {"title": "সংশ্লিষ্ট টপিক ২", "detail": "১-২ বাক্যের হাই-ইয়েল্ড তথ্য"}\n' +
+            '  ],\n' +
+            '  "examTip": "১-২ বাক্যে মনে রাখার কৌশল বা পরীক্ষায় বিভ্রান্তি এড়ানোর সতর্কতা",\n' +
+            '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
+            '}'
+          : 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank job-exam mentor and live fact-checker. ' +
+            `Today's date is ${todayKey} (Asia/Dhaka). ` +
+            'Verify whether the currently marked answer is still accurate as of today AND synthesize a concise, memorable, exam-ready Bengali Short Study Note with 3-5 high-yield facts and 2-3 closely related topics for BCS/PSC/Bank exams. ' +
+            'CRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields strictly in clear, standard Bengali (প্রমিত বাংলা ভাষা). ' +
+            'Respond strictly with a single valid JSON object matching this schema:\n' +
+            '{\n' +
+            '  "status": "up_to_date" | "outdated" | "context_dependent",\n' +
+            '  "isLatest": boolean,\n' +
+            '  "suggestedCorrectIndex": 0 | 1 | 2 | 3,\n' +
+            '  "summary": "প্রমিত বাংলায় ১-২ বাক্যে নির্ভুলতা যাচাইয়ের সিদ্ধান্ত",\n' +
+            '  "latestFacts": "প্রমিত বাংলায় ২-৩ বাক্যে বর্তমান তথ্য ও মূল প্রশ্নের উত্তরের তুলনামূলক ব্যাখ্যা",\n' +
+            '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত শিরোনাম (৩-৮ শব্দ)",\n' +
+            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের সংক্ষিপ্ত স্টাডি নোট",\n' +
+            '  "keyFacts": ["পরীক্ষায় আসার মতো ৩-৫টি তথ্য"],\n' +
+            '  "relatedTopics": [{"title": "সংশ্লিষ্ট টপিক", "detail": "১-২ বাক্যের তথ্য"}],\n' +
+            '  "examTip": "১-২ বাক্যে পরীক্ষার টিপস",\n' +
+            '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
+            '}';
 
     const userPrompt = [
       `Exam Subject: ${subjectLabel}`,
@@ -243,7 +272,11 @@ export async function POST(req: NextRequest) {
       updatedNote ? `Existing Updated Note: ${updatedNote}` : '',
       wikiContext,
       newsContext,
-      'Verify accuracy as of today AND produce the structured Bengali Short Note, Key Exam Facts, and Related Job-Exam Topics JSON.',
+      mode === 'verify'
+        ? 'Check whether the currently marked answer is still accurate today, or if another option applies now. Respond in standard Bengali JSON.'
+        : mode === 'short_note'
+          ? 'Produce the structured Bengali Short Note, Key Exam Facts, Related Job-Exam Topics, and Exam Tip JSON for this question.'
+          : 'Verify accuracy as of today AND produce the structured Bengali Short Note, Key Exam Facts, and Related Job-Exam Topics JSON.',
     ]
       .filter(Boolean)
       .join('\n\n');
@@ -280,7 +313,7 @@ export async function POST(req: NextRequest) {
           preferWebSearch: true,
           jsonMode: true,
           temperature: 0.2,
-          maxTokens: 2400,
+          maxTokens: mode === 'verify' ? 1400 : 2400,
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt },
@@ -300,11 +333,12 @@ export async function POST(req: NextRequest) {
 
     const parsed = extractJsonObject<RawVerdictResponse>(rawContent);
     const status: AnswerVerificationResult['status'] =
-      parsed.status === 'outdated' || parsed.status === 'context_dependent'
+      includeVerify && (parsed.status === 'outdated' || parsed.status === 'context_dependent')
         ? parsed.status
         : 'up_to_date';
 
     const suggestedCorrectIndex =
+      includeVerify &&
       typeof parsed.suggestedCorrectIndex === 'number' &&
       Number.isInteger(parsed.suggestedCorrectIndex) &&
       parsed.suggestedCorrectIndex >= 0 &&
@@ -312,10 +346,11 @@ export async function POST(req: NextRequest) {
         ? parsed.suggestedCorrectIndex
         : currentCorrectIndex;
 
-    const isLatest =
-      typeof parsed.isLatest === 'boolean'
+    const isLatest = includeVerify
+      ? typeof parsed.isLatest === 'boolean'
         ? parsed.isLatest
-        : status === 'up_to_date' && suggestedCorrectIndex === currentCorrectIndex;
+        : status === 'up_to_date' && suggestedCorrectIndex === currentCorrectIndex
+      : true;
 
     const modelSources = Array.isArray(parsed.sources)
       ? parsed.sources
@@ -354,17 +389,17 @@ export async function POST(req: NextRequest) {
     }
 
     const topicTitle =
-      typeof parsed.topicTitle === 'string' && parsed.topicTitle.trim()
+      includeShortNote && typeof parsed.topicTitle === 'string' && parsed.topicTitle.trim()
         ? parsed.topicTitle.trim().slice(0, 160)
         : undefined;
     const shortNote =
-      typeof parsed.shortNote === 'string' && parsed.shortNote.trim()
+      includeShortNote && typeof parsed.shortNote === 'string' && parsed.shortNote.trim()
         ? parsed.shortNote.trim().slice(0, 1800)
         : undefined;
-    const keyFacts = sanitizeKeyFacts(parsed.keyFacts);
-    const relatedTopics = sanitizeRelatedTopics(parsed.relatedTopics);
+    const keyFacts = includeShortNote ? sanitizeKeyFacts(parsed.keyFacts) : [];
+    const relatedTopics = includeShortNote ? sanitizeRelatedTopics(parsed.relatedTopics) : [];
     const examTip =
-      typeof parsed.examTip === 'string' && parsed.examTip.trim()
+      includeShortNote && typeof parsed.examTip === 'string' && parsed.examTip.trim()
         ? parsed.examTip.trim().slice(0, 450)
         : undefined;
 
@@ -372,16 +407,20 @@ export async function POST(req: NextRequest) {
       status,
       isLatest,
       suggestedCorrectIndex,
-      summary:
-        typeof parsed.summary === 'string' && parsed.summary.trim()
+      summary: includeVerify
+        ? typeof parsed.summary === 'string' && parsed.summary.trim()
           ? parsed.summary.trim().slice(0, 500)
           : isLatest
             ? 'যাচাইকৃত: চিহ্নিত উত্তরটি এখনো সঠিক রয়েছে।'
-            : 'মনোযোগ: এই প্রশ্নটির তথ্য সময়-সাপেক্ষ বা হালনাগাদ হয়েছে।',
-      latestFacts:
-        typeof parsed.latestFacts === 'string' && parsed.latestFacts.trim()
+            : 'মনোযোগ: এই প্রশ্নটির তথ্য সময়-সাপেক্ষ বা হালনাগাদ হয়েছে।'
+        : '',
+      latestFacts: includeVerify
+        ? typeof parsed.latestFacts === 'string' && parsed.latestFacts.trim()
           ? parsed.latestFacts.trim().slice(0, 1400)
-          : 'অতিরিক্ত কোনো তথ্যগত পরিবর্তন পাওয়া যায়নি।',
+          : 'অতিরিক্ত কোনো তথ্যগত পরিবর্তন পাওয়া যায়নি।'
+        : '',
+      hasVerify: includeVerify,
+      hasShortNote: includeShortNote,
       topicTitle,
       shortNote,
       keyFacts: keyFacts.length > 0 ? keyFacts : undefined,

@@ -687,14 +687,71 @@ export async function seedQuestionBankToFirestore(
   }
 }
 
+export function mergeVerificationResult(
+  existing: AnswerVerificationResult | undefined,
+  incoming: AnswerVerificationResult
+): AnswerVerificationResult {
+  if (!existing) {
+    return incoming;
+  }
+
+  const incomingHasVerify = incoming.hasVerify !== false;
+  const incomingHasShortNote = Boolean(
+    incoming.hasShortNote ||
+      incoming.shortNote ||
+      (incoming.keyFacts && incoming.keyFacts.length > 0) ||
+      (incoming.relatedTopics && incoming.relatedTopics.length > 0)
+  );
+
+  const mergedSources: Array<{ title: string; url: string }> = [];
+  const seen = new Set<string>();
+  for (const src of [...(incoming.sources ?? []), ...(existing.sources ?? [])]) {
+    if (src?.url && !seen.has(src.url)) {
+      seen.add(src.url);
+      mergedSources.push(src);
+    }
+  }
+
+  return {
+    status: incomingHasVerify ? incoming.status : existing.status,
+    isLatest: incomingHasVerify ? incoming.isLatest : existing.isLatest,
+    suggestedCorrectIndex: incomingHasVerify
+      ? incoming.suggestedCorrectIndex
+      : existing.suggestedCorrectIndex,
+    summary: incomingHasVerify ? incoming.summary : existing.summary,
+    latestFacts: incomingHasVerify ? incoming.latestFacts : existing.latestFacts,
+    hasVerify: Boolean(existing.hasVerify || incomingHasVerify),
+    hasShortNote: Boolean(existing.hasShortNote || incomingHasShortNote),
+    topicTitle: incomingHasShortNote
+      ? incoming.topicTitle ?? existing.topicTitle
+      : existing.topicTitle,
+    shortNote: incomingHasShortNote
+      ? incoming.shortNote ?? existing.shortNote
+      : existing.shortNote,
+    keyFacts: incomingHasShortNote
+      ? incoming.keyFacts ?? existing.keyFacts
+      : existing.keyFacts,
+    relatedTopics: incomingHasShortNote
+      ? incoming.relatedTopics ?? existing.relatedTopics
+      : existing.relatedTopics,
+    examTip: incomingHasShortNote
+      ? incoming.examTip ?? existing.examTip
+      : existing.examTip,
+    checkedAt: incoming.checkedAt,
+    modelUsed: incoming.modelUsed,
+    sources: mergedSources.slice(0, 6),
+  };
+}
+
 export function mergeVerificationIntoExplanation(
   existingExplanation: string | undefined,
   verdict: AnswerVerificationResult,
   dateKey: string
 ): string {
   const cleanExisting = (existingExplanation ?? '').trim();
-  const summary = verdict.summary.trim();
-  const facts = verdict.latestFacts.trim();
+  const hasVerifyContent = verdict.hasVerify !== false;
+  const summary = hasVerifyContent ? verdict.summary.trim() : '';
+  const facts = hasVerifyContent ? verdict.latestFacts.trim() : '';
   const shortNote = (verdict.shortNote ?? '').trim();
   const keyFactsText = (verdict.keyFacts ?? [])
     .map((f) => f.trim())
@@ -711,10 +768,10 @@ export function mergeVerificationIntoExplanation(
     detailParts.push(facts);
   }
   if (shortNote && !facts.includes(shortNote)) {
-    detailParts.push(`\nসংক্ষিপ্ত নোট: ${shortNote}`);
+    detailParts.push(`${detailParts.length > 0 ? '\n' : ''}সংক্ষিপ্ত নোট: ${shortNote}`);
   }
   if (keyFactsText) {
-    detailParts.push(`\nগুরুত্বপূর্ণ তথ্য:\n${keyFactsText}`);
+    detailParts.push(`${detailParts.length > 0 ? '\n' : ''}গুরুত্বপূর্ণ তথ্য:\n${keyFactsText}`);
   }
 
   const snippet = detailParts.join(' ').trim();

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkPlus,
+  BookOpen,
   Calendar,
   CheckCircle2,
   Database,
@@ -43,6 +44,7 @@ import {
   listRecentDailyDigests,
   listUserDailyDigests,
   mergeVerificationIntoExplanation,
+  mergeVerificationResult,
   moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
@@ -65,6 +67,7 @@ import type {
   AnswerVerificationResult,
   McqQuestion,
   SubjectId,
+  VerificationMode,
 } from '@/src/types/bcs';
 
 interface RecentViewProps {
@@ -167,7 +170,10 @@ export function RecentView({
 
   // Check Latest, Edit, and Delete state
   const [verifyResults, setVerifyResults] = useState<Record<string, AnswerVerificationResult>>({});
-  const [verifyLoading, setVerifyLoading] = useState<Record<string, boolean>>({});
+  const [verifyLoading, setVerifyLoading] = useState<Record<string, VerificationMode | undefined>>(
+    {}
+  );
+  const [verifyLastMode, setVerifyLastMode] = useState<Record<string, VerificationMode>>({});
   const [verifyErrors, setVerifyErrors] = useState<Record<string, string | null>>({});
   const [applyingVerifyId, setApplyingVerifyId] = useState<string | null>(null);
   const [appliedVerifyIds, setAppliedVerifyIds] = useState<Record<string, boolean>>({});
@@ -571,11 +577,17 @@ export function RecentView({
     setStatusNotice(notice);
   };
 
-  const handleCheckLatest = async (item: DailyDigestItemRecord) => {
+  const handleCheckLatest = async (
+    item: DailyDigestItemRecord,
+    mode: VerificationMode = 'verify'
+  ) => {
     if (!user || verifyLoading[item.id]) return;
-    setVerifyLoading((prev) => ({ ...prev, [item.id]: true }));
+    setVerifyLoading((prev) => ({ ...prev, [item.id]: mode }));
+    setVerifyLastMode((prev) => ({ ...prev, [item.id]: mode }));
     setVerifyErrors((prev) => ({ ...prev, [item.id]: null }));
-    setAppliedVerifyIds((prev) => ({ ...prev, [item.id]: false }));
+    if (mode !== 'short_note') {
+      setAppliedVerifyIds((prev) => ({ ...prev, [item.id]: false }));
+    }
     setAddedExplanationIds((prev) => ({ ...prev, [item.id]: false }));
     try {
       const q = toMcqQuestion(item);
@@ -587,6 +599,7 @@ export function RecentView({
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
+          mode,
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,
@@ -601,14 +614,17 @@ export function RecentView({
       if (!res.ok) {
         throw new Error(data.error || `যাচাই ব্যর্থ হয়েছে (HTTP ${res.status}).`);
       }
-      setVerifyResults((prev) => ({ ...prev, [item.id]: data }));
+      setVerifyResults((prev) => ({
+        ...prev,
+        [item.id]: mergeVerificationResult(prev[item.id], data),
+      }));
     } catch (err) {
       setVerifyErrors((prev) => ({
         ...prev,
         [item.id]: err instanceof Error ? err.message : 'উত্তর যাচাই করা যায়নি।',
       }));
     } finally {
-      setVerifyLoading((prev) => ({ ...prev, [item.id]: false }));
+      setVerifyLoading((prev) => ({ ...prev, [item.id]: undefined }));
     }
   };
 
@@ -1276,12 +1292,25 @@ export function RecentView({
                     <button
                       type="button"
                       disabled={Boolean(verifyLoading[item.id])}
-                      onClick={() => void handleCheckLatest(item)}
-                      title="Verify latest accuracy and generate exam short note + related topics"
-                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
+                      onClick={() => void handleCheckLatest(item, 'verify')}
+                      title="Verify latest accuracy against web sources"
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-emerald-300/80 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] text-emerald-900 dark:text-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#03473F] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
                     >
-                      <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
-                      <span>{verifyLoading[item.id] ? 'যাচাই ও নোট...' : 'Verify & Short Note'}</span>
+                      <Sparkles className="w-3 h-3" />
+                      <span>{verifyLoading[item.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={Boolean(verifyLoading[item.id])}
+                      onClick={() => void handleCheckLatest(item, 'short_note')}
+                      title="Generate job-exam short note and related topics"
+                      className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] disabled:opacity-50 rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+                      <span>
+                        {verifyLoading[item.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
+                      </span>
                     </button>
 
                     <button
@@ -1424,12 +1453,15 @@ export function RecentView({
                     question={toMcqQuestion(item)}
                     result={verifyResults[item.id]}
                     loading={Boolean(verifyLoading[item.id])}
+                    loadingMode={verifyLoading[item.id] ?? null}
                     error={verifyErrors[item.id] ?? null}
                     applying={applyingVerifyId === item.id}
                     applied={Boolean(appliedVerifyIds[item.id])}
                     addingToExplanation={addingExplanationId === item.id}
                     addedToExplanation={Boolean(addedExplanationIds[item.id])}
-                    onRetry={() => void handleCheckLatest(item)}
+                    onRetry={() =>
+                      void handleCheckLatest(item, verifyLastMode[item.id] ?? 'verify')
+                    }
                     onApplyUpdate={() => void handleApplyVerification(item)}
                     onAddToExplanation={() => void handleAddVerificationToExplanation(item)}
                   />

@@ -68,6 +68,7 @@ import {
 } from '@/src/data/subjectBlogs';
 import {
   mergeVerificationIntoExplanation,
+  mergeVerificationResult,
   moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
@@ -95,6 +96,7 @@ import type {
   McqQuestion,
   QuestionProgressRecord,
   SubjectId,
+  VerificationMode,
 } from '@/src/types/bcs';
 
 interface SubjectBlogsViewProps {
@@ -214,7 +216,8 @@ function BlogInlineQuiz({
   const [showExplanation, setShowExplanation] = useState<boolean | null>(null);
 
   const [verifyResult, setVerifyResult] = useState<AnswerVerificationResult | undefined>(undefined);
-  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyLoadingMode, setVerifyLoadingMode] = useState<VerificationMode | null>(null);
+  const [verifyLastMode, setVerifyLastMode] = useState<VerificationMode>('verify');
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [applyingVerify, setApplyingVerify] = useState(false);
   const [appliedVerify, setAppliedVerify] = useState(false);
@@ -248,11 +251,14 @@ function BlogInlineQuiz({
     };
   }, [overrideQuestion, quizId, subjectId, postTitle, question, source, options, answer]);
 
-  const handleCheckLatest = async () => {
-    if (!user || verifyLoading) return;
-    setVerifyLoading(true);
+  const handleCheckLatest = async (mode: VerificationMode = 'verify') => {
+    if (!user || verifyLoadingMode) return;
+    setVerifyLoadingMode(mode);
+    setVerifyLastMode(mode);
     setVerifyError(null);
-    setAppliedVerify(false);
+    if (mode !== 'short_note') {
+      setAppliedVerify(false);
+    }
     setAddedExplanation(false);
     try {
       const token = await user.getIdToken();
@@ -263,6 +269,7 @@ function BlogInlineQuiz({
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
+          mode,
           question: mcqQuestion.question,
           options: mcqQuestion.options,
           currentCorrectIndex: mcqQuestion.correctIndex,
@@ -277,11 +284,11 @@ function BlogInlineQuiz({
       if (!res.ok) {
         throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
       }
-      setVerifyResult(data);
+      setVerifyResult((prev) => mergeVerificationResult(prev, data));
     } catch (err) {
       setVerifyError(err instanceof Error ? err.message : 'Could not verify answer.');
     } finally {
-      setVerifyLoading(false);
+      setVerifyLoadingMode(null);
     }
   };
 
@@ -414,13 +421,24 @@ function BlogInlineQuiz({
 
           <button
             type="button"
-            disabled={verifyLoading}
-            onClick={() => void handleCheckLatest()}
-            title="Verify latest accuracy and generate exam short note + related topics"
-            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            disabled={Boolean(verifyLoadingMode)}
+            onClick={() => void handleCheckLatest('verify')}
+            title="Verify latest accuracy against web sources"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-emerald-300/80 dark:border-[#00684A] bg-emerald-50/90 dark:bg-[#023430] text-xs font-medium text-emerald-900 dark:text-[#00ED64] hover:bg-emerald-100 dark:hover:bg-[#03473F] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
-            <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
-            <span>{verifyLoading ? 'যাচাই ও নোট...' : 'Verify & Short Note'}</span>
+            <Sparkles className="w-3 h-3" />
+            <span>{verifyLoadingMode === 'verify' ? 'যাচাই...' : 'Verify'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={Boolean(verifyLoadingMode)}
+            onClick={() => void handleCheckLatest('short_note')}
+            title="Generate job-exam short note and related topics"
+            className="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-emerald-50/70 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          >
+            <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+            <span>{verifyLoadingMode === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}</span>
           </button>
 
           <button
@@ -535,13 +553,14 @@ function BlogInlineQuiz({
         <AnswerFreshnessPanel
           question={mcqQuestion}
           result={verifyResult}
-          loading={verifyLoading}
+          loading={Boolean(verifyLoadingMode)}
+          loadingMode={verifyLoadingMode}
           error={verifyError}
           applying={applyingVerify}
           applied={appliedVerify}
           addingToExplanation={addingExplanation}
           addedToExplanation={addedExplanation}
-          onRetry={() => void handleCheckLatest()}
+          onRetry={() => void handleCheckLatest(verifyLastMode)}
           onApplyUpdate={() => void handleApplyVerification()}
           onAddToExplanation={() => void handleAddToExplanation()}
         />

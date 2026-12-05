@@ -23,7 +23,11 @@ import {
 import { useAuth } from '@/src/contexts/AuthContext';
 import { saveStudyNote } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
-import type { AnswerVerificationResult, McqQuestion } from '@/src/types/bcs';
+import type {
+  AnswerVerificationResult,
+  McqQuestion,
+  VerificationMode,
+} from '@/src/types/bcs';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -31,6 +35,7 @@ interface AnswerFreshnessPanelProps {
   question: McqQuestion;
   result?: AnswerVerificationResult;
   loading?: boolean;
+  loadingMode?: VerificationMode | null;
   error?: string | null;
   applying?: boolean;
   applied?: boolean;
@@ -58,7 +63,7 @@ function buildRevisionNotePayload(
   if (result.shortNote?.trim()) {
     sections.push(`সংক্ষিপ্ত স্টাডি নোট:\n${result.shortNote.trim()}`);
   }
-  if (result.latestFacts?.trim()) {
+  if (result.hasVerify !== false && result.latestFacts?.trim()) {
     sections.push(`সর্বশেষ তথ্য ও যাচাই (${getDhakaDateKey()}):\n${result.latestFacts.trim()}`);
   }
   if (result.keyFacts && result.keyFacts.length > 0) {
@@ -92,6 +97,7 @@ export function AnswerFreshnessPanel({
   question,
   result,
   loading = false,
+  loadingMode = null,
   error = null,
   applying = false,
   applied = false,
@@ -110,16 +116,23 @@ export function AnswerFreshnessPanel({
     return null;
   }
 
-  if (loading) {
+  const loadingMessage =
+    loadingMode === 'short_note'
+      ? 'টপিক ও সংশ্লিষ্ট বিষয়ের শর্ট স্টাডি নোট তৈরি হচ্ছে...'
+      : loadingMode === 'verify'
+        ? 'সর্বশেষ তথ্য ওয়েবে যাচাই করা হচ্ছে...'
+        : 'সর্বশেষ তথ্য ওয়েবে যাচাই ও পরীক্ষার সংক্ষিপ্ত নোট তৈরি করা হচ্ছে...';
+
+  if (loading && !result) {
     return (
       <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-[#00684A] bg-emerald-50/50 dark:bg-[#023430]/75 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-[#E3FCF7]">
         <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
-        <span>সর্বশেষ তথ্য ওয়েবে যাচাই ও পরীক্ষার সংক্ষিপ্ত নোট তৈরি করা হচ্ছে...</span>
+        <span>{loadingMessage}</span>
       </div>
     );
   }
 
-  if (error) {
+  if (error && !result) {
     return (
       <div className="p-3.5 rounded-xl border border-rose-200 dark:border-[#FB7185]/70 bg-rose-50/75 dark:bg-[#2D1419] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
         <div className="flex items-center gap-2 min-w-0">
@@ -140,33 +153,42 @@ export function AnswerFreshnessPanel({
 
   if (!result) return null;
 
-  const isUpToDate = result.status === 'up_to_date';
-  const isOutdated = result.status === 'outdated';
-
-  const containerStyle = isUpToDate
-    ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/80 dark:text-[#E3FCF7]'
-    : isOutdated
-      ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-[#FFC010]/70 dark:bg-[#29200A] dark:text-[#FEF3C7]'
-      : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB]';
-
-  const badgeText = isUpToDate
-    ? 'সর্বশেষ যাচাইকৃত উত্তর'
-    : isOutdated
-      ? 'হালনাগাদ উত্তর পাওয়া গেছে'
-      : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
-
-  const suggestedChanged = result.suggestedCorrectIndex !== question.correctIndex;
-  const showApply =
-    Boolean(onApplyUpdate) &&
-    (!isUpToDate || suggestedChanged) &&
-    !applied;
-
-  const hasStudyNoteContent = Boolean(
-    result.shortNote ||
+  const showVerifySection =
+    result.hasVerify !== false && Boolean(result.summary || result.latestFacts);
+  const showShortNoteSection = Boolean(
+    result.hasShortNote ||
+      result.shortNote ||
       (result.keyFacts && result.keyFacts.length > 0) ||
       (result.relatedTopics && result.relatedTopics.length > 0) ||
       result.examTip
   );
+
+  const isUpToDate = result.status === 'up_to_date';
+  const isOutdated = result.status === 'outdated';
+
+  const containerStyle = !showVerifySection
+    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/70 dark:text-[#E3FCF7]'
+    : isUpToDate
+      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/80 dark:text-[#E3FCF7]'
+      : isOutdated
+        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-[#FFC010]/70 dark:bg-[#29200A] dark:text-[#FEF3C7]'
+        : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB]';
+
+  const badgeText = !showVerifySection
+    ? 'শর্ট স্টাডি নোট ও সংশ্লিষ্ট টপিক'
+    : isUpToDate
+      ? 'সর্বশেষ যাচাইকৃত উত্তর'
+      : isOutdated
+        ? 'হালনাগাদ উত্তর পাওয়া গেছে'
+        : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
+
+  const suggestedChanged =
+    showVerifySection && result.suggestedCorrectIndex !== question.correctIndex;
+  const showApply =
+    showVerifySection &&
+    Boolean(onApplyUpdate) &&
+    (!isUpToDate || suggestedChanged) &&
+    !applied;
 
   const isNoteSavedForThisResult = savedNoteCheckedAt === result.checkedAt;
 
@@ -194,10 +216,32 @@ export function AnswerFreshnessPanel({
 
   return (
     <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
+      {loading && (
+        <div className="px-3 py-2 rounded-lg bg-white/80 dark:bg-[#0B2230]/80 border border-emerald-300/80 dark:border-[#00684A] flex items-center gap-2 text-xs text-emerald-900 dark:text-[#E3FCF7]">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
+          <span>{loadingMessage}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-[#2D1419] border border-rose-200 dark:border-[#FB7185]/60 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="underline font-semibold cursor-pointer shrink-0"
+          >
+            আবার চেষ্টা করুন
+          </button>
+        </div>
+      )}
+
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-semibold">
-          {isUpToDate ? (
+          {!showVerifySection ? (
+            <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" />
+          ) : isUpToDate ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" />
           ) : isOutdated ? (
             <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-[#FFC010] shrink-0" />
@@ -217,20 +261,26 @@ export function AnswerFreshnessPanel({
             onClick={onRetry}
             className="underline hover:text-slate-950 dark:hover:text-[#00ED64] cursor-pointer"
           >
-            পুনরায় যাচাই
+            {showVerifySection ? 'পুনরায় যাচাই' : 'রিজেনারেট'}
           </button>
         </div>
       </div>
 
       {/* Verdict & Latest Fact Comparison */}
-      <div className="space-y-1.5">
-        <p className="text-[13.5px] sm:text-sm font-semibold leading-[1.7]">
-          <RichTextWithLinks text={result.summary} kind="link" />
-        </p>
-        <p className="text-[13.5px] sm:text-sm leading-[1.72] text-slate-800 dark:text-[#C9D6DA]">
-          <RichTextWithLinks text={result.latestFacts} kind="link" />
-        </p>
-      </div>
+      {showVerifySection && (
+        <div className="space-y-1.5">
+          {result.summary && (
+            <p className="text-[13.5px] sm:text-sm font-semibold leading-[1.7]">
+              <RichTextWithLinks text={result.summary} kind="link" />
+            </p>
+          )}
+          {result.latestFacts && (
+            <p className="text-[13.5px] sm:text-sm leading-[1.72] text-slate-800 dark:text-[#C9D6DA]">
+              <RichTextWithLinks text={result.latestFacts} kind="link" />
+            </p>
+          )}
+        </div>
+      )}
 
       {suggestedChanged && (
         <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
@@ -243,7 +293,7 @@ export function AnswerFreshnessPanel({
       )}
 
       {/* Exam-Oriented Short Note & Related Topics Block */}
-      {hasStudyNoteContent && (
+      {showShortNoteSection && (
         <div className="p-3.5 sm:p-4 rounded-xl bg-white/90 dark:bg-[#0B2230]/95 border border-slate-200/90 dark:border-[#1C3442] space-y-3 text-slate-900 dark:text-[#E8EDEB]">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-[#1C3442]">
             <div className="flex items-center gap-2 min-w-0">
@@ -356,9 +406,9 @@ export function AnswerFreshnessPanel({
       )}
 
       {/* Footer Persistence Actions */}
-      {(hasStudyNoteContent || showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
+      {(showShortNoteSection || showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
         <div className="pt-1.5 flex flex-wrap items-center justify-end gap-2">
-          {hasStudyNoteContent && user && (
+          {showShortNoteSection && user && (
             isNoteSavedForThisResult ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
                 <CheckCircle2 className="w-3.5 h-3.5" />

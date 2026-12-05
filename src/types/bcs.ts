@@ -258,6 +258,8 @@ export interface UserDailyDigestItemRecord {
   createdAt?: Timestamp | null;
 }
 
+export type VerificationMode = 'verify' | 'short_note' | 'both';
+
 export interface VerificationRelatedTopic {
   title: string;
   detail: string;
@@ -269,6 +271,8 @@ export interface AnswerVerificationResult {
   suggestedCorrectIndex: number;
   summary: string;
   latestFacts: string;
+  hasVerify?: boolean;
+  hasShortNote?: boolean;
   topicTitle?: string;
   shortNote?: string;
   keyFacts?: string[];
