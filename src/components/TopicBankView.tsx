@@ -1672,198 +1672,60 @@ export function TopicBankView({
                     key={q.id}
                     className={`p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 transition-colors ${rowSurfaceClass}`}
                   >
-                    {/* Metadata Line + Actions */}
-                    <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-                      <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
-                        <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
-                          #{String(globalNumber).padStart(2, '0')}
-                        </span>
-                        {q.articleRef && (
-                          <>
-                            <span className="mx-2" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
-                              {q.articleRef}
-                            </span>
-                          </>
-                        )}
-                        <span className="mx-2" aria-hidden="true">
-                          ·
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => selectSubtopic(q.subtopicId)}
-                          className="dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:underline text-left cursor-pointer"
-                        >
-                          {q.subtopicLabel}
-                        </button>
-                        {q.updatedNote && (
-                          <>
-                            <span className="mx-2" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
-                              Updated Note
-                            </span>
-                          </>
-                        )}
-                        {isRead && (
-                          <>
-                            <span className="mx-2" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
-                              Read
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
-                        {readFilter === 'trash' ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => void handleRestoreItem(q)}
-                              className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              <RotateCcw className="w-3 h-3" />
-                              <span>Restore</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDialog({ mode: 'purge', item: q })}
-                              className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Delete Forever</span>
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => void handleCheckLatest(q)}
-                              disabled={Boolean(verifyLoading[q.id])}
-                              className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              <span>
-                                {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
-                              </span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const nextRevealed = !isRevealed;
-                                setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                                if (!nextRevealed && picked !== undefined) {
-                                  setSelectedOptions((prev) => {
-                                    const next = { ...prev };
-                                    delete next[q.id];
-                                    return next;
-                                  });
-                                }
-                              }}
-                              className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              {isRevealed ? 'Hide' : 'Answer'}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => void handleToggleRead(q)}
-                              aria-pressed={isRead}
-                              aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                                isRead
-                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                                  : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                              }`}
-                            >
-                              {isRead ? (
-                                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              ) : (
-                                <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                              )}
-                              <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => void handleSaveToNotes(q)}
-                              disabled={savingNoteId === q.id}
-                              aria-label="Save question to Revision Notes"
-                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                                savedNoteIds[q.id]
-                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                                  : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                              }`}
-                            >
-                              {savedNoteIds[q.id] ? (
-                                <CheckCircle2 className="w-3 h-3" />
-                              ) : (
-                                <FilePlus2 className="w-3 h-3" />
-                              )}
-                              <span>
-                                {savingNoteId === q.id
-                                  ? 'Saving...'
-                                  : savedNoteIds[q.id]
-                                    ? 'Noted'
-                                    : 'Note'}
-                              </span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => void handleBookmark(q)}
-                              aria-label="Bookmark question"
-                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                                progress?.bookmarked
-                                  ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
-                                  : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                              }`}
-                            >
-                              <Bookmark className="w-3 h-3" />
-                              <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditError(null);
-                                setEditingItem(q);
-                              }}
-                              aria-label="Edit question"
-                              className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              <Edit3 className="w-3 h-3" />
-                              <span>Edit</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
-                              aria-label="Move question to Trash"
-                              className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Delete</span>
-                            </button>
-                          </>
-                        )}
-                      </div>
+                    {/* Unboxed Metadata Line */}
+                    <div className="text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
+                      <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
+                        #{String(globalNumber).padStart(2, '0')}
+                      </span>
+                      {q.articleRef && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                            {q.articleRef}
+                          </span>
+                        </>
+                      )}
+                      <span className="mx-2" aria-hidden="true">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => selectSubtopic(q.subtopicId)}
+                        className="dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:underline text-left cursor-pointer"
+                      >
+                        {q.subtopicLabel}
+                      </button>
+                      {q.updatedNote && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                            Updated Note
+                          </span>
+                        </>
+                      )}
+                      {isRead && (
+                        <>
+                          <span className="mx-2" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                            Read
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     {/* Question Prompt */}
-                    <h4 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
+                    <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
                       <ShonarBanglaText text={q.question} />
                     </h4>
 
                     {/* 4 Options Grid */}
-                    <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {q.options.map((opt, optIdx) => {
                         const isCorrect = q.correctIndex === optIdx;
                         const isPicked = picked === optIdx;
@@ -1923,8 +1785,145 @@ export function TopicBankView({
                       })}
                     </div>
 
+                    {/* Actions Row (Below MCQ) */}
+                    <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
+                      {readFilter === 'trash' ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleRestoreItem(q)}
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-emerald-900 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Restore</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDialog({ mode: 'purge', item: q })}
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete Forever</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleCheckLatest(q)}
+                            disabled={Boolean(verifyLoading[q.id])}
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#00684A]/50 border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>
+                              {verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextRevealed = !isRevealed;
+                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                              if (!nextRevealed && picked !== undefined) {
+                                setSelectedOptions((prev) => {
+                                  const next = { ...prev };
+                                  delete next[q.id];
+                                  return next;
+                                });
+                              }
+                            }}
+                            className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            {isRevealed ? 'Hide' : 'Answer'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleRead(q)}
+                            aria-pressed={isRead}
+                            aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                              isRead
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            {isRead ? (
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                            ) : (
+                              <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                            )}
+                            <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleSaveToNotes(q)}
+                            disabled={savingNoteId === q.id}
+                            aria-label="Save question to Revision Notes"
+                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                              savedNoteIds[q.id]
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            {savedNoteIds[q.id] ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <FilePlus2 className="w-3 h-3" />
+                            )}
+                            <span>
+                              {savingNoteId === q.id
+                                ? 'Saving...'
+                                : savedNoteIds[q.id]
+                                  ? 'Noted'
+                                  : 'Note'}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleBookmark(q)}
+                            aria-label="Bookmark question"
+                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                              progress?.bookmarked
+                                ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
+                                : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                            }`}
+                          >
+                            <Bookmark className="w-3 h-3" />
+                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditError(null);
+                              setEditingItem(q);
+                            }}
+                            aria-label="Edit question"
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
+                            aria-label="Move question to Trash"
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+
                     {/* Explanation & Updated Note + Freshness */}
-                    <div className="order-5 sm:order-none space-y-3.5 sm:space-y-4 empty:hidden">
+                    <div className="space-y-3.5 sm:space-y-4 empty:hidden">
                       {isRevealed && (
                         <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E8EDEB] leading-[1.72]">
                           <div>

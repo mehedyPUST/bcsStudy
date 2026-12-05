@@ -81,7 +81,7 @@ export function BankStreamSwitcher({
   return (
     <nav
       aria-label="Question library streams"
-      className="no-print bcs-slide-bar md:flex-wrap gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442]"
+      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442]"
     >
       {STREAM_TABS.map((tab) => {
         const Icon = tab.icon;

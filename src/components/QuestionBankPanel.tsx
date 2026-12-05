@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  ArrowUp,
   ArrowUpRight,
   Bookmark,
   BookOpenCheck,
@@ -31,6 +33,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
+import type { BankStreamCounts } from '@/src/components/BankStreamSwitcher';
 import { LearningSchoolDirectoryPanel } from '@/src/components/LearningSchoolDirectoryPanel';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
@@ -67,6 +70,7 @@ interface QuestionBankPanelProps {
   questionProgress: Record<string, QuestionProgressRecord>;
   dbSyncedCount: number;
   bankScope?: 'all' | 'bcs' | 'psc' | 'other' | 'live-mcq';
+  streamCounts?: BankStreamCounts;
   compact?: boolean;
   isLoadingArchives?: boolean;
   archiveProgress?: { loaded: number; total: number };
@@ -174,6 +178,7 @@ export function QuestionBankPanel({
   questionProgress,
   dbSyncedCount,
   bankScope = 'all',
+  streamCounts,
   compact = false,
   isLoadingArchives = false,
   archiveProgress,
@@ -215,6 +220,10 @@ export function QuestionBankPanel({
   const sidebarBackdropRef = useRef<HTMLDivElement | null>(null);
   const mobileSidebarOpenRef = useRef(false);
   const modalOpenRef = useRef(false);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const [portalReady, setPortalReady] = useState(false);
+  const [isToolbarScrolledOut, setIsToolbarScrolledOut] = useState(false);
+  const [stickyPanelOpen, setStickyPanelOpen] = useState(false);
 
   const [confirmDialog, setConfirmDialog] = useState<
     | { mode: 'trash'; question: McqQuestion }
@@ -542,6 +551,62 @@ export function QuestionBankPanel({
       clearInlineStyles();
     };
   }, [compact]);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (compact) return;
+    const el = toolbarRef.current;
+    if (!el) return;
+
+    const scrollHost = el.closest('[data-scroll-container]') as HTMLElement | null;
+
+    const evaluateScroll = () => {
+      const target = toolbarRef.current;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const containerTop = scrollHost ? scrollHost.getBoundingClientRect().top : 0;
+      const past = rect.bottom <= containerTop + 8;
+      setIsToolbarScrolledOut(past);
+      if (!past) {
+        setStickyPanelOpen(false);
+      }
+    };
+
+    evaluateScroll();
+
+    const targetScroller: HTMLElement | Window = scrollHost ?? window;
+    targetScroller.addEventListener('scroll', evaluateScroll, { passive: true });
+    window.addEventListener('resize', evaluateScroll, { passive: true });
+
+    return () => {
+      targetScroller.removeEventListener('scroll', evaluateScroll);
+      window.removeEventListener('resize', evaluateScroll);
+    };
+  }, [compact, bankScope]);
+
+  useEffect(() => {
+    if (!stickyPanelOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setStickyPanelOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stickyPanelOpen]);
+
+  const scrollToTopOfBank = () => {
+    setStickyPanelOpen(false);
+    const scrollHost = toolbarRef.current?.closest('[data-scroll-container]') as HTMLElement | null;
+    if (scrollHost) {
+      scrollHost.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const pageSize = compact ? 6 : 15;
 
@@ -1465,7 +1530,10 @@ export function QuestionBankPanel({
 
       {/* Unified Streamlined Header & Inline Filters for All Question Bank Streams (!compact) */}
       {!compact && (
-        <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
+        <div
+          ref={toolbarRef}
+          className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]"
+        >
           {/* Primary Toolbar Row */}
           <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-2.5">
             {/* Mobile Drawer Trigger */}
@@ -1646,8 +1714,8 @@ export function QuestionBankPanel({
           </div>
 
           {/* Track Tabs & Read Filter Row */}
-          <div className="px-3.5 py-2.5 sm:px-6 border-t border-slate-100 dark:border-[#1C3442] bg-slate-50/60 dark:bg-[#0E2634] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="bcs-slide-bar lg:flex-wrap gap-1.5 min-w-0">
+          <div className="px-3.5 py-2.5 sm:px-6 border-t border-slate-100 dark:border-[#1C3442] bg-slate-50/60 dark:bg-[#0E2634] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div className="bcs-slide-bar lg:flex-wrap gap-1 min-w-0">
               {bankTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -1660,7 +1728,7 @@ export function QuestionBankPanel({
                       setPage(0);
                       emitBankUrlSync({ tab: tab.id, batch: 'all' });
                     }}
-                    className={`min-h-[34px] md:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[34px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] sm:text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
                         : 'bg-white border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#B8C7CC] dark:hover:bg-[#132E3D]'
@@ -2642,182 +2710,47 @@ export function QuestionBankPanel({
                 key={q.id}
                 className={`p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 transition-colors ${rowSurfaceClass}`}
               >
-                {/* Unboxed Metadata Line + Actions (top-right on sm+, actions move below question on mobile) */}
-                <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1 min-w-0">
-                    <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
-                      #{String(globalNumber).padStart(2, '0')}
-                    </span>
-                    {q.bcsBatch && (
-                      <>
-                        <span className="mx-2" aria-hidden="true">·</span>
-                        <span
-                          title={q.bcsBatch}
-                          className="font-semibold text-slate-800 dark:text-[#E8EDEB] max-w-[230px] sm:max-w-[380px] truncate"
-                        >
-                          {q.bcsBatch}
-                        </span>
-                      </>
-                    )}
-                    <span className="mx-2" aria-hidden="true">·</span>
-                    <span>{subject?.nameBn ?? q.subjectId}</span>
-                    <span className="mx-2" aria-hidden="true">·</span>
-                    <RichTextWithLinks text={q.source} kind="source" />
-                    {q.updatedNote && (
-                      <>
-                        <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Updated Answer</span>
-                      </>
-                    )}
-                    {isRead && activeTab !== 'trash' && (
-                      <>
-                        <span className="mx-2" aria-hidden="true">·</span>
-                        <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Read</span>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
-                    {activeTab === 'trash' ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => void handleRestoreQuestion(q)}
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Restore</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Delete Forever</span>
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => void handleCheckLatest(q)}
-                          disabled={Boolean(verifyLoading[q.id])}
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#03473F] border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          <span>{verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextRevealed = !isRevealed;
-                            setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                            if (!nextRevealed && picked !== undefined) {
-                              setSelectedOptions((prev) => {
-                                const next = { ...prev };
-                                delete next[q.id];
-                                return next;
-                              });
-                            }
-                          }}
-                          className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          {isRevealed ? 'Hide' : 'Answer'}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleRead(q)}
-                          aria-pressed={isRead}
-                          aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                            isRead
-                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                              : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                          }`}
-                        >
-                          {isRead ? (
-                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                          ) : (
-                            <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                          )}
-                          <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => void handleSaveToNotes(q)}
-                          disabled={savingNoteId === q.id}
-                          aria-label="Save question to Revision Notes"
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                            savedNoteIds[q.id]
-                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                              : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                          }`}
-                        >
-                          {savedNoteIds[q.id] ? (
-                            <CheckCircle2 className="w-3 h-3" />
-                          ) : (
-                            <FilePlus2 className="w-3 h-3" />
-                          )}
-                          <span>
-                            {savingNoteId === q.id
-                              ? 'Saving...'
-                              : savedNoteIds[q.id]
-                                ? 'Noted'
-                                : 'Note'}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(q)}
-                          aria-label="Edit question in database"
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <Edit3 className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleBookmark(q)}
-                          aria-label="Bookmark question"
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                            progress?.bookmarked
-                              ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
-                              : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
-                          }`}
-                        >
-                          <Bookmark className="w-3 h-3" />
-                          <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
-                          aria-label="Delete question and move to Trash"
-                          title="Move to Trash"
-                          className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Delete</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
+                {/* Unboxed Metadata Line */}
+                <div className="text-xs text-slate-600 dark:text-[#B8C7CC] flex flex-wrap items-center gap-y-1 min-w-0">
+                  <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
+                    #{String(globalNumber).padStart(2, '0')}
+                  </span>
+                  {q.bcsBatch && (
+                    <>
+                      <span className="mx-2" aria-hidden="true">·</span>
+                      <span
+                        title={q.bcsBatch}
+                        className="font-semibold text-slate-800 dark:text-[#E8EDEB] max-w-[230px] sm:max-w-[380px] truncate"
+                      >
+                        {q.bcsBatch}
+                      </span>
+                    </>
+                  )}
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  <span>{subject?.nameBn ?? q.subjectId}</span>
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  <RichTextWithLinks text={q.source} kind="source" />
+                  {q.updatedNote && (
+                    <>
+                      <span className="mx-2" aria-hidden="true">·</span>
+                      <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Updated Answer</span>
+                    </>
+                  )}
+                  {isRead && activeTab !== 'trash' && (
+                    <>
+                      <span className="mx-2" aria-hidden="true">·</span>
+                      <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Read</span>
+                    </>
+                  )}
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
+                <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.68]">
                   <ShonarBanglaText text={q.question} />
                 </h4>
 
                 {/* 4 Options Grid */}
-                <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {q.options.map((opt, optIdx) => {
                     const isCorrect = q.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
@@ -2875,8 +2808,142 @@ export function QuestionBankPanel({
                   })}
                 </div>
 
+                {/* Action Controls Row (Below MCQ) */}
+                <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
+                  {activeTab === 'trash' ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleRestoreQuestion(q)}
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Restore</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Delete Forever</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleCheckLatest(q)}
+                        disabled={Boolean(verifyLoading[q.id])}
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-emerald-900 dark:text-[#00ED64] bg-emerald-50/90 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#03473F] border border-emerald-300/80 dark:border-[#00684A] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>{verifyLoading[q.id] ? 'যাচাই চলছে...' : 'Check Latest'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextRevealed = !isRevealed;
+                          setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                          if (!nextRevealed && picked !== undefined) {
+                            setSelectedOptions((prev) => {
+                              const next = { ...prev };
+                              delete next[q.id];
+                              return next;
+                            });
+                          }
+                        }}
+                        className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        {isRevealed ? 'Hide' : 'Answer'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleRead(q)}
+                        aria-pressed={isRead}
+                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                          isRead
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                        }`}
+                      >
+                        {isRead ? (
+                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleSaveToNotes(q)}
+                        disabled={savingNoteId === q.id}
+                        aria-label="Save question to Revision Notes"
+                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                          savedNoteIds[q.id]
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:text-emerald-950 hover:bg-emerald-50/70 hover:border-emerald-300 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                        }`}
+                      >
+                        {savedNoteIds[q.id] ? (
+                          <CheckCircle2 className="w-3 h-3" />
+                        ) : (
+                          <FilePlus2 className="w-3 h-3" />
+                        )}
+                        <span>
+                          {savingNoteId === q.id
+                            ? 'Saving...'
+                            : savedNoteIds[q.id]
+                              ? 'Noted'
+                              : 'Note'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openEditForm(q)}
+                        aria-label="Edit question in database"
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleBookmark(q)}
+                        aria-label="Bookmark question"
+                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                          progress?.bookmarked
+                            ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#29200A] dark:border-[#FFC010] dark:text-[#FEF3C7] font-semibold'
+                            : 'bg-white border-slate-300/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                        }`}
+                      >
+                        <Bookmark className="w-3 h-3" />
+                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
+                        aria-label="Delete question and move to Trash"
+                        title="Move to Trash"
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 dark:hover:text-[#FB7185] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:border-rose-300 dark:hover:bg-[#2D1419] dark:hover:border-[#FB7185]/60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+
                 {/* Explanation & Updated Note + Freshness */}
-                <div className="order-5 sm:order-none space-y-3.5 sm:space-y-4 empty:hidden">
+                <div className="space-y-3.5 sm:space-y-4 empty:hidden">
                   {isRevealed && (
                     <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
                       <div>
@@ -3241,12 +3308,353 @@ export function QuestionBankPanel({
         </div>
       )}
 
+      {/* Sticky Floating Bank Controls Dock (appears when top toolbar scrolls out of view) */}
+      {portalReady &&
+        !compact &&
+        isToolbarScrolledOut &&
+        createPortal(
+          <div className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3.5 sm:right-6 z-[45] flex flex-col items-end gap-2.5 pointer-events-none">
+            {stickyPanelOpen && (
+              <div
+                role="dialog"
+                aria-label={`${bankHeadingTitle} quick controls`}
+                className="pointer-events-auto w-[min(92vw,460px)] max-h-[72dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-slate-300 dark:border-[#244252] bg-white/98 dark:bg-[#0B2230]/98 backdrop-blur-md shadow-2xl dark:shadow-none p-4 space-y-3.5"
+              >
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#1C3442]">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-950 dark:text-[#E8EDEB] truncate">
+                      {bankHeadingTitle}
+                    </div>
+                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                      {filteredQuestions.length.toLocaleString()} / {scopedQuestions.length.toLocaleString()} Qs
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStickyPanelOpen(false)}
+                    aria-label="Close sticky controls"
+                    className="w-8 h-8 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Quick Stream Switcher */}
+                {onNavigate && (
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-[#8899A0]">
+                      Streams
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'question-bank', label: 'BCS', scope: 'bcs', count: streamCounts?.bcs },
+                          { id: 'psc-question-bank', label: 'PSC', scope: 'psc', count: streamCounts?.psc },
+                          { id: 'other-question-bank', label: 'Other', scope: 'other', count: streamCounts?.other },
+                          { id: 'live-mcq-bank', label: 'Live MCQ', scope: 'live-mcq', count: streamCounts?.liveMcq },
+                          { id: 'topic-bank', label: 'Topics', scope: 'topic', count: streamCounts?.topic },
+                        ] as const
+                      ).map((stream) => {
+                        const isActive = bankScope === stream.scope;
+                        return (
+                          <button
+                            key={stream.id}
+                            type="button"
+                            onClick={() => {
+                              setStickyPanelOpen(false);
+                              onNavigate(stream.id);
+                            }}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] border transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
+                            }`}
+                          >
+                            <span>{stream.label}</span>
+                            {typeof stream.count === 'number' && stream.count > 0 && (
+                              <span className="font-mono-tabular text-[10.5px] opacity-80">
+                                {stream.count.toLocaleString()}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Search Input */}
+                <div className="relative">
+                  <Search
+                    className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchQuery(next);
+                      setPage(0);
+                      emitBankUrlSync({ query: next }, { replace: true });
+                    }}
+                    placeholder={inlineSearchPlaceholder}
+                    aria-label={`Search ${bankHeadingTitle}`}
+                    className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setPage(0);
+                        emitBankUrlSync({ query: '' }, { replace: true });
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-[#E8EDEB] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Subject & Paper Selectors */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select
+                    value={subjectFilter}
+                    onChange={(e) => {
+                      const next = e.target.value as SubjectId | 'all';
+                      setSubjectFilter(next);
+                      setPage(0);
+                      emitBankUrlSync({ subject: next });
+                    }}
+                    aria-label="Filter by subject"
+                    className="w-full h-9 px-2.5 text-xs font-medium bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                  >
+                    <option value="all">All Subjects</option>
+                    {BCS_SUBJECTS.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nameBn}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={specificBatch}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSpecificBatch(next);
+                      setPage(0);
+                      emitBankUrlSync({ batch: next });
+                    }}
+                    aria-label="Filter by exam cycle or paper"
+                    className="w-full h-9 px-2.5 text-xs font-medium bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                  >
+                    <option value="all">{inlineBatchAllLabel}</option>
+                    {uniqueBatches.map((batch) => (
+                      <option key={batch} value={batch}>
+                        {batch} ({batchCounts[batch] ?? 0})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Track Tabs */}
+                <div className="flex flex-wrap gap-1.5">
+                  {bankTabs.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(tab.id);
+                          setSpecificBatch('all');
+                          setPage(0);
+                          emitBankUrlSync({ tab: tab.id, batch: 'all' });
+                        }}
+                        className={`px-2.5 py-1 text-[11.5px] rounded-lg border transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Read Filter & Show Answers */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-[#1C3442]">
+                  {activeTab !== 'trash' && (
+                    <div
+                      role="group"
+                      aria-label="Filter questions by read status"
+                      className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] p-0.5 text-[11px]"
+                    >
+                      {(['all', 'unread', 'read'] as const).map((status) => {
+                        const active = readFilter === status;
+                        const label =
+                          status === 'all'
+                            ? 'All'
+                            : status === 'unread'
+                              ? `Unread (${unreadCount.toLocaleString()})`
+                              : `Read (${readCount.toLocaleString()})`;
+                        return (
+                          <button
+                            key={status}
+                            type="button"
+                            onClick={() => {
+                              setReadFilter(status);
+                              setPage(0);
+                              emitBankUrlSync({ readFilter: status });
+                            }}
+                            className={`px-2 py-1 rounded-md font-mono-tabular transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-emerald-700 text-white font-semibold dark:bg-[#023430] dark:text-[#00ED64]'
+                                : 'text-slate-600 dark:text-[#B8C7CC]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleToggleShowAllAnswers}
+                    className={`h-8 inline-flex items-center gap-1.5 px-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                      showAllAnswers
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
+                        : 'bg-white border-slate-300/80 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
+                    }`}
+                  >
+                    {showAllAnswers ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Quiz Mode</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                        <span>Show Answers</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Footer Actions */}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-[#1C3442]">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStickyPanelOpen(false);
+                        if (window.innerWidth < 768) {
+                          setMobileSidebarOpen(true);
+                        } else {
+                          setDesktopFilterModalOpen(true);
+                        }
+                      }}
+                      className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] cursor-pointer"
+                    >
+                      All Tools…
+                    </button>
+                    {mobileFilterBadgeCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomPoolFilter(null);
+                          resetBankFilters();
+                        }}
+                        className="text-xs font-semibold text-emerald-800 dark:text-[#00ED64] hover:underline cursor-pointer"
+                      >
+                        Clear ({mobileFilterBadgeCount})
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={scrollToTopOfBank}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] hover:underline cursor-pointer"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Back to Top</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setStickyPanelOpen((prev) => !prev)}
+                aria-expanded={stickyPanelOpen}
+                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg dark:shadow-none backdrop-blur-md transition-colors cursor-pointer ${
+                  stickyPanelOpen
+                    ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
+                    : 'bg-white/95 border-slate-300 text-slate-900 hover:border-emerald-600 dark:bg-[#0B2230]/95 dark:border-[#00684A] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]'
+                }`}
+              >
+                <SlidersHorizontal
+                  className={`w-4 h-4 shrink-0 ${
+                    stickyPanelOpen
+                      ? 'text-white dark:text-[#001E2B]'
+                      : 'text-emerald-700 dark:text-[#00ED64]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{stickyPanelOpen ? 'Close Controls' : 'Filters & Search'}</span>
+                <span
+                  aria-hidden="true"
+                  className={stickyPanelOpen ? 'opacity-65' : 'text-slate-300 dark:text-[#244252]'}
+                >
+                  ·
+                </span>
+                <span className="font-mono-tabular">
+                  {filteredQuestions.length.toLocaleString()} Qs
+                </span>
+                {mobileFilterBadgeCount > 0 && (
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-mono-tabular font-bold ${
+                      stickyPanelOpen
+                        ? 'bg-white/20 text-white dark:bg-[#001E2B]/15 dark:text-[#001E2B]'
+                        : 'bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B]'
+                    }`}
+                  >
+                    {mobileFilterBadgeCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToTopOfBank}
+                aria-label="Scroll to top of question bank"
+                title="Back to top"
+                className="min-h-[44px] w-11 rounded-xl border border-slate-300 dark:border-[#244252] bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md shadow-lg dark:shadow-none text-slate-700 dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:border-emerald-600 dark:hover:border-[#00684A] inline-flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ArrowUp className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+
       {/* Floating Feedback Toast */}
       {floatingToast && (
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
+          className={`no-print fixed ${
+            isToolbarScrolledOut
+              ? 'bottom-[calc(8.25rem+env(safe-area-inset-bottom))] lg:bottom-20'
+              : 'bottom-20 lg:bottom-6'
+          } right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
               ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-[#2D1419] dark:border-[#FB7185] dark:text-[#FFE4E6]'
               : 'bg-emerald-950 border-emerald-700 text-white dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7]'

@@ -830,95 +830,95 @@ export function NotesView({
               const isExplanationOpen = !mistakeHiddenExplanations[q.id];
               return (
                 <div key={q.id} className="p-4 sm:p-6 flex flex-col gap-3">
-                  <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-                    <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
-                      <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
-                        {SUBJECT_MAP[q.subjectId]?.nameBn}
-                      </span>
-                      {q.bcsBatch && (
-                        <>
-                          <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                          <span>{q.bcsBatch}</span>
-                        </>
-                      )}
-                      <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                      <span className="font-mono-tabular">
-                        {questionProgress[q.id]?.correctCount ?? 0}/
-                        {questionProgress[q.id]?.attempts ?? 0} attempts right
-                      </span>
-                    </div>
-
-                    <div className="no-print order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMistakeHiddenExplanations((prev) => ({
-                            ...prev,
-                            [q.id]: isExplanationOpen,
-                          }))
-                        }
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
-                      >
-                        {isExplanationOpen ? (
-                          <EyeOff className="w-3.5 h-3.5" />
-                        ) : (
-                          <Eye className="w-3.5 h-3.5" />
-                        )}
-                        <span>{isExplanationOpen ? 'Hide' : 'ব্যাখ্যা'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={Boolean(verifyLoading[q.id])}
-                        onClick={() => void handleCheckLatest(q)}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
-                        <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditMistakeError(null);
-                          setEditingMistake(q);
-                        }}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setDeletingMistake(q)}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isSavingMistake || isSaved}
-                        onClick={() => void handleSaveMistakeAsNote(q)}
-                        className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
-                          isSaved
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
-                            : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
-                        }`}
-                      >
-                        <FilePlus2 className="w-3.5 h-3.5" />
-                        <span>
-                          {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
-                        </span>
-                      </button>
-                    </div>
+                  <div className="text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+                    <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
+                      {SUBJECT_MAP[q.subjectId]?.nameBn}
+                    </span>
+                    {q.bcsBatch && (
+                      <>
+                        <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                        <span>{q.bcsBatch}</span>
+                      </>
+                    )}
+                    <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">
+                      {questionProgress[q.id]?.correctCount ?? 0}/
+                      {questionProgress[q.id]?.attempts ?? 0} attempts right
+                    </span>
                   </div>
-                  <h4 className="order-2 sm:order-none text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
+
+                  <h4 className="text-base sm:text-[17px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
                     <ShonarBanglaText text={q.question} />
                   </h4>
-                  <div className="order-4 sm:order-none space-y-3 empty:hidden">
+
+                  <div className="no-print bcs-slide-bar sm:flex-wrap gap-1.5 w-full pt-2 border-t border-slate-100 dark:border-[#1C3442]/80">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMistakeHiddenExplanations((prev) => ({
+                          ...prev,
+                          [q.id]: isExplanationOpen,
+                        }))
+                      }
+                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                    >
+                      {isExplanationOpen ? (
+                        <EyeOff className="w-3.5 h-3.5" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isExplanationOpen ? 'Hide' : 'ব্যাখ্যা'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={Boolean(verifyLoading[q.id])}
+                      onClick={() => void handleCheckLatest(q)}
+                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                      <span>{verifyLoading[q.id] ? 'Checking...' : 'Check Latest'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditMistakeError(null);
+                        setEditingMistake(q);
+                      }}
+                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeletingMistake(q)}
+                      className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isSavingMistake || isSaved}
+                      onClick={() => void handleSaveMistakeAsNote(q)}
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
+                        isSaved
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] font-semibold'
+                          : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-emerald-950 dark:hover:text-[#00ED64]'
+                      }`}
+                    >
+                      <FilePlus2 className="w-3.5 h-3.5" />
+                      <span>
+                        {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-3 empty:hidden">
                     {isExplanationOpen && (
                       <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#023430]/75 border border-emerald-200/90 dark:border-[#00684A] space-y-2">
                         <p className="text-sm text-emerald-950 dark:text-[#E3FCF7]">

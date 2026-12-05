@@ -2818,6 +2818,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
         <div
           ref={mainScrollRef}
+          data-scroll-container="main"
           onTouchStart={handleMainTouchStart}
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
@@ -2858,7 +2859,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'question-bank' && (
               <div className="space-y-4">
-                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                <div className="no-print flex flex-col gap-3">
                   <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       BCS Question Bank
@@ -2882,6 +2883,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <QuestionBankPanel
                   key="bcs"
                   bankScope="bcs"
+                  streamCounts={{
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  }}
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
@@ -2902,7 +2910,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'psc-question-bank' && (
               <div className="space-y-4">
-                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                <div className="no-print flex flex-col gap-3">
                   <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       PSC Non-Cadre Question Bank
@@ -2926,6 +2934,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <QuestionBankPanel
                   key="psc"
                   bankScope="psc"
+                  streamCounts={{
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  }}
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
@@ -2946,7 +2961,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'other-question-bank' && (
               <div className="space-y-4">
-                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                <div className="no-print flex flex-col gap-3">
                   <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       Other Competitive Exams Bank
@@ -2970,6 +2985,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <QuestionBankPanel
                   key="other"
                   bankScope="other"
+                  streamCounts={{
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  }}
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
@@ -2990,7 +3012,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             {activeView === 'live-mcq-bank' && (
               <div className="space-y-4">
-                <div className="no-print flex flex-col xl:flex-row xl:items-end justify-between gap-3">
+                <div className="no-print flex flex-col gap-3">
                   <div className="hidden lg:block">
                     <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-[#E8EDEB]">
                       Live MCQ Question Bank
@@ -3014,6 +3036,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <QuestionBankPanel
                   key="live-mcq"
                   bankScope="live-mcq"
+                  streamCounts={{
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  }}
                   allQuestions={allQuestions}
                   trashedQuestions={trashedQuestions}
                   questionProgress={questionProgressMap}
