@@ -191,13 +191,10 @@ export function QuestionBankPanel({
   const [page, setPage] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const touchSwipeRef = useRef<{
-    x: number;
-    y: number;
-    time: number;
-    blocked: boolean;
-    fromLeftEdge: boolean;
-  } | null>(null);
+  const sidebarAsideRef = useRef<HTMLDivElement | null>(null);
+  const sidebarBackdropRef = useRef<HTMLDivElement | null>(null);
+  const mobileSidebarOpenRef = useRef(false);
+  const modalOpenRef = useRef(false);
 
   const [confirmDialog, setConfirmDialog] = useState<
     | { mode: 'trash'; question: McqQuestion }
@@ -349,64 +346,177 @@ export function QuestionBankPanel({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileSidebarOpen, editorOpen, confirmDialog]);
 
-  const handleTouchStartSwipe = (e: React.TouchEvent<HTMLElement>) => {
-    if (
-      compact ||
-      typeof window === 'undefined' ||
-      window.innerWidth >= 768 ||
-      e.touches.length !== 1 ||
-      editorOpen ||
-      confirmDialog
-    ) {
-      touchSwipeRef.current = null;
-      return;
-    }
-    const target = e.target as HTMLElement | null;
-    const scroller = target?.closest('.overflow-x-auto') as HTMLElement | null;
-    const isScrollableHorizontal = Boolean(
-      scroller && scroller.scrollWidth > scroller.clientWidth + 4
-    );
-    const blocked = Boolean(
-      target?.closest('input, textarea, select, [data-no-swipe="true"]') || isScrollableHorizontal
-    );
-    const touch = e.touches[0];
-    touchSwipeRef.current = {
-      x: touch.clientX,
-      y: touch.clientY,
-      time: Date.now(),
-      blocked,
-      fromLeftEdge: touch.clientX <= 36,
+  useEffect(() => {
+    mobileSidebarOpenRef.current = mobileSidebarOpen;
+  }, [mobileSidebarOpen]);
+
+  useEffect(() => {
+    modalOpenRef.current = Boolean(editorOpen || confirmDialog);
+  }, [editorOpen, confirmDialog]);
+
+  useEffect(() => {
+    if (compact || typeof document === 'undefined') return;
+
+    let swipe: {
+      startX: number;
+      startY: number;
+      lastX: number;
+      startTime: number;
+      isOpenAtStart: boolean;
+      dragging: boolean;
+      lockedOut: boolean;
+      drawerWidth: number;
+    } | null = null;
+
+    const clearInlineStyles = () => {
+      if (sidebarAsideRef.current) {
+        sidebarAsideRef.current.style.transition = '';
+        sidebarAsideRef.current.style.transform = '';
+      }
+      if (sidebarBackdropRef.current) {
+        sidebarBackdropRef.current.style.transition = '';
+        sidebarBackdropRef.current.style.opacity = '';
+        sidebarBackdropRef.current.style.pointerEvents = '';
+      }
     };
-  };
 
-  const handleTouchEndSwipe = (e: React.TouchEvent<HTMLElement>) => {
-    const start = touchSwipeRef.current;
-    touchSwipeRef.current = null;
-    if (
-      !start ||
-      start.blocked ||
-      compact ||
-      typeof window === 'undefined' ||
-      window.innerWidth >= 768 ||
-      e.changedTouches.length !== 1
-    ) {
-      return;
-    }
-    const touch = e.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    const dt = Date.now() - start.time;
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 768 || modalOpenRef.current || e.touches.length !== 1) {
+        swipe = null;
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (!target) {
+        swipe = null;
+        return;
+      }
+      if (
+        target.closest(
+          '[role="dialog"], [role="alertdialog"], [data-no-question-swipe="true"]'
+        )
+      ) {
+        swipe = null;
+        return;
+      }
+      if (
+        !target.closest(
+          '[data-surface="app"], #question-list-mobile-sidebar, #question-list-mobile-backdrop'
+        )
+      ) {
+        swipe = null;
+        return;
+      }
 
-    if (dt > 700 || Math.abs(dx) <= Math.abs(dy) * 1.45) {
-      return;
-    }
+      const scroller = target.closest('.overflow-x-auto') as HTMLElement | null;
+      const isScrollableHorizontal = Boolean(
+        scroller && scroller.scrollWidth > scroller.clientWidth + 4
+      );
+      if (
+        target.closest('input, textarea, select, [data-no-swipe="true"]') ||
+        isScrollableHorizontal
+      ) {
+        swipe = null;
+        return;
+      }
 
-    if (!mobileSidebarOpen && dx > (start.fromLeftEdge ? 34 : 56)) {
-      setMobileSidebarOpen(true);
-    } else if (mobileSidebarOpen && dx < -44) {
-      setMobileSidebarOpen(false);
-    }
-  };
+      const touch = e.touches[0];
+      swipe = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        lastX: touch.clientX,
+        startTime: Date.now(),
+        isOpenAtStart: mobileSidebarOpenRef.current,
+        dragging: false,
+        lockedOut: false,
+        drawerWidth: sidebarAsideRef.current?.offsetWidth || 320,
+      };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!swipe || swipe.lockedOut || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - swipe.startX;
+      const dy = touch.clientY - swipe.startY;
+      swipe.lastX = touch.clientX;
+
+      if (!swipe.dragging) {
+        if (Math.hypot(dx, dy) < 8) return;
+
+        if (Math.abs(dy) >= Math.abs(dx) * 0.95) {
+          swipe.lockedOut = true;
+          return;
+        }
+        if (!swipe.isOpenAtStart && dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.05) {
+          swipe.dragging = true;
+        } else if (swipe.isOpenAtStart && dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.05) {
+          swipe.dragging = true;
+        } else {
+          swipe.lockedOut = true;
+          return;
+        }
+      }
+
+      const w = swipe.drawerWidth;
+      const progress = swipe.isOpenAtStart
+        ? Math.max(0, Math.min(1, 1 + dx / w))
+        : Math.max(0, Math.min(1, dx / w));
+      const tx = -(1 - progress) * w;
+
+      if (sidebarAsideRef.current) {
+        sidebarAsideRef.current.style.transition = 'none';
+        sidebarAsideRef.current.style.transform = `translate3d(${Math.round(tx)}px, 0, 0)`;
+      }
+      if (sidebarBackdropRef.current) {
+        sidebarBackdropRef.current.style.transition = 'none';
+        sidebarBackdropRef.current.style.opacity = String(progress);
+        sidebarBackdropRef.current.style.pointerEvents = progress > 0.04 ? 'auto' : 'none';
+      }
+    };
+
+    const finishSwipe = (e: TouchEvent) => {
+      if (!swipe) return;
+      const current = swipe;
+      swipe = null;
+      clearInlineStyles();
+
+      if (current.lockedOut) return;
+
+      const touch = e.changedTouches[0];
+      const dx = (touch ? touch.clientX : current.lastX) - current.startX;
+      const dy = (touch ? touch.clientY : current.startY) - current.startY;
+      const dt = Math.max(1, Date.now() - current.startTime);
+      const vx = dx / dt;
+
+      if (!current.isOpenAtStart) {
+        if (
+          (current.dragging && (dx > 40 || (dx > 20 && vx > 0.3))) ||
+          (!current.dragging && dx > 36 && Math.abs(dx) > Math.abs(dy) * 1.1)
+        ) {
+          setMobileSidebarOpen(true);
+        }
+      } else {
+        if (
+          (current.dragging && (dx < -40 || (dx < -20 && vx < -0.3))) ||
+          (!current.dragging && dx < -36 && Math.abs(dx) > Math.abs(dy) * 1.1)
+        ) {
+          setMobileSidebarOpen(false);
+        }
+      }
+    };
+
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
+    document.addEventListener('touchend', finishSwipe, { passive: true });
+    document.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+    return () => {
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('touchend', finishSwipe);
+      document.removeEventListener('touchcancel', finishSwipe);
+      clearInlineStyles();
+    };
+  }, [compact]);
 
   const pageSize = compact ? 6 : 15;
 
@@ -1285,9 +1395,9 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      onTouchStart={handleTouchStartSwipe}
-      onTouchEnd={handleTouchEndSwipe}
-      className="bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden"
+      className={`bg-white dark:bg-black border border-slate-300/80 dark:border-white/30 rounded-2xl shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none overflow-hidden ${
+        !compact ? 'touch-pan-y overscroll-x-contain' : ''
+      }`}
     >
       {/* Mobile Compact Top Strip when viewing a full Question List */}
       {!compact && (
@@ -1354,10 +1464,16 @@ export function QuestionBankPanel({
       )}
 
       {/* Mobile Sidebar Backdrop */}
-      {!compact && mobileSidebarOpen && (
+      {!compact && (
         <div
+          id="question-list-mobile-backdrop"
+          ref={sidebarBackdropRef}
           onClick={() => setMobileSidebarOpen(false)}
-          className="no-print md:hidden fixed inset-0 z-[55] bg-slate-950/50 dark:bg-black/80 backdrop-blur-[2px]"
+          className={`no-print md:hidden fixed inset-0 z-[55] bg-slate-950/50 dark:bg-black/80 backdrop-blur-[2px] transition-opacity duration-200 ${
+            mobileSidebarOpen
+              ? 'opacity-100 pointer-events-auto'
+              : 'opacity-0 pointer-events-none'
+          }`}
           aria-hidden="true"
         />
       )}
@@ -1365,6 +1481,7 @@ export function QuestionBankPanel({
       {/* Header, Actions & Filters: Slide-over Sidebar on Mobile (!compact), Inline Block on Desktop */}
       <div
         id={!compact ? 'question-list-mobile-sidebar' : undefined}
+        ref={!compact ? sidebarAsideRef : undefined}
         className={
           !compact
             ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-black border-r border-slate-200 dark:border-white/25 shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${

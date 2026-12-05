@@ -1596,7 +1596,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* Mobile Native Bottom Sheet Navigation */}
       <AnimatePresence>
         {mobileNavOpen && (
-          <div className="no-print fixed inset-0 z-50 lg:hidden flex flex-col justify-end">
+          <div
+            data-no-question-swipe="true"
+            className="no-print fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
