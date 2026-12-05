@@ -191,6 +191,7 @@ export function QuestionBankPanel({
   const [page, setPage] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopFilterModalOpen, setDesktopFilterModalOpen] = useState(false);
   const sidebarAsideRef = useRef<HTMLDivElement | null>(null);
   const sidebarBackdropRef = useRef<HTMLDivElement | null>(null);
   const mobileSidebarOpenRef = useRef(false);
@@ -270,6 +271,7 @@ export function QuestionBankPanel({
             : '51st BCS Prep'
     );
     setMobileSidebarOpen(false);
+    setDesktopFilterModalOpen(false);
     if (compact || !routeState) {
       setActiveTab('all');
       setReadFilter('all');
@@ -336,23 +338,24 @@ export function QuestionBankPanel({
   }, [confirmDialog, confirmBusy]);
 
   useEffect(() => {
-    if (!mobileSidebarOpen) return;
+    if (!mobileSidebarOpen && !desktopFilterModalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !editorOpen && !confirmDialog) {
         setMobileSidebarOpen(false);
+        setDesktopFilterModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileSidebarOpen, editorOpen, confirmDialog]);
+  }, [mobileSidebarOpen, desktopFilterModalOpen, editorOpen, confirmDialog]);
 
   useEffect(() => {
     mobileSidebarOpenRef.current = mobileSidebarOpen;
   }, [mobileSidebarOpen]);
 
   useEffect(() => {
-    modalOpenRef.current = Boolean(editorOpen || confirmDialog);
-  }, [editorOpen, confirmDialog]);
+    modalOpenRef.current = Boolean(editorOpen || confirmDialog || desktopFilterModalOpen);
+  }, [editorOpen, confirmDialog, desktopFilterModalOpen]);
 
   useEffect(() => {
     if (compact || typeof document === 'undefined') return;
@@ -1399,47 +1402,84 @@ export function QuestionBankPanel({
         !compact ? 'touch-pan-y overscroll-x-contain' : ''
       }`}
     >
-      {/* Mobile Compact Top Strip when viewing a full Question List */}
+      {/* Compact Top Strip when viewing a full Question List (Mobile Drawer + Desktop Filter Modal) */}
       {!compact && (
-        <div className="no-print md:hidden border-b border-slate-200 dark:border-white/20 bg-slate-50/85 dark:bg-white/[0.04]">
-          <div className="min-h-[54px] px-3.5 py-2 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileSidebarOpen(true)}
-              aria-expanded={mobileSidebarOpen}
-              aria-controls="question-list-mobile-sidebar"
-              className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-white shrink-0" aria-hidden="true" />
-              <span>Filters &amp; Tools</span>
-              {mobileFilterBadgeCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-white dark:text-black text-[10px] font-mono-tabular">
-                  {mobileFilterBadgeCount}
+        <div className="no-print border-b border-slate-200 dark:border-white/20 bg-slate-50/85 dark:bg-white/[0.04]">
+          <div className="min-h-[54px] px-3.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-expanded={mobileSidebarOpen}
+                aria-controls="question-list-mobile-sidebar"
+                className="md:hidden min-h-[44px] inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-white shrink-0" aria-hidden="true" />
+                <span>Filters &amp; Tools</span>
+                {mobileFilterBadgeCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-white dark:text-black text-[10px] font-mono-tabular">
+                    {mobileFilterBadgeCount}
+                  </span>
+                )}
+              </button>
+
+              <div className="hidden md:flex items-center gap-3 min-w-0">
+                <h3
+                  id="question-bank-heading"
+                  className="font-display text-base font-bold text-slate-900 dark:text-white truncate"
+                >
+                  {bankHeadingTitle}
+                </h3>
+                <span className="text-xs font-mono-tabular text-slate-600 dark:text-white/75 whitespace-nowrap shrink-0">
+                  {filteredQuestions.length.toLocaleString()} / {scopedQuestions.length.toLocaleString()} questions
                 </span>
-              )}
-            </button>
+              </div>
+            </div>
 
             <div className="flex items-center gap-2 min-w-0 shrink-0">
-              <span className="hidden min-[430px]:inline text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+              <span className="hidden min-[430px]:inline md:hidden text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
                 Swipe →
               </span>
-              <span className="text-xs font-mono-tabular font-semibold text-slate-700 dark:text-white/85 whitespace-nowrap">
+              <span className="md:hidden text-xs font-mono-tabular font-semibold text-slate-700 dark:text-white/85 whitespace-nowrap">
                 {filteredQuestions.length.toLocaleString()} Qs
               </span>
+
+              <button
+                type="button"
+                onClick={() => setDesktopFilterModalOpen(true)}
+                aria-expanded={desktopFilterModalOpen}
+                aria-controls="question-list-mobile-sidebar"
+                className={`hidden md:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  desktopFilterModalOpen || mobileFilterBadgeCount > 0
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100 dark:bg-white dark:border-white dark:text-black dark:hover:bg-white/90'
+                    : 'bg-white border-slate-300/90 text-slate-900 hover:bg-slate-100 dark:bg-black dark:border-white/35 dark:text-white dark:hover:bg-white/10'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Filter</span>
+                {mobileFilterBadgeCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-black dark:text-white text-[10px] font-mono-tabular">
+                    {mobileFilterBadgeCount}
+                  </span>
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setShowAllAnswers((prev) => !prev)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {showAllAnswers ? (
                   <>
                     <EyeOff className="w-3.5 h-3.5 text-slate-600 dark:text-white/80" aria-hidden="true" />
-                    <span>Quiz</span>
+                    <span className="md:hidden">Quiz</span>
+                    <span className="hidden md:inline">Quiz Mode</span>
                   </>
                 ) : (
                   <>
                     <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-white" aria-hidden="true" />
-                    <span>Answers</span>
+                    <span className="md:hidden">Answers</span>
+                    <span className="hidden md:inline">Show Answers</span>
                   </>
                 )}
               </button>
@@ -1447,7 +1487,7 @@ export function QuestionBankPanel({
           </div>
 
           {mobileFilterBadgeCount > 0 && (
-            <div className="px-3.5 py-2 border-t border-slate-200/80 dark:border-white/15 bg-emerald-50/45 dark:bg-white/[0.03] flex items-center justify-between gap-2 text-xs">
+            <div className="px-3.5 py-2 sm:px-6 border-t border-slate-200/80 dark:border-white/15 bg-emerald-50/45 dark:bg-white/[0.03] flex items-center justify-between gap-2 text-xs">
               <span className="text-slate-700 dark:text-white/85 truncate">
                 {buildFilterLabel()}
               </span>
@@ -1463,61 +1503,90 @@ export function QuestionBankPanel({
         </div>
       )}
 
-      {/* Mobile Sidebar Backdrop */}
+      {/* Mobile Sidebar & Desktop Filter Modal Backdrop */}
       {!compact && (
         <div
           id="question-list-mobile-backdrop"
           ref={sidebarBackdropRef}
-          onClick={() => setMobileSidebarOpen(false)}
-          className={`no-print md:hidden fixed inset-0 z-[55] bg-slate-950/50 dark:bg-black/80 backdrop-blur-[2px] transition-opacity duration-200 ${
+          onClick={() => {
+            setMobileSidebarOpen(false);
+            setDesktopFilterModalOpen(false);
+          }}
+          className={`no-print fixed inset-0 z-[55] bg-slate-950/55 dark:bg-black/80 backdrop-blur-[2px] transition-opacity duration-200 ${
             mobileSidebarOpen
               ? 'opacity-100 pointer-events-auto'
               : 'opacity-0 pointer-events-none'
+          } ${
+            desktopFilterModalOpen
+              ? 'md:opacity-100 md:pointer-events-auto'
+              : 'md:opacity-0 md:pointer-events-none'
           }`}
           aria-hidden="true"
         />
       )}
 
-      {/* Header, Actions & Filters: Slide-over Sidebar on Mobile (!compact), Inline Block on Desktop */}
+      {/* Header, Actions & Filters: Slide-over Sidebar on Mobile (!compact), Centered Modal on Desktop (!compact), Inline when compact */}
       <div
         id={!compact ? 'question-list-mobile-sidebar' : undefined}
         ref={!compact ? sidebarAsideRef : undefined}
+        role={!compact && desktopFilterModalOpen ? 'dialog' : undefined}
+        aria-modal={!compact && desktopFilterModalOpen ? true : undefined}
+        aria-labelledby={!compact ? 'question-bank-modal-title' : undefined}
         className={
           !compact
             ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-black border-r border-slate-200 dark:border-white/25 shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
                 mobileSidebarOpen
                   ? 'translate-x-0 pointer-events-auto'
                   : '-translate-x-full pointer-events-none'
-              } md:static md:inset-auto md:z-auto md:w-auto md:max-w-none md:bg-transparent md:border-r-0 md:shadow-none md:block md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto`
+              } ${
+                desktopFilterModalOpen
+                  ? 'md:flex md:inset-0 md:m-auto md:w-[min(94vw,1080px)] md:max-w-none md:h-fit md:max-h-[88dvh] md:rounded-2xl md:border md:border-slate-300 dark:md:border-white/35 md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto md:overflow-hidden'
+                  : 'md:hidden'
+              }`
             : 'no-print'
         }
       >
         {!compact && (
-          <div className="md:hidden px-4 py-3 border-b border-slate-200 dark:border-white/20 bg-slate-50/90 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 dark:border-white/20 bg-slate-50/90 dark:bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
-              <div className="font-display text-sm font-bold text-slate-900 dark:text-white truncate">
-                List Controls &amp; Filters
+              <div
+                id="question-bank-modal-title"
+                className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"
+              >
+                <span className="md:hidden">List Controls &amp; Filters</span>
+                <span className="hidden md:inline">Question Bank Filters &amp; Tools</span>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-white/65 truncate">
-                Swipe left or close to return to questions
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-white/65 truncate">
+                <span className="md:hidden">Swipe left or close to return to questions</span>
+                <span className="hidden md:inline">Search, filter by subject or exam cycle, or manage bank actions</span>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => setMobileSidebarOpen(false)}
-              aria-label="Close question list sidebar"
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setDesktopFilterModalOpen(false);
+              }}
+              aria-label="Close question bank filters"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-white/25 bg-white dark:bg-black text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        <div className={!compact ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle md:overflow-visible' : ''}>
+        <div className={!compact ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle' : ''}>
           {/* Header & Enterprise Actions */}
-          <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
+          <div
+            className={`px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-white/20 flex flex-col gap-3.5 sm:gap-4 ${
+              compact ? 'xl:flex-row xl:items-center justify-between' : ''
+            }`}
+          >
             <div>
-              <h3 id="question-bank-heading" className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h3
+                id={compact ? 'question-bank-heading' : undefined}
+                className="font-display text-base font-bold text-slate-900 dark:text-white"
+              >
                 {bankHeadingTitle}
               </h3>
               <p className="text-xs text-slate-600 dark:text-white/80 mt-1 font-mono-tabular">
@@ -1568,7 +1637,10 @@ export function QuestionBankPanel({
                 <button
                   type="button"
                   onClick={() => {
-                    if (!compact) setMobileSidebarOpen(false);
+                    if (!compact) {
+                      setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
+                    }
                     onLaunchPracticeSet(filteredQuestions, buildFilterLabel());
                   }}
                   className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-black bg-emerald-50 dark:bg-white border border-emerald-200 dark:border-white hover:bg-emerald-100 dark:hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1582,7 +1654,10 @@ export function QuestionBankPanel({
                 <button
                   type="button"
                   onClick={() => {
-                    if (!compact) setMobileSidebarOpen(false);
+                    if (!compact) {
+                      setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
+                    }
                     onLaunchModelTest(filteredQuestions, buildFilterLabel());
                   }}
                   className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1595,7 +1670,10 @@ export function QuestionBankPanel({
               <button
                 type="button"
                 onClick={() => {
-                  if (!compact) setMobileSidebarOpen(false);
+                  if (!compact) {
+                    setMobileSidebarOpen(false);
+                    setDesktopFilterModalOpen(false);
+                  }
                   openCreateForm();
                 }}
                 className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1637,6 +1715,7 @@ export function QuestionBankPanel({
                     onClick={() => {
                       setPasteOpen((p) => !p);
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
@@ -1660,6 +1739,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       window.print();
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-200 dark:border-white/25 hover:bg-slate-50 dark:hover:bg-white/[0.06] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1676,6 +1756,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('psc-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1687,6 +1768,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('other-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1698,6 +1780,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('live-mcq-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1714,6 +1797,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1725,6 +1809,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('other-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1736,6 +1821,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('live-mcq-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1752,6 +1838,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1763,6 +1850,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('psc-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1774,6 +1862,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('live-mcq-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-white bg-rose-50 dark:bg-black border border-rose-200 dark:border-white/30 hover:bg-rose-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1790,6 +1879,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-white bg-sky-50 dark:bg-black border border-sky-200 dark:border-white/30 hover:bg-sky-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1801,6 +1891,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('psc-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 dark:text-white bg-teal-50 dark:bg-black border border-teal-200 dark:border-white/30 hover:bg-teal-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1812,6 +1903,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => {
                       setMobileSidebarOpen(false);
+                      setDesktopFilterModalOpen(false);
                       onNavigate('other-question-bank');
                     }}
                     className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-violet-800 dark:text-white bg-violet-50 dark:bg-black border border-violet-200 dark:border-white/30 hover:bg-violet-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -1977,11 +2069,11 @@ export function QuestionBankPanel({
               <div
                 className={`${
                   !compact
-                    ? 'flex flex-wrap md:flex-nowrap'
+                    ? 'flex flex-wrap'
                     : mobileFiltersOpen
                       ? 'flex'
                       : 'hidden md:flex'
-                } items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg md:overflow-x-auto no-scrollbar`}
+                } items-center gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-white/[0.08] dark:border-white/30 rounded-lg no-scrollbar`}
               >
                 {bankTabs.map((tab) => (
                   <button
@@ -2090,11 +2182,23 @@ export function QuestionBankPanel({
         </div>
 
         {!compact && (
-          <div className="md:hidden px-4 py-3 border-t border-slate-200 dark:border-white/20 bg-white dark:bg-black shrink-0">
+          <div className="px-4 py-3 sm:px-6 border-t border-slate-200 dark:border-white/20 bg-white dark:bg-black shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+            {mobileFilterBadgeCount > 0 && (
+              <button
+                type="button"
+                onClick={resetBankFilters}
+                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-black border border-slate-300/90 dark:border-white/35 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setMobileSidebarOpen(false)}
-              className="w-full min-h-[44px] px-4 py-2.5 text-xs font-semibold text-white dark:text-black bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 rounded-xl transition-colors cursor-pointer"
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setDesktopFilterModalOpen(false);
+              }}
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-black bg-emerald-700 hover:bg-emerald-800 dark:bg-white dark:hover:bg-white/90 rounded-xl transition-colors cursor-pointer"
             >
               Show {filteredQuestions.length.toLocaleString()} Questions
             </button>
