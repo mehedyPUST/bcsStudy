@@ -193,9 +193,16 @@ export interface ApprovedUserRecord {
   updatedAt?: Timestamp | null;
 }
 
+export type RecentFocusArea =
+  | 'mixed'
+  | 'bangladesh_economy'
+  | 'international_diplomacy'
+  | 'science_environment';
+
 export interface DailyDigestRecord {
   id: string;
   dateKey: string;
+  focusArea?: RecentFocusArea;
   title: string;
   summary: string;
   itemCount: number;
@@ -217,6 +224,36 @@ export interface DailyDigestItemRecord {
   sourceTitle: string;
   sourceUrl: string;
   collectedByUid: string;
+  createdAt?: Timestamp | null;
+}
+
+export interface UserDailyDigestRecord {
+  id: string;
+  userId: string;
+  digestId: string;
+  dateKey: string;
+  focusArea: RecentFocusArea;
+  title: string;
+  summary: string;
+  itemCount: number;
+  modelUsed: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface UserDailyDigestItemRecord {
+  id: string;
+  userId: string;
+  digestId: string;
+  digestDate: string;
+  subjectId: SubjectId;
+  topicTag: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+  sourceTitle: string;
+  sourceUrl: string;
   createdAt?: Timestamp | null;
 }
 

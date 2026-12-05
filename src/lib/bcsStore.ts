@@ -51,6 +51,7 @@ import type {
   ModelTestMode,
   ModelTestResultRecord,
   QuestionProgressRecord,
+  RecentFocusArea,
   SignupRequestRecord,
   StudyNoteRecord,
   StudySessionRecord,
@@ -58,6 +59,8 @@ import type {
   SubjectId,
   SyllabusProgressRecord,
   SyllabusStatus,
+  UserDailyDigestItemRecord,
+  UserDailyDigestRecord,
 } from '@/src/types/bcs';
 
 function generateSafeId(prefix: string): string {
@@ -1416,7 +1419,7 @@ export async function fetchDailyDigestByDate(dateKey: string): Promise<{
   }
 }
 
-export async function listRecentDailyDigests(maxDays = 14): Promise<DailyDigestRecord[]> {
+export async function listRecentDailyDigests(maxDays = 60): Promise<DailyDigestRecord[]> {
   const path = 'dailyDigests';
   try {
     const snap = await getDocs(
@@ -1433,6 +1436,242 @@ export async function listRecentDailyDigests(maxDays = 14): Promise<DailyDigestR
     }));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export function makeUserDailyDigestId(
+  dateKey: string,
+  focusArea: RecentFocusArea = 'mixed'
+): string {
+  return `${dateKey}__${focusArea}`;
+}
+
+export async function fetchUserDailyDigest(
+  userId: string,
+  dateKey: string,
+  focusArea: RecentFocusArea = 'mixed'
+): Promise<{
+  digest: DailyDigestRecord | null;
+  items: DailyDigestItemRecord[];
+}> {
+  if (!isValidDateKey(dateKey)) {
+    throw new Error('Invalid date key.');
+  }
+  const digestId = makeUserDailyDigestId(dateKey, focusArea);
+  if (!isValidDocumentId(digestId, 80)) {
+    throw new Error('Invalid daily digest identifier.');
+  }
+  const digestPath = `users/${userId}/dailyDigests/${digestId}`;
+  const itemsPath = `${digestPath}/items`;
+
+  try {
+    const digestSnap = await getDoc(doc(db, 'users', userId, 'dailyDigests', digestId));
+    if (!digestSnap.exists()) {
+      return { digest: null, items: [] };
+    }
+    const rawDigest = digestSnap.data() as Omit<UserDailyDigestRecord, 'id'>;
+    const itemsSnap = await getDocs(
+      query(
+        collection(db, 'users', userId, 'dailyDigests', digestId, 'items'),
+        where('userId', '==', userId)
+      )
+    );
+    const items: DailyDigestItemRecord[] = itemsSnap.docs
+      .map((d) => {
+        const rawItem = d.data() as Omit<UserDailyDigestItemRecord, 'id'>;
+        return {
+          id: d.id,
+          digestDate: rawItem.digestDate,
+          subjectId: rawItem.subjectId,
+          topicTag: rawItem.topicTag,
+          question: rawItem.question,
+          options: rawItem.options,
+          correctIndex: rawItem.correctIndex,
+          explanation: rawItem.explanation,
+          sourceTitle: rawItem.sourceTitle,
+          sourceUrl: rawItem.sourceUrl,
+          collectedByUid: rawItem.userId,
+          createdAt: rawItem.createdAt ?? null,
+        };
+      })
+      .sort((a, b) => a.id.localeCompare(b.id));
+
+    return {
+      digest: {
+        id: digestSnap.id,
+        dateKey: rawDigest.dateKey,
+        focusArea: rawDigest.focusArea,
+        title: rawDigest.title,
+        summary: rawDigest.summary,
+        itemCount: rawDigest.itemCount,
+        collectedByUid: rawDigest.userId,
+        modelUsed: rawDigest.modelUsed,
+        createdAt: rawDigest.createdAt ?? null,
+        updatedAt: rawDigest.updatedAt ?? null,
+      },
+      items,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `${digestPath} / ${itemsPath}`);
+  }
+}
+
+export async function listUserDailyDigests(
+  userId: string,
+  maxDocs = 60
+): Promise<DailyDigestRecord[]> {
+  const path = `users/${userId}/dailyDigests`;
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'users', userId, 'dailyDigests'),
+        where('userId', '==', userId),
+        limit(maxDocs)
+      )
+    );
+    return snap.docs
+      .map((d) => {
+        const raw = d.data() as Omit<UserDailyDigestRecord, 'id'>;
+        return {
+          id: d.id,
+          dateKey: raw.dateKey,
+          focusArea: raw.focusArea,
+          title: raw.title,
+          summary: raw.summary,
+          itemCount: raw.itemCount,
+          collectedByUid: raw.userId,
+          modelUsed: raw.modelUsed,
+          createdAt: raw.createdAt ?? null,
+          updatedAt: raw.updatedAt ?? null,
+        } satisfies DailyDigestRecord;
+      })
+      .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveUserDailyDigestToFirestore(
+  userId: string,
+  input: {
+    dateKey: string;
+    focusArea: RecentFocusArea;
+    title: string;
+    summary: string;
+    modelUsed: string;
+    items: Array<{
+      subjectId: SubjectId;
+      topicTag: string;
+      question: string;
+      options: [string, string, string, string];
+      correctIndex: number;
+      explanation: string;
+      sourceTitle: string;
+      sourceUrl: string;
+    }>;
+  }
+): Promise<void> {
+  if (!isValidDateKey(input.dateKey)) {
+    throw new Error('Invalid date key for daily digest.');
+  }
+  const digestId = makeUserDailyDigestId(input.dateKey, input.focusArea);
+  if (!isValidDocumentId(digestId, 80)) {
+    throw new Error('Invalid daily digest identifier.');
+  }
+
+  const validItems = input.items
+    .filter(
+      (item) =>
+        item.question?.trim().length >= 5 &&
+        Array.isArray(item.options) &&
+        item.options.length === 4 &&
+        item.options.every((o) => typeof o === 'string' && o.trim().length >= 1)
+    )
+    .slice(0, 20);
+
+  if (validItems.length === 0) {
+    throw new Error('No valid MCQs returned to save for daily digest.');
+  }
+
+  const digestRef = doc(db, 'users', userId, 'dailyDigests', digestId);
+  const path = `users/${userId}/dailyDigests/${digestId}`;
+
+  try {
+    const existingSnap = await getDoc(digestRef);
+    const batch = writeBatch(db);
+    const safeTitle =
+      truncateUtf8(input.title, FIELD_LIMITS.digestTitleMaxBytes) ||
+      `বিসিএস সাম্প্রতিক বিষয়াবলি (${input.dateKey})`;
+    const safeSummary = truncateUtf8(input.summary, FIELD_LIMITS.digestSummaryMaxBytes);
+    const safeModel = truncateUtf8(input.modelUsed || 'groq/compound', 80);
+
+    if (existingSnap.exists()) {
+      const oldItems = await getDocs(
+        query(
+          collection(db, 'users', userId, 'dailyDigests', digestId, 'items'),
+          where('userId', '==', userId)
+        )
+      );
+      oldItems.docs.forEach((d) => batch.delete(d.ref));
+      batch.update(digestRef, {
+        title: safeTitle,
+        summary: safeSummary,
+        itemCount: validItems.length,
+        modelUsed: safeModel,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(digestRef, {
+        userId,
+        digestId,
+        dateKey: input.dateKey,
+        focusArea: input.focusArea,
+        title: safeTitle,
+        summary: safeSummary,
+        itemCount: validItems.length,
+        modelUsed: safeModel,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    validItems.forEach((item, index) => {
+      const itemId = `item_${String(index + 1).padStart(2, '0')}_${Date.now().toString(36)}`;
+      const itemRef = doc(db, 'users', userId, 'dailyDigests', digestId, 'items', itemId);
+      const safeUrl =
+        item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl.trim())
+          ? truncateUtf8(item.sourceUrl.trim(), FIELD_LIMITS.digestSourceUrlMaxBytes)
+          : '';
+      batch.set(itemRef, {
+        userId,
+        digestId,
+        digestDate: input.dateKey,
+        subjectId: item.subjectId,
+        topicTag: truncateUtf8(
+          item.topicTag || 'সাম্প্রতিক বিষয়াবলি',
+          FIELD_LIMITS.digestTopicTagMaxBytes
+        ),
+        question: truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes),
+        options: [
+          truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes) || 'Option A',
+          truncateUtf8(item.options[1], FIELD_LIMITS.optionMaxBytes) || 'Option B',
+          truncateUtf8(item.options[2], FIELD_LIMITS.optionMaxBytes) || 'Option C',
+          truncateUtf8(item.options[3], FIELD_LIMITS.optionMaxBytes) || 'Option D',
+        ],
+        correctIndex: clampInt(item.correctIndex, 0, 3),
+        explanation: truncateUtf8(item.explanation || '', FIELD_LIMITS.explanationMaxBytes),
+        sourceTitle: truncateUtf8(
+          item.sourceTitle || 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
+          FIELD_LIMITS.sourceMaxBytes
+        ),
+        sourceUrl: safeUrl,
+        createdAt: serverTimestamp(),
+      });
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 

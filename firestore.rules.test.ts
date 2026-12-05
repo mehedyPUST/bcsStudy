@@ -165,4 +165,20 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isValidQuestionProgress restricts isRead/trashed/purged to booleans via affectedKeys().hasOnly(...)',
   },
+  {
+    id: 20,
+    name: 'Cross-user personal daily digest read or spoofing',
+    targetPath: '/users/other_uid/dailyDigests/2026-12-05__mixed',
+    operation: 'get',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isOwner(userId) requires request.auth.uid == userId on /users/{userId}/dailyDigests',
+  },
+  {
+    id: 21,
+    name: 'Invalid focusArea enum on user daily digest create',
+    targetPath: '/users/my_uid/dailyDigests/2026-12-05__hacked',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidUserDailyDigest enforces focusArea in [mixed, bangladesh_economy, international_diplomacy, science_environment]',
+  },
 ];

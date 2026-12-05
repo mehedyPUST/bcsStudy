@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkPlus,
   Calendar,
   CheckCircle2,
+  Database,
   Eye,
   EyeOff,
   FilePlus2,
@@ -12,6 +13,8 @@ import {
   Loader2,
   Play,
   RefreshCw,
+  RotateCcw,
+  Save,
   Search,
   Sparkles,
   Timer,
@@ -25,19 +28,24 @@ import {
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
-  fetchDailyDigestByDate,
   listRecentDailyDigests,
+  listUserDailyDigests,
   saveBankQuestion,
   saveStudyNote,
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
 import {
-  ensureDailyDigestForToday,
+  ensureDailyDigestForDate,
+  findAnyCachedDailyDigestForDate,
   getCachedDailyDigestSync,
+  listSavedLocalDigestSummaries,
+  readQuizAnswersForDate,
+  saveExistingDigestForDate,
+  writeQuizAnswersForDate,
   type RecentFocusArea,
 } from '@/src/lib/dailyDigestSync';
-import { getDhakaDateKey } from '@/src/lib/validation';
+import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
 import type { McqQuestion, SubjectId } from '@/src/types/bcs';
 
@@ -84,27 +92,40 @@ export function RecentView({
 }: RecentViewProps) {
   const { user, isAdmin } = useAuth();
   const todayKey = getDhakaDateKey();
-  const resolvedInitialDate = initialDate || todayKey;
+  const resolvedInitialDate =
+    initialDate && isValidDateKey(initialDate) ? initialDate : todayKey;
 
   const initialCachedToday = useMemo(
-    () => (resolvedInitialDate === todayKey ? getCachedDailyDigestSync(todayKey, 'mixed') : null),
+    () =>
+      resolvedInitialDate === todayKey
+        ? getCachedDailyDigestSync(todayKey, 'mixed')
+        : findAnyCachedDailyDigestForDate(resolvedInitialDate, 'mixed'),
     [resolvedInitialDate, todayKey]
   );
 
   const [selectedDate, setSelectedDate] = useState<string>(resolvedInitialDate);
-  const [focusArea, setFocusArea] = useState<RecentFocusArea>('mixed');
+  const [focusArea, setFocusArea] = useState<RecentFocusArea>(
+    initialCachedToday?.resolvedFocusArea ?? 'mixed'
+  );
   const [recentDigests, setRecentDigests] = useState<DailyDigestRecord[]>([]);
+  const [userDigests, setUserDigests] = useState<DailyDigestRecord[]>([]);
+  const [localDigests, setLocalDigests] = useState<DailyDigestRecord[]>(() =>
+    listSavedLocalDigestSummaries()
+  );
+
   const [digest, setDigest] = useState<DailyDigestRecord | null>(
     initialCachedToday?.digest ?? null
   );
-  const [items, setItems] = useState<DailyDigestItemRecord[]>(initialCachedToday?.items ?? []);
+  const [items, setItems] = useState<DailyDigestItemRecord[]>(
+    initialCachedToday?.items ?? []
+  );
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [topicFilter, setTopicFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
 
   useEffect(() => {
-    setSelectedDate(initialDate || todayKey);
+    setSelectedDate(initialDate && isValidDateKey(initialDate) ? initialDate : todayKey);
   }, [initialDate, todayKey]);
 
   useEffect(() => {
@@ -113,9 +134,16 @@ export function RecentView({
 
   const [loading, setLoading] = useState(!initialCachedToday);
   const [collecting, setCollecting] = useState(false);
+  const [savingDateDigest, setSavingDateDigest] = useState(false);
+  const [bulkSavingBank, setBulkSavingBank] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [rulesNotice, setRulesNotice] = useState(Boolean(initialCachedToday?.rulesPendingDeploy));
+  const [isFirestoreSynced, setIsFirestoreSynced] = useState<boolean>(
+    Boolean(initialCachedToday?.firestoreSynced)
+  );
+  const [rulesNotice, setRulesNotice] = useState(
+    Boolean(initialCachedToday?.rulesPendingDeploy)
+  );
 
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -123,100 +151,164 @@ export function RecentView({
   const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
 
-  const loadHistory = useCallback(async () => {
-    try {
-      const list = await listRecentDailyDigests(14);
-      setRecentDigests(list);
-    } catch {
-      // Non-fatal if history list is empty or rules not yet published
-    }
+  const hydratedQuizKeyRef = useRef<string>('');
+  const prevDateRef = useRef<string>(resolvedInitialDate);
+
+  // Restore saved quiz answers whenever (user, selectedDate, focusArea) changes
+  useEffect(() => {
+    if (!user) return;
+    const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
+    const saved = readQuizAnswersForDate(user.uid, selectedDate, focusArea);
+    hydratedQuizKeyRef.current = quizKey;
+    setSelectedOptions(saved.selectedOptions);
+    setRevealedIds(saved.revealedIds);
+  }, [user, selectedDate, focusArea]);
+
+  // Persist quiz answers for current (user, selectedDate, focusArea)
+  useEffect(() => {
+    if (!user) return;
+    const quizKey = `${user.uid}:${selectedDate}:${focusArea}`;
+    if (hydratedQuizKeyRef.current !== quizKey) return;
+    writeQuizAnswersForDate(user.uid, selectedDate, focusArea, selectedOptions, revealedIds);
+  }, [user, selectedDate, focusArea, selectedOptions, revealedIds]);
+
+  const refreshLocalArchive = useCallback(() => {
+    setLocalDigests(listSavedLocalDigestSummaries());
   }, []);
+
+  const loadHistory = useCallback(async () => {
+    refreshLocalArchive();
+    if (!user) return;
+    const [sharedRes, personalRes] = await Promise.allSettled([
+      listRecentDailyDigests(60),
+      listUserDailyDigests(user.uid, 60),
+    ]);
+    if (sharedRes.status === 'fulfilled') {
+      setRecentDigests(sharedRes.value);
+    }
+    if (personalRes.status === 'fulfilled') {
+      setUserDigests(personalRes.value);
+    }
+  }, [user, refreshLocalArchive]);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
 
   const loadForDate = useCallback(
     async (
       dateKey: string,
       manualReload = false,
-      targetFocus: RecentFocusArea = 'mixed'
+      targetFocus: RecentFocusArea = 'mixed',
+      allowFocusFallback = false
     ) => {
       if (!user) return;
       setError(null);
       setStatusNotice(null);
 
-      if (dateKey === todayKey) {
-        if (!manualReload) {
-          const cachedSync = getCachedDailyDigestSync(dateKey, targetFocus);
-          if (cachedSync) {
-            setDigest(cachedSync.digest);
-            setItems(cachedSync.items);
-            setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
-            setLoading(false);
-            setCollecting(false);
-            if (cachedSync.firestoreSynced) {
-              void loadHistory();
-            }
-            return;
-          }
-        }
+      if (!manualReload) {
+        const cachedSync = allowFocusFallback
+          ? findAnyCachedDailyDigestForDate(dateKey, targetFocus)
+          : getCachedDailyDigestSync(dateKey, targetFocus);
 
-        if (manualReload) {
-          setSelectedOptions({});
-          setRevealedIds({});
-        } else {
-          setLoading(true);
-        }
-        setCollecting(true);
-
-        try {
-          const result = await ensureDailyDigestForToday(
-            user.uid,
-            () => user.getIdToken(),
-            { forceReload: manualReload, isAdmin, focusArea: targetFocus }
-          );
-          setDigest(result.digest);
-          setItems(result.items);
-          setTopicFilter('all');
-          setRulesNotice(Boolean(result.rulesPendingDeploy));
-          if (manualReload) {
-            setStatusNotice(`${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত হয়েছে।`);
-          } else if (result.collectedNow) {
-            setStatusNotice(
-              `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও সংরক্ষিত হয়েছে।`
-            );
+        if (cachedSync && cachedSync.items.length > 0) {
+          const resolvedFocus = cachedSync.resolvedFocusArea ?? targetFocus;
+          if (resolvedFocus !== targetFocus) {
+            setFocusArea(resolvedFocus);
           }
-          if (result.firestoreSynced) {
-            await loadHistory();
-          }
-        } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'আজকের সাম্প্রতিক বিষয়াবলি সংগ্রহ করা যায়নি।'
-          );
-        } finally {
+          setDigest(cachedSync.digest);
+          setItems(cachedSync.items);
+          setIsFirestoreSynced(cachedSync.firestoreSynced);
+          setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
           setLoading(false);
           setCollecting(false);
-        }
-      } else {
-        setLoading(true);
-        try {
-          const res = await fetchDailyDigestByDate(dateKey);
-          setDigest(res.digest);
-          setItems(res.items);
-          setTopicFilter('all');
-        } catch (err) {
-          setError(
-            err instanceof Error ? err.message : 'পূর্ববর্তী দিনের ডাইজেস্ট লোড করা যায়নি।'
-          );
-        } finally {
-          setLoading(false);
+          refreshLocalArchive();
+          return;
         }
       }
+
+      if (manualReload) {
+        setSelectedOptions({});
+        setRevealedIds({});
+        writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
+      } else {
+        setLoading(true);
+      }
+
+      const willGenerate = manualReload || dateKey === todayKey;
+      setCollecting(willGenerate);
+
+      try {
+        let result = await ensureDailyDigestForDate(user.uid, () => user.getIdToken(), {
+          dateKey,
+          forceReload: manualReload,
+          isAdmin,
+          focusArea: targetFocus,
+          generateIfMissing: willGenerate,
+        });
+
+        // When opening an archived date and the active focus mode wasn't saved for that date, fall back to mixed
+        if (
+          !manualReload &&
+          allowFocusFallback &&
+          result.items.length === 0 &&
+          targetFocus !== 'mixed'
+        ) {
+          const mixedFallback = await ensureDailyDigestForDate(
+            user.uid,
+            () => user.getIdToken(),
+            {
+              dateKey,
+              forceReload: false,
+              isAdmin,
+              focusArea: 'mixed',
+              generateIfMissing: false,
+            }
+          );
+          if (mixedFallback.items.length > 0) {
+            result = mixedFallback;
+            setFocusArea('mixed');
+          }
+        }
+
+        setDigest(result.digest);
+        setItems(result.items);
+        setTopicFilter('all');
+        setIsFirestoreSynced(result.firestoreSynced);
+        setRulesNotice(Boolean(result.rulesPendingDeploy));
+        refreshLocalArchive();
+
+        if (manualReload) {
+          setStatusNotice(
+            `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও সেভ হয়েছে।`
+          );
+        } else if (result.collectedNow) {
+          setStatusNotice(
+            `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও তারিখ অনুযায়ী সেভ হয়েছে।`
+          );
+        }
+
+        if (result.firestoreSynced) {
+          await loadHistory();
+        }
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'সাম্প্রতিক বিষয়াবলি লোড বা সংকলন করা যায়নি।'
+        );
+      } finally {
+        setLoading(false);
+        setCollecting(false);
+      }
     },
-    [user, todayKey, isAdmin, loadHistory]
+    [user, todayKey, isAdmin, loadHistory, refreshLocalArchive]
   );
 
   useEffect(() => {
-    void loadForDate(selectedDate, false, focusArea);
+    const dateChanged = prevDateRef.current !== selectedDate;
+    prevDateRef.current = selectedDate;
+    void loadForDate(selectedDate, false, focusArea, dateChanged);
   }, [selectedDate, focusArea, loadForDate]);
 
   const availableSubjects = useMemo(() => {
@@ -271,6 +363,79 @@ export function RecentView({
     [items, selectedOptions]
   );
 
+  const handleSaveCurrentDateDigest = async () => {
+    if (!user || !digest || items.length === 0 || savingDateDigest) return;
+    setSavingDateDigest(true);
+    setError(null);
+    try {
+      const saved = await saveExistingDigestForDate(
+        user.uid,
+        digest,
+        items,
+        focusArea,
+        isAdmin
+      );
+      setIsFirestoreSynced(saved.firestoreSynced);
+      setRulesNotice(Boolean(saved.rulesPendingDeploy));
+      refreshLocalArchive();
+      if (saved.firestoreSynced) {
+        await loadHistory();
+        setStatusNotice(
+          `${selectedDate} তারিখের ${items.length}টি প্রশ্ন ক্লাউড (Firestore) ও ব্রাউজারে সেভ হয়েছে।`
+        );
+      } else {
+        setStatusNotice(
+          `${selectedDate} তারিখের ${items.length}টি প্রশ্ন আপনার ব্রাউজারে তারিখ অনুযায়ী সেভ রয়েছে।`
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'এই তারিখের প্রশ্ন সেভ করা যায়নি।'
+      );
+    } finally {
+      setSavingDateDigest(false);
+    }
+  };
+
+  const handleSaveAllToBank = async () => {
+    if (!user || filteredItems.length === 0 || bulkSavingBank) return;
+    setBulkSavingBank(true);
+    setError(null);
+    try {
+      let savedCount = 0;
+      const nextSavedMap: Record<string, boolean> = {};
+      for (const item of filteredItems) {
+        const bankId = `recent_${item.digestDate}_${item.id}`;
+        await saveBankQuestion(user.uid, {
+          id: bankId,
+          subjectId: item.subjectId,
+          bcsBatch: `Recent (${item.digestDate})`,
+          batchGroup: '45th-50th',
+          question: item.question,
+          options: item.options,
+          correctIndex: item.correctIndex,
+          explanation: item.explanation,
+          source: item.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
+          updatedNote: `সংগ্রহ তারিখ ${item.digestDate} · ${item.topicTag}`,
+          isCustom: true,
+          existsInDb: Boolean(savedBankIds[item.id]),
+        });
+        nextSavedMap[item.id] = true;
+        savedCount++;
+      }
+      setSavedBankIds((prev) => ({ ...prev, ...nextSavedMap }));
+      setStatusNotice(
+        `${selectedDate} তারিখের ${savedCount}টি প্রশ্ন আপনার ব্যক্তিগত প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'সব প্রশ্ন ব্যাংকে সংরক্ষণ করা যায়নি।'
+      );
+    } finally {
+      setBulkSavingBank(false);
+    }
+  };
+
   const handleSaveToBank = async (item: DailyDigestItemRecord) => {
     if (!user) return;
     try {
@@ -321,10 +486,37 @@ export function RecentView({
     }
   };
 
+  const handleSelectDate = (nextDate: string) => {
+    if (!isValidDateKey(nextDate) || nextDate > todayKey) return;
+    setSelectedDate(nextDate);
+    setSubjectFilter('all');
+    setTopicFilter('all');
+    onUrlSync?.({
+      date: nextDate === todayKey ? null : nextDate,
+      subject: 'all',
+    });
+  };
+
+  const handleResetQuiz = () => {
+    setSelectedOptions({});
+    setRevealedIds({});
+    if (user) {
+      writeQuizAnswersForDate(user.uid, selectedDate, focusArea, {}, {});
+    }
+  };
+
   const dateChoices = useMemo(() => {
-    const keys = new Set<string>([todayKey, ...recentDigests.map((d) => d.dateKey)]);
-    return Array.from(keys).sort((a, b) => b.localeCompare(a));
-  }, [todayKey, recentDigests]);
+    const keys = new Set<string>([
+      todayKey,
+      selectedDate,
+      ...recentDigests.map((d) => d.dateKey),
+      ...userDigests.map((d) => d.dateKey),
+      ...localDigests.map((d) => d.dateKey),
+    ]);
+    return Array.from(keys)
+      .filter((k) => isValidDateKey(k) && k <= todayKey)
+      .sort((a, b) => b.localeCompare(a));
+  }, [todayKey, selectedDate, recentDigests, userDigests, localDigests]);
 
   const summaryLines = useMemo(() => {
     const raw =
@@ -335,6 +527,9 @@ export function RecentView({
       .map((line) => line.trim())
       .filter(Boolean);
   }, [digest?.summary]);
+
+  const hasActiveFilter =
+    Boolean(searchQuery.trim()) || subjectFilter !== 'all' || topicFilter !== 'all';
 
   return (
     <div className="space-y-5">
@@ -353,6 +548,15 @@ export function RecentView({
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">{items.length}টি বিসিএস MCQ</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-white">
+                    <Database className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {isFirestoreSynced
+                        ? 'তারিখ অনুযায়ী সেভড (ক্লাউড ও ব্রাউজার)'
+                        : 'তারিখ অনুযায়ী সেভড (ব্রাউজার)'}
+                    </span>
+                  </span>
                 </>
               )}
             </div>
@@ -392,68 +596,86 @@ export function RecentView({
                     <Timer className="w-3.5 h-3.5" />
                     <span>মক টেস্ট</span>
                   </button>
+                  <button
+                    type="button"
+                    disabled={savingDateDigest}
+                    onClick={() => void handleSaveCurrentDateDigest()}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-emerald-300 dark:border-white/35 bg-emerald-50/70 dark:bg-black hover:bg-emerald-100 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-emerald-900 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{savingDateDigest ? 'সেভ হচ্ছে…' : 'এই তারিখে সেভ'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bulkSavingBank}
+                    onClick={() => void handleSaveAllToBank()}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5 text-emerald-700 dark:text-white" />
+                    <span>{bulkSavingBank ? 'সেভ হচ্ছে…' : 'সব ব্যাংকে সেভ'}</span>
+                  </button>
                 </>
               )}
             </div>
 
-            {selectedDate === todayKey && (
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  value={focusArea}
-                  onChange={(e) => {
-                    const nextFocus = e.target.value as RecentFocusArea;
-                    setFocusArea(nextFocus);
-                    setSelectedOptions({});
-                    setRevealedIds({});
-                  }}
-                  aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
-                  className="flex-1 sm:flex-initial h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
-                >
-                  {FOCUS_AREA_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={focusArea}
+                onChange={(e) => {
+                  const nextFocus = e.target.value as RecentFocusArea;
+                  setFocusArea(nextFocus);
+                }}
+                aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
+                className="flex-1 sm:flex-initial h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+              >
+                {FOCUS_AREA_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
 
-                <button
-                  type="button"
-                  disabled={collecting}
-                  onClick={() => void loadForDate(todayKey, true, focusArea)}
-                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-white/35 bg-amber-50 dark:bg-black hover:bg-amber-100 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`} />
-                  <span>{collecting ? 'সংগ্রহ হচ্ছে…' : 'নতুন বাংলা প্রশ্ন'}</span>
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                disabled={collecting}
+                onClick={() => void loadForDate(selectedDate, true, focusArea)}
+                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-white/35 bg-amber-50 dark:bg-black hover:bg-amber-100 dark:hover:bg-white/10 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${collecting ? 'animate-spin' : ''}`} />
+                <span>
+                  {collecting
+                    ? 'সংগ্রহ হচ্ছে…'
+                    : items.length > 0
+                      ? 'নতুন বাংলা প্রশ্ন'
+                      : 'প্রশ্ন তৈরি ও সেভ করুন'}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Date Selector & Quick Score */}
-        <div className="pt-3 border-t border-slate-200 dark:border-white/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="pt-3 border-t border-slate-200 dark:border-white/25 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 min-w-0">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-white/75 mr-1 shrink-0">
               <Calendar className="w-3.5 h-3.5" />
-              <span>আর্কাইভ:</span>
+              <span>তারিখ আর্কাইভ:</span>
             </span>
+            <input
+              type="date"
+              max={todayKey}
+              value={selectedDate}
+              onChange={(e) => handleSelectDate(e.target.value)}
+              aria-label="তারিখ নির্বাচন করুন"
+              className="h-8 px-2 rounded-lg border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-mono-tabular text-slate-800 dark:text-white shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-white"
+            />
             {dateChoices.map((dateKey) => {
               const active = selectedDate === dateKey;
               return (
                 <button
                   key={dateKey}
                   type="button"
-                  onClick={() => {
-                    setSelectedDate(dateKey);
-                    setSubjectFilter('all');
-                    setTopicFilter('all');
-                    setSelectedOptions({});
-                    setRevealedIds({});
-                    onUrlSync?.({
-                      date: dateKey === todayKey ? null : dateKey,
-                      subject: 'all',
-                    });
-                  }}
+                  onClick={() => handleSelectDate(dateKey)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-emerald-800 border-emerald-800 dark:bg-white dark:border-white text-white dark:text-black shadow-2xs dark:shadow-none'
@@ -467,11 +689,21 @@ export function RecentView({
           </div>
 
           {items.length > 0 && (
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <span className="text-xs font-mono-tabular text-slate-700 dark:text-white/80">
                 উত্তর দিয়েছেন: <strong className="dark:text-white">{answeredCount}/{items.length}</strong> · সঠিক:{' '}
                 <strong className="text-emerald-800 dark:text-white">{correctCount}</strong>
               </span>
+              {(answeredCount > 0 || Object.keys(revealedIds).length > 0) && (
+                <button
+                  type="button"
+                  onClick={handleResetQuiz}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300/90 dark:border-white/30 bg-white dark:bg-black text-xs font-medium text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>উত্তর রিসেট</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowAllAnswers((v) => !v)}
@@ -581,10 +813,10 @@ export function RecentView({
       {rulesNotice && (
         <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-black border border-amber-200 dark:border-white/30 text-xs text-amber-950 dark:text-white space-y-1">
           <div className="font-semibold">
-            লাইভ বাংলা সাম্প্রতিক ডাইজেস্ট প্রদর্শিত হচ্ছে (Firestore <code>/dailyDigests</code> নিয়ম পেন্ডিং)
+            তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট আপনার ব্রাউজারে সেভ করা হয়েছে
           </div>
           <p className="text-amber-900 dark:text-white/75 leading-relaxed">
-            আজকের বাংলা প্রশ্নগুলো সার্ভার ও আপনার ব্রাউজারে সংরক্ষিত আছে।
+            {selectedDate} তারিখের প্রশ্ন ও উত্তর এই ডিভাইসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।
           </p>
         </div>
       )}
@@ -619,23 +851,56 @@ export function RecentView({
           <Loader2 className="w-7 h-7 animate-spin text-emerald-700 dark:text-white mx-auto" />
           <div className="text-sm font-semibold text-slate-900 dark:text-white">
             {collecting
-              ? 'আজকের বাংলাদেশ ও বিশ্বের সাম্প্রতিক সংবাদ বিশ্লেষণ করে বাংলায় বিসিএস প্রশ্ন তৈরি হচ্ছে…'
+              ? `${selectedDate} তারিখের সাম্প্রতিক সংবাদ বিশ্লেষণ করে বাংলায় বিসিএস প্রশ্ন তৈরি হচ্ছে…`
               : 'সাম্প্রতিক বাংলা প্রশ্ন লোড হচ্ছে…'}
           </div>
           <p className="text-xs text-slate-500 dark:text-white/65 max-w-md mx-auto">
             {collecting
-              ? 'প্রতিদিন বাংলাদেশ, অর্থনীতি, আন্তর্জাতিক, বিজ্ঞান ও সূচক থেকে ১৫টি সমৃদ্ধ বাংলা MCQ প্রস্তুত করা হয়।'
+              ? 'বাংলাদেশ, অর্থনীতি, আন্তর্জাতিক, বিজ্ঞান ও সূচক থেকে ১৫টি সমৃদ্ধ বাংলা MCQ প্রস্তুত করে তারিখ অনুযায়ী সেভ করা হচ্ছে।'
               : 'সংরক্ষিত ডাইজেস্ট আনা হচ্ছে।'}
           </p>
         </div>
       ) : filteredItems.length === 0 && !error ? (
-        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
-            {selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি
-          </p>
-          <p className="text-xs text-slate-500 dark:text-white/65">
-            ফিল্টার রিসেট করুন অথবা আজকের ({todayKey}) প্রশ্ন দেখুন।
-          </p>
+        <div className="bg-white dark:bg-black border border-slate-200 dark:border-white/25 rounded-2xl p-10 text-center space-y-3">
+          {items.length > 0 && hasActiveFilter ? (
+            <>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                {selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/65">
+                সার্চ বা ফিল্টার রিসেট করে এই তারিখের সব প্রশ্ন দেখুন।
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSubjectFilter('all');
+                  setTopicFilter('all');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/35 bg-white dark:bg-black text-xs font-semibold text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/10 cursor-pointer"
+              >
+                ফিল্টার রিসেট করুন
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                {selectedDate} তারিখের ({FOCUS_AREA_OPTIONS.find((f) => f.id === focusArea)?.label}) কোনো সেভ করা প্রশ্ন এখনো নেই
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/65">
+                নিচের বাটনে ক্লিক করে এই তারিখের জন্য বাংলা বিসিএস প্রশ্ন তৈরি ও সেভ করতে পারেন।
+              </p>
+              <button
+                type="button"
+                disabled={collecting}
+                onClick={() => void loadForDate(selectedDate, true, focusArea)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-white dark:hover:bg-white/90 text-xs font-semibold text-white dark:text-black cursor-pointer disabled:opacity-50"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{selectedDate} তারিখের বাংলা প্রশ্ন তৈরি ও সেভ করুন</span>
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-4">

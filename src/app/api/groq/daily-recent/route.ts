@@ -123,7 +123,7 @@ async function writePersistentServerCache(
 ): Promise<void> {
   const memKey = `${entry.dateKey}:${focusArea}`;
   serverDigestCache.set(memKey, entry);
-  if (serverDigestCache.size > 10) {
+  if (serverDigestCache.size > 40) {
     const oldestKey = serverDigestCache.keys().next().value;
     if (oldestKey) serverDigestCache.delete(oldestKey);
   }
@@ -147,8 +147,12 @@ export async function POST(req: NextRequest) {
 
   let forceRefresh = false;
   let focusArea: RecentFocusArea = 'mixed';
+  const todayKey = getDhakaDateKey();
+  let targetDateKey = todayKey;
+
   try {
     const body = (await req.json()) as {
+      dateKey?: unknown;
       forceRefresh?: unknown;
       focusArea?: unknown;
     };
@@ -160,20 +164,25 @@ export async function POST(req: NextRequest) {
     ) {
       focusArea = body.focusArea;
     }
+    if (
+      typeof body?.dateKey === 'string' &&
+      isValidDateKey(body.dateKey) &&
+      body.dateKey <= todayKey
+    ) {
+      targetDateKey = body.dateKey;
+    }
   } catch {
     forceRefresh = false;
   }
 
-  const todayKey = getDhakaDateKey();
-
   if (!forceRefresh) {
-    const cached = await readPersistentServerCache(todayKey, focusArea);
+    const cached = await readPersistentServerCache(targetDateKey, focusArea);
     if (cached) {
       return NextResponse.json(cached);
     }
   }
 
-  const flightKey = `${todayKey}:${focusArea}:${forceRefresh ? 'manual' : 'auto'}`;
+  const flightKey = `${targetDateKey}:${focusArea}:${forceRefresh ? 'manual' : 'auto'}`;
   const existingFlight = serverInFlight.get(flightKey);
   if (existingFlight) {
     try {
@@ -215,7 +224,7 @@ export async function POST(req: NextRequest) {
           role: 'system',
           content:
             'আপনি বাংলাদেশের বিসিএস (BCS) প্রিলিমিনারি পরীক্ষার সাম্প্রতিক বিষয়াবলি (Recent Affairs) বিভাগের একজন অভিজ্ঞ সম্পাদক ও প্রশ্নপ্রণেতা। ' +
-            `আজকের তারিখ ${todayKey} (Asia/Dhaka)। প্রদত্ত সাম্প্রতিক সংবাদ শিরোনাম ও সর্বশেষ যাচাইকৃত তথ্যের ভিত্তিতে বিসিএস-মানের সমৃদ্ধ ও নির্ভুল ১৫টি MCQ তৈরি করুন। ` +
+            `নির্ধারিত তারিখ ${targetDateKey} (Asia/Dhaka)। প্রদত্ত সাম্প্রতিক সংবাদ শিরোনাম ও সর্বশেষ যাচাইকৃত তথ্যের ভিত্তিতে বিসিএস-মানের সমৃদ্ধ ও নির্ভুল ১৫টি MCQ তৈরি করুন। ` +
             `${FOCUS_INSTRUCTIONS[focusArea]} ` +
             'গুরুত্বপূর্ণ নির্দেশনা:\n' +
             '১. প্রতিটি শিরোনাম (title), সারসংক্ষেপ (summary), টপিক ট্যাগ (topicTag), প্রশ্ন (question), ৪টি অপশন (options) এবং ব্যাখ্যা (explanation) অবশ্যই সম্পূর্ণ প্রমিত ও প্রাঞ্জল বাংলা ভাষায় লিখতে হবে (আন্তর্জাতিক সংস্থা বা পরিভাষার বাংলা রূপের পাশাপাশি প্রয়োজনে বন্ধনীতে ইংরেজি সংক্ষিপ্ত রূপ দেওয়া যেতে পারে, যেমন: বিশ্বব্যাংক (World Bank))।\n' +
@@ -229,7 +238,7 @@ export async function POST(req: NextRequest) {
         {
           role: 'user',
           content: [
-            `আজকের (${todayKey}) বিসিএস সাম্প্রতিক বিষয়াবলির বাংলা MCQ ডাইজেস্ট তৈরি করুন।`,
+            `তারিখ ${targetDateKey}-এর বিসিএস সাম্প্রতিক বিষয়াবলির বাংলা MCQ ডাইজেস্ট তৈরি করুন।`,
             'ভিত্তি হিসেবে প্রদত্ত সাম্প্রতিক সংবাদ শিরোনামসমূহ:',
             headlineContext,
           ].join('\n\n'),
@@ -300,12 +309,12 @@ export async function POST(req: NextRequest) {
     }
 
     const payload: DailyRecentCacheEntry = {
-      dateKey: todayKey,
+      dateKey: targetDateKey,
       focusArea,
       title:
         typeof parsed.title === 'string' && parsed.title.trim()
           ? parsed.title.trim().slice(0, 180)
-          : `বিসিএস সাম্প্রতিক ডাইজেস্ট (${todayKey})`,
+          : `বিসিএস সাম্প্রতিক ডাইজেস্ট (${targetDateKey})`,
       summary:
         typeof parsed.summary === 'string' && parsed.summary.trim()
           ? parsed.summary.trim().slice(0, 1500)

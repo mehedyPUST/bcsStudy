@@ -8,6 +8,7 @@ const nextConfig = (phase) => ({
   allowedDevOrigins: [
     '*.run.app',
     '*.asia-east1.run.app',
+    '*.asia-southeast1.run.app',
     '*.asia-northeast1.run.app',
     'ais-dev-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',
     'ais-pre-wfdrr5du22shq4lk4hqpj5-958174414915.asia-east1.run.app',

@@ -23,11 +23,11 @@ import {
   OperationType,
 } from '@/src/lib/firebase';
 import {
-  ADMIN_EMAIL,
   assertValidString,
   clampInt,
   emailToDocId,
   FIELD_LIMITS,
+  isAdminEmail,
   isValidGmailAddress,
   normalizeEmail,
   truncateUtf8,
@@ -162,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       const email = normalizeEmail(firebaseUser.email || '');
-      const adminUser = Boolean(firebaseUser.emailVerified && email === ADMIN_EMAIL);
+      const adminUser = Boolean(firebaseUser.emailVerified && isAdminEmail(email));
       setIsAdmin(adminUser);
 
       if (adminUser) {
@@ -281,7 +281,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!user) return;
     const email = normalizeEmail(user.email || '');
     if (!user.emailVerified || !isValidGmailAddress(email)) return;
-    if (email === ADMIN_EMAIL) {
+    if (isAdminEmail(email)) {
       setIsAdmin(true);
       setAccessStatus('approved');
       return;

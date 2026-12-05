@@ -32,6 +32,13 @@ export function isValidDocumentId(id: string, maxBytes = 128): boolean {
 }
 
 export const ADMIN_EMAIL = 'mehedy.pust@gmail.com';
+export const ADMIN_EMAILS = ['mehedy.pust@gmail.com', 'mehedy.wzpdcl@gmail.com'] as const;
+
+export function isAdminEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  return (ADMIN_EMAILS as readonly string[]).includes(normalized);
+}
+
 export const GMAIL_REGEX = /^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\.com$/;
 
 export const FIELD_LIMITS = {

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import firebaseConfig from '@/firebase-applet-config.json';
-import { ADMIN_EMAIL, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
+import { isAdminEmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
 
 interface CachedCerts {
   certs: Record<string, string>;
@@ -133,6 +133,6 @@ export async function verifyFirebaseBearerToken(
   return {
     uid: payload.sub,
     email,
-    isAdmin: email === ADMIN_EMAIL,
+    isAdmin: isAdminEmail(email),
   };
 }

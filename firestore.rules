@@ -35,7 +35,7 @@ service cloud.firestore {
     function isAdmin() {
       return isVerifiedUser()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'mehedy.pust@gmail.com';
+        && request.auth.token.email.lower() in ['mehedy.pust@gmail.com', 'mehedy.wzpdcl@gmail.com'];
     }
 
     function isApprovedUser() {
@@ -303,6 +303,52 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidUserDailyDigest(data, userId, digestId) {
+      return data.keys().hasAll(['userId', 'digestId', 'dateKey', 'focusArea', 'title', 'summary', 'itemCount', 'modelUsed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'digestId', 'dateKey', 'focusArea', 'title', 'summary', 'itemCount', 'modelUsed', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.digestId)
+        && data.digestId == digestId
+        && data.digestId.size() >= 10
+        && data.digestId.size() <= 80
+        && isValidDateKey(data.dateKey)
+        && data.focusArea in ['mixed', 'bangladesh_economy', 'international_diplomacy', 'science_environment']
+        && data.digestId == data.dateKey + '__' + data.focusArea
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() <= 2000
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 20
+        && data.modelUsed is string && data.modelUsed.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserDailyDigestItem(data, userId, digestId) {
+      return data.keys().hasAll(['userId', 'digestId', 'digestDate', 'subjectId', 'topicTag', 'question', 'options', 'correctIndex', 'explanation', 'sourceTitle', 'sourceUrl', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'digestId', 'digestDate', 'subjectId', 'topicTag', 'question', 'options', 'correctIndex', 'explanation', 'sourceTitle', 'sourceUrl', 'createdAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.digestId)
+        && data.digestId == digestId
+        && isValidDateKey(data.digestDate)
+        && isValidId(data.subjectId) && data.subjectId.size() <= 40
+        && data.topicTag is string && data.topicTag.size() <= 100
+        && data.question is string && data.question.size() >= 5 && data.question.size() <= 2000
+        && data.options is list && data.options.size() == 4
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 800
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 800
+        && data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 800
+        && data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 800
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+        && data.explanation is string && data.explanation.size() <= 3000
+        && data.sourceTitle is string && data.sourceTitle.size() <= 300
+        && data.sourceUrl is string && data.sourceUrl.size() <= 600
+        && (data.sourceUrl == '' || data.sourceUrl.matches('^https?://.*'))
+        && data.createdAt is timestamp;
+    }
+
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
       allow get: if isValidId(requestId)
@@ -527,6 +573,45 @@ service cloud.firestore {
           && parentUserExists(userId);
         allow update: if false;
         allow delete: if isVerifiedOwner(userId) && isValidId(sessionId);
+      }
+
+      // Subcollection: Per-user saved date-based daily digests
+      match /dailyDigests/{digestId} {
+        allow get: if isOwner(userId) && isValidId(digestId) && isAuthorizedUser();
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(digestId)
+          && isValidUserDailyDigest(incoming(), userId, digestId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(digestId)
+          && isValidUserDailyDigest(incoming(), userId, digestId)
+          && incoming().userId == existing().userId
+          && incoming().digestId == existing().digestId
+          && incoming().dateKey == existing().dateKey
+          && incoming().focusArea == existing().focusArea
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'itemCount', 'modelUsed', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(digestId);
+
+        match /items/{itemId} {
+          allow get: if isOwner(userId) && isValidId(digestId) && isValidId(itemId) && isAuthorizedUser();
+          allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(digestId)
+            && isValidId(itemId)
+            && isValidUserDailyDigestItem(incoming(), userId, digestId)
+            && incoming().createdAt == request.time
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/dailyDigests/$(digestId))
+              || existsAfter(/databases/$(database)/documents/users/$(userId)/dailyDigests/$(digestId))
+            );
+          allow update: if false;
+          allow delete: if isVerifiedOwner(userId) && isValidId(digestId) && isValidId(itemId);
+        }
       }
     }
 
