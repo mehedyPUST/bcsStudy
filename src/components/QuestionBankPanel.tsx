@@ -222,7 +222,6 @@ export function QuestionBankPanel({
   const [desktopFilterModalOpen, setDesktopFilterModalOpen] = useState(false);
   const sidebarAsideRef = useRef<HTMLDivElement | null>(null);
   const sidebarBackdropRef = useRef<HTMLDivElement | null>(null);
-  const mobileSidebarOpenRef = useRef(false);
   const modalOpenRef = useRef(false);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const [portalReady, setPortalReady] = useState(false);
@@ -388,22 +387,17 @@ export function QuestionBankPanel({
   }, [mobileSidebarOpen, desktopFilterModalOpen, editorOpen, confirmDialog]);
 
   useEffect(() => {
-    mobileSidebarOpenRef.current = mobileSidebarOpen;
-  }, [mobileSidebarOpen]);
-
-  useEffect(() => {
     modalOpenRef.current = Boolean(editorOpen || confirmDialog || desktopFilterModalOpen);
   }, [editorOpen, confirmDialog, desktopFilterModalOpen]);
 
   useEffect(() => {
-    if (compact || typeof document === 'undefined') return;
+    if (compact || !mobileSidebarOpen || typeof document === 'undefined') return;
 
     let swipe: {
       startX: number;
       startY: number;
       lastX: number;
       startTime: number;
-      isOpenAtStart: boolean;
       dragging: boolean;
       lockedOut: boolean;
       drawerWidth: number;
@@ -440,9 +434,7 @@ export function QuestionBankPanel({
         return;
       }
       if (
-        !target.closest(
-          '[data-surface="app"], #question-list-mobile-sidebar, #question-list-mobile-backdrop'
-        )
+        !target.closest('#question-list-mobile-sidebar, #question-list-mobile-backdrop')
       ) {
         swipe = null;
         return;
@@ -466,7 +458,6 @@ export function QuestionBankPanel({
         startY: touch.clientY,
         lastX: touch.clientX,
         startTime: Date.now(),
-        isOpenAtStart: mobileSidebarOpenRef.current,
         dragging: false,
         lockedOut: false,
         drawerWidth: sidebarAsideRef.current?.offsetWidth || 320,
@@ -487,9 +478,7 @@ export function QuestionBankPanel({
           swipe.lockedOut = true;
           return;
         }
-        if (!swipe.isOpenAtStart && dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.05) {
-          swipe.dragging = true;
-        } else if (swipe.isOpenAtStart && dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.05) {
+        if (dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.05) {
           swipe.dragging = true;
         } else {
           swipe.lockedOut = true;
@@ -498,9 +487,7 @@ export function QuestionBankPanel({
       }
 
       const w = swipe.drawerWidth;
-      const progress = swipe.isOpenAtStart
-        ? Math.max(0, Math.min(1, 1 + dx / w))
-        : Math.max(0, Math.min(1, dx / w));
+      const progress = Math.max(0, Math.min(1, 1 + dx / w));
       const tx = -(1 - progress) * w;
 
       if (sidebarAsideRef.current) {
@@ -528,20 +515,11 @@ export function QuestionBankPanel({
       const dt = Math.max(1, Date.now() - current.startTime);
       const vx = dx / dt;
 
-      if (!current.isOpenAtStart) {
-        if (
-          (current.dragging && (dx > 40 || (dx > 20 && vx > 0.3))) ||
-          (!current.dragging && dx > 36 && Math.abs(dx) > Math.abs(dy) * 1.1)
-        ) {
-          setMobileSidebarOpen(true);
-        }
-      } else {
-        if (
-          (current.dragging && (dx < -40 || (dx < -20 && vx < -0.3))) ||
-          (!current.dragging && dx < -36 && Math.abs(dx) > Math.abs(dy) * 1.1)
-        ) {
-          setMobileSidebarOpen(false);
-        }
+      if (
+        (current.dragging && (dx < -40 || (dx < -20 && vx < -0.3))) ||
+        (!current.dragging && dx < -36 && Math.abs(dx) > Math.abs(dy) * 1.1)
+      ) {
+        setMobileSidebarOpen(false);
       }
     };
 
@@ -557,7 +535,7 @@ export function QuestionBankPanel({
       document.removeEventListener('touchcancel', finishSwipe);
       clearInlineStyles();
     };
-  }, [compact]);
+  }, [compact, mobileSidebarOpen]);
 
   useEffect(() => {
     setPortalReady(true);
