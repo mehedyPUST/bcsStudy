@@ -38,10 +38,10 @@ export interface LearningSchoolChapterEntry {
 }
 
 export const LEARNING_SCHOOL_META = {
-  syncedAt: '2026-12-04',
+  syncedAt: '2026-12-05',
   stats: {
-    totalPapers: 171,
-    totalOtherExamMcqs: 27555,
+    totalPapers: 166,
+    totalOtherExamMcqs: 12732,
     subjectsCount: 19,
     chaptersCount: 40,
   },
