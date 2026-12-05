@@ -80,6 +80,7 @@ import {
   type StudySessionRecord,
   type StudyTaskRecord,
 } from '@/src/lib/bcsStore';
+import { fetchJsonData } from '@/src/lib/dataSource';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
@@ -616,11 +617,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return await res.json();
+        return await fetchJsonData(url, { signal: controller.signal });
       } finally {
         window.clearTimeout(timer);
       }

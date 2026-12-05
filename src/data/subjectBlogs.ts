@@ -6,6 +6,7 @@ import {
   type BlogSubjectInfo,
   type SubjectBlogMeta,
 } from '@/src/data/subjectBlogsMeta';
+import { fetchJsonData } from '@/src/lib/dataSource';
 import type { SubjectId } from '@/src/types/bcs';
 
 export {
@@ -108,12 +109,8 @@ export async function loadSubjectBlogs(subjectSlug: string): Promise<SubjectBlog
   const inFlight = inFlightBlogLoads.get(subjectSlug);
   if (inFlight) return inFlight;
 
-  const promise = fetch(info.dataUrl)
-    .then(async (res) => {
-      if (!res.ok) {
-        throw new Error(`ব্লগ লোড করা যায়নি (HTTP ${res.status})`);
-      }
-      const posts = (await res.json()) as SubjectBlogPost[];
+  const promise = fetchJsonData<SubjectBlogPost[]>(info.dataUrl)
+    .then((posts) => {
       blogSubjectCache.set(subjectSlug, posts);
       return posts;
     })

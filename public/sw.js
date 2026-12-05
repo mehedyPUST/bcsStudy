@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bcs-prep-desk-v4';
+const CACHE_NAME = 'bcs-prep-desk-v5';
 const STATIC_ASSETS = [
   '/',
   '/signup',
@@ -61,7 +61,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/data/')) {
+  if (
+    url.pathname.startsWith('/data/') ||
+    (url.pathname.startsWith('/assets/aistudio/') && url.pathname.includes('.json'))
+  ) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(request).then((cached) => {

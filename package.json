@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3000 -H 0.0.0.0",
     "clean": "rm -rf .next dist server.js",
+    "data:compress": "node scripts/compress-public-data.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

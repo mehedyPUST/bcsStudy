@@ -5,6 +5,7 @@ import {
   type TopicSubtopic,
 } from '@/src/data/constitutionQuestions';
 import { W3_TOPIC_MODULES_META } from '@/src/data/topicModulesMeta';
+import { fetchJsonData } from '@/src/lib/dataSource';
 import type { McqQuestion, SubjectId } from '@/src/types/bcs';
 
 export type { TopicMcqItem, TopicSubtopic };
@@ -94,12 +95,8 @@ export async function loadTopicQuestions(mod: TopicModule): Promise<TopicMcqItem
   if (existingPromise) {
     return existingPromise;
   }
-  const promise = fetch(mod.dataUrl)
-    .then(async (res) => {
-      if (!res.ok) {
-        throw new Error(`Failed to load topic bank (HTTP ${res.status})`);
-      }
-      const data = (await res.json()) as TopicMcqItem[];
+  const promise = fetchJsonData<TopicMcqItem[]>(mod.dataUrl)
+    .then((data) => {
       loadedTopicCache.set(mod.id, data);
       return data;
     })

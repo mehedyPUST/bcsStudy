@@ -24,6 +24,7 @@ import {
   type LearningSchoolSubjectEntry,
   type LearningSchoolTrack,
 } from '@/src/data/learningSchoolCatalog';
+import { fetchJsonData } from '@/src/lib/dataSource';
 import type { McqQuestion } from '@/src/types/bcs';
 
 interface LearningSchoolDirectoryPanelProps {
@@ -153,13 +154,9 @@ export function LearningSchoolDirectoryPanel({
     setPapersLoading(true);
     setPapersError(null);
 
-    fetch('/data/learning_school_papers.json', { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return res.json();
-      })
+    fetchJsonData<LearningSchoolPaper[]>('/data/learning_school_papers.json', {
+      signal: controller.signal,
+    })
       .then((rows) => {
         if (cancelled) return;
         if (Array.isArray(rows)) {
