@@ -1,3 +1,5 @@
+import type { SubjectId } from '@/src/types/bcs';
+
 export type LearningSchoolTrack =
   | 'bcs'
   | 'bank'
@@ -18,114 +20,225 @@ export interface LearningSchoolPaper {
   track: LearningSchoolTrack;
   bcsBatchMatch: string;
   subjects: string[];
-  url: string;
 }
 
 export interface LearningSchoolSubjectEntry {
-  url: string;
-  label: string;
+  id: string;
+  name: string;
+  subjectId?: SubjectId;
+  subjectIds?: SubjectId[];
+  keywords: string[];
 }
 
 export interface LearningSchoolChapterEntry {
   name: string;
   countLabel: string;
-  url: string;
+  questionIds: string[];
+  keywords: string[];
 }
 
 export const LEARNING_SCHOOL_META = {
-  "sourceUrl": "https://elearningschoolbd.com/",
-  "syncedAt": "2026-12-04",
-  "stats": {
-    "totalPapers": 172,
-    "totalOtherExamMcqs": 11820,
-    "subjectsCount": 19,
-    "chaptersCount": 40
+  syncedAt: '2026-12-04',
+  stats: {
+    totalPapers: 172,
+    totalOtherExamMcqs: 11821,
+    subjectsCount: 19,
+    chaptersCount: 40,
   },
-  "contact": {
-    "organization": "Learning School Publications",
-    "address": "38/3, P K Ray Road, Banglabazar, Dhaka-1100, Bangladesh",
-    "phone": "01734519229",
-    "email": "info@elearningschoolbd.com",
-    "website": "https://elearningschoolbd.com"
-  }
+  organization: 'Learning School Archive',
 } as const;
 
 export const LEARNING_SCHOOL_SUBJECTS: LearningSchoolSubjectEntry[] = [
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=English",
-    "label": "English ৬৪৯ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_english_en",
+    "name": "English",
+    "subjectId": "english",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=ইংরেজি",
-    "label": "ইংরেজি ১০৮ স্বতন্ত্র প্রশ্ন · ৩ অধ্যায়"
+    "id": "ls_sub_english_bn",
+    "name": "ইংরেজি",
+    "subjectId": "english",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=ইংরেজি%20সাহিত্য",
-    "label": "ইংরেজি সাহিত্য ২ স্বতন্ত্র প্রশ্ন · ১ অধ্যায়"
+    "id": "ls_sub_eng_lit",
+    "name": "ইংরেজি সাহিত্য",
+    "subjectId": "english",
+    "keywords": [
+      "author",
+      "poet",
+      "poem",
+      "novel",
+      "drama",
+      "shakespeare",
+      "written by",
+      "literary",
+      "কবি",
+      "উপন্যাস",
+      "নাটক"
+    ]
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=কম্পিউটার",
-    "label": "কম্পিউটার ২৩ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_comp",
+    "name": "কম্পিউটার",
+    "subjectId": "ict",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=গণিত",
-    "label": "গণিত ৬৬৯ স্বতন্ত্র প্রশ্ন · ৮ অধ্যায়"
+    "id": "ls_sub_math",
+    "name": "গণিত",
+    "subjectId": "math",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=তথ্য%20ও%20যোগাযোগ%20প্রযুক্তি",
-    "label": "তথ্য ও যোগাযোগ প্রযুক্তি ৩০ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_ict",
+    "name": "তথ্য ও যোগাযোগ প্রযুক্তি",
+    "subjectId": "ict",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=তথ্য%20ও%20যোগাযোগ%20প্রযুক্তি,%20সাধারণ%20জ্ঞান%20ও%20বিজ্ঞান",
-    "label": "তথ্য ও যোগাযোগ প্রযুক্তি, সাধারণ জ্ঞান ও বিজ্ঞান ৪০ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_ict_gk_sci",
+    "name": "তথ্য ও যোগাযোগ প্রযুক্তি, সাধারণ জ্ঞান ও বিজ্ঞান",
+    "subjectIds": [
+      "ict",
+      "science",
+      "bangladesh",
+      "international"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বাংলা",
-    "label": "বাংলা ৭২৮ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_bangla",
+    "name": "বাংলা",
+    "subjectId": "bangla",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বাংলা%20ব্যাকরণ",
-    "label": "বাংলা ব্যাকরণ ১৬ স্বতন্ত্র প্রশ্ন · ১৪ অধ্যায়"
+    "id": "ls_sub_bn_gram",
+    "name": "বাংলা ব্যাকরণ",
+    "subjectId": "bangla",
+    "keywords": [
+      "সন্ধি",
+      "সমাস",
+      "কারক",
+      "প্রত্যয়",
+      "উপসর্গ",
+      "বানান",
+      "সমার্থক",
+      "বিপরীত",
+      "বাগধারা",
+      "ধ্বনি",
+      "বর্ণ",
+      "লিঙ্গ",
+      "বচন",
+      "পদ",
+      "বাক্য",
+      "এক কথায়"
+    ]
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বাংলা%20সাহিত্য",
-    "label": "বাংলা সাহিত্য ৫ স্বতন্ত্র প্রশ্ন · ৫ অধ্যায়"
+    "id": "ls_sub_bn_lit",
+    "name": "বাংলা সাহিত্য",
+    "subjectId": "bangla",
+    "keywords": [
+      "রচয়িতা",
+      "উপন্যাস",
+      "কবিতা",
+      "কাব্য",
+      "নাটক",
+      "গল্প",
+      "প্রবন্ধ",
+      "কবি",
+      "সাহিত্য",
+      "পত্রিকা",
+      "চর্যাপদ",
+      "মুক্তিযুদ্ধ"
+    ]
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বাংলাদেশ%20বিষয়াবলি",
-    "label": "বাংলাদেশ বিষয়াবলি ১৭ স্বতন্ত্র প্রশ্ন · ৮ অধ্যায়"
+    "id": "ls_sub_bd",
+    "name": "বাংলাদেশ বিষয়াবলি",
+    "subjectId": "bangladesh",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বিজ্ঞান",
-    "label": "বিজ্ঞান ১৫ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_sci",
+    "name": "বিজ্ঞান",
+    "subjectId": "science",
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বিজ্ঞান%20ও%20আইসিটি",
-    "label": "বিজ্ঞান ও আইসিটি ৯ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_sci_ict",
+    "name": "বিজ্ঞান ও আইসিটি",
+    "subjectIds": [
+      "science",
+      "ict"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=বিজ্ঞান%20ও%20প্রযুক্তি",
-    "label": "বিজ্ঞান ও প্রযুক্তি ১ স্বতন্ত্র প্রশ্ন · ১ অধ্যায়"
+    "id": "ls_sub_sci_tech",
+    "name": "বিজ্ঞান ও প্রযুক্তি",
+    "subjectIds": [
+      "science",
+      "ict"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=সাধারণ%20জ্ঞান",
-    "label": "সাধারণ জ্ঞান ৬২৪ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_gk",
+    "name": "সাধারণ জ্ঞান",
+    "subjectIds": [
+      "bangladesh",
+      "international",
+      "geography"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=সাধারণ%20জ্ঞান%20ও%20বিজ্ঞান",
-    "label": "সাধারণ জ্ঞান ও বিজ্ঞান ৩০ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_gk_sci",
+    "name": "সাধারণ জ্ঞান ও বিজ্ঞান",
+    "subjectIds": [
+      "bangladesh",
+      "international",
+      "science"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=সাধারণ%20জ্ঞান%20ও%20ব্যাংকিং",
-    "label": "সাধারণ জ্ঞান ও ব্যাংকিং ৪০ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_gk_bank",
+    "name": "সাধারণ জ্ঞান ও ব্যাংকিং",
+    "subjectIds": [
+      "bangladesh",
+      "international"
+    ],
+    "keywords": [
+      "ব্যাংক",
+      "bank",
+      "অর্থনীতি",
+      "মুদ্রা",
+      "রিজার্ভ",
+      "বাজেট",
+      "রেমিট্যান্স"
+    ]
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=সাধারণ%20জ্ঞান,%20বিজ্ঞান%20ও%20আইসিটি",
-    "label": "সাধারণ জ্ঞান, বিজ্ঞান ও আইসিটি ৩০ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_gk_sci_ict",
+    "name": "সাধারণ জ্ঞান, বিজ্ঞান ও আইসিটি",
+    "subjectIds": [
+      "bangladesh",
+      "international",
+      "science",
+      "ict"
+    ],
+    "keywords": []
   },
   {
-    "url": "https://elearningschoolbd.com/job-solution/?lsc_bank=subject&lsc_category=সাধারণ%20বিজ্ঞান",
-    "label": "সাধারণ বিজ্ঞান ৫৪ স্বতন্ত্র প্রশ্ন · ০ অধ্যায়"
+    "id": "ls_sub_gen_sci",
+    "name": "সাধারণ বিজ্ঞান",
+    "subjectId": "science",
+    "keywords": []
   }
 ];
 
@@ -133,201 +246,431 @@ export const LEARNING_SCHOOL_CHAPTERS: LearningSchoolChapterEntry[] = [
   {
     "name": "Grammar",
     "countLabel": "৯ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/Grammar/"
+    "questionIds": [
+      "ls_q_71",
+      "ls_q_70",
+      "ls_q_68",
+      "ls_q_65",
+      "ls_q_63",
+      "ls_q_62",
+      "ls_q_61",
+      "ls_q_60",
+      "ls_q_58"
+    ],
+    "keywords": [
+      "Grammar"
+    ]
   },
   {
     "name": "Literature",
     "countLabel": "২ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/Literature/"
+    "questionIds": [
+      "ls_q_54",
+      "ls_q_53"
+    ],
+    "keywords": [
+      "Literature"
+    ]
   },
   {
     "name": "Translation",
     "countLabel": "২ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/Translation/"
+    "questionIds": [
+      "ls_q_69",
+      "ls_q_64"
+    ],
+    "keywords": [
+      "Translation"
+    ]
   },
   {
     "name": "Vocabulary",
     "countLabel": "৭ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/Vocabulary/"
+    "questionIds": [
+      "ls_q_67",
+      "ls_q_66",
+      "ls_q_59",
+      "ls_q_57",
+      "ls_q_56",
+      "ls_q_55",
+      "ls_q_52"
+    ],
+    "keywords": [
+      "Vocabulary"
+    ]
   },
   {
     "name": "অর্থনীতি",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%A8%E0%A7%80%E0%A6%A4%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_30"
+    ],
+    "keywords": [
+      "অর্থনীতি"
+    ]
   },
   {
     "name": "উপন্যাস",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%89%E0%A6%AA%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%B8/"
+    "questionIds": [
+      "ls_q_49"
+    ],
+    "keywords": [
+      "উপন্যাস"
+    ]
   },
   {
     "name": "উপভাষা",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%89%E0%A6%AA%E0%A6%AD%E0%A6%BE%E0%A6%B7%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_46"
+    ],
+    "keywords": [
+      "উপভাষা"
+    ]
   },
   {
     "name": "এক কথায় প্রকাশ",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%8F%E0%A6%95%20%E0%A6%95%E0%A6%A5%E0%A6%BE%E0%A7%9F%20%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%95%E0%A6%BE%E0%A6%B6/"
+    "questionIds": [
+      "ls_q_42"
+    ],
+    "keywords": [
+      "এক কথায় প্রকাশ"
+    ]
   },
   {
     "name": "কবি ও উপাধি",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%95%E0%A6%AC%E0%A6%BF%20%E0%A6%93%20%E0%A6%89%E0%A6%AA%E0%A6%BE%E0%A6%A7%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_51"
+    ],
+    "keywords": [
+      "কবি ও উপাধি"
+    ]
   },
   {
     "name": "কবিতা",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%95%E0%A6%AC%E0%A6%BF%E0%A6%A4%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_43"
+    ],
+    "keywords": [
+      "কবিতা"
+    ]
   },
   {
     "name": "কাব্য",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%95%E0%A6%BE%E0%A6%AC%E0%A7%8D%E0%A6%AF/"
+    "questionIds": [
+      "ls_q_38"
+    ],
+    "keywords": [
+      "কাব্য"
+    ]
   },
   {
     "name": "কারক",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%95%E0%A6%BE%E0%A6%B0%E0%A6%95/"
+    "questionIds": [
+      "ls_q_50"
+    ],
+    "keywords": [
+      "কারক"
+    ]
   },
   {
     "name": "কৃষি",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_26"
+    ],
+    "keywords": [
+      "কৃষি"
+    ]
   },
   {
     "name": "গ্রন্থ",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%97%E0%A7%8D%E0%A6%B0%E0%A6%A8%E0%A7%8D%E0%A6%A5/"
+    "questionIds": [
+      "ls_q_44"
+    ],
+    "keywords": [
+      "গ্রন্থ"
+    ]
   },
   {
     "name": "চতুর্থ শিল্পবিপ্লব",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%9A%E0%A6%A4%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%A5%20%E0%A6%B6%E0%A6%BF%E0%A6%B2%E0%A7%8D%E0%A6%AA%E0%A6%AC%E0%A6%BF%E0%A6%AA%E0%A7%8D%E0%A6%B2%E0%A6%AC/"
+    "questionIds": [
+      "ls_q_25"
+    ],
+    "keywords": [
+      "চতুর্থ শিল্পবিপ্লব"
+    ]
   },
   {
     "name": "জাতীয় প্রতীক",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%9C%E0%A6%BE%E0%A6%A4%E0%A7%80%E0%A7%9F%20%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A7%80%E0%A6%95/"
+    "questionIds": [
+      "ls_q_24"
+    ],
+    "keywords": [
+      "জাতীয় প্রতীক"
+    ]
   },
   {
     "name": "জ্যামিতি",
     "countLabel": "৩ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%9C%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AE%E0%A6%BF%E0%A6%A4%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_16",
+      "ls_q_14",
+      "ls_q_12"
+    ],
+    "keywords": [
+      "জ্যামিতি"
+    ]
   },
   {
     "name": "ধারা",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%A7%E0%A6%BE%E0%A6%B0%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_20"
+    ],
+    "keywords": [
+      "ধারা"
+    ]
   },
   {
     "name": "ধ্বনি ও বর্ণ",
     "countLabel": "২ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%A7%E0%A7%8D%E0%A6%AC%E0%A6%A8%E0%A6%BF%20%E0%A6%93%20%E0%A6%AC%E0%A6%B0%E0%A7%8D%E0%A6%A3/"
+    "questionIds": [
+      "ls_q_36",
+      "ls_q_32"
+    ],
+    "keywords": [
+      "ধ্বনি ও বর্ণ"
+    ]
   },
   {
     "name": "পরিমাপ",
     "countLabel": "৪ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AA%E0%A6%B0%E0%A6%BF%E0%A6%AE%E0%A6%BE%E0%A6%AA/"
+    "questionIds": [
+      "ls_q_19",
+      "ls_q_13",
+      "ls_q_6",
+      "ls_q_5"
+    ],
+    "keywords": [
+      "পরিমাপ"
+    ]
   },
   {
     "name": "প্রকৃতি-প্রত্যয়",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%95%E0%A7%83%E0%A6%A4%E0%A6%BF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A7%8D%E0%A6%AF%E0%A7%9F/"
+    "questionIds": [
+      "ls_q_33"
+    ],
+    "keywords": [
+      "প্রকৃতি-প্রত্যয়"
+    ]
   },
   {
     "name": "প্রশাসন",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A6%BE%E0%A6%B8%E0%A6%A8/"
+    "questionIds": [
+      "ls_q_31"
+    ],
+    "keywords": [
+      "প্রশাসন"
+    ]
   },
   {
     "name": "বাগধারা",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%A7%E0%A6%BE%E0%A6%B0%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_39"
+    ],
+    "keywords": [
+      "বাগধারা"
+    ]
   },
   {
     "name": "বানান",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AC%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%A8/"
+    "questionIds": [
+      "ls_q_37"
+    ],
+    "keywords": [
+      "বানান"
+    ]
   },
   {
     "name": "বীজগণিত",
     "countLabel": "৪ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AC%E0%A7%80%E0%A6%9C%E0%A6%97%E0%A6%A3%E0%A6%BF%E0%A6%A4/"
+    "questionIds": [
+      "ls_q_18",
+      "ls_q_9",
+      "ls_q_4",
+      "ls_q_2"
+    ],
+    "keywords": [
+      "বীজগণিত"
+    ]
   },
   {
     "name": "ভাষাতত্ত্ব",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AD%E0%A6%BE%E0%A6%B7%E0%A6%BE%E0%A6%A4%E0%A6%A4%E0%A7%8D%E0%A6%A4%E0%A7%8D%E0%A6%AC/"
+    "questionIds": [
+      "ls_q_45"
+    ],
+    "keywords": [
+      "ভাষাতত্ত্ব"
+    ]
   },
   {
     "name": "মুক্তিযুদ্ধ",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AE%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF%E0%A6%AF%E0%A7%81%E0%A6%A6%E0%A7%8D%E0%A6%A7/"
+    "questionIds": [
+      "ls_q_23"
+    ],
+    "keywords": [
+      "মুক্তিযুদ্ধ"
+    ]
   },
   {
     "name": "যুবনীতি",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AF%E0%A7%81%E0%A6%AC%E0%A6%A8%E0%A7%80%E0%A6%A4%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_27"
+    ],
+    "keywords": [
+      "যুবনীতি"
+    ]
   },
   {
     "name": "যোজক",
     "countLabel": "২ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%AF%E0%A7%8B%E0%A6%9C%E0%A6%95/"
+    "questionIds": [
+      "ls_q_48",
+      "ls_q_47"
+    ],
+    "keywords": [
+      "যোজক"
+    ]
   },
   {
     "name": "রাষ্ট্র ও গণমাধ্যম",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B0%E0%A6%BE%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A7%8D%E0%A6%B0%20%E0%A6%93%20%E0%A6%97%E0%A6%A3%E0%A6%AE%E0%A6%BE%E0%A6%A7%E0%A7%8D%E0%A6%AF%E0%A6%AE/"
+    "questionIds": [
+      "ls_q_22"
+    ],
+    "keywords": [
+      "রাষ্ট্র ও গণমাধ্যম"
+    ]
   },
   {
     "name": "লগারিদম",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B2%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A6%BF%E0%A6%A6%E0%A6%AE/"
+    "questionIds": [
+      "ls_q_3"
+    ],
+    "keywords": [
+      "লগারিদম"
+    ]
   },
   {
     "name": "লিঙ্গ",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B2%E0%A6%BF%E0%A6%99%E0%A7%8D%E0%A6%97/"
+    "questionIds": [
+      "ls_q_35"
+    ],
+    "keywords": [
+      "লিঙ্গ"
+    ]
   },
   {
     "name": "শতকরা",
     "countLabel": "৩ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B6%E0%A6%A4%E0%A6%95%E0%A6%B0%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_17",
+      "ls_q_15",
+      "ls_q_7"
+    ],
+    "keywords": [
+      "শতকরা"
+    ]
   },
   {
     "name": "শব্দের উৎস",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B6%E0%A6%AC%E0%A7%8D%E0%A6%A6%E0%A7%87%E0%A6%B0%20%E0%A6%89%E0%A7%8E%E0%A6%B8/"
+    "questionIds": [
+      "ls_q_29"
+    ],
+    "keywords": [
+      "শব্দের উৎস"
+    ]
   },
   {
     "name": "সন্ধি",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A6%A8%E0%A7%8D%E0%A6%A7%E0%A6%BF/"
+    "questionIds": [
+      "ls_q_40"
+    ],
+    "keywords": [
+      "সন্ধি"
+    ]
   },
   {
     "name": "সংবিধান",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A6%82%E0%A6%AC%E0%A6%BF%E0%A6%A7%E0%A6%BE%E0%A6%A8/"
+    "questionIds": [
+      "ls_q_28"
+    ],
+    "keywords": [
+      "সংবিধান"
+    ]
   },
   {
     "name": "সমার্থক শব্দ",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%95%20%E0%A6%B6%E0%A6%AC%E0%A7%8D%E0%A6%A6/"
+    "questionIds": [
+      "ls_q_34"
+    ],
+    "keywords": [
+      "সমার্থক শব্দ"
+    ]
   },
   {
     "name": "সমাস",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A6%AE%E0%A6%BE%E0%A6%B8/"
+    "questionIds": [
+      "ls_q_41"
+    ],
+    "keywords": [
+      "সমাস"
+    ]
   },
   {
     "name": "সুদ-মুনাফা",
     "countLabel": "১ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A7%81%E0%A6%A6-%E0%A6%AE%E0%A7%81%E0%A6%A8%E0%A6%BE%E0%A6%AB%E0%A6%BE/"
+    "questionIds": [
+      "ls_q_8"
+    ],
+    "keywords": [
+      "সুদ-মুনাফা"
+    ]
   },
   {
     "name": "সেট",
     "countLabel": "৩ প্রশ্ন",
-    "url": "https://elearningschoolbd.com/job-solution/chapter/%E0%A6%B8%E0%A7%87%E0%A6%9F/"
+    "questionIds": [
+      "ls_q_21",
+      "ls_q_11",
+      "ls_q_10"
+    ],
+    "keywords": [
+      "সেট"
+    ]
   }
 ];

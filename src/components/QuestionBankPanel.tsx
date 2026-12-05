@@ -187,6 +187,10 @@ export function QuestionBankPanel({
     initialRoute?.subject ?? 'all'
   );
   const [specificBatch, setSpecificBatch] = useState<string>(initialRoute?.batch ?? 'all');
+  const [customPoolFilter, setCustomPoolFilter] = useState<{
+    label: string;
+    ids: Set<string>;
+  } | null>(null);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
@@ -210,6 +214,7 @@ export function QuestionBankPanel({
   const activeFilterCount =
     (subjectFilter !== 'all' ? 1 : 0) +
     (specificBatch !== 'all' ? 1 : 0) +
+    (customPoolFilter ? 1 : 0) +
     (activeTab !== 'all' ? 1 : 0) +
     (readFilter !== 'all' ? 1 : 0);
 
@@ -274,6 +279,7 @@ export function QuestionBankPanel({
     );
     setMobileSidebarOpen(false);
     setDesktopFilterModalOpen(false);
+    setCustomPoolFilter(null);
     if (compact || !routeState) {
       setActiveTab('all');
       setReadFilter('all');
@@ -640,6 +646,9 @@ export function QuestionBankPanel({
     return sourcePool.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
+      if (activeTab !== 'trash' && customPoolFilter && !customPoolFilter.ids.has(q.id)) {
+        return false;
+      }
 
       if (activeTab !== 'trash') {
         if (
@@ -689,6 +698,7 @@ export function QuestionBankPanel({
     scopedQuestions,
     subjectFilter,
     specificBatch,
+    customPoolFilter,
     searchQuery,
     questionProgress,
   ]);
@@ -1276,14 +1286,17 @@ export function QuestionBankPanel({
 
   const buildFilterLabel = () => {
     const parts: string[] = [];
+    if (customPoolFilter) {
+      parts.push(customPoolFilter.label);
+    }
     if (subjectFilter !== 'all') {
       parts.push(SUBJECT_MAP[subjectFilter]?.nameEn ?? subjectFilter);
     }
     if (specificBatch !== 'all') {
       parts.push(specificBatch);
-    } else if (activeTab === 'psc-non-cadre' || bankScope === 'psc') {
+    } else if (!customPoolFilter && (activeTab === 'psc-non-cadre' || bankScope === 'psc')) {
       parts.push(activeTab !== 'all' ? activeTab.replace('psc-', 'PSC ') : 'PSC Non-BCS');
-    } else if (activeTab === 'other-exams' || bankScope === 'other') {
+    } else if (!customPoolFilter && (activeTab === 'other-exams' || bankScope === 'other')) {
       parts.push(activeTab !== 'all' ? activeTab.replace('other-', 'Other ') : 'Other Exams');
     } else if (activeTab === 'live-mcq' || bankScope === 'live-mcq') {
       parts.push('Live MCQ Bank');
@@ -2331,16 +2344,30 @@ export function QuestionBankPanel({
         </div>
       )}
 
-      {/* Learning School Public Directory (172 Exam Papers, 9 Books, 3 Courses, Subjects & Contact) */}
+      {/* Learning School Public Directory (172 Exam Papers, Subjects & Chapters — 100% In-App) */}
       {!compact && bankScope === 'other' && activeTab !== 'trash' && (
         <LearningSchoolDirectoryPanel
           allQuestions={allQuestions}
           activeBatchFilter={specificBatch}
+          activeCustomLabel={customPoolFilter?.label ?? null}
           onFilterByBatch={(batch) => {
+            setCustomPoolFilter(null);
             setActiveTab('all');
             setSpecificBatch(batch);
             setPage(0);
             emitBankUrlSync({ tab: 'all', batch });
+          }}
+          onFilterByIds={(ids, label) => {
+            setActiveTab('all');
+            setSpecificBatch('all');
+            setSubjectFilter('all');
+            setCustomPoolFilter({ label, ids: new Set(ids) });
+            setPage(0);
+            emitBankUrlSync({ tab: 'all', batch: 'all', subject: 'all' });
+          }}
+          onClearCustomFilter={() => {
+            setCustomPoolFilter(null);
+            setPage(0);
           }}
           onOpenBcsBatch={(batch) => {
             if (onNavigate) {
@@ -2353,6 +2380,25 @@ export function QuestionBankPanel({
           onLaunchPracticeSet={onLaunchPracticeSet}
           onLaunchModelTest={onLaunchModelTest}
         />
+      )}
+
+      {!compact && customPoolFilter && activeTab !== 'trash' && (
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-emerald-50/70 dark:bg-[#023430]/70 border-b border-emerald-200 dark:border-[#00684A] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-emerald-950 dark:text-[#E3FCF7]">
+            Filtered Collection: {customPoolFilter.label} ({filteredQuestions.length.toLocaleString()} MCQs)
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setCustomPoolFilter(null);
+              setPage(0);
+            }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-300 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#00ED64] font-semibold cursor-pointer"
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+            <span>Clear Collection Filter</span>
+          </button>
+        </div>
       )}
 
       {/* Question List */}
@@ -2375,6 +2421,7 @@ export function QuestionBankPanel({
                 setSearchQuery('');
                 setSubjectFilter('all');
                 setSpecificBatch('all');
+                setCustomPoolFilter(null);
                 setActiveTab('all');
                 setReadFilter('all');
                 setPage(0);

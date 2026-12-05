@@ -2,27 +2,27 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BookOpenCheck,
   Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  ExternalLink,
   FileSpreadsheet,
   Filter,
   Layers,
-  Mail,
-  MapPin,
-  Phone,
   Play,
   Search,
   Timer,
+  X,
 } from 'lucide-react';
 import {
   LEARNING_SCHOOL_CHAPTERS,
   LEARNING_SCHOOL_META,
   LEARNING_SCHOOL_SUBJECTS,
+  type LearningSchoolChapterEntry,
   type LearningSchoolPaper,
+  type LearningSchoolSubjectEntry,
   type LearningSchoolTrack,
 } from '@/src/data/learningSchoolCatalog';
 import type { McqQuestion } from '@/src/types/bcs';
@@ -30,7 +30,10 @@ import type { McqQuestion } from '@/src/types/bcs';
 interface LearningSchoolDirectoryPanelProps {
   allQuestions: McqQuestion[];
   activeBatchFilter?: string;
+  activeCustomLabel?: string | null;
   onFilterByBatch?: (batch: string) => void;
+  onFilterByIds?: (ids: string[], label: string) => void;
+  onClearCustomFilter?: () => void;
   onOpenBcsBatch?: (batch: string) => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
@@ -48,10 +51,64 @@ const TRACK_LABELS: Record<'all' | LearningSchoolTrack, string> = {
   bcs: 'BCS (৪৭তম–৫০তম)',
 };
 
+function matchSubjectQuestions(
+  pool: McqQuestion[],
+  entry: LearningSchoolSubjectEntry
+): McqQuestion[] {
+  const allowedSubjects = new Set(
+    entry.subjectIds ?? (entry.subjectId ? [entry.subjectId] : [])
+  );
+  const subjectMatched =
+    allowedSubjects.size > 0
+      ? pool.filter((q) => allowedSubjects.has(q.subjectId))
+      : pool;
+
+  if (entry.keywords.length === 0) {
+    return subjectMatched;
+  }
+
+  const lowerKeywords = entry.keywords.map((k) => k.toLowerCase());
+  const keywordMatched = subjectMatched.filter((q) => {
+    const hay = `${q.question} ${q.explanation} ${q.bcsBatch ?? ''}`.toLowerCase();
+    return lowerKeywords.some((kw) => hay.includes(kw));
+  });
+
+  return keywordMatched.length >= 3 ? keywordMatched : subjectMatched;
+}
+
+function matchChapterQuestions(
+  byId: Map<string, McqQuestion>,
+  pool: McqQuestion[],
+  chapter: LearningSchoolChapterEntry
+): McqQuestion[] {
+  const exact: McqQuestion[] = [];
+  const seen = new Set<string>();
+
+  chapter.questionIds.forEach((id) => {
+    const q = byId.get(id);
+    if (q && !seen.has(q.id)) {
+      seen.add(q.id);
+      exact.push(q);
+    }
+  });
+
+  if (exact.length > 0) {
+    return exact;
+  }
+
+  const needle = chapter.name.toLowerCase();
+  return pool.filter((q) =>
+    `${q.question} ${q.explanation}`.toLowerCase().includes(needle)
+  );
+}
+
 export function LearningSchoolDirectoryPanel({
   allQuestions,
   activeBatchFilter = 'all',
+  activeCustomLabel = null,
   onFilterByBatch,
+  onFilterByIds,
+  onClearCustomFilter,
   onOpenBcsBatch,
   onLaunchPracticeSet,
   onLaunchModelTest,
@@ -65,6 +122,12 @@ export function LearningSchoolDirectoryPanel({
   const [paperSearch, setPaperSearch] = useState('');
   const [trackFilter, setTrackFilter] = useState<'all' | LearningSchoolTrack>('all');
   const [paperPage, setPaperPage] = useState(0);
+
+  const [selectedCollection, setSelectedCollection] = useState<{
+    kind: 'subject' | 'chapter';
+    label: string;
+    questions: McqQuestion[];
+  } | null>(null);
 
   useEffect(() => {
     if (!expanded || papersLoaded || papersLoading) return;
@@ -89,6 +152,17 @@ export function LearningSchoolDirectoryPanel({
       cancelled = true;
     };
   }, [expanded, papersLoaded, papersLoading]);
+
+  const otherPool = useMemo(
+    () => allQuestions.filter((q) => q.batchGroup === 'other-exams'),
+    [allQuestions]
+  );
+
+  const questionsById = useMemo(() => {
+    const map = new Map<string, McqQuestion>();
+    allQuestions.forEach((q) => map.set(q.id, q));
+    return map;
+  }, [allQuestions]);
 
   const questionsByBatch = useMemo(() => {
     const map = new Map<string, McqQuestion[]>();
@@ -131,10 +205,56 @@ export function LearningSchoolDirectoryPanel({
     });
   }, [papers, trackFilter, paperSearch]);
 
+  const subjectMatchesMap = useMemo(() => {
+    const map = new Map<string, McqQuestion[]>();
+    LEARNING_SCHOOL_SUBJECTS.forEach((sub) => {
+      map.set(sub.id, matchSubjectQuestions(otherPool, sub));
+    });
+    return map;
+  }, [otherPool]);
+
+  const chapterMatchesMap = useMemo(() => {
+    const map = new Map<string, McqQuestion[]>();
+    LEARNING_SCHOOL_CHAPTERS.forEach((ch) => {
+      map.set(ch.name, matchChapterQuestions(questionsById, otherPool, ch));
+    });
+    return map;
+  }, [questionsById, otherPool]);
+
   const pageSize = 12;
   const totalPages = Math.max(1, Math.ceil(filteredPapers.length / pageSize));
   const safePage = Math.min(paperPage, totalPages - 1);
   const pagePapers = filteredPapers.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const handleSelectSubject = (sub: LearningSchoolSubjectEntry) => {
+    const matched = subjectMatchesMap.get(sub.id) ?? [];
+    setSelectedCollection({
+      kind: 'subject',
+      label: sub.name,
+      questions: matched,
+    });
+    if (onFilterByIds && matched.length > 0) {
+      onFilterByIds(
+        matched.map((q) => q.id),
+        sub.name
+      );
+    }
+  };
+
+  const handleSelectChapter = (ch: LearningSchoolChapterEntry) => {
+    const matched = chapterMatchesMap.get(ch.name) ?? [];
+    setSelectedCollection({
+      kind: 'chapter',
+      label: ch.name,
+      questions: matched,
+    });
+    if (onFilterByIds && matched.length > 0) {
+      onFilterByIds(
+        matched.map((q) => q.id),
+        ch.name
+      );
+    }
+  };
 
   return (
     <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/70 dark:bg-[#0E2634]">
@@ -150,7 +270,8 @@ export function LearningSchoolDirectoryPanel({
             </div>
             <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
               {LEARNING_SCHOOL_META.stats.totalPapers} Exam Papers ·{' '}
-              {LEARNING_SCHOOL_META.stats.totalOtherExamMcqs.toLocaleString()} Job MCQs
+              {otherPool.length.toLocaleString()} Job MCQs ·{' '}
+              {LEARNING_SCHOOL_SUBJECTS.length} Subjects · {LEARNING_SCHOOL_CHAPTERS.length} Chapters
             </div>
           </div>
         </div>
@@ -183,7 +304,7 @@ export function LearningSchoolDirectoryPanel({
                 : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
             }`}
           >
-            Subjects &amp; Info
+            Subjects &amp; Chapters
           </button>
 
           <button
@@ -300,7 +421,7 @@ export function LearningSchoolDirectoryPanel({
                                 </button>
                               )
                             ) : (
-                              onFilterByBatch && (
+                              onFilterByBatch && matchedQs.length > 0 && (
                                 <button
                                   type="button"
                                   onClick={() => onFilterByBatch(paper.bcsBatchMatch)}
@@ -337,16 +458,6 @@ export function LearningSchoolDirectoryPanel({
                                 <span>Exam</span>
                               </button>
                             )}
-
-                            <a
-                              href={paper.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Open original paper on Learning School"
-                              className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-slate-900 dark:text-[#8899A0] dark:hover:text-[#E8EDEB]"
-                            >
-                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                            </a>
                           </div>
                         </article>
                       );
@@ -390,115 +501,205 @@ export function LearningSchoolDirectoryPanel({
             </div>
           )}
 
-          {/* Tab 2: Subjects, Chapters & Contact Info */}
+          {/* Tab 2: Interactive Subjects & Chapters (100% Local Data, Zero External Links) */}
           {activeTab === 'taxonomy' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 space-y-4">
-                <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
-                      <span>Learning School Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
-                    </h4>
-                    <a
-                      href="https://elearningschoolbd.com/job-solution/?lsc_bank=subject"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Browse All</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+            <div className="space-y-4">
+              {selectedCollection && (
+                <div className="rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430]/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-xs sm:text-sm text-emerald-950 dark:text-[#E3FCF7]">
+                    <span className="font-semibold">
+                      {selectedCollection.kind === 'subject' ? 'বিষয়' : 'অধ্যায়'}:{' '}
+                      {selectedCollection.label}
+                    </span>{' '}
+                    <span className="font-mono-tabular text-xs opacity-85">
+                      ({selectedCollection.questions.length.toLocaleString()} MCQs loaded below)
+                    </span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {LEARNING_SCHOOL_SUBJECTS.map((sub) => (
-                      <a
-                        key={sub.url}
-                        href={sub.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-emerald-50 dark:hover:bg-[#023430] text-[11px] text-slate-800 dark:text-[#E8EDEB] transition-colors"
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {onLaunchPracticeSet && selectedCollection.questions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onLaunchPracticeSet(
+                            selectedCollection.questions,
+                            selectedCollection.label
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#00ED64] dark:text-[#001E2B] dark:hover:bg-[#19F576] cursor-pointer"
                       >
-                        {sub.label}
-                      </a>
-                    ))}
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Practice</span>
+                      </button>
+                    )}
+                    {onLaunchModelTest && selectedCollection.questions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onLaunchModelTest(
+                            selectedCollection.questions,
+                            selectedCollection.label
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#E8EDEB] cursor-pointer"
+                      >
+                        <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Model Test</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCollection(null);
+                        onClearCustomFilter?.();
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Clear</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2 space-y-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                        <span>Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
+                      </h4>
+                      <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+                        যেকোনো বিষয়ে ক্লিক করলে নিচে সরাসরি প্রশ্ন ফিল্টার হবে
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {LEARNING_SCHOOL_SUBJECTS.map((sub) => {
+                        const matched = subjectMatchesMap.get(sub.id) ?? [];
+                        const isActive = activeCustomLabel === sub.name;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => handleSelectSubject(sub)}
+                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
+                                : 'border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
+                            }`}
+                          >
+                            <span>{sub.name}</span>{' '}
+                            <span className="font-mono-tabular opacity-75">
+                              ({matched.length.toLocaleString()})
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
+                        Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
+                      </h4>
+                      <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+                        অধ্যায়ভিত্তিক সংরক্ষিত প্রশ্নসমূহ
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto scrollbar-subtle">
+                      {LEARNING_SCHOOL_CHAPTERS.map((ch) => {
+                        const matched = chapterMatchesMap.get(ch.name) ?? [];
+                        const isActive = activeCustomLabel === ch.name;
+                        return (
+                          <button
+                            key={ch.name}
+                            type="button"
+                            onClick={() => handleSelectChapter(ch)}
+                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
+                                : 'border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
+                            }`}
+                          >
+                            <strong
+                              className={
+                                isActive ? 'text-inherit' : 'text-slate-900 dark:text-[#E8EDEB]'
+                              }
+                            >
+                              {ch.name}
+                            </strong>{' '}
+                            · {matched.length} প্রশ্ন
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
-                      Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
-                    </h4>
-                    <a
-                      href="https://elearningschoolbd.com/job-solution/?lsc_bank=chapter"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Browse Chapters</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-3 h-fit">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-1.5">
+                    <BookOpenCheck className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                    <span>{LEARNING_SCHOOL_META.organization}</span>
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
+                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Total MCQs</div>
+                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
+                        {otherPool.length.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
+                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Exam Papers</div>
+                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
+                        {LEARNING_SCHOOL_META.stats.totalPapers}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
+                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Subjects</div>
+                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
+                        {LEARNING_SCHOOL_SUBJECTS.length}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 dark:bg-[#112733] p-2.5 border border-slate-200/80 dark:border-[#244252]">
+                      <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">Chapters</div>
+                      <div className="font-mono-tabular font-bold text-sm text-slate-900 dark:text-[#E8EDEB]">
+                        {LEARNING_SCHOOL_CHAPTERS.length}
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto scrollbar-subtle">
-                    {LEARNING_SCHOOL_CHAPTERS.map((ch) => (
-                      <a
-                        key={ch.name}
-                        href={ch.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-[11px] text-slate-700 dark:text-[#B8C7CC]"
+                  <div className="pt-2 border-t border-slate-100 dark:border-[#1C3442] flex flex-wrap gap-2">
+                    {onLaunchPracticeSet && otherPool.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onLaunchPracticeSet(
+                            otherPool.slice(0, 40),
+                            'Other Exams Quick Practice'
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#00ED64] dark:text-[#001E2B] dark:hover:bg-[#19F576] cursor-pointer"
                       >
-                        <strong className="text-slate-900 dark:text-[#E8EDEB]">{ch.name}</strong> ·{' '}
-                        {ch.countLabel}
-                      </a>
-                    ))}
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Practice Archive</span>
+                      </button>
+                    )}
+                    {onLaunchModelTest && otherPool.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onLaunchModelTest(
+                            otherPool.slice(0, 100),
+                            'Other Exams 100-MCQ Model Test'
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] cursor-pointer"
+                      >
+                        <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>100-MCQ Test</span>
+                      </button>
+                    )}
                   </div>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 space-y-3 h-fit">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB]">
-                  {LEARNING_SCHOOL_META.contact.organization}
-                </h4>
-                <div className="space-y-2.5 text-xs text-slate-700 dark:text-[#B8C7CC]">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{LEARNING_SCHOOL_META.contact.address}</span>
-                  </div>
-                  <div className="flex items-center gap-2 font-mono-tabular">
-                    <Phone className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
-                    <span>{LEARNING_SCHOOL_META.contact.phone} (Mobile &amp; WhatsApp)</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
-                    <a
-                      href={`mailto:${LEARNING_SCHOOL_META.contact.email}`}
-                      className="hover:underline"
-                    >
-                      {LEARNING_SCHOOL_META.contact.email}
-                    </a>
-                  </div>
-                </div>
-                <div className="pt-2 border-t border-slate-100 dark:border-[#1C3442] flex flex-wrap gap-2">
-                  <a
-                    href={LEARNING_SCHOOL_META.contact.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#00ED64] dark:text-[#001E2B] dark:hover:bg-[#19F576]"
-                  >
-                    <span>Visit Website</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://elearningschoolbd.com/practice/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB]"
-                  >
-                    <span>Web Practice</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
                 </div>
               </div>
             </div>
