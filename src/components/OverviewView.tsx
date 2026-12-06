@@ -5,7 +5,9 @@ import {
   AlertCircle,
   ArrowUpRight,
   Award,
+  Bookmark,
   BookMarked,
+  BookOpen,
   Briefcase,
   CheckCircle2,
   CheckSquare,
@@ -20,6 +22,7 @@ import {
   Sparkles,
   Square,
   Target,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
@@ -509,6 +512,157 @@ export function OverviewView({
     },
   ];
 
+  const chipToneStyles: Record<
+    'emerald' | 'teal' | 'amber' | 'sky' | 'violet' | 'rose',
+    { box: string; icon: string }
+  > = {
+    emerald: {
+      box: 'bg-[#DCE9DF]/95 border-[#B7CEBD] group-hover:bg-[#CFE1D3] group-hover:border-[#97B8A0] dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:group-hover:bg-[#23483F] dark:group-hover:border-[#68BC95]/60',
+      icon: 'text-[#285E43] dark:text-[#68BC95]',
+    },
+    teal: {
+      box: 'bg-[#DCEAE7]/95 border-[#B6CECA] group-hover:bg-[#CEE2DE] group-hover:border-[#96B7B1] dark:bg-[#193032] dark:border-[#26524E] dark:group-hover:bg-[#224643] dark:group-hover:border-[#67B8AE]/60',
+      icon: 'text-[#2A625B] dark:text-[#67B8AE]',
+    },
+    amber: {
+      box: 'bg-[#EFE8D5]/95 border-[#D6C8A6] group-hover:bg-[#E7DEC4] group-hover:border-[#C2B087] dark:bg-[#2F2A1D] dark:border-[#5C4924] dark:group-hover:bg-[#403521] dark:group-hover:border-[#D6AA5E]/60',
+      icon: 'text-[#7F5620] dark:text-[#D6AA5E]',
+    },
+    sky: {
+      box: 'bg-[#DEE8EE]/95 border-[#BCCDD7] group-hover:bg-[#D1E0E8] group-hover:border-[#9EB7C5] dark:bg-[#192F3B] dark:border-[#2B4D61] dark:group-hover:bg-[#234153] dark:group-hover:border-[#74AFCB]/60',
+      icon: 'text-[#2D5A73] dark:text-[#74AFCB]',
+    },
+    violet: {
+      box: 'bg-[#E5E1ED]/95 border-[#C7BFD6] group-hover:bg-[#DBD5E6] group-hover:border-[#B0A5C4] dark:bg-[#242336] dark:border-[#433C64] dark:group-hover:bg-[#312D4A] dark:group-hover:border-[#AA94C8]/60',
+      icon: 'text-[#574578] dark:text-[#AA94C8]',
+    },
+    rose: {
+      box: 'bg-[#EFE1E2]/95 border-[#D5B9BC] group-hover:bg-[#E6D4D6] group-hover:border-[#C19FA3] dark:bg-[#2E2024] dark:border-[#5B353E] dark:group-hover:bg-[#41282F] dark:group-hover:border-[#D2838E]/60',
+      icon: 'text-[#87434D] dark:text-[#D2838E]',
+    },
+  };
+
+  const mobileWorkspaceShortcuts: Array<{
+    id: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    tone: 'emerald' | 'teal' | 'amber' | 'sky' | 'violet' | 'rose';
+    onClick: () => void;
+  }> = [
+    {
+      id: 'bcs-bank',
+      label: 'BCS Bank',
+      icon: Database,
+      tone: 'sky',
+      onClick: () => onNavigate('question-bank'),
+    },
+    {
+      id: 'psc-bank',
+      label: 'PSC Bank',
+      icon: Briefcase,
+      tone: 'teal',
+      onClick: () => onNavigate('psc-question-bank'),
+    },
+    {
+      id: 'other-bank',
+      label: 'Other Exams',
+      icon: Landmark,
+      tone: 'violet',
+      onClick: () => onNavigate('other-question-bank'),
+    },
+    {
+      id: 'live-mcq',
+      label: 'Live MCQ',
+      icon: Layers,
+      tone: 'rose',
+      onClick: () => onNavigate('live-mcq-bank'),
+    },
+    {
+      id: 'topics',
+      label: 'Topics',
+      icon: BookMarked,
+      tone: 'emerald',
+      onClick: () => onNavigate('topic-bank'),
+    },
+    {
+      id: 'practice',
+      label: 'Practice',
+      icon: BookOpen,
+      tone: 'violet',
+      onClick: () => onNavigate('practice'),
+    },
+    {
+      id: 'mock-test',
+      label: 'Mock Test',
+      icon: Timer,
+      tone: 'amber',
+      onClick: () => onNavigate('model-test'),
+    },
+    {
+      id: 'mistakes',
+      label: 'Mistakes',
+      icon: AlertCircle,
+      tone: 'rose',
+      onClick: () => onNavigate('practice', 'all', 'mistakes'),
+    },
+    {
+      id: 'job-prep',
+      label: 'Job Prep',
+      icon: Target,
+      tone: 'amber',
+      onClick: () => onNavigate('job-prep'),
+    },
+    {
+      id: 'syllabus',
+      label: 'Syllabus',
+      icon: CheckSquare,
+      tone: 'teal',
+      onClick: () => onNavigate('syllabus'),
+    },
+    {
+      id: 'blogs',
+      label: 'Blogs',
+      icon: Newspaper,
+      tone: 'teal',
+      onClick: () => onNavigate('subject-blogs'),
+    },
+    {
+      id: 'recent',
+      label: 'Recent GK',
+      icon: Globe,
+      tone: 'amber',
+      onClick: () => onNavigate('recent'),
+    },
+    {
+      id: 'misc-info',
+      label: 'Misc Info',
+      icon: Sparkles,
+      tone: 'violet',
+      onClick: () => onNavigate('misc-info'),
+    },
+    {
+      id: 'notes',
+      label: 'Notes',
+      icon: FileText,
+      tone: 'rose',
+      onClick: () => onNavigate('notes'),
+    },
+    {
+      id: 'study-log',
+      label: 'Study Log',
+      icon: Clock,
+      tone: 'emerald',
+      onClick: () => onNavigate('study-log'),
+    },
+    {
+      id: 'saved',
+      label: 'Saved',
+      icon: Bookmark,
+      tone: 'sky',
+      onClick: () => onNavigate('question-bank', 'all', 'bookmarked'),
+    },
+  ];
+
   return (
     <div className="space-y-3.5 sm:space-y-4">
       {/* ROW 1: Full-Width Sage-Tinted 2-Line Command Hero */}
@@ -550,6 +704,50 @@ export function OverviewView({
           <h2 className="font-display text-lg sm:text-[19px] font-bold text-[#242B26] dark:text-[#D5DFDA] tracking-tight text-balance">
             BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
           </h2>
+        </div>
+      </SurfaceCard>
+
+      {/* MOBILE ICONIC WORKSPACE: 4x4 Quick-Access Module Launcher */}
+      <SurfaceCard
+        as="section"
+        hue="neutral"
+        aria-label="Mobile workspace modules"
+        className="no-print lg:hidden rounded-2xl border p-3.5 sm:p-4 space-y-2.5"
+      >
+        <div className="flex items-baseline justify-between gap-2 px-1">
+          <h3 className="font-display text-sm font-bold text-[#242B26] dark:text-[#D5DFDA]">
+            Workspace Modules
+          </h3>
+          <span className="text-[11px] font-medium text-[#5C6860] dark:text-[#83948E]">
+            Quick launch
+          </span>
+        </div>
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-1.5 gap-y-2 sm:gap-2">
+          {mobileWorkspaceShortcuts.map((shortcut) => {
+            const Icon = shortcut.icon;
+            const toneStyle = chipToneStyles[shortcut.tone];
+            return (
+              <button
+                key={shortcut.id}
+                type="button"
+                onClick={shortcut.onClick}
+                className="group min-h-[68px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[#E2E5DC]/75 dark:hover:bg-[#1E2E36]/80 active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2C684C] dark:focus-visible:ring-[#68BC95]"
+              >
+                <span
+                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
+                >
+                  <Icon
+                    className={`w-[19px] h-[19px] ${toneStyle.icon}`}
+                    strokeWidth={1.9}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="text-[11px] leading-tight font-medium text-[#2F3832] dark:text-[#D5DFDA] whitespace-nowrap truncate max-w-full">
+                  {shortcut.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </SurfaceCard>
 
