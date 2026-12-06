@@ -1481,7 +1481,7 @@ export function RecentView({
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
                           <span
-                            className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                            className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
                                 ? 'text-emerald-800 dark:text-[#68BC95]'
                                 : isRevealed && isPicked && !isCorrect
@@ -1491,7 +1491,7 @@ export function RecentView({
                           >
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.6]">
+                          <span className="reading-option text-[17px] sm:text-[18px] leading-[1.6]">
                             <ShonarBanglaText text={opt} />
                           </span>
                         </div>
@@ -1515,7 +1515,7 @@ export function RecentView({
                 {/* Explanation & Freshness */}
                 <div className="order-5 sm:order-none space-y-4 empty:hidden">
                   {isRevealed && item.explanation && (
-                    <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.72]">
+                    <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl reading-explanation text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.72]">
                       <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
                         বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}
                       </span>

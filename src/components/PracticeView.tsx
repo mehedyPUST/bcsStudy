@@ -1511,7 +1511,7 @@ export function PracticeView({
                 <div className="p-5 bg-[var(--accent-soft)]/60 border border-[var(--accent-border)] rounded-xl space-y-4">
                   <div className="reading-measure">
                     <div className="text-xs font-semibold text-[var(--accent-ink)]">Correct Answer</div>
-                    <div className="font-bangla-ui text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] leading-[1.6] mt-1.5">
+                    <div className="font-baloo-da text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] leading-[1.6] mt-1.5">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
@@ -1524,7 +1524,7 @@ export function PracticeView({
                     )}
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="reading-measure text-xs sm:text-sm text-[var(--ink-secondary)] border-t border-[var(--accent-border)]/60 pt-3">
+                    <div className="reading-explanation reading-measure text-xs sm:text-sm text-[var(--ink-secondary)] border-t border-[var(--accent-border)]/60 pt-3">
                       <span className="font-semibold text-[var(--accent-ink)]">Updated Answer Note: </span>
                       <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                     </div>
@@ -1586,7 +1586,7 @@ export function PracticeView({
                     >
                       <div className="flex items-baseline gap-3.5">
                         <span
-                          className={`font-bangla-ui text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                          className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                             revealed && isCorrect
                               ? 'text-[var(--accent-ink)]'
                               : revealed && isSelected && !isCorrect
@@ -1596,8 +1596,8 @@ export function PracticeView({
                         >
                           ({OPTION_LABELS[idx]})
                         </span>
-                        <span className="font-bangla-ui reading-option">
-                          {opt}
+                        <span className="reading-option">
+                          <ShonarBanglaText text={opt} />
                         </span>
                       </div>
                       {revealed && isCorrect && (
@@ -1637,7 +1637,7 @@ export function PracticeView({
                       <div className="text-xs font-semibold text-[var(--accent-ink)] mb-0.5">
                         Updated Answer Note
                       </div>
-                      <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed whitespace-pre-line">
+                      <p className="reading-explanation text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed whitespace-pre-line">
                         <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                       </p>
                     </div>
@@ -1797,7 +1797,7 @@ export function PracticeView({
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                      className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                     />
                     <span className="sr-only">Index {idx}</span>
                   </label>
@@ -1810,7 +1810,7 @@ export function PracticeView({
                   <select
                     value={cCorrect}
                     onChange={(e) => setCCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-bangla-ui border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1828,7 +1828,7 @@ export function PracticeView({
                     value={cExplanation}
                     onChange={(e) => setCExplanation(e.target.value)}
                     placeholder="Key fact or mnemonic to remember..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   />
                 </label>
               </div>
@@ -1963,7 +1963,7 @@ export function PracticeView({
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                      className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                     />
                   </label>
                 ))}
@@ -1975,7 +1975,7 @@ export function PracticeView({
                   <select
                     value={editCorrect}
                     onChange={(e) => setEditCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-bangla-ui border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1993,7 +1993,7 @@ export function PracticeView({
                     value={editUpdatedNote}
                     onChange={(e) => setEditUpdatedNote(e.target.value)}
                     placeholder="Optional statutory or current-affairs update..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   />
                 </label>
               </div>
@@ -2006,7 +2006,7 @@ export function PracticeView({
                   rows={2}
                   value={editExplanation}
                   onChange={(e) => setEditExplanation(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className="mt-1 w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                 />
               </label>
 

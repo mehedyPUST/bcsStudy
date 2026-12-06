@@ -1354,7 +1354,7 @@ export function ModelTestView({
                           >
                             <div className="flex items-baseline gap-3 min-w-0">
                               <span
-                                className={`font-bangla-ui text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                                   selected
                                     ? 'text-[var(--accent-ink)]'
                                     : 'text-[var(--ink-muted)]'
@@ -1362,8 +1362,8 @@ export function ModelTestView({
                               >
                                 ({OPTION_LABELS[idx]})
                               </span>
-                              <span className="font-bangla-ui reading-option">
-                                {opt}
+                              <span className="reading-option">
+                                <ShonarBanglaText text={opt} />
                               </span>
                             </div>
                             {selected && (
@@ -1983,14 +1983,14 @@ export function ModelTestView({
                         <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/75 text-[13.5px] sm:text-sm space-y-1.5">
                           <p className="text-[var(--ink-primary)] reading-measure">
                             <span className="font-semibold text-[var(--accent-ink)]">Correct Answer:</span>{' '}
-                            <span className="font-bangla-ui text-[16px] sm:text-[17px] font-semibold">
+                            <span className="font-baloo-da text-[16px] sm:text-[17px] font-semibold">
                               ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                             </span>
                           </p>
                           {!isSkipped && !isCorrect && (
                             <p className="text-rose-800 dark:text-[#FCE7EA] reading-measure">
                               <span className="font-semibold text-rose-700 dark:text-[#E598A3]">Your Answer:</span>{' '}
-                              <span className="font-bangla-ui text-[16px] sm:text-[17px] font-medium">
+                              <span className="font-baloo-da text-[16px] sm:text-[17px] font-medium">
                                 ({OPTION_LABELS[chosen]}) {q.options[chosen]}
                               </span>
                             </p>
@@ -2003,7 +2003,7 @@ export function ModelTestView({
                             )}
                           </p>
                           {q.updatedNote && (
-                            <p className="reading-measure text-[var(--ink-secondary)] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
+                            <p className="reading-explanation reading-measure text-[var(--ink-secondary)] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
                               <span className="font-semibold text-[var(--accent-ink)]">Updated Answer Note:</span>{' '}
                               <RichTextWithLinks text={q.updatedNote} kind="link" />
                             </p>

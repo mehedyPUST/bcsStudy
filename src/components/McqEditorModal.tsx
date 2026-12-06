@@ -275,7 +275,7 @@ export function McqEditorModal({
               <div key={item.idx}>
                 <label className="block text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3] mb-1">
                   Option{' '}
-                  <span className="font-shonar-bangla text-sm">
+                  <span className="font-baloo-da text-sm">
                     ({OPTION_LABELS[item.idx]})
                   </span>
                 </label>
@@ -284,7 +284,7 @@ export function McqEditorModal({
                   required
                   value={item.val}
                   onChange={(e) => item.setter(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  className="w-full px-3 py-2 text-sm font-baloo-da border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </div>
             ))}
@@ -298,7 +298,7 @@ export function McqEditorModal({
               <select
                 value={correctIndex}
                 onChange={(e) => setCorrectIndex(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="w-full px-3 py-2 text-sm font-baloo-da border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               >
                 {OPTION_LABELS.map((label, idx) => (
                   <option key={label} value={idx}>
@@ -361,7 +361,7 @@ export function McqEditorModal({
               rows={3}
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="w-full px-3 py-2 text-sm font-baloo-da border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
             />
           </div>
 
@@ -375,7 +375,7 @@ export function McqEditorModal({
                 value={updatedNote}
                 onChange={(e) => setUpdatedNote(e.target.value)}
                 placeholder="যেমন: সর্বশেষ সংশোধনী বা নতুন তথ্য নোট"
-                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="w-full px-3 py-2 text-sm font-baloo-da border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               />
             </div>
           )}

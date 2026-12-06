@@ -504,7 +504,7 @@ function BlogInlineQuiz({
               }}
               className={`min-h-[44px] text-left px-3.5 py-2.5 rounded-lg border flex items-baseline gap-2.5 transition-colors cursor-pointer ${optionBtnCls}`}
             >
-              <span className={`font-bangla-ui text-[15px] font-semibold shrink-0 ${labelCls}`}>
+              <span className={`font-baloo-da text-[15px] font-semibold shrink-0 ${labelCls}`}>
                 ({OPTION_LABELS[idx]})
               </span>
               <span className="reading-option">
@@ -533,7 +533,7 @@ function BlogInlineQuiz({
         {revealed && (
           <div className="text-xs sm:text-sm font-semibold text-[var(--accent-ink)]">
             সঠিক উত্তর:{' '}
-            <span className="font-bangla-ui text-[15px] sm:text-[16px]">
+            <span className="font-baloo-da text-[15px] sm:text-[16px]">
               ({OPTION_LABELS[mcqQuestion.correctIndex]}) {mcqQuestion.options[mcqQuestion.correctIndex]}
             </span>
           </div>

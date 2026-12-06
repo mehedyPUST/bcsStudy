@@ -954,18 +954,18 @@ export function NotesView({
                       <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#1B3731]/75 border border-emerald-200/90 dark:border-[#2D5B4E] space-y-2">
                         <p className="text-sm text-emerald-950 dark:text-[#CBE0D7]">
                           <span className="font-semibold dark:text-[#68BC95]">Correct Answer:</span>{' '}
-                          <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
+                          <span className="font-baloo-da text-[16px] sm:text-[17px] font-semibold">
                             ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
                             <ShonarBanglaText text={q.options[q.correctIndex]} />
                           </span>
                         </p>
                         {q.explanation && (
-                          <p className="text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.7]">
+                          <p className="reading-explanation text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.7]">
                             <RichTextWithLinks text={q.explanation} kind="link" />
                           </p>
                         )}
                         {q.updatedNote && (
-                          <p className="text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#CBE0D7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#2D5B4E]">
+                          <p className="reading-explanation text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#CBE0D7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#2D5B4E]">
                             <span className="font-semibold dark:text-[#68BC95]">Updated Answer Note:</span>{' '}
                             <RichTextWithLinks text={q.updatedNote} kind="link" />
                           </p>

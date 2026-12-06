@@ -1780,7 +1780,7 @@ export function TopicBankView({
                           >
                             <div className="flex items-baseline gap-3 min-w-0">
                               <span
-                                className={`font-bangla-ui text-[15px] sm:text-[16px] font-semibold shrink-0 ${
+                                className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                                   isRevealed && isCorrect
                                     ? 'text-[var(--accent-ink)]'
                                     : isRevealed && isPicked && !isCorrect
@@ -1791,7 +1791,7 @@ export function TopicBankView({
                                 ({OPTION_LABELS[optIdx]})
                               </span>
                               <span className="reading-option">
-                                {opt}
+                                <ShonarBanglaText text={opt} />
                               </span>
                             </div>
                             {isRevealed && isCorrect && (

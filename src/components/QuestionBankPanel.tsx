@@ -2783,7 +2783,7 @@ export function QuestionBankPanel({
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
                           <span
-                            className={`font-bangla-ui text-[15px] sm:text-[16px] font-semibold shrink-0 ${
+                            className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
                                 ? 'text-[var(--accent-ink)]'
                                 : isRevealed && isPicked && !isCorrect
@@ -2794,7 +2794,7 @@ export function QuestionBankPanel({
                             ({OPTION_LABELS[optIdx]})
                           </span>
                           <span className="reading-option">
-                            {opt}
+                            <ShonarBanglaText text={opt} />
                           </span>
                         </div>
                         {isRevealed && isCorrect && (
@@ -3274,7 +3274,7 @@ export function QuestionBankPanel({
                     required
                     value={item.val}
                     onChange={(e) => item.set(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                   />
                 </label>
               ))}
@@ -3286,7 +3286,7 @@ export function QuestionBankPanel({
                 <select
                   value={fCorrect}
                   onChange={(e) => setFCorrect(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 text-sm font-bangla-ui bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 >
                   <option value={0}>Option (ক) A</option>
                   <option value={1}>Option (খ) B</option>
@@ -3304,7 +3304,7 @@ export function QuestionBankPanel({
                   value={fUpdatedNote}
                   onChange={(e) => setFUpdatedNote(e.target.value)}
                   placeholder="Updated fact if previous BCS/PSC answer changed..."
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 />
               </label>
             </div>
@@ -3316,7 +3316,7 @@ export function QuestionBankPanel({
                 value={fExplanation}
                 onChange={(e) => setFExplanation(e.target.value)}
                 placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
+                className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
               />
             </label>
 
