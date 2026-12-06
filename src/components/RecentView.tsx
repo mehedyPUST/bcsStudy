@@ -188,6 +188,7 @@ export function RecentView({
 
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [explanationOpenIds, setExplanationOpenIds] = useState<Record<string, boolean>>({});
   const [savedBankIds, setSavedBankIds] = useState<Record<string, boolean>>({});
   const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
@@ -280,6 +281,7 @@ export function RecentView({
         hydratedQuizKeyRef.current = quizKey;
         setSelectedOptions(saved.selectedOptions);
         setRevealedIds(saved.revealedIds);
+        setExplanationOpenIds({});
       })
       .catch(() => {
         if (cancelled) return;
@@ -287,6 +289,7 @@ export function RecentView({
         hydratedQuizKeyRef.current = quizKey;
         setSelectedOptions({});
         setRevealedIds({});
+        setExplanationOpenIds({});
       });
 
     return () => {
@@ -419,6 +422,7 @@ export function RecentView({
           hydratedQuizKeyRef.current = quizKey;
           setSelectedOptions({});
           setRevealedIds({});
+          setExplanationOpenIds({});
           void writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
           setStatusNotice(
             `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও ডাটাবেসে সেভ হয়েছে।`
@@ -805,6 +809,7 @@ export function RecentView({
       }
       setAddedExplanationIds((prev) => ({ ...prev, [item.id]: true }));
       setRevealedIds((prev) => ({ ...prev, [item.id]: true }));
+      setExplanationOpenIds((prev) => ({ ...prev, [item.id]: true }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।');
     } finally {
@@ -906,6 +911,7 @@ export function RecentView({
     }
     setSelectedOptions({});
     setRevealedIds({});
+    setExplanationOpenIds({});
   };
 
   const dateChoices = useMemo(() => {
@@ -1922,6 +1928,7 @@ export function RecentView({
                 onClick={() => {
                   setShowAllAnswers((v) => !v);
                   setRevealedIds({});
+                  setExplanationOpenIds({});
                 }}
                 className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer whitespace-nowrap"
               >
@@ -2135,10 +2142,13 @@ export function RecentView({
         <div className="space-y-4">
           {filteredItems.map((item, idx) => {
             const picked = selectedOptions[item.id];
-            const isRevealed =
-              revealedIds[item.id] !== undefined
-                ? revealedIds[item.id]
-                : showAllAnswers || picked !== undefined;
+            const isAnswerRevealed =
+              picked !== undefined ||
+              (revealedIds[item.id] !== undefined ? revealedIds[item.id] : showAllAnswers);
+            const isExplanationOpen =
+              explanationOpenIds[item.id] !== undefined
+                ? explanationOpenIds[item.id]
+                : showAllAnswers;
             const subject = SUBJECT_MAP[item.subjectId];
             const safeUrl =
               item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) ? item.sourceUrl : '';
@@ -2193,20 +2203,24 @@ export function RecentView({
                     <button
                       type="button"
                       onClick={() => {
-                        const nextRevealed = !isRevealed;
-                        setRevealedIds((prev) => ({ ...prev, [item.id]: nextRevealed }));
-                        if (!nextRevealed && picked !== undefined) {
-                          setSelectedOptions((prev) => {
-                            const next = { ...prev };
-                            delete next[item.id];
-                            return next;
-                          });
+                        const nextOpen = !isExplanationOpen;
+                        setExplanationOpenIds((prev) => ({ ...prev, [item.id]: nextOpen }));
+                        if (picked === undefined) {
+                          setRevealedIds((prev) => ({ ...prev, [item.id]: nextOpen }));
                         }
                       }}
-                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
+                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                        isExplanationOpen ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                      }`}
                     >
-                      {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                      <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
+                      {isExplanationOpen ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      <span>
+                        {isExplanationOpen
+                          ? 'লুকান'
+                          : picked !== undefined
+                            ? 'ব্যাখ্যা দেখুন'
+                            : 'উত্তর ও ব্যাখ্যা'}
+                      </span>
                     </button>
 
                     <button
@@ -2302,7 +2316,7 @@ export function RecentView({
 
                     let optClass =
                       'bg-[#F2F3ED] dark:bg-[#1E2E36] border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/40 dark:hover:bg-[#273C46]';
-                    if (isRevealed) {
+                    if (isAnswerRevealed) {
                       if (isCorrect) {
                         optClass =
                           'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] font-medium';
@@ -2321,16 +2335,15 @@ export function RecentView({
                         type="button"
                         onClick={() => {
                           setSelectedOptions((prev) => ({ ...prev, [item.id]: optIdx }));
-                          setRevealedIds((prev) => ({ ...prev, [item.id]: true }));
                         }}
                         className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
                         <div className="flex items-baseline gap-3 min-w-0">
                           <span
                             className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
-                              isRevealed && isCorrect
+                              isAnswerRevealed && isCorrect
                                 ? 'text-emerald-800 dark:text-[#68BC95]'
-                                : isRevealed && isPicked && !isCorrect
+                                : isAnswerRevealed && isPicked && !isCorrect
                                   ? 'text-rose-700 dark:text-[#D2838E]'
                                   : 'text-[#525D56] dark:text-[#83948E]'
                             }`}
@@ -2341,13 +2354,13 @@ export function RecentView({
                             <ShonarBanglaText text={opt} />
                           </span>
                         </div>
-                        {isRevealed && isCorrect && (
+                        {isAnswerRevealed && isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
                             <CheckCircle2 className="w-4 h-4" />
                             <span>সঠিক</span>
                           </span>
                         )}
-                        {isRevealed && isPicked && !isCorrect && (
+                        {isAnswerRevealed && isPicked && !isCorrect && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
                             <XCircle className="w-4 h-4" />
                             <span>ভুল</span>
@@ -2360,7 +2373,7 @@ export function RecentView({
 
                 {/* Explanation & Freshness */}
                 <div className="order-5 sm:order-none space-y-4 empty:hidden">
-                  {isRevealed && item.explanation && (
+                  {isExplanationOpen && item.explanation && (
                     <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl reading-explanation text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.72]">
                       <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
                         বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}

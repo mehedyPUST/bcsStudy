@@ -199,6 +199,7 @@ export function TopicBankView({
   const [searchQuery, setSearchQuery] = useState<string>(routeState?.query ?? '');
   const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [explanationOpenIds, setExplanationOpenIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [page, setPage] = useState<number>(0);
 
@@ -624,12 +625,12 @@ export function TopicBankView({
   const handleToggleShowAllAnswers = () => {
     setShowAllAnswers((prev) => !prev);
     setRevealedIds({});
+    setExplanationOpenIds({});
   };
 
   const handleSelectOption = async (q: TopicMcqItem, optIdx: number) => {
     if (selectedOptions[q.id] !== undefined) return;
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
-    setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
     if (user) {
       try {
         await recordQuestionAttempt(
@@ -828,6 +829,7 @@ export function TopicBankView({
       });
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+      setExplanationOpenIds((prev) => ({ ...prev, [q.id]: true }));
       setFloatingToast({
         type: 'ok',
         text: 'যাচাইকৃত তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।',
@@ -1687,10 +1689,13 @@ export function TopicBankView({
                 const progress = questionProgress[q.id];
                 const isRead = Boolean(progress?.isRead);
                 const picked = selectedOptions[q.id];
-                const isRevealed =
-                  revealedIds[q.id] !== undefined
-                    ? revealedIds[q.id]
-                    : showAllAnswers || picked !== undefined;
+                const isAnswerRevealed =
+                  picked !== undefined ||
+                  (revealedIds[q.id] !== undefined ? revealedIds[q.id] : showAllAnswers);
+                const isExplanationOpen =
+                  explanationOpenIds[q.id] !== undefined
+                    ? explanationOpenIds[q.id]
+                    : showAllAnswers;
                 const mcqForPanel = toMcqQuestion(q);
 
                 return (
@@ -1758,7 +1763,7 @@ export function TopicBankView({
 
                         let optClass =
                           'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
-                        if (isRevealed) {
+                        if (isAnswerRevealed) {
                           if (isCorrect) {
                             optClass =
                               'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
@@ -1781,9 +1786,9 @@ export function TopicBankView({
                             <div className="flex items-baseline gap-3 min-w-0">
                               <span
                                 className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
-                                  isRevealed && isCorrect
+                                  isAnswerRevealed && isCorrect
                                     ? 'text-[var(--accent-ink)]'
-                                    : isRevealed && isPicked && !isCorrect
+                                    : isAnswerRevealed && isPicked && !isCorrect
                                       ? 'text-rose-700 dark:text-[#E598A3]'
                                       : 'text-[var(--ink-muted)]'
                                 }`}
@@ -1794,13 +1799,13 @@ export function TopicBankView({
                                 <ShonarBanglaText text={opt} />
                               </span>
                             </div>
-                            {isRevealed && isCorrect && (
+                            {isAnswerRevealed && isCorrect && (
                               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Correct</span>
                               </span>
                             )}
-                            {isRevealed && isPicked && !isCorrect && (
+                            {isAnswerRevealed && isPicked && !isCorrect && (
                               <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] shrink-0">
                                 <XCircle className="w-4 h-4" />
                                 <span>Wrong</span>
@@ -1854,21 +1859,17 @@ export function TopicBankView({
                           <button
                             type="button"
                             onClick={() => {
-                              const nextRevealed = !isRevealed;
-                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                              if (!nextRevealed && picked !== undefined) {
-                                setSelectedOptions((prev) => {
-                                  const next = { ...prev };
-                                  delete next[q.id];
-                                  return next;
-                                });
+                              const nextOpen = !isExplanationOpen;
+                              setExplanationOpenIds((prev) => ({ ...prev, [q.id]: nextOpen }));
+                              if (picked === undefined) {
+                                setRevealedIds((prev) => ({ ...prev, [q.id]: nextOpen }));
                               }
                             }}
                             className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                              isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                              isExplanationOpen ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                             }`}
                           >
-                            {isRevealed ? 'Hide' : 'Answer'}
+                            {isExplanationOpen ? 'Hide' : picked !== undefined ? 'Explanation' : 'Answer'}
                           </button>
 
                           <button
@@ -1964,7 +1965,7 @@ export function TopicBankView({
 
                     {/* Explanation & Updated Note + Freshness */}
                     <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full reading-measure">
-                      {isRevealed && (
+                      {isExplanationOpen && (
                         <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                           <div>
                             <span className="font-semibold text-[var(--accent-ink)]">
