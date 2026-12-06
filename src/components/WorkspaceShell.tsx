@@ -3094,12 +3094,37 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {activeView === 'syllabus' && (
               <SyllabusView
                 syllabusProgress={syllabusMap}
+                questionProgress={questionProgressMap}
                 initialSubject={routeState.syllabus.subject}
                 initialStatus={routeState.syllabus.status}
                 initialQuery={routeState.syllabus.query}
                 onUrlSync={syncSyllabusRoute}
                 allQuestions={allQuestions}
                 onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
+                onPracticeTopic={(subId, query) => {
+                  setPracticeLaunch(null);
+                  setModelTestLaunch(null);
+                  setMobileNavOpen(false);
+                  mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                  const prev = routeStateRef.current;
+                  commitRoute(
+                    {
+                      ...prev,
+                      view: 'practice',
+                      isRoot: false,
+                      practice: {
+                        subject: subId,
+                        mode: 'all',
+                        style: 'mcq',
+                        batchGroup: 'all',
+                        query,
+                      },
+                    },
+                    'push'
+                  );
+                }}
+                onOpenTopicChapter={handleOpenTopicFromBlog}
+                onStartSubjectMock={(subId) => handleNavigate('model-test', subId, 'all')}
                 onOpenInfographic={handleOpenInfographics}
               />
             )}
@@ -3118,6 +3143,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 launchQuestions={practiceLaunch?.questions ?? null}
                 launchLabel={practiceLaunch?.label ?? null}
                 onClearLaunch={() => setPracticeLaunch(null)}
+                onLaunchModelTest={handleLaunchModelTest}
               />
             )}
             {activeView === 'model-test' && (
@@ -3133,6 +3159,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 launchQuestions={modelTestLaunch?.questions ?? null}
                 launchLabel={modelTestLaunch?.label ?? null}
                 onClearLaunch={() => setModelTestLaunch(null)}
+                onDrillQuestions={handleLaunchPracticeSet}
               />
             )}
             {activeView === 'notes' && (

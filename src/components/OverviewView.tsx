@@ -76,12 +76,15 @@ export function OverviewView({
   tasks,
   sessions,
   onNavigate,
+  onLaunchPracticeSet,
+  onLaunchModelTest,
 }: OverviewViewProps) {
   const { user, profile } = useAuth();
   const [greeting, setGreeting] = useState('Welcome back');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskSubject, setNewTaskSubject] = useState<SubjectId>('bangla');
   const [taskBusy, setTaskBusy] = useState(false);
+  const [planSyncBusy, setPlanSyncBusy] = useState(false);
   const [taskError, setTaskError] = useState<string | null>(null);
   const [taskFilter, setTaskFilter] = useState<'pending' | 'all'>('pending');
 
@@ -169,6 +172,16 @@ export function OverviewView({
       (max, mt) => (max === null || mt.score > max ? mt.score : max),
       null
     );
+    const avgMockPct =
+      modelTests.length > 0
+        ? Math.round(
+            modelTests.reduce(
+              (sum, mt) =>
+                sum + (mt.totalQuestions > 0 ? Math.max(0, (mt.score / mt.totalQuestions) * 100) : 0),
+              0
+            ) / modelTests.length
+          )
+        : null;
 
     const updatedAnswerCount = allQuestions.filter((q) => Boolean(q.updatedNote)).length;
 
@@ -195,6 +208,7 @@ export function OverviewView({
       todayMinutes,
       activeWeekDays: activeWeekDays.size,
       bestScore,
+      avgMockPct,
       updatedAnswerCount,
       daysRemaining,
     };
@@ -285,6 +299,81 @@ export function OverviewView({
 
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
+
+  const prioritySprintPool = useMemo(() => {
+    const unseen = allQuestions.filter((q) => {
+      if (q.subjectId !== stats.prioritySubject.id) return false;
+      const prog = questionProgress[q.id];
+      return !prog || prog.attempts === 0;
+    });
+    const fallback = allQuestions.filter((q) => q.subjectId === stats.prioritySubject.id);
+    return (unseen.length >= 20 ? unseen : fallback).slice(0, 25);
+  }, [allQuestions, stats.prioritySubject.id, questionProgress]);
+
+  const mistakePool = useMemo(
+    () =>
+      allQuestions
+        .filter((q) => {
+          const prog = questionProgress[q.id];
+          return Boolean(prog?.lastWrong && !prog.trashed && !prog.purged);
+        })
+        .slice(0, 30),
+    [allQuestions, questionProgress]
+  );
+
+  const recommendedPlanSteps = useMemo(() => {
+    const todayStr = getDhakaDateKey();
+    return [
+      {
+        id: 'priority-sprint',
+        subjectId: stats.prioritySubject.id,
+        title: `Practice 25 ${stats.prioritySubject.nameEn} MCQs`,
+        dueDate: todayStr,
+      },
+      stats.mistakeCount > 0
+        ? {
+            id: 'clear-mistakes',
+            subjectId: stats.prioritySubject.id,
+            title: `Clear ${Math.min(30, stats.mistakeCount)} Mistake Vault Qs`,
+            dueDate: todayStr,
+          }
+        : {
+            id: 'syllabus-unit',
+            subjectId: stats.prioritySubject.id,
+            title: `Revise 1 ${stats.prioritySubject.nameEn} syllabus unit`,
+            dueDate: todayStr,
+          },
+      {
+        id: 'daily-gk',
+        subjectId: 'bangladesh' as SubjectId,
+        title: 'Read Today Current Affairs & Quiz',
+        dueDate: todayStr,
+      },
+    ];
+  }, [stats.prioritySubject.id, stats.prioritySubject.nameEn, stats.mistakeCount]);
+
+  const handlePopulatePlanTasks = async () => {
+    if (!user || planSyncBusy) return;
+    setPlanSyncBusy(true);
+    setTaskError(null);
+    try {
+      const existingTitles = new Set(tasks.map((t) => t.title.trim().toLowerCase()));
+      const missing = recommendedPlanSteps.filter(
+        (step) => !existingTitles.has(step.title.trim().toLowerCase())
+      );
+      for (const item of missing) {
+        await createStudyTask(user.uid, {
+          subjectId: item.subjectId,
+          title: item.title,
+          dueDate: item.dueDate,
+        });
+      }
+    } catch (err) {
+      setTaskError(err instanceof Error ? err.message : 'Could not add daily plan tasks.');
+    } finally {
+      setPlanSyncBusy(false);
+    }
+  };
 
   const archiveStreams: Array<{
     id: AppView;
@@ -502,25 +591,36 @@ export function OverviewView({
             <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">/ 200</span>
           </div>
           <div className="mt-2 space-y-1.5">
-            <div className="h-1 rounded-full bg-slate-200 dark:bg-[#132E3D] overflow-hidden">
+            <div className="relative h-1.5 rounded-full bg-slate-200 dark:bg-[#132E3D] overflow-hidden">
               <div
                 className="h-full rounded-full bg-emerald-600 dark:bg-[#00ED64] transition-all"
-                style={{ width: `${stats.syllabusPct}%` }}
+                style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
+              />
+              <span
+                title="120-mark BCS safe pass zone"
+                className="absolute top-0 bottom-0 left-[60%] w-0.5 bg-amber-600 dark:bg-[#FFC010]"
               />
             </div>
             <div className="text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0]">
-              {stats.masteredTopics}/{stats.totalTopics} units ({stats.syllabusPct}%)
+              {stats.projectedScore200 >= 120
+                ? `In 120+ pass zone · ${stats.syllabusPct}% syllabus`
+                : `${Number((120 - stats.projectedScore200).toFixed(1))} to 120 pass zone · ${stats.syllabusPct}% syllabus`}
             </div>
           </div>
         </div>
 
         <div className="p-3.5 sm:p-4 flex flex-col justify-between border-b xl:border-b-0 xl:border-r border-slate-200 dark:border-[#1C3442]">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
-            <span>Practice Accuracy</span>
+            <span>Accuracy &amp; Mock Avg</span>
             <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
           </div>
           <div className="mt-2 text-xl sm:text-2xl font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-[#38BDF8]">
             {stats.accuracyPct}%
+            {stats.avgMockPct !== null && (
+              <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+                {' '}· {stats.avgMockPct}% mock avg
+              </span>
+            )}
           </div>
           <div className="mt-2 text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0] leading-snug">
             {stats.totalAttempts.toLocaleString()} attempts · {stats.bookmarkedCount} saved
@@ -569,6 +669,114 @@ export function OverviewView({
           <div className="mt-2 text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0] truncate">
             {allQuestions.length.toLocaleString()} archive · {TOPIC_TOTAL_COUNT.toLocaleString()} topical
           </div>
+        </div>
+      </section>
+
+      {/* Today's Guided Daily Study Mix */}
+      <section aria-label="Today's Guided Study Mix" className="no-print space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+              Today&apos;s Guided Study Mix
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-0.5">
+              Balanced daily plan targeting your widest mark gap, mistake recovery, and current affairs.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={planSyncBusy}
+            onClick={() => void handlePopulatePlanTasks()}
+            className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {planSyncBusy ? 'Adding...' : '+ Add Plan to Checklist'}
+          </button>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-[#1C3442] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              if (onLaunchPracticeSet && prioritySprintPool.length > 0) {
+                onLaunchPracticeSet(
+                  prioritySprintPool,
+                  `Priority Sprint: ${stats.prioritySubject.nameBn}`
+                );
+              } else {
+                onNavigate('practice', stats.prioritySubject.id, 'all');
+              }
+            }}
+            className="group p-4 text-left hover:bg-slate-50 dark:hover:bg-[#112733]/75 transition-colors cursor-pointer flex flex-col justify-between gap-1.5"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-amber-800 dark:text-[#FFC010] font-semibold">
+              <span>01 · GAP SPRINT ({stats.prioritySubject.marks} MARKS)</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </div>
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
+              {stats.prioritySubject.nameBn}
+            </div>
+            <div className="text-xs text-slate-600 dark:text-[#8899A0]">
+              {prioritySprintPool.length > 0
+                ? `Launch ${prioritySprintPool.length}-MCQ focus sprint →`
+                : 'Open subject practice →'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onLaunchModelTest && mistakePool.length >= 5) {
+                onLaunchModelTest(mistakePool, `Mistake Recovery Quiz (${mistakePool.length} Qs)`);
+              } else if (stats.mistakeCount > 0) {
+                onNavigate('practice', 'all', 'mistakes');
+              } else {
+                onNavigate('syllabus', stats.prioritySubject.id);
+              }
+            }}
+            className="group p-4 text-left hover:bg-slate-50 dark:hover:bg-[#112733]/75 transition-colors cursor-pointer flex flex-col justify-between gap-1.5"
+          >
+            <div
+              className={`flex items-center justify-between gap-2 text-[11px] font-mono-tabular font-semibold ${
+                stats.mistakeCount > 0
+                  ? 'text-rose-700 dark:text-[#FB7185]'
+                  : 'text-emerald-700 dark:text-[#00ED64]'
+              }`}
+            >
+              <span>
+                {stats.mistakeCount > 0 ? '02 · MISTAKE RECOVERY QUIZ' : '02 · SYLLABUS MASTERY'}
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </div>
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] font-mono-tabular">
+              {stats.mistakeCount > 0
+                ? `${stats.mistakeCount} Missed MCQs`
+                : `${stats.masteredTopics}/${stats.totalTopics} Units Mastered`}
+            </div>
+            <div className="text-xs text-slate-600 dark:text-[#8899A0]">
+              {mistakePool.length >= 5
+                ? `Take ${mistakePool.length}-Q timed mistake re-test →`
+                : stats.mistakeCount > 0
+                  ? 'Review & clear missed MCQs →'
+                  : 'Mark next syllabus topic →'}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('recent')}
+            className="group p-4 text-left hover:bg-slate-50 dark:hover:bg-[#112733]/75 transition-colors cursor-pointer flex flex-col justify-between gap-1.5"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-sky-700 dark:text-[#38BDF8] font-semibold">
+              <span>03 · DAILY CURRENT GK</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </div>
+            <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+              Today&apos;s Recent Affairs
+            </div>
+            <div className="text-xs text-slate-600 dark:text-[#8899A0]">
+              Read Bangla current digest &amp; take daily quiz →
+            </div>
+          </button>
         </div>
       </section>
 

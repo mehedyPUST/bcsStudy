@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Search } from 'lucide-react';
+import { ArrowUpRight, BookMarked, BookOpen, Search, Timer } from 'lucide-react';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
+import { getSyllabusDrillTarget } from '@/src/lib/examBlueprints';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type { SyllabusRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   McqQuestion,
+  QuestionProgressRecord,
   SubjectId,
   SyllabusProgressRecord,
   SyllabusStatus,
@@ -16,12 +18,16 @@ import type {
 
 interface SyllabusViewProps {
   syllabusProgress: Record<string, SyllabusProgressRecord>;
+  questionProgress?: Record<string, QuestionProgressRecord>;
   initialSubject?: SubjectId | 'all';
   initialStatus?: SyllabusStatus | 'all';
   initialQuery?: string;
   onUrlSync?: (next: SyllabusRouteState, options?: { replace?: boolean }) => void;
   allQuestions?: McqQuestion[];
   onPracticeSubject?: (subjectId: SubjectId) => void;
+  onPracticeTopic?: (subjectId: SubjectId, query: string) => void;
+  onOpenTopicChapter?: (topicModuleId: string) => void;
+  onStartSubjectMock?: (subjectId: SubjectId) => void;
   onOpenInfographic?: () => void;
 }
 
@@ -34,12 +40,16 @@ const STATUS_OPTIONS: { value: SyllabusStatus; label: string }[] = [
 
 export function SyllabusView({
   syllabusProgress,
+  questionProgress = {},
   initialSubject = 'all',
   initialStatus = 'all',
   initialQuery = '',
   onUrlSync,
   allQuestions = [],
   onPracticeSubject,
+  onPracticeTopic,
+  onOpenTopicChapter,
+  onStartSubjectMock,
   onOpenInfographic,
 }: SyllabusViewProps) {
   const { user } = useAuth();
@@ -92,9 +102,15 @@ export function SyllabusView({
         return st === 'mastered' || st === 'revised';
       }).length;
       const pct = topics.length > 0 ? Math.round((done / topics.length) * 100) : 0;
-      return { sub, total: topics.length, done, pct };
+
+      const subProg = Object.values(questionProgress).filter((q) => q.subjectId === sub.id);
+      const attempts = subProg.reduce((a, b) => a + b.attempts, 0);
+      const correct = subProg.reduce((a, b) => a + b.correctCount, 0);
+      const accPct = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+
+      return { sub, total: topics.length, done, pct, accPct };
     });
-  }, [syllabusProgress]);
+  }, [syllabusProgress, questionProgress]);
 
   const filteredTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -193,7 +209,7 @@ export function SyllabusView({
 
       {/* 10-Subject Quick Overview Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        {subjectSummary.map(({ sub, total, done, pct }) => {
+        {subjectSummary.map(({ sub, total, done, pct, accPct }) => {
           const active = selectedSubject === sub.id;
           return (
             <button
@@ -219,16 +235,16 @@ export function SyllabusView({
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular text-xs">
-                <span className={`font-semibold ${active ? 'text-emerald-800 dark:text-[#00ED64]' : 'text-emerald-800 dark:text-[#00ED64]'}`}>
+                <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
                   {pct}%
                 </span>
                 <span className={active ? 'text-slate-700 dark:text-[#E3FCF7]/80' : 'text-slate-600 dark:text-[#8899A0]'}>
-                  {done}/{total}
+                  {done}/{total}{accPct !== null ? ` · ${accPct}% acc` : ''}
                 </span>
               </div>
               <div className={`mt-1.5 h-1.5 w-full rounded-full overflow-hidden ${active ? 'bg-slate-200 dark:bg-[#001E2B]/60' : 'bg-slate-200 dark:bg-[#112733]'}`}>
                 <div
-                  className={`h-full ${active ? 'bg-emerald-700 dark:bg-[#00ED64]' : 'bg-emerald-700 dark:bg-[#00ED64]'}`}
+                  className="h-full bg-emerald-700 dark:bg-[#00ED64]"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -236,6 +252,29 @@ export function SyllabusView({
           );
         })}
       </div>
+
+      {/* Selected Subject Quick Exam Launch */}
+      {selectedSubject !== 'all' && onStartSubjectMock && (
+        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-slate-700 dark:text-[#B8C7CC]">
+            <span className="font-semibold text-slate-950 dark:text-[#E8EDEB]">
+              {SUBJECT_MAP[selectedSubject]?.nameBn}
+            </span>
+            <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+            <span className="font-mono-tabular">
+              {(bankCountsBySubject[selectedSubject] ?? 0).toLocaleString()} MCQs in bank
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onStartSubjectMock(selectedSubject)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Timed {SUBJECT_MAP[selectedSubject]?.shortCode} Mock Test</span>
+          </button>
+        </div>
+      )}
 
       {/* Filters Toolbar */}
       <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
@@ -347,6 +386,7 @@ export function SyllabusView({
             const confidence = progress?.confidence ?? 3;
             const isSaving = savingId === topic.id;
             const bankCount = bankCountsBySubject[topic.subjectId] ?? 0;
+            const drillTarget = getSyllabusDrillTarget(topic.id);
 
             return (
               <div
@@ -427,18 +467,35 @@ export function SyllabusView({
                         <button
                           type="button"
                           onClick={onOpenInfographic}
-                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Infographic</span>
                         </button>
                       )}
 
-                    {onPracticeSubject && (
+                    {onOpenTopicChapter && drillTarget.topicModuleId && (
                       <button
                         type="button"
-                        onClick={() => onPracticeSubject(topic.subjectId)}
-                        className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-[#00ED64] bg-white dark:bg-[#023430] border border-slate-300 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#034640] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        onClick={() => onOpenTopicChapter(drillTarget.topicModuleId!)}
+                        className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <BookMarked className="w-3.5 h-3.5 text-sky-600 dark:text-[#38BDF8]" aria-hidden="true" />
+                        <span>Chapters</span>
+                      </button>
+                    )}
+
+                    {(onPracticeTopic || onPracticeSubject) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onPracticeTopic && drillTarget.practiceQuery) {
+                            onPracticeTopic(topic.subjectId, drillTarget.practiceQuery);
+                          } else if (onPracticeSubject) {
+                            onPracticeSubject(topic.subjectId);
+                          }
+                        }}
+                        className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-[#00ED64] bg-white dark:bg-[#023430] border border-slate-300 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#034640] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <span>Practice</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />

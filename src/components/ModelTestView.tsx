@@ -35,6 +35,12 @@ import {
   saveModelTestResult,
   saveStudyNote,
 } from '@/src/lib/bcsStore';
+import {
+  BCS_PRELI_SAFE_CUTOFF_RATIO,
+  EXAM_BLUEPRINTS,
+  OFFICIAL_BCS_WEIGHTS,
+  sampleQuestionsByWeights,
+} from '@/src/lib/examBlueprints';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
@@ -62,10 +68,23 @@ interface ModelTestViewProps {
   launchQuestions?: McqQuestion[] | null;
   launchLabel?: string | null;
   onClearLaunch?: () => void;
+  onDrillQuestions?: (questions: McqQuestion[], label: string) => void;
 }
 
 type ExamPhase = 'setup' | 'running' | 'summary';
 type ReviewFilter = 'all' | 'wrong' | 'skipped' | 'flagged';
+
+interface SavedExamSnapshot {
+  questionIds: string[];
+  answers: Record<string, number>;
+  flaggedIds: Record<string, boolean>;
+  timeSpentById: Record<string, number>;
+  activeIdx: number;
+  secondsLeft: number;
+  elapsedSeconds: number;
+  titleHint: string;
+  savedAt: number;
+}
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -97,6 +116,7 @@ export function ModelTestView({
   launchQuestions = null,
   launchLabel = null,
   onClearLaunch,
+  onDrillQuestions,
 }: ModelTestViewProps) {
   const { user } = useAuth();
   const [phase, setPhase] = useState<ExamPhase>('setup');
@@ -104,6 +124,9 @@ export function ModelTestView({
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
   const [specificBatch, setSpecificBatch] = useState<string>(initialBatch);
+  const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('bcs-official-200');
+  const [preferUnseen, setPreferUnseen] = useState<boolean>(true);
+  const [useWeightedDistribution, setUseWeightedDistribution] = useState<boolean>(true);
   const [questionCount, setQuestionCount] = useState<number>(25);
   const [durationMinutes, setDurationMinutes] = useState<number>(20);
 
@@ -134,8 +157,11 @@ export function ModelTestView({
   };
 
   const [examQuestions, setExamQuestions] = useState<McqQuestion[]>([]);
+  const [examTitleHint, setExamTitleHint] = useState<string>('');
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [timeSpentById, setTimeSpentById] = useState<Record<string, number>>({});
+  const [savedSnapshot, setSavedSnapshot] = useState<SavedExamSnapshot | null>(null);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [savedNoteIds, setSavedNoteIds] = useState<Record<string, boolean>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
@@ -171,6 +197,72 @@ export function ModelTestView({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
+  const snapshotStorageKey = user ? `bcs_active_exam_v1_${user.uid}` : null;
+  const activeBlueprint = useMemo(
+    () => EXAM_BLUEPRINTS.find((bp) => bp.id === selectedBlueprintId) ?? EXAM_BLUEPRINTS[0],
+    [selectedBlueprintId]
+  );
+
+  // Restore unfinished exam snapshot from localStorage if available
+  useEffect(() => {
+    if (!snapshotStorageKey || typeof window === 'undefined' || phase !== 'setup') return;
+    try {
+      const raw = window.localStorage.getItem(snapshotStorageKey);
+      if (!raw) {
+        setSavedSnapshot(null);
+        return;
+      }
+      const parsed = JSON.parse(raw) as SavedExamSnapshot;
+      if (
+        parsed &&
+        Array.isArray(parsed.questionIds) &&
+        parsed.questionIds.length > 0 &&
+        typeof parsed.secondsLeft === 'number' &&
+        parsed.secondsLeft > 0
+      ) {
+        setSavedSnapshot(parsed);
+      } else {
+        window.localStorage.removeItem(snapshotStorageKey);
+        setSavedSnapshot(null);
+      }
+    } catch {
+      setSavedSnapshot(null);
+    }
+  }, [snapshotStorageKey, phase]);
+
+  // Auto-save running exam state locally so accidental reload never loses OMR answers
+  useEffect(() => {
+    if (!snapshotStorageKey || typeof window === 'undefined' || phase !== 'running' || examQuestions.length === 0) {
+      return;
+    }
+    try {
+      const payload: SavedExamSnapshot = {
+        questionIds: examQuestions.map((q) => q.id),
+        answers,
+        flaggedIds,
+        timeSpentById,
+        activeIdx,
+        secondsLeft,
+        elapsedSeconds,
+        titleHint: examTitleHint,
+        savedAt: Date.now(),
+      };
+      window.localStorage.setItem(snapshotStorageKey, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    snapshotStorageKey,
+    phase,
+    examQuestions,
+    answers,
+    flaggedIds,
+    timeSpentById,
+    activeIdx,
+    secondsLeft,
+    elapsedSeconds,
+    examTitleHint,
+  ]);
 
   const uniqueBatches = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -229,25 +321,128 @@ export function ModelTestView({
     }
   }, [usingCustomLaunch, launchQuestions]);
 
+  const unattemptedIdSet = useMemo(() => {
+    const ids = new Set<string>();
+    for (const q of availablePool) {
+      const prog = questionProgress[q.id];
+      if (!prog || prog.attempts === 0) {
+        ids.add(q.id);
+      }
+    }
+    return ids;
+  }, [availablePool, questionProgress]);
+
   const applyPreset = (qCount: number, mins: number) => {
     setQuestionCount(Math.min(qCount, Math.max(1, availablePool.length)));
     setDurationMinutes(mins);
   };
 
-  const handleStartTest = () => {
-    if (availablePool.length === 0) return;
-    const count = Math.min(questionCount, availablePool.length);
-    const picked = shuffleArray(availablePool).slice(0, count);
-    setExamQuestions(picked);
+  const handleApplyBlueprint = (bpId: string) => {
+    const bp = EXAM_BLUEPRINTS.find((item) => item.id === bpId);
+    if (!bp) return;
+    setSelectedBlueprintId(bp.id);
+    setMode('full_mock');
+    setUseWeightedDistribution(true);
+    setBatchFilter(bp.recommendedStream);
+    setSpecificBatch('all');
+    setQuestionCount(bp.questionCount);
+    setDurationMinutes(bp.durationMinutes);
+    emitModelTestUrlSync({
+      mode: 'full_mock',
+      subject: 'all',
+      batchGroup: bp.recommendedStream,
+      batch: 'all',
+    });
+  };
+
+  const clearSavedSnapshot = () => {
+    if (snapshotStorageKey && typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(snapshotStorageKey);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setSavedSnapshot(null);
+  };
+
+  const handleResumeSavedExam = () => {
+    if (!savedSnapshot) return;
+    const byId = new Map(allQuestions.map((q) => [q.id, q]));
+    const restored = savedSnapshot.questionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is McqQuestion => Boolean(q));
+    if (restored.length === 0) {
+      clearSavedSnapshot();
+      setActionNotice({
+        kind: 'error',
+        text: 'Saved exam questions are still loading or no longer available.',
+      });
+      return;
+    }
+    setExamQuestions(restored);
+    setExamTitleHint(savedSnapshot.titleHint || `Resumed Mock (${restored.length} Qs)`);
+    setAnswers(savedSnapshot.answers ?? {});
+    setFlaggedIds(savedSnapshot.flaggedIds ?? {});
+    setTimeSpentById(savedSnapshot.timeSpentById ?? {});
+    setActiveIdx(Math.min(savedSnapshot.activeIdx ?? 0, restored.length - 1));
+    setSecondsLeft(Math.max(10, savedSnapshot.secondsLeft));
+    setElapsedSeconds(Math.max(0, savedSnapshot.elapsedSeconds ?? 0));
+    setSavedNoteIds({});
+    setReviewFilter('all');
+    setPhase('running');
+  };
+
+  const startExamWithQuestions = (questions: McqQuestion[], mins: number, titleHint: string) => {
+    if (questions.length === 0) return;
+    setExamQuestions(questions);
+    setExamTitleHint(titleHint);
     setAnswers({});
     setFlaggedIds({});
+    setTimeSpentById({});
     setSavedNoteIds({});
     setReviewFilter('all');
     setActiveIdx(0);
-    const totalSecs = Math.max(60, durationMinutes * 60);
+    const totalSecs = Math.max(60, mins * 60);
     setSecondsLeft(totalSecs);
     setElapsedSeconds(0);
     setPhase('running');
+  };
+
+  const handleStartTest = () => {
+    if (availablePool.length === 0) return;
+    const count = Math.min(questionCount, availablePool.length);
+    const unseenArg = preferUnseen && mode !== 'mistake_drill' ? unattemptedIdSet : undefined;
+
+    let picked: McqQuestion[];
+    let titleHint = '';
+
+    if (usingCustomLaunch) {
+      picked = shuffleArray(availablePool).slice(0, count);
+      titleHint = `${launchLabel ?? 'Filtered Bank'} Test (${picked.length} Qs)`;
+    } else if (mode === 'full_mock' && useWeightedDistribution && specificBatch === 'all') {
+      const weights = activeBlueprint?.weights ?? OFFICIAL_BCS_WEIGHTS;
+      picked = sampleQuestionsByWeights(availablePool, count, weights, unseenArg);
+      titleHint = `${activeBlueprint?.title ?? 'BCS Weighted Mock'} (${picked.length} Qs)`;
+    } else {
+      if (unseenArg && unseenArg.size > 0) {
+        const unseen = shuffleArray(availablePool.filter((q) => unseenArg.has(q.id)));
+        const seen = shuffleArray(availablePool.filter((q) => !unseenArg.has(q.id)));
+        picked = [...unseen, ...seen].slice(0, count);
+      } else {
+        picked = shuffleArray(availablePool).slice(0, count);
+      }
+      titleHint =
+        mode === 'mistake_drill'
+          ? `Mistake & Saved Drill (${picked.length} Qs)`
+          : mode === 'subject_test'
+            ? `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`
+            : specificBatch !== 'all'
+              ? `${specificBatch} (${picked.length} Qs)`
+              : `Mixed Mock (${picked.length} Qs)`;
+    }
+
+    startExamWithQuestions(picked, durationMinutes, titleHint);
   };
 
   const computeScore = () => {
@@ -276,13 +471,15 @@ export function ModelTestView({
     setActionNotice(null);
     try {
       const { answeredCount, correctCount, wrongCount, score } = computeScore();
-      const title = usingCustomLaunch
-        ? `${launchLabel ?? 'Filtered Bank'} Test (${examQuestions.length} Qs)`
-        : mode === 'full_mock'
-        ? `Mixed BCS Mock (${examQuestions.length} Qs)`
-        : mode === 'mistake_drill'
-        ? `Mistake & Saved Drill (${examQuestions.length} Qs)`
-        : `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`;
+      const title =
+        examTitleHint ||
+        (usingCustomLaunch
+          ? `${launchLabel ?? 'Filtered Bank'} Test (${examQuestions.length} Qs)`
+          : mode === 'full_mock'
+          ? `Mixed BCS Mock (${examQuestions.length} Qs)`
+          : mode === 'mistake_drill'
+          ? `Mistake & Saved Drill (${examQuestions.length} Qs)`
+          : `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`);
 
       await saveModelTestResult(user.uid, {
         title,
@@ -318,6 +515,7 @@ export function ModelTestView({
         });
       }
 
+      clearSavedSnapshot();
       setPhase('summary');
     } catch (err) {
       setActionNotice({
@@ -334,10 +532,17 @@ export function ModelTestView({
 
   submitRef.current = handleSubmitExam;
 
+  const activeQuestionIdRef = useRef<string | null>(null);
+  activeQuestionIdRef.current = phase === 'running' ? (examQuestions[activeIdx]?.id ?? null) : null;
+
   useEffect(() => {
     if (phase !== 'running') return;
     const interval = window.setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
+      const qId = activeQuestionIdRef.current;
+      if (qId) {
+        setTimeSpentById((prev) => ({ ...prev, [qId]: (prev[qId] ?? 0) + 1 }));
+      }
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(interval);
@@ -377,6 +582,13 @@ export function ModelTestView({
         if (idx >= 0 && idx < currentQ.options.length) {
           setAnswers((prev) => ({ ...prev, [currentQ.id]: idx }));
         }
+      } else if (e.key === 'c' || e.key === 'C') {
+        setAnswers((prev) => {
+          if (prev[currentQ.id] === undefined) return prev;
+          const next = { ...prev };
+          delete next[currentQ.id];
+          return next;
+        });
       } else if (e.key === 'ArrowRight') {
         setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1));
       } else if (e.key === 'ArrowLeft') {
@@ -916,7 +1128,7 @@ export function ModelTestView({
                 </button>
               ) : (
                 <span className="hidden md:inline text-xs text-slate-500 dark:text-[#8899A0] font-medium">
-                  Shortcuts: 1–4 Answer · ←/→ Navigate · F Flag
+                  Shortcuts: 1–4 Answer · C Clear · ←/→ Navigate · F Flag
                 </span>
               )}
 
@@ -1010,6 +1222,21 @@ export function ModelTestView({
         return true;
       });
 
+    const wrongOrSkippedQuestions = examQuestions.filter((q) => {
+      const chosen = answers[q.id];
+      return chosen === undefined || chosen !== q.correctIndex;
+    });
+    const wrongOnlyQuestions = examQuestions.filter((q) => {
+      const chosen = answers[q.id];
+      return chosen !== undefined && chosen !== q.correctIndex;
+    });
+    const cutOffTarget = Number(
+      (examQuestions.length * (activeBlueprint?.cutOffRatio ?? BCS_PRELI_SAFE_CUTOFF_RATIO)).toFixed(1)
+    );
+    const inPassZone = score >= cutOffTarget;
+    const avgPaceSec =
+      examQuestions.length > 0 ? Math.round(elapsedSeconds / examQuestions.length) : 0;
+
     return (
       <div className="space-y-6">
         {actionNotice && (
@@ -1041,23 +1268,57 @@ export function ModelTestView({
         )}
 
         <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-[#1C3442]">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-[#1C3442]">
             <div>
-              <p className="text-xs text-emerald-800 dark:text-[#00ED64] font-semibold">
-                Model Test Submitted · Time {formatTimer(elapsedSeconds)}
+              <p className="text-xs text-emerald-800 dark:text-[#00ED64] font-semibold font-mono-tabular">
+                {examTitleHint || 'Model Test Submitted'} · Time {formatTimer(elapsedSeconds)} · {avgPaceSec}s/Q
               </p>
               <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-[#E8EDEB] mt-1">
                 Exam Scorecard &amp; Subject Breakdown
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => setPhase('setup')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors self-start sm:self-auto cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              New Model Test
-            </button>
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+              {wrongOrSkippedQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mins = Math.max(5, Math.ceil(wrongOrSkippedQuestions.length * 0.75));
+                    startExamWithQuestions(
+                      wrongOrSkippedQuestions,
+                      mins,
+                      `Retake Wrong & Skipped (${wrongOrSkippedQuestions.length} Qs)`
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-amber-50 dark:bg-[#29200A] border border-amber-300 dark:border-[#78350F] hover:bg-amber-100 dark:hover:bg-[#3A2C0E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Retake {wrongOrSkippedQuestions.length} Weak Qs</span>
+                </button>
+              )}
+              {onDrillQuestions && wrongOnlyQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onDrillQuestions(
+                      wrongOnlyQuestions,
+                      `Mock Wrong Answers (${wrongOnlyQuestions.length} Qs)`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                  <span>Drill Mistakes</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPhase('setup')}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>New Model Test</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
@@ -1065,6 +1326,17 @@ export function ModelTestView({
               <div className="text-xs text-slate-600 dark:text-[#8899A0] font-medium">Net BCS Score</div>
               <div className="font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-[#00ED64] mt-1">
                 {score} / {examQuestions.length}
+              </div>
+              <div
+                className={`text-[11px] font-mono-tabular font-medium mt-1 ${
+                  inPassZone
+                    ? 'text-emerald-700 dark:text-[#00ED64]'
+                    : 'text-amber-700 dark:text-[#FFC010]'
+                }`}
+              >
+                {inPassZone
+                  ? `Safe zone (>= ${cutOffTarget})`
+                  : `${Number((cutOffTarget - score).toFixed(1))} below ${cutOffTarget} target`}
               </div>
             </div>
             <div>
@@ -1092,6 +1364,17 @@ export function ModelTestView({
               </div>
             </div>
           </div>
+
+          {wrongCount > 0 && (
+            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#1C3442] text-xs text-slate-700 dark:text-[#B8C7CC] font-mono-tabular flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Negative-mark insight: Guessing {wrongCount} wrong option(s) deducted{' '}
+                <span className="font-semibold text-rose-700 dark:text-[#FB7185]">-{penalty}</span> marks.
+                Skipping uncertain Qs would have preserved{' '}
+                <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">{correctCount}</span> net.
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Subject-Wise Breakdown Table */}
@@ -1206,6 +1489,12 @@ export function ModelTestView({
                         <span className="font-mono-tabular text-slate-800 dark:text-[#E8EDEB] font-semibold">Q{idx + 1}</span>
                         <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
                         <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                        {(timeSpentById[q.id] ?? 0) > 0 && (
+                          <>
+                            <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                            <span className="font-mono-tabular">{timeSpentById[q.id]}s</span>
+                          </>
+                        )}
                         {flaggedIds[q.id] && (
                           <>
                             <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
@@ -1446,6 +1735,38 @@ export function ModelTestView({
         </div>
       )}
 
+      {/* Unfinished Exam Recovery Banner */}
+      {savedSnapshot && !usingCustomLaunch && (
+        <div className="bg-amber-50/90 dark:bg-[#29200A] border border-amber-300 dark:border-[#78350F] rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-amber-900 dark:text-[#FFC010]">
+              Unfinished Exam Saved Locally
+            </div>
+            <div className="text-xs text-amber-950/85 dark:text-[#FEF3C7] mt-0.5 font-mono-tabular">
+              {savedSnapshot.titleHint || 'Saved Model Test'} ·{' '}
+              {Object.keys(savedSnapshot.answers ?? {}).length}/{savedSnapshot.questionIds.length} answered ·{' '}
+              {formatTimer(savedSnapshot.secondsLeft)} remaining
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={clearSavedSnapshot}
+              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-white/80 dark:bg-[#112733] border border-amber-300 dark:border-[#244252] hover:bg-white rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Discard
+            </button>
+            <button
+              type="button"
+              onClick={handleResumeSavedExam}
+              className="px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Resume Exam
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Custom Filtered Pool Banner */}
       {usingCustomLaunch && launchQuestions && (
         <div className="bg-emerald-50 dark:bg-[#023430]/75 border border-emerald-300 dark:border-[#00684A] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -1476,8 +1797,8 @@ export function ModelTestView({
               [
                 {
                   id: 'full_mock',
-                  title: 'Mixed PSC Mock',
-                  desc: 'Randomized across all 10 BCS & PSC subjects',
+                  title: 'Weighted Exam Blueprint',
+                  desc: 'Subject-proportioned BCS, PSC, Bank & DPE mocks',
                 },
                 {
                   id: 'subject_test',
@@ -1523,9 +1844,47 @@ export function ModelTestView({
           </div>
         )}
 
+        {/* Job-Exam Blueprint Presets (Full Mock Mode) */}
+        {!usingCustomLaunch && mode === 'full_mock' && (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                Official Job Exam Blueprints
+              </span>
+              <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                Weighted subject quota · {Math.round((activeBlueprint?.cutOffRatio ?? 0.6) * 100)}% safe cut-off
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {EXAM_BLUEPRINTS.map((bp) => {
+                const isSelected = selectedBlueprintId === bp.id;
+                return (
+                  <button
+                    key={bp.id}
+                    type="button"
+                    onClick={() => handleApplyBlueprint(bp.id)}
+                    className={`p-2.5 text-left rounded-xl border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-emerald-700 bg-emerald-50/75 text-slate-950 dark:border-[#00ED64] dark:bg-[#023430] dark:text-[#E3FCF7]'
+                        : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-900 dark:border-[#244252] dark:bg-[#112733] dark:hover:bg-[#18384A] dark:text-[#E8EDEB]'
+                    }`}
+                  >
+                    <div className={`text-xs font-semibold ${isSelected ? 'dark:text-[#00ED64]' : ''}`}>
+                      {bp.title}
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-[#8899A0] mt-0.5 truncate">
+                      {bp.subtitle}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Quick Duration & Size Presets */}
         <div className="space-y-2">
-          <div className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Quick Presets</div>
+          <div className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Quick Time &amp; Size Presets</div>
           <div className="bcs-slide-bar sm:flex-wrap gap-2 w-full">
             {[
               { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
@@ -1656,8 +2015,37 @@ export function ModelTestView({
           </label>
         </div>
 
+        {!usingCustomLaunch && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-700 dark:text-[#B8C7CC]">
+            {mode !== 'mistake_drill' && (
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={preferUnseen}
+                  onChange={(e) => setPreferUnseen(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-[#244252] text-emerald-700 focus:ring-emerald-700"
+                />
+                <span>
+                  Prioritize unseen Qs ({unattemptedIdSet.size.toLocaleString()} new)
+                </span>
+              </label>
+            )}
+            {mode === 'full_mock' && specificBatch === 'all' && (
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={useWeightedDistribution}
+                  onChange={(e) => setUseWeightedDistribution(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-[#244252] text-emerald-700 focus:ring-emerald-700"
+                />
+                <span>Match {activeBlueprint?.title ?? 'BCS'} subject marks weight</span>
+              </label>
+            )}
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
-          <div className="text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+          <div className="text-xs text-slate-600 dark:text-[#B8C7CC] font-medium font-mono-tabular">
             {availablePool.length === 0
               ? 'No questions in this selection yet. Practice questions or switch mode.'
               : `Ready with ${Math.min(questionCount, availablePool.length)} questions · ${durationMinutes} min timer`}
@@ -1674,7 +2062,7 @@ export function ModelTestView({
         </div>
       </div>
 
-      {/* Model Test History Table */}
+      {/* Model Test History & Score Trend Panel */}
       <div className="xl:col-span-5 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">Past Model Test History</h3>
@@ -1682,6 +2070,93 @@ export function ModelTestView({
             {modelTests.length} attempts
           </span>
         </div>
+
+        {modelTests.length >= 2 && (() => {
+          const recentSeries = [...modelTests]
+            .slice(0, 12)
+            .reverse()
+            .map((mt) => ({
+              id: mt.id,
+              title: mt.title,
+              pct: mt.totalQuestions > 0 ? Math.max(0, Math.round((mt.score / mt.totalQuestions) * 100)) : 0,
+            }));
+          const avgPct = Math.round(
+            recentSeries.reduce((sum, item) => sum + item.pct, 0) / recentSeries.length
+          );
+          const bestPct = recentSeries.reduce((max, item) => Math.max(max, item.pct), 0);
+          const width = 320;
+          const height = 74;
+          const padX = 10;
+          const padY = 10;
+          const plotW = width - padX * 2;
+          const plotH = height - padY * 2;
+          const cutoffY = padY + plotH * (1 - 0.6);
+          const points = recentSeries.map((pt, idx) => {
+            const x =
+              recentSeries.length === 1
+                ? padX + plotW / 2
+                : padX + (idx / (recentSeries.length - 1)) * plotW;
+            const y = padY + plotH * (1 - Math.min(100, pt.pct) / 100);
+            return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), pct: pt.pct, title: pt.title };
+          });
+          const polylinePts = points.map((p) => `${p.x},${p.y}`).join(' ');
+
+          return (
+            <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/70 dark:bg-[#0E2634] space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-600 dark:text-[#B8C7CC]">
+                <span>Score Trend (last {recentSeries.length})</span>
+                <span>
+                  Avg <strong className="text-slate-900 dark:text-[#E8EDEB]">{avgPct}%</strong> · Best{' '}
+                  <strong className="text-emerald-700 dark:text-[#00ED64]">{bestPct}%</strong>
+                </span>
+              </div>
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                className="w-full h-[74px] overflow-visible"
+                role="img"
+                aria-label="Recent model test score percentage trend"
+              >
+                <line
+                  x1={padX}
+                  x2={width - padX}
+                  y1={cutoffY}
+                  y2={cutoffY}
+                  stroke="currentColor"
+                  strokeDasharray="3 3"
+                  className="text-amber-500/70 dark:text-[#FFC010]/60"
+                  strokeWidth={1}
+                />
+                <polyline
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  className="text-emerald-700 dark:text-[#00ED64]"
+                  points={polylinePts}
+                />
+                {points.map((p, idx) => (
+                  <circle
+                    key={idx}
+                    cx={p.x}
+                    cy={p.y}
+                    r={3}
+                    className={
+                      p.pct >= 60
+                        ? 'fill-emerald-700 dark:fill-[#00ED64]'
+                        : 'fill-amber-600 dark:fill-[#FFC010]'
+                    }
+                  >
+                    <title>{`${p.title}: ${p.pct}%`}</title>
+                  </circle>
+                ))}
+              </svg>
+              <div className="text-[10px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                Dashed line = 60% BCS Preliminary pass-zone benchmark
+              </div>
+            </div>
+          );
+        })()}
 
         {modelTests.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-600 dark:text-[#8899A0]">

@@ -63,6 +63,7 @@ interface PracticeViewProps {
   launchQuestions?: McqQuestion[] | null;
   launchLabel?: string | null;
   onClearLaunch?: () => void;
+  onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -81,6 +82,7 @@ export function PracticeView({
   launchQuestions = null,
   launchLabel = null,
   onClearLaunch,
+  onLaunchModelTest,
 }: PracticeViewProps) {
   const { user } = useAuth();
   const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>(initialStyle);
@@ -88,10 +90,13 @@ export function PracticeView({
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
   const [bankFilter, setBankFilter] = useState<PracticeFilterMode>(initialMode);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [sortOrder, setSortOrder] = useState<'unattempted' | 'default' | 'weakest'>('unattempted');
+  const [autoAdvance, setAutoAdvance] = useState(false);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sessionAnswersById, setSessionAnswersById] = useState<Record<string, number>>({});
   const [sessionRetainedIds, setSessionRetainedIds] = useState<Record<string, true>>({});
+  const [sessionWrongIds, setSessionWrongIds] = useState<string[]>([]);
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
@@ -114,6 +119,7 @@ export function PracticeView({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [sessionStats, setSessionStats] = useState({ answered: 0, correct: 0 });
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
   const shuffleRankRef = useRef<{ seed: number; ranks: Map<string, number> }>({
     seed: 0,
     ranks: new Map(),
@@ -237,21 +243,55 @@ export function PracticeView({
   ]);
 
   const filteredQuestions = useMemo(() => {
-    if (shuffledSeed === 0) return baseQuestions;
-    if (shuffleRankRef.current.seed !== shuffledSeed) {
-      shuffleRankRef.current = { seed: shuffledSeed, ranks: new Map() };
-    }
-    const ranks = shuffleRankRef.current.ranks;
-    const getRank = (id: string) => {
-      let rank = ranks.get(id);
-      if (rank === undefined) {
-        rank = Math.random();
-        ranks.set(id, rank);
+    if (shuffledSeed > 0) {
+      if (shuffleRankRef.current.seed !== shuffledSeed) {
+        shuffleRankRef.current = { seed: shuffledSeed, ranks: new Map() };
       }
-      return rank;
-    };
-    return [...baseQuestions].sort((a, b) => getRank(a.id) - getRank(b.id));
-  }, [baseQuestions, shuffledSeed]);
+      const ranks = shuffleRankRef.current.ranks;
+      const getRank = (id: string) => {
+        let rank = ranks.get(id);
+        if (rank === undefined) {
+          rank = Math.random();
+          ranks.set(id, rank);
+        }
+        return rank;
+      };
+      return [...baseQuestions].sort((a, b) => getRank(a.id) - getRank(b.id));
+    }
+
+    if (launchQuestions && launchQuestions.length > 0) {
+      return baseQuestions;
+    }
+
+    if (sortOrder === 'unattempted') {
+      const unseen: McqQuestion[] = [];
+      const seen: McqQuestion[] = [];
+      for (const q of baseQuestions) {
+        const prog = questionProgress[q.id];
+        if (!prog || prog.attempts === 0) {
+          unseen.push(q);
+        } else {
+          seen.push(q);
+        }
+      }
+      return [...unseen, ...seen];
+    }
+
+    if (sortOrder === 'weakest') {
+      return [...baseQuestions].sort((a, b) => {
+        const pa = questionProgress[a.id];
+        const pb = questionProgress[b.id];
+        const wa = pa?.lastWrong ? 2 : pa && pa.attempts > 0 && pa.correctCount < pa.attempts ? 1 : 0;
+        const wb = pb?.lastWrong ? 2 : pb && pb.attempts > 0 && pb.correctCount < pb.attempts ? 1 : 0;
+        if (wb !== wa) return wb - wa;
+        const ra = pa && pa.attempts > 0 ? pa.correctCount / pa.attempts : 0.5;
+        const rb = pb && pb.attempts > 0 ? pb.correctCount / pb.attempts : 0.5;
+        return ra - rb;
+      });
+    }
+
+    return baseQuestions;
+  }, [baseQuestions, shuffledSeed, sortOrder, questionProgress, launchQuestions]);
 
   useEffect(() => {
     setCurrentIndex(0);
@@ -261,6 +301,14 @@ export function PracticeView({
     setNoteStatus(null);
     setNoteError(null);
   }, [subjectFilter, batchFilter, bankFilter, searchQuery, launchQuestions]);
+
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(autoAdvanceTimerRef.current);
+      }
+    };
+  }, []);
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const activeQuestion = filteredQuestions[safeIndex];
@@ -336,15 +384,31 @@ export function PracticeView({
   const handleSelectOption = useCallback(
     async (optionIdx: number) => {
       if (!user || !activeQuestion || selectedOption !== null || savingAttempt) return;
+      if (autoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
+      }
       const qId = activeQuestion.id;
       const isCorrect = optionIdx === activeQuestion.correctIndex;
       retainQuestionId(qId);
       setSessionAnswersById((prev) => ({ ...prev, [qId]: optionIdx }));
+      if (!isCorrect) {
+        setSessionWrongIds((prev) => (prev.includes(qId) ? prev : [...prev, qId]));
+      }
       setNoteError(null);
       setSessionStats((prev) => ({
         answered: prev.answered + 1,
         correct: prev.correct + (isCorrect ? 1 : 0),
       }));
+      if (autoAdvance && isCorrect && safeIndex < filteredQuestions.length - 1) {
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          autoAdvanceTimerRef.current = null;
+          setCurrentIndex((idx) => Math.min(filteredQuestions.length - 1, idx + 1));
+          setFlashcardRevealed(false);
+          setNoteStatus(null);
+          setNoteError(null);
+        }, 900);
+      }
       setSavingAttempt(true);
       try {
         await recordQuestionAttempt(
@@ -362,7 +426,17 @@ export function PracticeView({
         setSavingAttempt(false);
       }
     },
-    [user, activeQuestion, selectedOption, savingAttempt, activeProgress, retainQuestionId]
+    [
+      user,
+      activeQuestion,
+      selectedOption,
+      savingAttempt,
+      activeProgress,
+      retainQuestionId,
+      autoAdvance,
+      safeIndex,
+      filteredQuestions.length,
+    ]
   );
 
   const handleBookmark = useCallback(async () => {
@@ -403,6 +477,10 @@ export function PracticeView({
   }, [user, activeQuestion, activeProgress, readBusyId, retainQuestionId]);
 
   const handleNext = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
     if (safeIndex < filteredQuestions.length - 1) {
       setCurrentIndex(safeIndex + 1);
       setFlashcardRevealed(false);
@@ -412,6 +490,10 @@ export function PracticeView({
   }, [safeIndex, filteredQuestions.length]);
 
   const handlePrev = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
     if (safeIndex > 0) {
       setCurrentIndex(safeIndex - 1);
       setFlashcardRevealed(false);
@@ -990,8 +1072,23 @@ export function PracticeView({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:w-56">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={sortOrder}
+                onChange={(e) => {
+                  setSortOrder(e.target.value as 'unattempted' | 'default' | 'weakest');
+                  setShuffledSeed(0);
+                  setCurrentIndex(0);
+                }}
+                aria-label="Queue priority order"
+                className="px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              >
+                <option value="unattempted">Unattempted First</option>
+                <option value="weakest">Weakest First</option>
+                <option value="default">Archive Order</option>
+              </select>
+
+              <div className="relative flex-1 sm:w-48">
                 <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
@@ -1033,15 +1130,40 @@ export function PracticeView({
               <span>
                 Question {safeIndex + 1} of {filteredQuestions.length}
               </span>
-              {sessionStats.answered > 0 && (
-                <>
-                  <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
-                    Session: {sessionStats.correct}/{sessionStats.answered} (
-                    {Math.round((sessionStats.correct / sessionStats.answered) * 100)}%)
-                  </span>
-                </>
-              )}
+              {sessionStats.answered > 0 && (() => {
+                const sessionWrong = sessionStats.answered - sessionStats.correct;
+                const netScore = Number((sessionStats.correct - sessionWrong * 0.5).toFixed(2));
+                const wrongPool = sessionWrongIds
+                  .map((id) => allQuestions.find((q) => q.id === id))
+                  .filter((q): q is McqQuestion => Boolean(q));
+                return (
+                  <>
+                    <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                    <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                      Session: {sessionStats.correct}/{sessionStats.answered} (
+                      {Math.round((sessionStats.correct / sessionStats.answered) * 100)}%) · Net{' '}
+                      {netScore >= 0 ? `+${netScore}` : netScore}
+                    </span>
+                    {onLaunchModelTest && wrongPool.length > 0 && (
+                      <>
+                        <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onLaunchModelTest(
+                              wrongPool,
+                              `Practice Session Mistakes (${wrongPool.length} Qs)`
+                            )
+                          }
+                          className="text-amber-800 dark:text-[#FFC010] font-semibold hover:underline cursor-pointer"
+                        >
+                          Retest {wrongPool.length} Wrong
+                        </button>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
               {staleRetainedCount > 0 && (
                 <>
                   <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
@@ -1070,6 +1192,17 @@ export function PracticeView({
             </div>
 
             <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+              {studyStyle === 'mcq' && (
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={autoAdvance}
+                    onChange={(e) => setAutoAdvance(e.target.checked)}
+                    className="rounded border-slate-300 dark:border-[#244252] text-emerald-700 focus:ring-emerald-700"
+                  />
+                  <span>Auto-next</span>
+                </label>
+              )}
               <span className="hidden xl:inline text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
                 1–4 Answer · ←/→ Next/Prev · S Save · R Read
               </span>
