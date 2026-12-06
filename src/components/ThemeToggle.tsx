@@ -33,23 +33,43 @@ export function ThemeToggle({ variant = 'compact', collapsed = false }: ThemeTog
     return (
       <button
         type="button"
+        role="switch"
+        aria-checked={isDark}
         onClick={toggleTheme}
-        title={collapsed ? label : undefined}
-        aria-label={collapsed ? label : undefined}
-        className="w-full h-9 px-3 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A] dark:hover:border-[#00ED64]/45 flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+        title={collapsed ? (isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode') : undefined}
+        aria-label={collapsed ? (isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode') : 'Toggle Dark Mode'}
+        className="w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 dark:border-[#1C3442] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A] dark:hover:border-[#00ED64]/45 flex items-center justify-between gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
       >
-        {isDark ? (
-          <Sun className="w-3.5 h-3.5 shrink-0 text-[#00ED64]" aria-hidden="true" />
-        ) : (
-          <Moon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        )}
+        <span className="flex items-center gap-2.5 min-w-0">
+          {isDark ? (
+            <Sun className="w-4 h-4 shrink-0 text-[#00ED64]" aria-hidden="true" />
+          ) : (
+            <Moon className="w-4 h-4 shrink-0 text-slate-600" aria-hidden="true" />
+          )}
+          <span
+            aria-hidden={collapsed || undefined}
+            className={`truncate transition-[opacity,transform] duration-200 ${
+              collapsed ? 'opacity-0 -translate-x-2 pointer-events-none w-0' : 'opacity-100 translate-x-0'
+            }`}
+          >
+            Dark Mode
+          </span>
+        </span>
         <span
-          aria-hidden={collapsed || undefined}
-          className={`truncate transition-[opacity,transform] duration-200 ${
-            collapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+          aria-hidden="true"
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-200 ${
+            collapsed ? 'hidden' : ''
+          } ${
+            isDark
+              ? 'bg-[#00ED64] border-[#00ED64]'
+              : 'bg-slate-200 border-slate-300/80'
           }`}
         >
-          {label}
+          <span
+            className={`inline-block h-3.5 w-3.5 rounded-full bg-white dark:bg-[#001E2B] shadow-xs transition-transform duration-200 ${
+              isDark ? 'translate-x-[18px]' : 'translate-x-[2px]'
+            }`}
+          />
         </span>
       </button>
     );

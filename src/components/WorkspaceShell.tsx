@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  BadgeCheck,
   Bookmark,
   BookMarked,
   BookOpen,
@@ -17,6 +18,7 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  Home,
   Landmark,
   Layers,
   LayoutDashboard,
@@ -2116,17 +2118,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
-        className={`relative group w-full rounded-lg flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
-          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[6.5px] text-[13.5px]'
+        className={`relative group w-full rounded-xl flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
+          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[7px] text-[13.5px]'
         } ${
           isActive
-            ? 'bg-emerald-50/90 text-emerald-950 border border-emerald-200/80 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#E3FCF7] font-semibold'
+            ? 'bg-emerald-50/90 text-emerald-950 border border-emerald-200/90 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#E3FCF7] font-semibold'
             : 'border border-transparent text-slate-700 dark:text-[#B8C7CC] font-medium hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
         }`}
       >
         <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
           <span
-            className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-150 ${
+            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-150 ${
               isActive
                 ? 'bg-emerald-700 border-emerald-700 dark:bg-[#00ED64] dark:border-[#00ED64]'
                 : `${chip.box}`
@@ -2397,34 +2399,105 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   return (
     <div
-      className={`h-dvh overflow-hidden w-full bg-slate-50 dark:bg-[#001E2B] text-slate-900 dark:text-[#E8EDEB] p-0 flex flex-col gap-0 lg:grid ${
+      className={`h-dvh overflow-hidden w-full bg-[#F4F7F9] dark:bg-[#001E2B] text-slate-900 dark:text-[#E8EDEB] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
         sidebarCollapsed
-          ? 'lg:grid-cols-[72px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[248px_minmax(0,1fr)]'
-      } lg:grid-rows-[56px_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+          ? 'lg:grid-cols-[74px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[256px_minmax(0,1fr)]'
+      } lg:grid-rows-[56px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
-      {/* GRID 1: Top-Left Brand Tile (Desktop) */}
-      <div className="no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[56px] shrink-0 items-center justify-start gap-2.5 px-4 overflow-hidden bg-white dark:bg-[#0B2230] border-b border-r border-slate-200 dark:border-[#1C3442] z-30">
-        <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
-          <GraduationCap className="w-4 h-4" aria-hidden="true" />
-        </span>
-        <div
-          aria-hidden={sidebarCollapsed || undefined}
-          className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
-            sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-          }`}
-        >
-          <div className="font-display font-bold text-sm tracking-tight text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap">
-            BCS Prep Desk
+      {/* GRID 1: Full-Height Floating Sidebar Panel (Desktop) */}
+      <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-span-2 min-h-0 h-full z-30">
+        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
+          {/* Sidebar Brand Header */}
+          <div className="h-[58px] shrink-0 flex items-center justify-start gap-2.5 px-4 overflow-hidden border-b border-slate-200/80 dark:border-[#1C3442]">
+            <span className="w-8 h-8 rounded-xl bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div
+              aria-hidden={sidebarCollapsed || undefined}
+              className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
+                sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+              }`}
+            >
+              <div className="font-display font-bold text-sm tracking-tight text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap">
+                BCS Prep Desk
+              </div>
+              <div className="text-[11px] text-emerald-700 dark:text-[#00ED64] font-medium truncate whitespace-nowrap">
+                Study Workspace
+              </div>
+            </div>
           </div>
-          <div className="text-[11px] text-emerald-700 dark:text-[#00ED64] font-medium truncate whitespace-nowrap">
-            Study Workspace
+
+          <nav
+            className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden scrollbar-subtle"
+            aria-label="Primary Workspace Navigation"
+          >
+            {renderGroupedNav(false)}
+          </nav>
+
+          {/* Pinned Bottom Profile, Theme Switch & Sign Out */}
+          <div className="border-t border-slate-200/80 dark:border-[#1C3442] p-2.5 space-y-2 shrink-0">
+            <button
+              type="button"
+              onClick={openGoalEditor}
+              title={
+                sidebarCollapsed
+                  ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Goal Settings)`
+                  : 'Edit BCS Goal Settings'
+              }
+              className={`w-full text-left min-w-0 rounded-xl border px-2.5 py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
+                sidebarCollapsed
+                  ? 'border-transparent bg-transparent hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
+                  : 'border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733] hover:bg-slate-100/90 dark:hover:bg-[#18384A]'
+              }`}
+            >
+              <span className="w-8 h-8 rounded-full bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center shrink-0">
+                {initials}
+              </span>
+              <div
+                aria-hidden={sidebarCollapsed || undefined}
+                className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
+                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+                }`}
+              >
+                <div className="text-[13px] font-semibold text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap flex items-center gap-1">
+                  <span className="truncate">{displayName}</span>
+                  <BadgeCheck
+                    className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00ED64] shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate whitespace-nowrap font-mono-tabular">
+                  {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
+                </div>
+              </div>
+            </button>
+
+            <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
+
+            <button
+              type="button"
+              onClick={signOutUser}
+              title={sidebarCollapsed ? 'Sign Out' : undefined}
+              aria-label={sidebarCollapsed ? 'Sign Out' : undefined}
+              className="w-full h-10 px-3 rounded-xl border border-rose-200/90 dark:border-[#881337]/70 bg-white dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-300 dark:hover:border-rose-500/60 text-xs font-semibold text-rose-600 dark:text-[#FB7185] flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span
+                aria-hidden={sidebarCollapsed || undefined}
+                className={`truncate transition-[opacity,transform] duration-200 ${
+                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
+                }`}
+              >
+                Sign Out
+              </span>
+            </button>
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* GRID 2: Top-Right Workspace Header */}
-      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[56px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white dark:bg-[#0B2230] border-b border-slate-200 dark:border-[#1C3442] px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
+      {/* GRID 2: Floating Top Workspace Header Bar */}
+      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[56px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white dark:bg-[#0B2230] border-b border-slate-200 dark:border-[#1C3442] lg:border lg:border-slate-200/90 lg:dark:border-[#1C3442] lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
             <button
@@ -2447,7 +2520,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden lg:flex w-8 h-8 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="hidden lg:flex w-8 h-8 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-slate-50/80 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -2456,11 +2529,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
           </button>
 
-          <span className="hidden lg:block h-4 w-px bg-slate-200 dark:bg-[#1C3442]" aria-hidden="true" />
-
           <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
             <span className="hidden lg:inline text-xs font-medium text-slate-500 dark:text-[#8899A0] whitespace-nowrap">
-              {activeGroupLabel}
+              {activeView === 'overview' ? 'BCS Prep Desk' : activeGroupLabel}
             </span>
             <span className="hidden lg:inline text-xs text-slate-300 dark:text-[#244252]" aria-hidden="true">
               /
@@ -2484,6 +2555,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {activeView !== 'overview' && (
+            <button
+              type="button"
+              onClick={() => handleNavigate('overview')}
+              className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0]" aria-hidden="true" />
+              <span>Overview</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
@@ -2493,11 +2575,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump to subject, bank, or action"
             title="Quick Jump (Ctrl+K)"
-            className="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-xs text-slate-600 dark:text-[#B8C7CC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden md:inline-flex items-center justify-center gap-2 w-9 xl:w-auto h-9 xl:px-3 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-600 dark:text-[#B8C7CC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-slate-500 dark:text-[#00ED64]" aria-hidden="true" />
-            <span>Quick jump…</span>
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] font-mono-tabular text-[10px] text-slate-500 dark:text-[#8899A0]">
+            <span className="hidden xl:inline">Quick jump</span>
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-50 dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] font-mono-tabular text-[10px] text-slate-500 dark:text-[#8899A0]">
               ⌘K
             </kbd>
           </button>
@@ -2528,104 +2610,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
           <div className="hidden lg:flex items-center gap-2">
             <AiProviderSwitcher variant="compact" />
-            <ThemeToggle variant="compact" />
+            <button
+              type="button"
+              onClick={openGoalEditor}
+              aria-label="Goal Settings"
+              title="Goal Settings"
+              className="w-9 h-9 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            >
+              <Settings className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <PWAInstallButton variant="compact" />
+            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
-              className="h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/80 hover:bg-emerald-100 dark:bg-[#023430] dark:hover:bg-[#00684A]/55 text-emerald-800 dark:text-[#00ED64] text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Start Model Test
             </button>
           </div>
         </div>
       </header>
-
-      {/* GRID 3: Docked Left Sidebar (Desktop) */}
-      <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
-        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442]">
-          <nav
-            className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden scrollbar-subtle"
-            aria-label="Primary Workspace Navigation"
-          >
-            {renderGroupedNav(false)}
-          </nav>
-
-          <div className="border-t border-slate-200 dark:border-[#1C3442] p-2.5 space-y-2">
-            <button
-              type="button"
-              onClick={() => handleNavigate('overview')}
-              title={sidebarCollapsed ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'}` : undefined}
-              className={`w-full text-left min-w-0 rounded-lg border px-2.5 py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
-                sidebarCollapsed
-                  ? 'border-transparent bg-transparent hover:bg-slate-100/80 dark:hover:bg-[#132E3D]'
-                  : 'border-slate-200 dark:border-[#1C3442] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A]'
-              }`}
-            >
-              <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#023430] dark:border dark:border-[#00684A] text-white dark:text-[#00ED64] text-[11px] font-bold flex items-center justify-center shrink-0">
-                {initials}
-              </span>
-              <div
-                aria-hidden={sidebarCollapsed || undefined}
-                className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
-                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                }`}
-              >
-                <div className="text-[13px] font-semibold text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap flex items-center gap-1.5">
-                  <span className="truncate">{displayName}</span>
-                  {isAdmin && (
-                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
-                      · Admin
-                    </span>
-                  )}
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate whitespace-nowrap">
-                  {profile?.targetBcs ?? '47th BCS'}
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={openGoalEditor}
-              title={sidebarCollapsed ? 'Goal Settings' : undefined}
-              aria-label={sidebarCollapsed ? 'Goal Settings' : undefined}
-              className="w-full h-9 px-3 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A] dark:hover:border-[#00ED64]/45 flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Settings className="w-3.5 h-3.5 shrink-0 text-slate-600 dark:text-[#00ED64]" aria-hidden="true" />
-              <span
-                aria-hidden={sidebarCollapsed || undefined}
-                className={`truncate transition-[opacity,transform] duration-200 ${
-                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                }`}
-              >
-                Goal Settings
-              </span>
-            </button>
-
-            <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
-
-            <PWAInstallButton variant="sidebar" collapsed={sidebarCollapsed} />
-
-            <button
-              type="button"
-              onClick={signOutUser}
-              title={sidebarCollapsed ? 'Sign out' : undefined}
-              aria-label={sidebarCollapsed ? 'Sign out' : undefined}
-              className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-300 dark:hover:border-rose-500/60 hover:text-rose-700 dark:hover:text-[#FFE4E6] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span
-                aria-hidden={sidebarCollapsed || undefined}
-                className={`truncate transition-[opacity,transform] duration-200 ${
-                  sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                }`}
-              >
-                Sign out
-              </span>
-            </button>
-          </div>
-        </aside>
-      </div>
 
       {/* Quick Study Jump Command Palette */}
       <AnimatePresence>
@@ -2966,10 +2971,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
       </AnimatePresence>
 
-      {/* GRID 4: Scrollable Main Workspace Container */}
+      {/* GRID 3: Scrollable Main Workspace Viewport */}
       <main
         data-surface="app"
-        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-slate-50 dark:bg-[#001E2B] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0"
+        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-transparent overflow-hidden print:block print:overflow-visible print:border-0 print:p-0"
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -3004,7 +3009,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:px-4 lg:py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-4 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:px-0 lg:py-0 lg:pr-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-1 print:overflow-visible print:p-0"
         >
           <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto min-h-full flex flex-col">
             <motion.div
