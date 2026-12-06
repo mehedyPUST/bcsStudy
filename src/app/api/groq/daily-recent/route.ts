@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { isValidAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
+import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { fetchDailyBcsHeadlines } from '@/src/lib/server/newsFeeds';
 import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
@@ -145,66 +145,6 @@ async function writePersistentServerCache(
   }
 }
 
-async function runGeminiDailyDigest(params: {
-  systemPrompt: string;
-  userPrompt: string;
-}): Promise<{
-  content: string;
-  modelUsed: string;
-  toolSources: Array<{ title: string; url: string }>;
-}> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error('GEMINI_MISSING_KEY');
-  }
-
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-
-  const model = 'gemini-4-hydrogen';
-  const response = await ai.models.generateContent({
-    model,
-    contents: params.userPrompt,
-    config: {
-      systemInstruction: params.systemPrompt,
-      tools: [{ googleSearch: {} }],
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-    },
-  });
-
-  const content = (response.text ?? '').trim();
-  if (!content) {
-    throw new Error('Gemini returned an empty digest response.');
-  }
-
-  const toolSources: Array<{ title: string; url: string }> = [];
-  const seenUrls = new Set<string>();
-  const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-  for (const chunk of chunks) {
-    const uri = chunk?.web?.uri?.trim();
-    const title = chunk?.web?.title?.trim();
-    if (uri && isSafeHttpUrl(uri) && !seenUrls.has(uri)) {
-      seenUrls.add(uri);
-      toolSources.push({
-        title: (title || uri).slice(0, 140),
-        url: uri,
-      });
-    }
-  }
-
-  return {
-    content,
-    modelUsed: `${model} + Google Search`,
-    toolSources: toolSources.slice(0, 8),
-  };
-}
-
 export async function POST(req: NextRequest) {
   try {
     await verifyFirebaseBearerToken(req.headers.get('authorization'));
@@ -271,7 +211,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const selectedProvider: AiProvider = requestedProvider ?? (hasGemini ? 'gemini' : 'groq');
+  const selectedProvider: AiProvider = requestedProvider ?? (hasGroq ? 'groq' : 'gemini');
 
   if (!forceRefresh) {
     const cached = await readPersistentServerCache(targetDateKey, focusArea, selectedProvider);
@@ -287,19 +227,8 @@ export async function POST(req: NextRequest) {
       const result = await existingFlight;
       return NextResponse.json(result);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Daily collection failed.';
-      const isMissingKey = message === 'GROQ_MISSING_KEY' || message === 'GEMINI_MISSING_KEY';
-      return NextResponse.json(
-        {
-          error:
-            message === 'GROQ_MISSING_KEY'
-              ? 'GROQ_API_KEY is not configured on the server yet.'
-              : message === 'GEMINI_MISSING_KEY'
-                ? 'GEMINI_API_KEY is not configured on the server yet.'
-                : message,
-        },
-        { status: isMissingKey ? 503 : 502 }
-      );
+      const formatted = formatAiRouteError(error, selectedProvider);
+      return NextResponse.json({ error: formatted.message }, { status: formatted.status });
     }
   }
 
@@ -334,7 +263,12 @@ export async function POST(req: NextRequest) {
 
     const { content, modelUsed, toolSources } =
       selectedProvider === 'gemini'
-        ? await runGeminiDailyDigest({ systemPrompt, userPrompt })
+        ? await callGeminiChat({
+            systemPrompt,
+            userPrompt,
+            preferWebSearch: true,
+            jsonMode: true,
+          })
         : await callGroqChat({
             preferWebSearch: true,
             jsonMode: true,
@@ -445,20 +379,8 @@ export async function POST(req: NextRequest) {
     const result = await collectPromise;
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Daily collection failed.';
-    if (message === 'GROQ_MISSING_KEY') {
-      return NextResponse.json(
-        { error: 'GROQ_API_KEY is not configured on the server yet.' },
-        { status: 503 }
-      );
-    }
-    if (message === 'GEMINI_MISSING_KEY') {
-      return NextResponse.json(
-        { error: 'GEMINI_API_KEY is not configured on the server yet.' },
-        { status: 503 }
-      );
-    }
-    return NextResponse.json({ error: message }, { status: 502 });
+    const formatted = formatAiRouteError(error, selectedProvider);
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   } finally {
     if (serverInFlight.get(flightKey) === collectPromise) {
       serverInFlight.delete(flightKey);

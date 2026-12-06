@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { isValidAiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
+import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject } from '@/src/lib/server/groqClient';
 import { FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
 import type { MiscCategoryId, MiscInfoFactRow, SubjectId } from '@/src/types/bcs';
@@ -154,43 +154,6 @@ function sanitizeStringList(
   return out;
 }
 
-async function runGeminiOrganize(params: {
-  systemPrompt: string;
-  userPrompt: string;
-}): Promise<{ content: string; modelUsed: string }> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error('GEMINI_MISSING_KEY');
-  }
-
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-
-  const model = 'gemini-4-hydrogen';
-  const response = await ai.models.generateContent({
-    model,
-    contents: params.userPrompt,
-    config: {
-      systemInstruction: params.systemPrompt,
-      responseMimeType: 'application/json',
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-    },
-  });
-
-  const content = (response.text ?? '').trim();
-  if (!content) {
-    throw new Error('Gemini returned an empty response.');
-  }
-
-  return { content, modelUsed: model };
-}
-
 export async function POST(req: NextRequest) {
   try {
     await verifyFirebaseBearerToken(req.headers.get('authorization'));
@@ -289,7 +252,12 @@ export async function POST(req: NextRequest) {
     let lastError: unknown = null;
 
     const runGemini = async () => {
-      const res = await runGeminiOrganize({ systemPrompt, userPrompt });
+      const res = await callGeminiChat({
+        systemPrompt,
+        userPrompt,
+        preferWebSearch: false,
+        jsonMode: true,
+      });
       rawContent = res.content;
       modelUsed = res.modelUsed;
     };
@@ -309,30 +277,39 @@ export async function POST(req: NextRequest) {
       modelUsed = groqRes.modelUsed;
     };
 
-    if (requestedProvider === 'gemini') {
-      await runGemini();
-    } else if (requestedProvider === 'groq') {
-      await runGroq();
-    } else {
-      if (hasGemini) {
-        try {
-          await runGemini();
-        } catch (err) {
-          lastError = err;
+    try {
+      if (requestedProvider === 'gemini') {
+        await runGemini();
+      } else if (requestedProvider === 'groq') {
+        await runGroq();
+      } else {
+        if (hasGroq) {
+          try {
+            await runGroq();
+          } catch (err) {
+            lastError = err;
+          }
         }
-      }
 
-      if (!rawContent && hasGroq) {
-        try {
-          await runGroq();
-        } catch (err) {
-          lastError = err;
+        if (!rawContent && hasGemini) {
+          try {
+            await runGemini();
+          } catch (err) {
+            lastError = err;
+          }
         }
       }
+    } catch (err) {
+      const formatted = formatAiRouteError(err, requestedProvider);
+      return NextResponse.json({ error: formatted.message }, { status: formatted.status });
     }
 
     if (!rawContent) {
-      throw lastError instanceof Error ? lastError : new Error('AI organization service unavailable.');
+      const formatted = formatAiRouteError(
+        lastError ?? new Error('AI organization service unavailable.'),
+        requestedProvider
+      );
+      return NextResponse.json({ error: formatted.message }, { status: formatted.status });
     }
 
     const parsed = extractJsonObject<RawAiOrganizeResponse>(rawContent);

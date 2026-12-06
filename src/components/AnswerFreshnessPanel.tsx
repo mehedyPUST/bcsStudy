@@ -132,7 +132,8 @@ export function AnswerFreshnessPanel({
   onResultUpdated,
 }: AnswerFreshnessPanelProps) {
   const { user } = useAuth();
-  const { provider } = useAiProvider();
+  const { provider, setProvider } = useAiProvider();
+  const alternateProvider = provider === 'gemini' ? 'groq' : 'gemini';
   const [savingNote, setSavingNote] = useState(false);
   const [savedNoteCheckedAt, setSavedNoteCheckedAt] = useState<string | null>(null);
   const [noteSaveError, setNoteSaveError] = useState<string | null>(null);
@@ -178,7 +179,17 @@ export function AnswerFreshnessPanel({
           <span className="leading-relaxed">{error}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <AiProviderSwitcher variant="inline" />
+          <button
+            type="button"
+            onClick={() => {
+              setProvider(alternateProvider);
+              onRetry();
+            }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] font-semibold cursor-pointer shrink-0"
+          >
+            <Sparkles className="w-3 h-3" />
+            {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
+          </button>
           <button
             type="button"
             onClick={onRetry}

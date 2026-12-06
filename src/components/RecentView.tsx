@@ -64,6 +64,7 @@ import {
   writeQuizAnswersForDate,
   type RecentFocusArea,
 } from '@/src/lib/dailyDigestSync';
+import { getStoredAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
@@ -114,9 +115,8 @@ export function RecentView({
   onLaunchModelTest,
 }: RecentViewProps) {
   const { user, isAdmin } = useAuth();
-  const { provider: aiProvider } = useAiProvider();
-  const aiProviderRef = useRef(aiProvider);
-  aiProviderRef.current = aiProvider;
+  const { provider: aiProvider, setProvider: setAiProvider } = useAiProvider();
+  const alternateAiProvider: AiProvider = aiProvider === 'gemini' ? 'groq' : 'gemini';
   const todayKey = getDhakaDateKey();
   const resolvedInitialDate =
     initialDate && isValidDateKey(initialDate) ? initialDate : todayKey;
@@ -290,7 +290,8 @@ export function RecentView({
       dateKey: string,
       manualReload = false,
       targetFocus: RecentFocusArea = 'mixed',
-      allowFocusFallback = false
+      allowFocusFallback = false,
+      overrideProvider?: AiProvider
     ) => {
       if (!user) return;
       setError(null);
@@ -321,6 +322,7 @@ export function RecentView({
       }
 
       const willGenerate = manualReload || dateKey === todayKey;
+      const activeProvider = overrideProvider ?? getStoredAiProvider();
       setCollecting(willGenerate);
 
       try {
@@ -330,7 +332,7 @@ export function RecentView({
           isAdmin,
           focusArea: targetFocus,
           generateIfMissing: willGenerate,
-          provider: aiProviderRef.current,
+          provider: activeProvider,
         });
 
         // When opening an archived date and the active focus mode wasn't saved for that date, fall back to mixed
@@ -596,7 +598,7 @@ export function RecentView({
       itemCount: nextItems.length,
       collectedByUid: user.uid,
       modelUsed:
-        aiProviderRef.current === 'gemini'
+        getStoredAiProvider() === 'gemini'
           ? 'gemini-4-hydrogen + Google Search'
           : 'groq/compound',
       createdAt: null,
@@ -645,7 +647,7 @@ export function RecentView({
         },
         body: JSON.stringify({
           mode,
-          provider: aiProviderRef.current,
+          provider: getStoredAiProvider(),
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,
@@ -1198,18 +1200,31 @@ export function RecentView({
 
       {error && (
         <div className="p-4 rounded-xl bg-rose-50 dark:bg-[#2D1419] border border-rose-200 dark:border-[#FB7185]/60 text-xs text-rose-900 dark:text-[#FFE4E6] flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0 flex-1">
             <p className="font-semibold">সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
-            <p className="text-rose-800 dark:text-[#FDA4AF]">{error}</p>
+            <p className="text-rose-800 dark:text-[#FDA4AF] leading-relaxed">{error}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadForDate(selectedDate, false, focusArea)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#00ED64] text-rose-800 dark:text-[#001E2B] border border-rose-200 dark:border-[#00ED64] font-semibold hover:bg-rose-100/60 dark:hover:bg-[#19F576] cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            আবার চেষ্টা করুন
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setAiProvider(alternateAiProvider);
+                void loadForDate(selectedDate, false, focusArea, false, alternateAiProvider);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] font-semibold cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {alternateAiProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void loadForDate(selectedDate, false, focusArea)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#112733] text-rose-800 dark:text-[#FFE4E6] border border-rose-200 dark:border-[#FB7185]/60 font-semibold hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              আবার চেষ্টা করুন
+            </button>
+          </div>
         </div>
       )}
 

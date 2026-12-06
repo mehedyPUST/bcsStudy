@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { isValidAiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
+import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { researchQuestionContext } from '@/src/lib/server/newsFeeds';
 import { getDhakaDateKey } from '@/src/lib/validation';
@@ -99,69 +99,6 @@ function sanitizeRelatedTopics(raw: unknown): VerificationRelatedTopic[] {
     if (cleaned.length >= 3) break;
   }
   return cleaned;
-}
-
-async function runGeminiVerification(params: {
-  systemPrompt: string;
-  userPrompt: string;
-  deepReasoning?: boolean;
-}): Promise<{
-  content: string;
-  modelUsed: string;
-  toolSources: Array<{ title: string; url: string }>;
-}> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error('GEMINI_MISSING_KEY');
-  }
-
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-
-  const model = 'gemini-4-hydrogen';
-  const response = await ai.models.generateContent({
-    model,
-    contents: params.userPrompt,
-    config: {
-      systemInstruction: params.systemPrompt,
-      tools: [{ googleSearch: {} }],
-      thinkingConfig: {
-        thinkingLevel: params.deepReasoning ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW,
-      },
-    },
-  });
-
-  const content = (response.text ?? '').trim();
-  if (!content) {
-    throw new Error('Gemini returned an empty verification response.');
-  }
-
-  const toolSources: Array<{ title: string; url: string }> = [];
-  const seenUrls = new Set<string>();
-  const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-  for (const chunk of chunks) {
-    const uri = chunk?.web?.uri?.trim();
-    const title = chunk?.web?.title?.trim();
-    if (uri && isSafeHttpUrl(uri) && !seenUrls.has(uri)) {
-      seenUrls.add(uri);
-      toolSources.push({
-        title: (title || uri).slice(0, 140),
-        url: uri,
-      });
-    }
-  }
-
-  return {
-    content,
-    modelUsed: `${model} + Google Search`,
-    toolSources: toolSources.slice(0, 6),
-  };
 }
 
 export async function POST(req: NextRequest) {
@@ -427,14 +364,16 @@ export async function POST(req: NextRequest) {
     let lastError: unknown = null;
 
     const runGemini = async () => {
-      const geminiRes = await runGeminiVerification({
+      const geminiRes = await callGeminiChat({
         systemPrompt,
         userPrompt,
+        preferWebSearch: true,
+        jsonMode: true,
         deepReasoning: includeShortNote || Boolean(followUpComment),
       });
       rawContent = geminiRes.content;
       modelUsed = geminiRes.modelUsed;
-      engineSources = geminiRes.toolSources;
+      engineSources = geminiRes.toolSources.slice(0, 6);
     };
 
     const runGroq = async () => {
@@ -458,17 +397,17 @@ export async function POST(req: NextRequest) {
     } else if (requestedProvider === 'groq') {
       await runGroq();
     } else {
-      if (hasGemini) {
+      if (hasGroq) {
         try {
-          await runGemini();
+          await runGroq();
         } catch (err) {
           lastError = err;
         }
       }
 
-      if (!rawContent && hasGroq) {
+      if (!rawContent && hasGemini) {
         try {
-          await runGroq();
+          await runGemini();
         } catch (err) {
           lastError = err;
         }
@@ -582,13 +521,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Verification failed.';
-    if (message === 'GROQ_MISSING_KEY' || message === 'GEMINI_MISSING_KEY') {
-      return NextResponse.json(
-        { error: 'AI verification API key is not configured on the server yet.' },
-        { status: 503 }
-      );
-    }
-    return NextResponse.json({ error: message }, { status: 502 });
+    const requestedProvider = isValidAiProvider(body.provider) ? body.provider : null;
+    const formatted = formatAiRouteError(error, requestedProvider);
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }

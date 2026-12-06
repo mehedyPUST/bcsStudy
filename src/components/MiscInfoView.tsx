@@ -48,6 +48,7 @@ import {
   saveStudyNote,
   type MiscInfoEntryRecord,
 } from '@/src/lib/bcsStore';
+import { getStoredAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import type { MiscInfoRouteState } from '@/src/lib/workspaceRoutes';
 import type { SubjectId } from '@/src/types/bcs';
 
@@ -177,7 +178,8 @@ export function MiscInfoView({
   onNavigatePractice,
 }: MiscInfoViewProps) {
   const { user } = useAuth();
-  const { provider: aiProvider } = useAiProvider();
+  const { provider: aiProvider, setProvider: setAiProvider } = useAiProvider();
+  const alternateAiProvider: AiProvider = aiProvider === 'gemini' ? 'groq' : 'gemini';
   const [selectedCategory, setSelectedCategory] = useState<MiscCategoryId | 'all'>(initialCategory);
   const [query, setQuery] = useState(initialQuery);
   const [recallMode, setRecallMode] = useState(false);
@@ -376,7 +378,7 @@ export function MiscInfoView({
     setComposerStatusMsg(null);
   };
 
-  const handleOrganizeWithAi = async () => {
+  const handleOrganizeWithAi = async (overrideProvider?: AiProvider) => {
     if (!user || organizingAi) return;
     const trimmed = rawInputText.trim();
     if (trimmed.length < 5) {
@@ -387,6 +389,7 @@ export function MiscInfoView({
     setOrganizingAi(true);
     setAiError(null);
     setComposerStatusMsg(null);
+    const activeProvider = overrideProvider ?? getStoredAiProvider();
 
     try {
       const token = await user.getIdToken();
@@ -399,7 +402,7 @@ export function MiscInfoView({
         body: JSON.stringify({
           rawText: trimmed,
           categoryHint,
-          provider: aiProvider,
+          provider: activeProvider,
         }),
       });
 
@@ -949,9 +952,25 @@ export function MiscInfoView({
           {aiError && (
             <div
               role="alert"
-              className="text-xs text-rose-700 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-200 dark:border-[#881337] rounded-lg px-3 py-2"
+              className="text-xs text-rose-700 dark:text-[#FB7185] bg-rose-50 dark:bg-[#2D1419] border border-rose-200 dark:border-[#881337] rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
             >
-              {aiError}
+              <span className="leading-relaxed min-w-0 flex-1">{aiError}</span>
+              <button
+                type="button"
+                disabled={organizingAi}
+                onClick={() => {
+                  setAiProvider(alternateAiProvider);
+                  void handleOrganizeWithAi(alternateAiProvider);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {alternateAiProvider === 'groq'
+                    ? 'Groq দিয়ে চেষ্টা করুন'
+                    : 'Gemini দিয়ে চেষ্টা করুন'}
+                </span>
+              </button>
             </div>
           )}
 

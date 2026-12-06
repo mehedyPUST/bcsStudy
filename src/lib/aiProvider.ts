@@ -1,7 +1,7 @@
 export type AiProvider = 'gemini' | 'groq';
 
 export const AI_PROVIDER_STORAGE_KEY = 'bcs_ai_provider';
-export const DEFAULT_AI_PROVIDER: AiProvider = 'gemini';
+export const DEFAULT_AI_PROVIDER: AiProvider = 'groq';
 
 export function isValidAiProvider(value: unknown): value is AiProvider {
   return value === 'gemini' || value === 'groq';
