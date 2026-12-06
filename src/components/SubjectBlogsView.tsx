@@ -1013,6 +1013,67 @@ export function SubjectBlogsView({
     };
   }, [activeMeta]);
 
+  const activeSubjectInfo = subjectSlug !== 'all' ? BLOG_SUBJECT_MAP[subjectSlug] : null;
+  const activeTrackId: BlogDomainTrack['id'] | 'all' =
+    subjectSlug === 'all' ? 'all' : getBlogTrackId(subjectSlug);
+  const activeTrack =
+    activeTrackId !== 'all'
+      ? BLOG_DOMAIN_TRACKS.find((t) => t.id === activeTrackId) ?? null
+      : null;
+
+  const activeSubjectStats = useMemo(() => {
+    if (!activeSubjectInfo) return null;
+    const readCount = subjectReadCounts[activeSubjectInfo.slug] ?? 0;
+    const pct =
+      activeSubjectInfo.postCount > 0
+        ? Math.round((readCount / activeSubjectInfo.postCount) * 100)
+        : 0;
+    const estMinutes = Math.max(1, Math.round(activeSubjectInfo.totalWords / 220));
+    return { readCount, pct, estMinutes };
+  }, [activeSubjectInfo, subjectReadCounts]);
+
+  const comprehensiveGuides = useMemo(
+    () =>
+      COMPREHENSIVE_GUIDE_IDS.map((id) => BLOG_META_MAP[id]).filter(
+        (m): m is SubjectBlogMeta => Boolean(m)
+      ),
+    []
+  );
+
+  // Group current page items logically by thematic chapter (when viewing a subject) or by subject (when viewing all)
+  const groupedPageSections = useMemo(() => {
+    const shouldGroup = sortMode === 'syllabus';
+    if (!shouldGroup) {
+      return [{ key: 'flat', label: '', posts: pagePosts }];
+    }
+    const sections: Array<{ key: string; label: string; posts: SubjectBlogMeta[] }> = [];
+    for (const post of pagePosts) {
+      let groupKey = post.subjectSlug;
+      let groupLabel = BLOG_SUBJECT_MAP[post.subjectSlug]?.titleBn ?? post.subjectSlug;
+      if (subjectSlug !== 'all') {
+        const theme = classifyBlogTheme(post);
+        if (theme) {
+          groupKey = theme.id;
+          groupLabel = `${String(theme.order + 1).padStart(2, '0')} · ${theme.titleBn}`;
+        } else {
+          groupKey = 'core';
+          groupLabel = `${activeSubjectInfo?.titleBn ?? ''} · অধ্যায়সমূহ`;
+        }
+      } else {
+        const track = BLOG_DOMAIN_TRACKS.find((t) => t.subjectSlugs.includes(post.subjectSlug));
+        const subj = BLOG_SUBJECT_MAP[post.subjectSlug];
+        groupLabel = track ? `${track.shortBn} — ${subj?.titleBn ?? ''}` : subj?.titleBn ?? '';
+      }
+      const last = sections[sections.length - 1];
+      if (last && last.key === groupKey) {
+        last.posts.push(post);
+      } else {
+        sections.push({ key: groupKey, label: groupLabel, posts: [post] });
+      }
+    }
+    return sections;
+  }, [pagePosts, sortMode, subjectSlug, activeSubjectInfo]);
+
   // =========================================================================
   // READER VIEW (when an article is selected)
   // =========================================================================
@@ -1592,33 +1653,6 @@ export function SubjectBlogsView({
   // =========================================================================
   // CATALOG / LIBRARY VIEW (3-Tier Syllabus Hierarchy)
   // =========================================================================
-  const activeSubjectInfo = subjectSlug !== 'all' ? BLOG_SUBJECT_MAP[subjectSlug] : null;
-  const activeTrackId: BlogDomainTrack['id'] | 'all' =
-    subjectSlug === 'all' ? 'all' : getBlogTrackId(subjectSlug);
-  const activeTrack =
-    activeTrackId !== 'all'
-      ? BLOG_DOMAIN_TRACKS.find((t) => t.id === activeTrackId) ?? null
-      : null;
-
-  const activeSubjectStats = useMemo(() => {
-    if (!activeSubjectInfo) return null;
-    const readCount = subjectReadCounts[activeSubjectInfo.slug] ?? 0;
-    const pct =
-      activeSubjectInfo.postCount > 0
-        ? Math.round((readCount / activeSubjectInfo.postCount) * 100)
-        : 0;
-    const estMinutes = Math.max(1, Math.round(activeSubjectInfo.totalWords / 220));
-    return { readCount, pct, estMinutes };
-  }, [activeSubjectInfo, subjectReadCounts]);
-
-  const comprehensiveGuides = useMemo(
-    () =>
-      COMPREHENSIVE_GUIDE_IDS.map((id) => BLOG_META_MAP[id]).filter(
-        (m): m is SubjectBlogMeta => Boolean(m)
-      ),
-    []
-  );
-
   const selectSubject = (nextSlug: string) => {
     setSubjectSlug(nextSlug);
     setThemeFilter('all');
@@ -1654,40 +1688,6 @@ export function SubjectBlogsView({
       query: '',
     });
   };
-
-  // Group current page items logically by thematic chapter (when viewing a subject) or by subject (when viewing all)
-  const groupedPageSections = useMemo(() => {
-    const shouldGroup = sortMode === 'syllabus';
-    if (!shouldGroup) {
-      return [{ key: 'flat', label: '', posts: pagePosts }];
-    }
-    const sections: Array<{ key: string; label: string; posts: SubjectBlogMeta[] }> = [];
-    for (const post of pagePosts) {
-      let groupKey = post.subjectSlug;
-      let groupLabel = BLOG_SUBJECT_MAP[post.subjectSlug]?.titleBn ?? post.subjectSlug;
-      if (subjectSlug !== 'all') {
-        const theme = classifyBlogTheme(post);
-        if (theme) {
-          groupKey = theme.id;
-          groupLabel = `${String(theme.order + 1).padStart(2, '0')} · ${theme.titleBn}`;
-        } else {
-          groupKey = 'core';
-          groupLabel = `${activeSubjectInfo?.titleBn ?? ''} · অধ্যায়সমূহ`;
-        }
-      } else {
-        const track = BLOG_DOMAIN_TRACKS.find((t) => t.subjectSlugs.includes(post.subjectSlug));
-        const subj = BLOG_SUBJECT_MAP[post.subjectSlug];
-        groupLabel = track ? `${track.shortBn} — ${subj?.titleBn ?? ''}` : subj?.titleBn ?? '';
-      }
-      const last = sections[sections.length - 1];
-      if (last && last.key === groupKey) {
-        last.posts.push(post);
-      } else {
-        sections.push({ key: groupKey, label: groupLabel, posts: [post] });
-      }
-    }
-    return sections;
-  }, [pagePosts, sortMode, subjectSlug, activeSubjectInfo]);
 
   const showMasterGuidesSpotlight =
     subjectSlug === 'all' &&
