@@ -1547,13 +1547,49 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       return;
     }
 
-    const onAdminSubError = (error: Error) => {
-      console.error('[Admin Directory Subscription Error]', error);
-      setWorkspaceDbError('Could not load admin directory from Firestore. Retry sync.');
+    let reqError = false;
+    let approvedError = false;
+
+    const clearIfRecovered = () => {
+      if (!reqError && !approvedError) {
+        setWorkspaceDbError((prev) =>
+          prev?.startsWith('Could not load admin directory from Firestore') ? null : prev
+        );
+      }
     };
 
-    const unsubReqs = subscribeSignupRequests(setSignupRequests, onAdminSubError);
-    const unsubApproved = subscribeApprovedUsers(setApprovedUsers, onAdminSubError);
+    const onReqsError = (error: Error) => {
+      reqError = true;
+      console.error('[Admin Directory Subscription Error: signupRequests]', error);
+      setWorkspaceDbError(
+        `Could not load admin directory from Firestore (${error.message || 'signupRequests'}).`
+      );
+    };
+
+    const onApprovedError = (error: Error) => {
+      approvedError = true;
+      console.error('[Admin Directory Subscription Error: approvedUsers]', error);
+      setWorkspaceDbError(
+        `Could not load admin directory from Firestore (${error.message || 'approvedUsers'}).`
+      );
+    };
+
+    const unsubReqs = subscribeSignupRequests(
+      (items) => {
+        reqError = false;
+        setSignupRequests(items);
+        clearIfRecovered();
+      },
+      onReqsError
+    );
+    const unsubApproved = subscribeApprovedUsers(
+      (items) => {
+        approvedError = false;
+        setApprovedUsers(items);
+        clearIfRecovered();
+      },
+      onApprovedError
+    );
 
     return () => {
       unsubReqs();
@@ -3735,7 +3771,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     type="button"
                     onClick={() => {
                       setWorkspaceDbError(null);
-                      setDbRetryToken((t) => t + 1);
+                      void user
+                        ?.getIdToken(true)
+                        .catch(() => undefined)
+                        .finally(() => {
+                          setDbRetryToken((t) => t + 1);
+                        });
                     }}
                     className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700"
                   >

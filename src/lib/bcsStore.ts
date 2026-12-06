@@ -1456,10 +1456,7 @@ export function subscribeSignupRequests(
   onError?: (error: Error) => void
 ): Unsubscribe {
   const path = 'signupRequests';
-  const q = query(
-    collection(db, 'signupRequests'),
-    where('email', '>=', '')
-  );
+  const q = query(collection(db, 'signupRequests'), limit(500));
 
   return onSnapshot(
     q,
@@ -1491,18 +1488,17 @@ export function subscribeApprovedUsers(
   onError?: (error: Error) => void
 ): Unsubscribe {
   const path = 'approvedUsers';
-  const q = query(
-    collection(db, 'approvedUsers'),
-    where('status', '==', 'approved')
-  );
+  const q = query(collection(db, 'approvedUsers'), limit(500));
 
   return onSnapshot(
     q,
     (snapshot) => {
-      const items = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<ApprovedUserRecord, 'id'>),
-      }));
+      const items = snapshot.docs
+        .map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ApprovedUserRecord, 'id'>),
+        }))
+        .filter((item) => item.status === 'approved');
       items.sort((a, b) => {
         const ta = a.updatedAt?.toMillis?.() ?? Date.now();
         const tb = b.updatedAt?.toMillis?.() ?? Date.now();

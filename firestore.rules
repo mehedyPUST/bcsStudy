@@ -423,7 +423,7 @@ service cloud.firestore {
     match /signupRequests/{requestId} {
       allow get: if isValidEmailDocId(requestId)
         && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && requestId == emailDocId(request.auth.token.email)));
-      allow list: if isAdmin() && resource.data.email is string;
+      allow list: if isAdmin();
       allow create: if isValidEmailDocId(requestId)
         && isValidSignupRequest(incoming(), requestId)
         && incoming().createdAt == request.time
@@ -450,7 +450,7 @@ service cloud.firestore {
     match /approvedUsers/{emailId} {
       allow get: if isValidEmailDocId(emailId)
         && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && emailId == emailDocId(request.auth.token.email)));
-      allow list: if isAdmin() && resource.data.status == 'approved';
+      allow list: if isAdmin();
       allow create: if isAdmin()
         && isValidEmailDocId(emailId)
         && isValidApprovedUser(incoming(), emailId)
@@ -753,7 +753,6 @@ service cloud.firestore {
     match /dailyDigests/{dateKey} {
       allow get: if isAuthorizedUser() && isValidDateKey(dateKey);
       allow list: if isAuthorizedUser()
-        && resource.data.dateKey is string
         && resource.data.dateKey >= '2020-01-01';
       allow create: if isAuthorizedUser()
         && isValidDateKey(dateKey)
