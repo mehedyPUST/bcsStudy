@@ -1529,18 +1529,16 @@ export function RecentView({
 
                             <button
                               type="button"
-                              onClick={() =>
-                                user &&
-                                void toggleQuestionBookmark(user.uid, q.id, q.subjectId, !isBookmarked)
-                              }
-                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                                isBookmarked
-                                  ? MCQ_ACTION_THEME.activeAmber
-                                  : MCQ_ACTION_THEME.neutral
+                              disabled={savingNoteId === q.id}
+                              onClick={() => void handleSaveSavedQuestionToNote(q)}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                                savedNoteIds[q.id]
+                                  ? MCQ_ACTION_THEME.activeEmerald
+                                  : MCQ_ACTION_THEME.emeraldHover
                               }`}
                             >
-                              <Bookmark className="w-3 h-3" />
-                              <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                              <FilePlus2 className="w-3 h-3" />
+                              <span>{savedNoteIds[q.id] ? 'নোট হয়েছে' : 'নোট'}</span>
                             </button>
 
                             <button
@@ -1557,16 +1555,18 @@ export function RecentView({
 
                             <button
                               type="button"
-                              disabled={savingNoteId === q.id}
-                              onClick={() => void handleSaveSavedQuestionToNote(q)}
-                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap ${
-                                savedNoteIds[q.id]
-                                  ? MCQ_ACTION_THEME.activeEmerald
-                                  : MCQ_ACTION_THEME.emeraldHover
+                              onClick={() =>
+                                user &&
+                                void toggleQuestionBookmark(user.uid, q.id, q.subjectId, !isBookmarked)
+                              }
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                                isBookmarked
+                                  ? MCQ_ACTION_THEME.activeAmber
+                                  : MCQ_ACTION_THEME.neutral
                               }`}
                             >
-                              <FilePlus2 className="w-3 h-3" />
-                              <span>{savedNoteIds[q.id] ? 'নোট হয়েছে' : 'নোট'}</span>
+                              <Bookmark className="w-3 h-3" />
+                              <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
                             </button>
 
                             <button
@@ -2235,27 +2235,6 @@ export function RecentView({
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditError(null);
-                        setEditingItem(item);
-                      }}
-                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeletingItem(item)}
-                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Delete</span>
-                    </button>
-
-                    <button
-                      type="button"
                       disabled={savingNoteId === item.id}
                       onClick={() => void handleSaveToNote(item)}
                       className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap ${
@@ -2276,6 +2255,18 @@ export function RecentView({
 
                     <button
                       type="button"
+                      onClick={() => {
+                        setEditError(null);
+                        setEditingItem(item);
+                      }}
+                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => void handleSaveToBank(item)}
                       className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                         isDigestItemSaved(item)
@@ -2285,6 +2276,15 @@ export function RecentView({
                     >
                       <BookmarkPlus className="w-3 h-3" />
                       <span>{isDigestItemSaved(item) ? 'সংরক্ষিত আছে' : 'আলাদা সেভ'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeletingItem(item)}
+                      className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
                     </button>
                   </div>
                 </div>

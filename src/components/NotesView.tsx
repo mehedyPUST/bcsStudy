@@ -917,6 +917,22 @@ export function NotesView({
 
                     <button
                       type="button"
+                      disabled={isSavingMistake || isSaved}
+                      onClick={() => void handleSaveMistakeAsNote(q)}
+                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
+                        isSaved
+                          ? MCQ_ACTION_THEME.activeEmerald
+                          : MCQ_ACTION_THEME.emeraldHover
+                      }`}
+                    >
+                      <FilePlus2 className="w-3.5 h-3.5" />
+                      <span>
+                        {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => {
                         setEditMistakeError(null);
                         setEditingMistake(q);
@@ -934,22 +950,6 @@ export function NotesView({
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isSavingMistake || isSaved}
-                      onClick={() => void handleSaveMistakeAsNote(q)}
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
-                        isSaved
-                          ? MCQ_ACTION_THEME.activeEmerald
-                          : MCQ_ACTION_THEME.emeraldHover
-                      }`}
-                    >
-                      <FilePlus2 className="w-3.5 h-3.5" />
-                      <span>
-                        {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
-                      </span>
                     </button>
                   </div>
 

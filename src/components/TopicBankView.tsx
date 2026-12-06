@@ -1836,26 +1836,6 @@ export function TopicBankView({
                         <>
                           <button
                             type="button"
-                            onClick={() => {
-                              const nextRevealed = !isRevealed;
-                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                              if (!nextRevealed && picked !== undefined) {
-                                setSelectedOptions((prev) => {
-                                  const next = { ...prev };
-                                  delete next[q.id];
-                                  return next;
-                                });
-                              }
-                            }}
-                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                              isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                            }`}
-                          >
-                            {isRevealed ? 'Hide' : 'Answer'}
-                          </button>
-
-                          <button
-                            type="button"
                             onClick={() => void handleToggleRead(q)}
                             aria-pressed={isRead}
                             aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
@@ -1873,41 +1853,22 @@ export function TopicBankView({
 
                           <button
                             type="button"
-                            onClick={() => void handleBookmark(q)}
-                            aria-label="Bookmark question"
-                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                              progress?.bookmarked
-                                ? MCQ_ACTION_THEME.activeAmber
-                                : MCQ_ACTION_THEME.neutral
+                            onClick={() => {
+                              const nextRevealed = !isRevealed;
+                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                              if (!nextRevealed && picked !== undefined) {
+                                setSelectedOptions((prev) => {
+                                  const next = { ...prev };
+                                  delete next[q.id];
+                                  return next;
+                                });
+                              }
+                            }}
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                              isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                             }`}
                           >
-                            <Bookmark className="w-3 h-3" />
-                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => void handleSaveToNotes(q)}
-                            disabled={savingNoteId === q.id}
-                            aria-label="Save question to Revision Notes"
-                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                              savedNoteIds[q.id]
-                                ? MCQ_ACTION_THEME.activeEmerald
-                                : MCQ_ACTION_THEME.emeraldHover
-                            }`}
-                          >
-                            {savedNoteIds[q.id] ? (
-                              <CheckCircle2 className="w-3 h-3" />
-                            ) : (
-                              <FilePlus2 className="w-3 h-3" />
-                            )}
-                            <span>
-                              {savingNoteId === q.id
-                                ? 'Saving...'
-                                : savedNoteIds[q.id]
-                                  ? 'Noted'
-                                  : 'Note'}
-                            </span>
+                            {isRevealed ? 'Hide' : 'Answer'}
                           </button>
 
                           <button
@@ -1938,6 +1899,31 @@ export function TopicBankView({
 
                           <button
                             type="button"
+                            onClick={() => void handleSaveToNotes(q)}
+                            disabled={savingNoteId === q.id}
+                            aria-label="Save question to Revision Notes"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                              savedNoteIds[q.id]
+                                ? MCQ_ACTION_THEME.activeEmerald
+                                : MCQ_ACTION_THEME.emeraldHover
+                            }`}
+                          >
+                            {savedNoteIds[q.id] ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <FilePlus2 className="w-3 h-3" />
+                            )}
+                            <span>
+                              {savingNoteId === q.id
+                                ? 'Saving...'
+                                : savedNoteIds[q.id]
+                                  ? 'Noted'
+                                  : 'Note'}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => {
                               setEditError(null);
                               setEditingItem(q);
@@ -1947,6 +1933,20 @@ export function TopicBankView({
                           >
                             <Edit3 className="w-3 h-3" />
                             <span>Edit</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleBookmark(q)}
+                            aria-label="Bookmark question"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                              progress?.bookmarked
+                                ? MCQ_ACTION_THEME.activeAmber
+                                : MCQ_ACTION_THEME.neutral
+                            }`}
+                          >
+                            <Bookmark className="w-3 h-3" />
+                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
                           </button>
 
                           <button

@@ -1895,6 +1895,20 @@ export function ModelTestView({
                       <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
                         <button
                           type="button"
+                          onClick={() =>
+                            setHiddenExplanationIds((prev) => ({
+                              ...prev,
+                              [q.id]: !prev[q.id],
+                            }))
+                          }
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
+                        >
+                          {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                          <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => void handleCheckLatest(q, 'verify')}
                           disabled={Boolean(verifyLoading[q.id])}
                           title="Verify latest accuracy against web sources"
@@ -1915,20 +1929,6 @@ export function ModelTestView({
                           <span>
                             {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                           </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setHiddenExplanationIds((prev) => ({
-                              ...prev,
-                              [q.id]: !prev[q.id],
-                            }))
-                          }
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                        >
-                          {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                          <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
                         </button>
 
                         <button
