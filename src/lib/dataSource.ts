@@ -13,15 +13,26 @@ function normalizePath(logicalPath: string): string {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
+function splitQueryAndHash(pathOrUrl: string): { base: string; suffix: string } {
+  const match = pathOrUrl.match(/^([^?#]+)([?#].*)?$/);
+  return {
+    base: match ? match[1] : pathOrUrl,
+    suffix: match?.[2] ?? '',
+  };
+}
+
 function toGzipPath(pathOrUrl: string): string {
-  if (pathOrUrl.endsWith('.gz')) return pathOrUrl;
-  return `${pathOrUrl}.gz`;
+  const { base, suffix } = splitQueryAndHash(pathOrUrl);
+  if (base.endsWith('.gz')) return pathOrUrl;
+  return `${base}.gz${suffix}`;
 }
 
 function joinExternalUrl(baseUrl: string, assetPath: string): string {
   const cleanAsset = assetPath.replace(/^\/+/, '');
   if (baseUrl.includes('firebasestorage.googleapis.com') && baseUrl.endsWith('/o')) {
-    return `${baseUrl}/${encodeURIComponent(cleanAsset)}?alt=media`;
+    const { base, suffix } = splitQueryAndHash(cleanAsset);
+    const extra = suffix ? `&${suffix.replace(/^[?#]/, '')}` : '';
+    return `${baseUrl}/${encodeURIComponent(base)}?alt=media${extra}`;
   }
   return `${baseUrl}/${cleanAsset}`;
 }
@@ -32,6 +43,7 @@ export function resolveDataCandidateUrls(logicalPath: string): string[] {
     return [normalized];
   }
 
+  const { base } = splitQueryAndHash(normalized);
   const gzPath = toGzipPath(normalized);
   const candidates: string[] = [];
 
@@ -45,7 +57,7 @@ export function resolveDataCandidateUrls(logicalPath: string): string[] {
     }
   }
 
-  if (normalized.endsWith('.json')) {
+  if (base.endsWith('.json')) {
     candidates.push(gzPath);
     candidates.push(normalized);
   } else {

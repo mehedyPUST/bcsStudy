@@ -205,19 +205,39 @@ export function RichTextWithLinks({
     if (sections) {
       return (
         <span className={className}>
-          {sections.map((sec, idx) => (
-            <span key={`sec-${idx}`} className="block mt-2.5 first:mt-1.5">
-              {sec.label && (
-                <>
-                  <span className="inline-flex items-center px-2 py-0.5 mb-1 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)]/75 text-[11.5px] font-bold tracking-wide text-[var(--accent-ink)]">
-                    {sec.label}
-                  </span>
-                  <br />
-                </>
-              )}
-              {renderInlineRichText(sec.body, kind, `s${idx}-`)}
-            </span>
-          ))}
+          {sections.map((sec, idx) => {
+            if (!sec.label) {
+              return (
+                <span key={`sec-${idx}`} className="block mt-2 first:mt-1 whitespace-pre-line">
+                  {renderInlineRichText(sec.body, kind, `s${idx}-`)}
+                </span>
+              );
+            }
+
+            const isLiveMcq = sec.label === 'Live MCQ';
+            const cardFrameClass = isLiveMcq
+              ? 'border-[var(--accent-border)]/80 bg-[var(--bg-surface-elevated)]'
+              : 'border-sky-700/25 dark:border-sky-400/25 bg-[var(--bg-surface-elevated)]';
+            const headerStripClass = isLiveMcq
+              ? 'border-[var(--accent-border)]/50 bg-[var(--accent-soft)]/70 text-[var(--accent-ink)]'
+              : 'border-sky-700/20 dark:border-sky-400/20 bg-sky-600/10 dark:bg-sky-400/10 text-sky-900 dark:text-sky-200';
+
+            return (
+              <span
+                key={`sec-${idx}`}
+                className={`block mt-2.5 first:mt-2 rounded-lg border overflow-hidden whitespace-normal ${cardFrameClass}`}
+              >
+                <span
+                  className={`flex items-center justify-between px-3 py-1.5 border-b text-[12px] font-bold tracking-wide ${headerStripClass}`}
+                >
+                  <span>{sec.label}</span>
+                </span>
+                <span className="block px-3 py-2.5 whitespace-pre-line leading-relaxed text-[var(--ink-secondary)]">
+                  {renderInlineRichText(sec.body, kind, `s${idx}-`)}
+                </span>
+              </span>
+            );
+          })}
         </span>
       );
     }

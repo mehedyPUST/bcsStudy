@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bcs-prep-desk-v5';
+const CACHE_NAME = 'bcs-prep-desk-v6';
 const STATIC_ASSETS = [
   '/',
   '/signup',
@@ -66,20 +66,15 @@ self.addEventListener('fetch', (event) => {
     (url.pathname.startsWith('/assets/aistudio/') && url.pathname.includes('.json'))
   ) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(request).then((cached) => {
-          const networkPromise = fetch(request)
-            .then((response) => {
-              if (response.ok) {
-                cache.put(request, response.clone()).catch(() => undefined);
-              }
-              return response;
-            })
-            .catch(() => cached);
-
-          return cached || networkPromise;
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
+          return response;
         })
-      )
+        .catch(() => caches.match(request))
     );
     return;
   }

@@ -692,7 +692,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
 
     const allTasks: ArchiveTask[] = [
-      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json' },
+      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json?v=20261206' },
       { key: 'psc_archive', scope: 'psc', url: '/data/psc_non_bcs_archive.json' },
       { key: 'other_1', scope: 'other', url: '/data/other_exams_part1.json' },
       { key: 'other_2', scope: 'other', url: '/data/other_exams_part2.json' },
@@ -1972,7 +1972,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .filter((q) => !customAndCuratedIds.has(q.id))
       .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
 
-    return [...filteredExtraCustom, ...legacyCustom, ...curatedMerged, ...archiveMerged];
+    return [...filteredExtraCustom, ...legacyCustom, ...archiveMerged, ...curatedMerged];
   }, [mergedBankQuestions, questionOverrides, mergedCustomQuestions, archiveQuestions]);
 
   const mergedNotes: StudyNoteRecord[] = useMemo(() => {
