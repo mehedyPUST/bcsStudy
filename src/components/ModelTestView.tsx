@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
   BookOpen,
   CheckCircle2,
   ChevronLeft,
@@ -179,7 +180,8 @@ export function ModelTestView({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
-  const [timeoutToast, setTimeoutToast] = useState<{
+  const [submitToast, setSubmitToast] = useState<{
+    reason: 'manual' | 'timeout';
     totalQuestions: number;
     answeredCount: number;
     skippedCount: number;
@@ -206,7 +208,21 @@ export function ModelTestView({
 
   const submitRef = useRef<(reason?: 'manual' | 'timeout') => Promise<void>>(async () => {});
   const timeoutTriggeredRef = useRef(false);
+  const scoreboardRef = useRef<HTMLDivElement | null>(null);
   const EXAM_PAGE_SIZE = 25;
+
+  const scrollToScoreboard = () => {
+    setSubmitToast(null);
+    window.setTimeout(() => {
+      if (scoreboardRef.current) {
+        scoreboardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        document
+          .getElementById('exam-scoreboard')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 40);
+  };
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
   const snapshotStorageKey = user ? `bcs_active_exam_v1_${user.uid}` : null;
@@ -405,7 +421,7 @@ export function ModelTestView({
     setSavedNoteIds({});
     setReviewFilter('all');
     setSubmitConfirmOpen(false);
-    setTimeoutToast(null);
+    setSubmitToast(null);
     timeoutTriggeredRef.current = false;
     setPhase('running');
   };
@@ -420,7 +436,7 @@ export function ModelTestView({
     setSavedNoteIds({});
     setReviewFilter('all');
     setSubmitConfirmOpen(false);
-    setTimeoutToast(null);
+    setSubmitToast(null);
     timeoutTriggeredRef.current = false;
     setActiveIdx(0);
     setExamPage(0);
@@ -540,18 +556,15 @@ export function ModelTestView({
 
       setSubmitConfirmOpen(false);
       clearSavedSnapshot();
-      if (reason === 'timeout') {
-        setTimeoutToast({
-          totalQuestions,
-          answeredCount,
-          skippedCount,
-        });
-      }
+      setSubmitToast({
+        reason,
+        totalQuestions,
+        answeredCount,
+        skippedCount,
+      });
       setPhase('summary');
     } catch (err) {
-      if (reason === 'timeout') {
-        setTimeoutToast(null);
-      }
+      setSubmitToast(null);
       setActionNotice({
         kind: 'error',
         text:
@@ -602,10 +615,10 @@ export function ModelTestView({
   }, [phase, secondsLeft, examQuestions.length]);
 
   useEffect(() => {
-    if (!timeoutToast) return;
-    const timer = window.setTimeout(() => setTimeoutToast(null), 5500);
+    if (!submitToast) return;
+    const timer = window.setTimeout(() => setSubmitToast(null), 10000);
     return () => window.clearTimeout(timer);
-  }, [timeoutToast]);
+  }, [submitToast]);
 
   useEffect(() => {
     if (!submitConfirmOpen) return;
@@ -958,33 +971,71 @@ export function ModelTestView({
     }
   };
 
-  const timeoutToastOverlay = timeoutToast ? (
+  const submitToastOverlay = submitToast ? (
     <div
       role="status"
       aria-live="assertive"
       className="no-print fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4"
     >
-      <div className="pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 border-amber-500/80 dark:border-[#D6AA5E] shadow-2xl px-5 py-4 flex items-start gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
-          <Clock className="w-5 h-5" aria-hidden="true" />
+      <div
+        className={`pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 shadow-2xl px-5 py-4 space-y-3.5 ${
+          submitToast.reason === 'timeout'
+            ? 'border-amber-500/80 dark:border-[#D6AA5E]'
+            : 'border-[var(--accent-primary)]'
+        }`}
+      >
+        <div className="flex items-start gap-3.5">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              submitToast.reason === 'timeout'
+                ? 'bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E]'
+                : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+            }`}
+          >
+            {submitToast.reason === 'timeout' ? (
+              <Clock className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="text-sm font-bold text-[var(--ink-primary)]">
+              {submitToast.reason === 'timeout'
+                ? 'Time’s up! Model test auto-submitted'
+                : 'Model test submitted'}
+            </h4>
+            <p className="text-xs font-mono-tabular text-[var(--ink-secondary)] mt-1">
+              Total: {submitToast.totalQuestions} · Answered: {submitToast.answeredCount} · Skipped:{' '}
+              {submitToast.skippedCount}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSubmitToast(null)}
+            aria-label="Dismiss submit toast"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-bold text-[var(--ink-primary)]">
-            Time&rsquo;s up! Model test auto-submitted
-          </h4>
-          <p className="text-xs font-mono-tabular text-[var(--ink-secondary)] mt-1">
-            Total: {timeoutToast.totalQuestions} · Answered: {timeoutToast.answeredCount} · Skipped:{' '}
-            {timeoutToast.skippedCount}
-          </p>
+
+        <div className="flex items-center justify-end gap-2 pt-1 border-t border-[var(--border-hairline)]">
+          <button
+            type="button"
+            onClick={() => setSubmitToast(null)}
+            className="px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={scrollToScoreboard}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
+          >
+            <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Show Scoreboard</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setTimeoutToast(null)}
-          aria-label="Dismiss timeout toast"
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
       </div>
     </div>
   ) : null;
@@ -1494,7 +1545,7 @@ export function ModelTestView({
           </div>
         )}
 
-        {timeoutToastOverlay}
+        {submitToastOverlay}
       </div>
     );
   }
@@ -1577,7 +1628,11 @@ export function ModelTestView({
           </div>
         )}
 
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-6 sm:p-8">
+        <div
+          id="exam-scoreboard"
+          ref={scoreboardRef}
+          className="scroll-mt-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-6 sm:p-8"
+        >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
             <div>
               <p className="text-xs text-[var(--accent-ink)] font-semibold font-mono-tabular">
@@ -1750,7 +1805,17 @@ export function ModelTestView({
         {/* Answer Review Filters & List */}
         <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
           <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Solution Review</h3>
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Solution Review</h3>
+              <button
+                type="button"
+                onClick={scrollToScoreboard}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[var(--accent-ink)] bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] hover:bg-[var(--accent-soft)] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Show Scoreboard</span>
+              </button>
+            </div>
             <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
               {(
                 [
@@ -2010,7 +2075,7 @@ export function ModelTestView({
           onConfirm={handleConfirmTrashQuestion}
         />
 
-        {timeoutToastOverlay}
+        {submitToastOverlay}
       </div>
     );
   }
