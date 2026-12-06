@@ -11,6 +11,8 @@ import {
   Briefcase,
   CheckSquare,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   CornerDownLeft,
   Database,
@@ -25,8 +27,6 @@ import {
   LogOut,
   Menu,
   Newspaper,
-  PanelLeftClose,
-  PanelLeftOpen,
   RefreshCw,
   Search,
   Settings,
@@ -2127,20 +2127,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         }`}
       >
         <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
-          <span
-            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-150 ${
-              isActive
-                ? 'bg-emerald-700 border-emerald-700 dark:bg-[#00ED64] dark:border-[#00ED64]'
-                : `${chip.box}`
+          <Icon
+            className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
+              isActive ? 'text-emerald-700 dark:text-[#00ED64]' : chip.icon
             }`}
-          >
-            <Icon
-              className={`w-4 h-4 shrink-0 ${
-                isActive ? 'text-white dark:text-[#001E2B]' : chip.icon
-              }`}
-              aria-hidden="true"
-            />
-          </span>
+            aria-hidden="true"
+          />
 
           {isMobile ? (
             <span className="truncate">{item.label}</span>
@@ -2402,32 +2394,46 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       className={`h-dvh overflow-hidden w-full bg-[#F4F7F9] dark:bg-[#001E2B] text-slate-900 dark:text-[#E8EDEB] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
         sidebarCollapsed
           ? 'lg:grid-cols-[74px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[256px_minmax(0,1fr)]'
-      } lg:grid-rows-[56px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+          : 'lg:grid-cols-[244px_minmax(0,1fr)]'
+      } lg:grid-rows-[58px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
-      {/* GRID 1: Full-Height Floating Sidebar Panel (Desktop) */}
-      <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-span-2 min-h-0 h-full z-30">
-        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
-          {/* Sidebar Brand Header */}
-          <div className="h-[58px] shrink-0 flex items-center justify-start gap-2.5 px-4 overflow-hidden border-b border-slate-200/80 dark:border-[#1C3442]">
-            <span className="w-8 h-8 rounded-xl bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div
-              aria-hidden={sidebarCollapsed || undefined}
-              className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
-                sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-              }`}
-            >
-              <div className="font-display font-bold text-sm tracking-tight text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap">
-                BCS Prep Desk
-              </div>
-              <div className="text-[11px] text-emerald-700 dark:text-[#00ED64] font-medium truncate whitespace-nowrap">
-                Study Workspace
-              </div>
+      {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
+      <div
+        className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] z-30 ${
+          sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
+        }`}
+      >
+        <span className="w-8 h-8 rounded-xl bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
+          <GraduationCap className="w-4 h-4" aria-hidden="true" />
+        </span>
+        {!sidebarCollapsed && (
+          <div className="min-w-0 flex-1">
+            <div className="font-display font-bold text-sm tracking-tight text-slate-900 dark:text-[#E8EDEB] truncate whitespace-nowrap leading-tight">
+              BCS Prep Desk
+            </div>
+            <div className="text-[11px] text-emerald-700 dark:text-[#00ED64] font-medium truncate whitespace-nowrap leading-tight mt-0.5">
+              Study Workspace
             </div>
           </div>
+        )}
+      </div>
 
+      {/* GRID 3: Standalone Bottom-Left Navigation Sidebar Card (Desktop) */}
+      <div className="no-print group/sidebar relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed((c) => !c)}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-12 rounded-full border border-slate-200/95 dark:border-[#244252] bg-white dark:bg-[#0B2230] shadow-sm text-slate-500 dark:text-[#B8C7CC] hover:text-emerald-700 dark:hover:text-[#00ED64] hover:border-emerald-300 dark:hover:border-[#00ED64]/60 flex items-center justify-center opacity-0 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer"
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
+        </button>
+        <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]">
           <nav
             className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden scrollbar-subtle"
             aria-label="Primary Workspace Navigation"
@@ -2497,7 +2503,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       </div>
 
       {/* GRID 2: Floating Top Workspace Header Bar */}
-      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[56px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white dark:bg-[#0B2230] border-b border-slate-200 dark:border-[#1C3442] lg:border lg:border-slate-200/90 lg:dark:border-[#1C3442] lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
+      <header className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-white dark:bg-[#0B2230] border-b border-slate-200 dark:border-[#1C3442] lg:border lg:border-slate-200/90 lg:dark:border-[#1C3442] lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
             <button
@@ -2514,20 +2520,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
-
-          <button
-            type="button"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden lg:flex w-8 h-8 rounded-xl border border-slate-200/90 dark:border-[#244252] bg-slate-50/80 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-600 dark:text-[#B8C7CC] items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
-          </button>
 
           <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
             <span className="hidden lg:inline text-xs font-medium text-slate-500 dark:text-[#8899A0] whitespace-nowrap">
@@ -2971,10 +2963,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
       </AnimatePresence>
 
-      {/* GRID 3: Scrollable Main Workspace Viewport */}
+      {/* GRID 4: Floating White Main Workspace Card */}
       <main
         data-surface="app"
-        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-transparent overflow-hidden print:block print:overflow-visible print:border-0 print:p-0"
+        className="relative lg:col-start-2 lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-slate-50 dark:bg-[#001E2B] lg:bg-white lg:dark:bg-[#0B2230] lg:rounded-2xl lg:border lg:border-slate-200/90 lg:dark:border-[#1C3442] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0"
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -3009,7 +3001,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:px-0 lg:py-0 lg:pr-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-1 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:p-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
         >
           <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto min-h-full flex flex-col">
             <motion.div

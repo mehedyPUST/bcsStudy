@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Award,
   BookMarked,
-  BookOpen,
   Briefcase,
   CheckCircle2,
   CheckSquare,
@@ -21,7 +20,6 @@ import {
   Sparkles,
   Square,
   Target,
-  Timer,
   Trash2,
 } from 'lucide-react';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
@@ -89,6 +87,7 @@ export function OverviewView({
   const [planSyncBusy, setPlanSyncBusy] = useState(false);
   const [taskError, setTaskError] = useState<string | null>(null);
   const [taskFilter, setTaskFilter] = useState<'pending' | 'all'>('pending');
+  const [showTaskComposer, setShowTaskComposer] = useState(false);
 
   useEffect(() => {
     const updateGreeting = () => setGreeting(getTimeGreeting());
@@ -512,88 +511,45 @@ export function OverviewView({
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      {/* ROW 1: Full-Width Emerald-Tinted Command Hero */}
+      {/* ROW 1: Full-Width Emerald-Tinted 2-Line Command Hero */}
       <SurfaceCard
         as="section"
         hue="emerald"
-        className="no-print border rounded-2xl px-4 py-4 sm:px-6 sm:py-5"
+        className="no-print border rounded-2xl px-5 py-4"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC]">
-              <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">
-                {profile?.targetBcs ?? '47th BCS'} · {greeting}, {profile?.displayName ?? 'Aspirant'}
-              </span>
-              <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
-                ·
-              </span>
-              <span className="font-mono-tabular">
-                Archive: {allQuestions.length.toLocaleString()} MCQs
-              </span>
-              <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
-                ·
-              </span>
-              <span className="hidden sm:inline font-mono-tabular">
-                Synced: {dbSyncedCount.toLocaleString()}
-              </span>
-              {stats.daysRemaining !== null && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
-                    ·
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-amber-700 dark:text-[#FFC010]">
-                    {stats.daysRemaining >= 0
-                      ? `${stats.daysRemaining} days remaining`
-                      : 'Target date passed'}
-                  </span>
-                </>
-              )}
-            </div>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-[#E8EDEB] tracking-tight text-balance">
-              BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
-            </h2>
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC]">
+            <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">
+              {profile?.targetBcs ?? '47th BCS'} · {greeting}, {profile?.displayName ?? 'Aspirant'}
+            </span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
+              ·
+            </span>
+            <span className="font-mono-tabular">
+              Archive: {allQuestions.length.toLocaleString()} MCQs
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
+              ·
+            </span>
+            <span className="hidden sm:inline font-mono-tabular">
+              Synced: {dbSyncedCount.toLocaleString()}
+            </span>
+            {stats.daysRemaining !== null && (
+              <>
+                <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
+                  ·
+                </span>
+                <span className="font-mono-tabular font-semibold text-amber-700 dark:text-[#FFC010]">
+                  {stats.daysRemaining >= 0
+                    ? `${stats.daysRemaining} days remaining`
+                    : 'Target date passed'}
+                </span>
+              </>
+            )}
           </div>
-
-          <div className="bcs-slide-bar md:flex-wrap gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                stats.mistakeCount > 0
-                  ? onNavigate('practice', 'all', 'mistakes')
-                  : onNavigate('practice', stats.prioritySubject.id)
-              }
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white dark:bg-[#00ED64] dark:hover:bg-[#19F576] dark:text-[#001E2B] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {stats.mistakeCount > 0 ? (
-                <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-              <span>
-                {stats.mistakeCount > 0
-                  ? `Drill ${stats.mistakeCount} Mistakes`
-                  : `Resume ${stats.prioritySubject.nameBn}`}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('model-test')}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#112733] border border-emerald-200/90 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Timer className="w-3.5 h-3.5 text-sky-600 dark:text-[#38BDF8]" aria-hidden="true" />
-              <span>Timed 200-Mark Mock</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('job-prep')}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#112733] border border-emerald-200/90 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Target className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010]" aria-hidden="true" />
-              <span>Job Prep Hub</span>
-            </button>
-          </div>
+          <h2 className="font-display text-lg sm:text-[19px] font-bold text-slate-900 dark:text-[#E8EDEB] tracking-tight text-balance">
+            BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
+          </h2>
         </div>
       </SurfaceCard>
 
@@ -779,26 +735,19 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* ROW 4: 2-Column Split (Amber Left: Daily Study Checklist | Emerald Right: 10-Subject Breakdown) */}
+      {/* ROW 4: 2-Column Split (Amber Left: Daily Study Checklist | Emerald Right: Subject Readiness) */}
       <section className="no-print grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left Warm-Bordered Card: Daily Study Checklist */}
         <SurfaceCard
           hue="amber"
-          className="lg:col-span-6 rounded-2xl border p-4 sm:p-5 flex flex-col gap-3.5"
+          className="lg:col-span-6 rounded-2xl border p-5 flex flex-col gap-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
-                Daily Study Checklist
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#8899A0] mt-0.5 font-mono-tabular">
-                {tasks.length > 0
-                  ? `${completedTasksCount} of ${tasks.length} completed`
-                  : "Plan today's chapters & revisions"}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="font-mono-tabular text-xs font-semibold text-amber-800 dark:text-[#FFC010]">
+            <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+              Daily Study Checklist
+            </h3>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="font-mono-tabular text-xs font-medium text-slate-500 dark:text-[#8899A0]">
                 {pendingTasksCount} active
               </span>
               {tasks.length > 0 && (
@@ -812,7 +761,7 @@ export function OverviewView({
                     role="tab"
                     aria-selected={taskFilter === 'pending'}
                     onClick={() => setTaskFilter('pending')}
-                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'pending'
                         ? 'bg-amber-50 dark:bg-[#023430] text-amber-900 dark:text-[#00ED64]'
                         : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
@@ -825,7 +774,7 @@ export function OverviewView({
                     role="tab"
                     aria-selected={taskFilter === 'all'}
                     onClick={() => setTaskFilter('all')}
-                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'all'
                         ? 'bg-amber-50 dark:bg-[#023430] text-amber-900 dark:text-[#00ED64]'
                         : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
@@ -835,56 +784,75 @@ export function OverviewView({
                   </button>
                 </div>
               )}
+              <button
+                type="button"
+                onClick={() => setShowTaskComposer((prev) => !prev)}
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-amber-300/80 dark:border-[#78350F] bg-white/90 dark:bg-[#112733] text-[11px] font-semibold text-amber-800 dark:text-[#FFC010] hover:bg-amber-50 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+              >
+                <Plus className="w-3 h-3" aria-hidden="true" />
+                <span>{showTaskComposer ? 'Close' : 'Add'}</span>
+              </button>
             </div>
           </div>
 
-          <form onSubmit={handleAddTask} className="space-y-2">
-            <input
-              type="text"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              placeholder="e.g. Revise Articles 26–47 of Constitution"
-              className="w-full h-10 px-3 py-2 text-sm border border-amber-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-            />
-            <div className="flex items-center gap-2 min-w-0">
-              <select
-                value={newTaskSubject}
-                onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
-                className="flex-1 min-w-0 max-w-full h-10 px-2.5 py-2 text-xs border border-amber-200/90 dark:border-[#244252] rounded-xl bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
-              >
-                {BCS_SUBJECTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.shortCode} · {s.nameEn}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                disabled={taskBusy || !newTaskTitle.trim()}
-                className="inline-flex items-center gap-1.5 h-10 px-3.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Add</span>
-              </button>
-            </div>
-            {taskError && <p className="text-xs text-rose-700 dark:text-[#FB7185]">{taskError}</p>}
-          </form>
-
-          <div className="flex-1 rounded-xl border border-amber-200/75 dark:border-[#1C3442] bg-white/80 dark:bg-[#081C28]/65 divide-y divide-amber-100/90 dark:divide-[#1C3442] max-h-[340px] overflow-y-auto scrollbar-subtle">
-            {tasks.length === 0 ? (
-              <div className="p-6 sm:p-8 text-center space-y-2.5">
-                <p className="text-xs text-slate-500 dark:text-[#8899A0]">
-                  No active study tasks right now. Add your first goal above or populate today&apos;s recommended mix.
-                </p>
-                <button
-                  type="button"
-                  disabled={planSyncBusy}
-                  onClick={() => void handlePopulatePlanTasks()}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-amber-300/90 dark:border-[#78350F] bg-amber-50/90 dark:bg-[#29200A] text-xs font-semibold text-amber-800 dark:text-[#FFC010] hover:bg-amber-100/80 transition-colors cursor-pointer"
+          {showTaskComposer && (
+            <form onSubmit={handleAddTask} className="space-y-2">
+              <input
+                type="text"
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                placeholder="e.g. Revise Articles 26–47 of Constitution"
+                className="w-full h-9 px-3 py-1.5 text-sm border border-amber-200/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              />
+              <div className="flex items-center gap-2 min-w-0">
+                <select
+                  value={newTaskSubject}
+                  onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
+                  className="flex-1 min-w-0 max-w-full h-9 px-2.5 py-1.5 text-xs border border-amber-200/90 dark:border-[#244252] rounded-xl bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{planSyncBusy ? 'Adding plan...' : 'Load Today’s Guided Plan'}</span>
+                  {BCS_SUBJECTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.shortCode} · {s.nameEn}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  disabled={taskBusy || !newTaskTitle.trim()}
+                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Save</span>
                 </button>
+              </div>
+              {taskError && <p className="text-xs text-rose-700 dark:text-[#FB7185]">{taskError}</p>}
+            </form>
+          )}
+
+          <div className="flex-1 rounded-xl border border-amber-200/75 dark:border-[#1C3442] bg-white/55 dark:bg-[#081C28]/60 divide-y divide-amber-100/90 dark:divide-[#1C3442] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
+            {tasks.length === 0 ? (
+              <div className="p-6 sm:p-8 text-center space-y-3">
+                <p className="text-xs text-slate-500 dark:text-[#8899A0]">
+                  No active study tasks are currently scheduled.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowTaskComposer(true)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-amber-300/90 dark:border-[#78350F] bg-white dark:bg-[#112733] text-xs font-semibold text-amber-800 dark:text-[#FFC010] hover:bg-amber-50 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add Task</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={planSyncBusy}
+                    onClick={() => void handlePopulatePlanTasks()}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-emerald-200 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430] text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:bg-emerald-100/80 transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{planSyncBusy ? 'Loading...' : 'Load Daily Mix'}</span>
+                  </button>
+                </div>
               </div>
             ) : visibleTasks.length === 0 ? (
               <div className="p-6 text-center space-y-2">
@@ -910,7 +878,7 @@ export function OverviewView({
                     <button
                       type="button"
                       onClick={() => void handleToggleTask(task)}
-                      className="min-h-[40px] py-1 flex items-start gap-2.5 text-left flex-1 cursor-pointer"
+                      className="min-h-[38px] py-1 flex items-start gap-2.5 text-left flex-1 cursor-pointer"
                     >
                       {task.completed ? (
                         <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] mt-0.5 shrink-0" />
@@ -937,9 +905,9 @@ export function OverviewView({
                       type="button"
                       aria-label="Delete task"
                       onClick={() => void handleDeleteTask(task.id)}
-                      className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-[#2D1419] transition-colors shrink-0 cursor-pointer"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-[#2D1419] transition-colors shrink-0 cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 );
@@ -948,35 +916,21 @@ export function OverviewView({
           </div>
         </SurfaceCard>
 
-        {/* Right Mint-Bordered Card: 10-Subject Readiness Breakdown */}
+        {/* Right Mint-Bordered Card: Subject Readiness Breakdown */}
         <SurfaceCard
           hue="emerald"
-          className="lg:col-span-6 rounded-2xl border p-4 sm:p-5 flex flex-col gap-3"
+          className="lg:col-span-6 rounded-2xl border p-5 flex flex-col gap-3"
         >
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
-                Subject Readiness (200 Marks)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#8899A0] mt-0.5">
-                Marks weight, archive volume, syllabus progress &amp; quick drill
-              </p>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="font-mono-tabular text-xs font-bold text-emerald-700 dark:text-[#00ED64]">
-                {studiedSubjectsCount}/{BCS_SUBJECTS.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('syllabus')}
-                className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline whitespace-nowrap cursor-pointer"
-              >
-                Syllabus →
-              </button>
-            </div>
+            <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+              Subject Readiness ({profile?.targetBcs ?? '47th BCS'})
+            </h3>
+            <span className="font-mono-tabular text-xs font-bold text-emerald-700 dark:text-[#00ED64] shrink-0">
+              {studiedSubjectsCount}/{BCS_SUBJECTS.length}
+            </span>
           </div>
 
-          <div className="divide-y divide-emerald-200/60 dark:divide-[#1C3442] flex-1 max-h-[410px] overflow-y-auto scrollbar-subtle pr-1">
+          <div className="divide-y divide-emerald-200/55 dark:divide-[#1C3442] flex-1 max-h-[300px] overflow-y-auto scrollbar-subtle pr-1">
             {BCS_SUBJECTS.map((sub) => {
               const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
               const subDone = subTopics.filter((t) => {
@@ -997,7 +951,7 @@ export function OverviewView({
                     : accNum >= 50
                       ? `${accNum}% Fair`
                       : `${accNum}% Drill`
-                  : 'Unstarted';
+                  : 'Practice';
               const statusTone =
                 accNum !== null
                   ? accNum >= 75
@@ -1005,52 +959,43 @@ export function OverviewView({
                     : accNum >= 50
                       ? 'text-amber-700 dark:text-[#FFC010]'
                       : 'text-rose-600 dark:text-[#FB7185]'
-                  : 'text-slate-500 dark:text-[#8899A0]';
+                  : 'text-rose-600 dark:text-[#FB7185]';
 
               return (
-                <div
+                <button
                   key={sub.id}
-                  className="py-2.5 flex items-center justify-between gap-3"
+                  type="button"
+                  onClick={() => onNavigate('practice', sub.id)}
+                  className="w-full py-2.5 text-left flex items-center justify-between gap-3 hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5 min-w-0">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
-                        {sub.nameBn}
-                      </span>
-                      <span className="text-xs text-slate-500 dark:text-[#8899A0] truncate hidden sm:inline">
-                        ({sub.nameEn})
+                    <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                      {sub.nameBn}{' '}
+                      <span className="font-mono-tabular text-xs text-slate-400 dark:text-[#8899A0]">
+                        ({sub.shortCode})
                       </span>
                     </div>
                     <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] mt-0.5">
-                      {sub.marks} marks · {(subjectBankCounts[sub.id] ?? 0).toLocaleString()} Qs ·{' '}
+                      {(subjectBankCounts[sub.id] ?? 0).toLocaleString()} Qs / {sub.marks} marks ·{' '}
                       {subDone}/{subTopics.length} units
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className={`font-mono-tabular text-xs font-semibold ${statusTone}`}>
-                      {statusLabel}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('practice', sub.id)}
-                      className="h-8 px-2.5 rounded-lg border border-emerald-200 dark:border-[#00684A] bg-white/90 dark:bg-[#023430] hover:bg-emerald-50 dark:hover:bg-[#00684A]/50 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] transition-colors cursor-pointer"
-                    >
-                      Practice
-                    </button>
-                  </div>
-                </div>
+                  <span className={`font-mono-tabular text-xs font-semibold shrink-0 ${statusTone}`}>
+                    {statusLabel}
+                  </span>
+                </button>
               );
             })}
           </div>
         </SurfaceCard>
       </section>
 
-      {/* ROW 5: Bottom 2-Column Split (Left: Guided Study Mix | Right: Exam Archives & Study Tools) */}
+      {/* ROW 5: Bottom 50/50 Split (Left: Guided Study Mix | Right: Question Archives & Tools) */}
       <section className="no-print grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left Card: Guided Daily Study Mix */}
         <SurfaceCard
           hue="emerald"
-          className="lg:col-span-5 rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+          className="lg:col-span-6 rounded-2xl border p-5 flex flex-col justify-between gap-3.5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -1064,15 +1009,15 @@ export function OverviewView({
             </div>
             <button
               type="button"
-              disabled={planSyncBusy}
-              onClick={() => void handlePopulatePlanTasks()}
-              className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => onNavigate('job-prep')}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {planSyncBusy ? 'Adding...' : '+ Sync Plan'}
+              <Target className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Job Prep Hub</span>
             </button>
           </div>
 
-          <div className="divide-y divide-emerald-200/60 dark:divide-[#1C3442] rounded-xl border border-emerald-200/80 dark:border-[#1C3442] bg-white/85 dark:bg-[#081C28]/70 overflow-hidden">
+          <div className="divide-y divide-emerald-200/60 dark:divide-[#1C3442]">
             <button
               type="button"
               onClick={() => {
@@ -1085,19 +1030,18 @@ export function OverviewView({
                   onNavigate('practice', stats.prioritySubject.id, 'all');
                 }
               }}
-              className="w-full px-3.5 py-3 text-left hover:bg-emerald-50/70 dark:hover:bg-[#112733] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-[11px] font-mono-tabular font-semibold text-amber-700 dark:text-[#FFC010]">
-                  01 · GAP SPRINT ({stats.prioritySubject.marks} MARKS)
+                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                  Priority Gap Sprint · {stats.prioritySubject.nameBn}
                 </div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate mt-0.5">
-                  {stats.prioritySubject.nameBn}
+                <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                  {stats.prioritySubject.marks} marks weight
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
-                <span>{prioritySprintPool.length > 0 ? `${prioritySprintPool.length} Qs` : 'Start'}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="font-mono-tabular text-xs font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
+                {prioritySprintPool.length > 0 ? `${prioritySprintPool.length} Qs →` : 'Start →'}
               </span>
             </button>
 
@@ -1112,124 +1056,101 @@ export function OverviewView({
                   onNavigate('syllabus', stats.prioritySubject.id);
                 }
               }}
-              className="w-full px-3.5 py-3 text-left hover:bg-emerald-50/70 dark:hover:bg-[#112733] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div
-                  className={`text-[11px] font-mono-tabular font-semibold ${
-                    stats.mistakeCount > 0
-                      ? 'text-rose-600 dark:text-[#FB7185]'
-                      : 'text-emerald-700 dark:text-[#00ED64]'
-                  }`}
-                >
-                  {stats.mistakeCount > 0 ? '02 · MISTAKE RECOVERY' : '02 · SYLLABUS UNITS'}
+                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                  {stats.mistakeCount > 0 ? 'Mistake Recovery Quiz' : 'Syllabus Tracker'}
                 </div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate mt-0.5 font-mono-tabular">
+                <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
                   {stats.mistakeCount > 0
-                    ? `${stats.mistakeCount} Missed MCQs`
-                    : `${stats.masteredTopics}/${stats.totalTopics} Units Mastered`}
+                    ? `${stats.mistakeCount} missed MCQs in vault`
+                    : `${stats.masteredTopics}/${stats.totalTopics} units mastered`}
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
-                <span>{mistakePool.length >= 5 ? 'Quiz' : 'Review'}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="font-mono-tabular text-xs font-semibold text-amber-700 dark:text-[#FFC010] shrink-0">
+                {mistakePool.length >= 5 ? 'Quiz →' : 'Review →'}
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('recent')}
-              className="w-full px-3.5 py-3 text-left hover:bg-emerald-50/70 dark:hover:bg-[#112733] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-[11px] font-mono-tabular font-semibold text-sky-700 dark:text-[#38BDF8]">
-                  03 · DAILY CURRENT GK
+                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                  Today&apos;s Recent Affairs &amp; Daily Quiz
                 </div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB] truncate mt-0.5">
-                  Recent Affairs &amp; Daily Quiz
+                <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+                  Daily Bangladesh &amp; international GK digest
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
-                <span>Read</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="font-mono-tabular text-xs font-semibold text-sky-700 dark:text-[#38BDF8] shrink-0">
+                Read →
               </span>
             </button>
           </div>
         </SurfaceCard>
 
-        {/* Right Neutral Card: Question Archive Streams + Study Tools */}
+        {/* Right Neutral Card: 3 Spacious Pastel Archive Tiles + Study Tools */}
         <SurfaceCard
           hue="neutral"
-          className="lg:col-span-7 rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+          className="lg:col-span-6 rounded-2xl border p-5 flex flex-col justify-between gap-3.5"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
-                Question Archives &amp; Study Library
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#8899A0] mt-0.5">
-                Jump directly into any exam stream, topical bank, or reading desk
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('question-bank')}
-              className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Open Archive →
-            </button>
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+              Exam Archives &amp; Study Queues
+            </h3>
+            <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+              {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()} total MCQs
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
-            {archiveStreams.map((stream) => {
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {[archiveStreams[0], archiveStreams[2], archiveStreams[4]].map((stream) => {
               const Icon = stream.icon;
               return (
                 <button
                   key={stream.id}
                   type="button"
                   onClick={() => onNavigate(stream.id)}
-                  className={`rounded-xl border p-3 text-left transition-colors flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
+                  className={`rounded-xl border p-3.5 text-left transition-colors flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
                 >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className={`text-[11px] font-semibold truncate ${stream.accentText}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-semibold truncate ${stream.accentText}`}>
                       {stream.title}
                     </span>
                     <span
-                      className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${stream.iconWrap}`}
+                      className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${stream.iconWrap}`}
                     >
                       <Icon className={`w-3.5 h-3.5 ${stream.accentText}`} aria-hidden="true" />
                     </span>
                   </div>
-                  <div className="text-sm font-bold font-mono-tabular text-slate-900 dark:text-[#E8EDEB] truncate">
+                  <div className="text-lg font-bold font-mono-tabular text-slate-900 dark:text-[#E8EDEB] truncate">
                     {stream.countLabel}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate">
-                    {stream.subtitle}
+                    {stream.subtitle} →
                   </div>
                 </button>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
-            {studyWorkspaceTools.map((tool) => {
-              const Icon = tool.icon;
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#1C3442] text-xs">
+            {[archiveStreams[1], archiveStreams[3], ...studyWorkspaceTools].map((item) => {
+              const Icon = item.icon;
+              const colorClass = 'accentText' in item ? item.accentText : item.iconColor;
               return (
                 <button
-                  key={tool.id}
+                  key={item.id}
                   type="button"
-                  onClick={() => onNavigate(tool.id)}
-                  className="group rounded-xl border border-slate-200/90 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#112733]/80 hover:bg-white dark:hover:bg-[#18384A] px-3 py-2 text-left transition-colors flex items-center gap-2 cursor-pointer"
+                  onClick={() => onNavigate(item.id)}
+                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] font-medium transition-colors cursor-pointer"
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${tool.iconColor}`} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] truncate">
-                      {tool.title}
-                    </div>
-                    <div className="text-[10.5px] font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
-                      {tool.detail}
-                    </div>
-                  </div>
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${colorClass}`} aria-hidden="true" />
+                  <span>{item.title}</span>
                 </button>
               );
             })}
