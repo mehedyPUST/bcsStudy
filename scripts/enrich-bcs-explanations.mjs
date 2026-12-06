@@ -123,11 +123,14 @@ function cleanLiveMcqExplanation(raw) {
     .replace(/^সঠিক উত্তর\s*[:ঃ][^\n]*\n[-–—\s]*\n?/i, '')
     .replace(/^ব্যাখ্যা\s*[:ঃ]?\s*/i, '')
     .replace(/এই প্রশ্ন সহ কয়েক লাখ প্রশ্নের অথেনটিক ব্যাখ্যা দেখতে Live MCQ অ্যাপ ইন্সটল করুন।?/gi, '')
+    .replace(/(?:^|\n)(?:গাণিতিক যুক্তি\s*\n)?প্রশ্ন\s*[০-৯0-9]+\.[\s\S]*$/i, '')
+    .replace(/(?:^|\n)(?:Live MCQ Analytics|Question Analytics)[^\n]*(?:\n[^\n]*উত্তর করেননি[^\n]*)?/gi, '')
+    .replace(/\nব্যাখ্যা\s*[:ঃ]?\s*$/i, '')
     .replace(/আরও দেখুন[\s\S]*$/i, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  if (text.length < 2) return '';
+  if (text.length < 2 || /^(?:ব্যাখ্যা|সমাধান)\s*[:ঃ]?$/i.test(text)) return '';
   return text;
 }
 
@@ -418,8 +421,7 @@ function buildCombinedExplanation({ lmHit, utExp, q }) {
       lines.push(lmExp);
       sections.push(`Live MCQ:\n${lines.join('\n')}`);
     } else if (lmAnsRaw) {
-      const analyticsSuffix = lmHit.analytics ? ` (${lmHit.analytics})` : '';
-      sections.push(`Live MCQ:\nসঠিক উত্তর: ${lmAnsRaw}${analyticsSuffix}`);
+      sections.push(`Live MCQ:\nসঠিক উত্তর: ${lmAnsRaw}`);
     }
   }
 

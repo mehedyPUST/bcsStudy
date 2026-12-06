@@ -692,7 +692,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
 
     const allTasks: ArchiveTask[] = [
-      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json?v=20261206' },
+      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json?v=20261206-2' },
       { key: 'psc_archive', scope: 'psc', url: '/data/psc_non_bcs_archive.json' },
       { key: 'other_1', scope: 'other', url: '/data/other_exams_part1.json' },
       { key: 'other_2', scope: 'other', url: '/data/other_exams_part2.json' },
