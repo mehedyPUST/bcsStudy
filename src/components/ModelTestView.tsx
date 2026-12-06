@@ -178,6 +178,12 @@ export function ModelTestView({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
+  const [timeoutToast, setTimeoutToast] = useState<{
+    totalQuestions: number;
+    answeredCount: number;
+    skippedCount: number;
+  } | null>(null);
   const [mobileOmrOpen, setMobileOmrOpen] = useState(false);
 
   const [hiddenExplanationIds, setHiddenExplanationIds] = useState<Record<string, boolean>>({});
@@ -198,7 +204,8 @@ export function ModelTestView({
   const [pendingTrashQuestion, setPendingTrashQuestion] = useState<McqQuestion | null>(null);
   const [trashBusy, setTrashBusy] = useState(false);
 
-  const submitRef = useRef<() => Promise<void>>(async () => {});
+  const submitRef = useRef<(reason?: 'manual' | 'timeout') => Promise<void>>(async () => {});
+  const timeoutTriggeredRef = useRef(false);
   const EXAM_PAGE_SIZE = 25;
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
@@ -397,6 +404,9 @@ export function ModelTestView({
     setElapsedSeconds(Math.max(0, savedSnapshot.elapsedSeconds ?? 0));
     setSavedNoteIds({});
     setReviewFilter('all');
+    setSubmitConfirmOpen(false);
+    setTimeoutToast(null);
+    timeoutTriggeredRef.current = false;
     setPhase('running');
   };
 
@@ -409,6 +419,9 @@ export function ModelTestView({
     setTimeSpentById({});
     setSavedNoteIds({});
     setReviewFilter('all');
+    setSubmitConfirmOpen(false);
+    setTimeoutToast(null);
+    timeoutTriggeredRef.current = false;
     setActiveIdx(0);
     setExamPage(0);
     const totalSecs = Math.max(60, mins * 60);
@@ -473,27 +486,29 @@ export function ModelTestView({
     return { answeredCount, correctCount, wrongCount, penalty, score };
   };
 
-  const handleSubmitExam = async () => {
+  const handleSubmitExam = async (reason: 'manual' | 'timeout' = 'manual') => {
     if (!user || submitting || phase !== 'running') return;
     setSubmitting(true);
     setActionNotice(null);
     try {
       const { answeredCount, correctCount, wrongCount, score } = computeScore();
+      const totalQuestions = examQuestions.length;
+      const skippedCount = Math.max(0, totalQuestions - answeredCount);
       const title =
         examTitleHint ||
         (usingCustomLaunch
-          ? `${launchLabel ?? 'Filtered Bank'} Test (${examQuestions.length} Qs)`
+          ? `${launchLabel ?? 'Filtered Bank'} Test (${totalQuestions} Qs)`
           : mode === 'full_mock'
-          ? `Mixed BCS Mock (${examQuestions.length} Qs)`
+          ? `Mixed BCS Mock (${totalQuestions} Qs)`
           : mode === 'mistake_drill'
-          ? `Mistake & Saved Drill (${examQuestions.length} Qs)`
+          ? `Mistake & Saved Drill (${totalQuestions} Qs)`
           : `${SUBJECT_MAP[subjectFilter as SubjectId]?.nameEn ?? 'Subject'} Test`);
 
       await saveModelTestResult(user.uid, {
         title,
         mode,
         subjectFilter: mode === 'subject_test' ? subjectFilter : 'all',
-        totalQuestions: examQuestions.length,
+        totalQuestions,
         answeredCount,
         correctCount,
         wrongCount,
@@ -523,9 +538,20 @@ export function ModelTestView({
         });
       }
 
+      setSubmitConfirmOpen(false);
       clearSavedSnapshot();
+      if (reason === 'timeout') {
+        setTimeoutToast({
+          totalQuestions,
+          answeredCount,
+          skippedCount,
+        });
+      }
       setPhase('summary');
     } catch (err) {
+      if (reason === 'timeout') {
+        setTimeoutToast(null);
+      }
       setActionNotice({
         kind: 'error',
         text:
@@ -554,7 +580,6 @@ export function ModelTestView({
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(interval);
-          void submitRef.current();
           return 0;
         }
         return prev - 1;
@@ -562,6 +587,36 @@ export function ModelTestView({
     }, 1000);
     return () => window.clearInterval(interval);
   }, [phase]);
+
+  useEffect(() => {
+    if (
+      phase === 'running' &&
+      secondsLeft === 0 &&
+      examQuestions.length > 0 &&
+      !timeoutTriggeredRef.current
+    ) {
+      timeoutTriggeredRef.current = true;
+      setSubmitConfirmOpen(false);
+      void submitRef.current('timeout');
+    }
+  }, [phase, secondsLeft, examQuestions.length]);
+
+  useEffect(() => {
+    if (!timeoutToast) return;
+    const timer = window.setTimeout(() => setTimeoutToast(null), 5500);
+    return () => window.clearTimeout(timer);
+  }, [timeoutToast]);
+
+  useEffect(() => {
+    if (!submitConfirmOpen) return;
+    const onEscape = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && !submitting) {
+        setSubmitConfirmOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [submitConfirmOpen, submitting]);
 
   useEffect(() => {
     if (!actionNotice || actionNotice.kind === 'error') return;
@@ -594,7 +649,7 @@ export function ModelTestView({
   };
 
   useEffect(() => {
-    if (phase !== 'running' || examQuestions.length === 0) return;
+    if (phase !== 'running' || submitConfirmOpen || examQuestions.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -643,7 +698,7 @@ export function ModelTestView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, examQuestions, activeIdx]);
+  }, [phase, submitConfirmOpen, examQuestions, activeIdx]);
 
   const handleSaveQuestionNote = async (q: McqQuestion) => {
     if (!user || savedNoteIds[q.id] || savingNoteId === q.id) return;
@@ -903,8 +958,40 @@ export function ModelTestView({
     }
   };
 
+  const timeoutToastOverlay = timeoutToast ? (
+    <div
+      role="status"
+      aria-live="assertive"
+      className="no-print fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4"
+    >
+      <div className="pointer-events-auto w-full max-w-sm rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border-2 border-amber-500/80 dark:border-[#D6AA5E] shadow-2xl px-5 py-4 flex items-start gap-3.5">
+        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 dark:bg-[#2F2A1D] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
+          <Clock className="w-5 h-5" aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h4 className="text-sm font-bold text-[#242B26] dark:text-[#D5DFDA]">
+            Time&rsquo;s up! Model test auto-submitted
+          </h4>
+          <p className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] mt-1">
+            Total: {timeoutToast.totalQuestions} · Answered: {timeoutToast.answeredCount} · Skipped:{' '}
+            {timeoutToast.skippedCount}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTimeoutToast(null)}
+          aria-label="Dismiss timeout toast"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  ) : null;
+
   if (phase === 'running' && examQuestions.length > 0) {
     const answeredTotal = Object.keys(answers).length;
+    const skippedTotal = Math.max(0, examQuestions.length - answeredTotal);
     const flaggedTotal = Object.values(flaggedIds).filter(Boolean).length;
     const completionPct = Math.round((answeredTotal / examQuestions.length) * 100);
     const totalExamPages = Math.max(1, Math.ceil(examQuestions.length / EXAM_PAGE_SIZE));
@@ -1032,7 +1119,7 @@ export function ModelTestView({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleSubmitExam}
+                onClick={() => setSubmitConfirmOpen(true)}
                 className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Saving...' : (
@@ -1256,7 +1343,7 @@ export function ModelTestView({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleSubmitExam}
+                onClick={() => setSubmitConfirmOpen(true)}
                 className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Submitting...' : `Submit Exam (${answeredTotal}/${examQuestions.length})`}
@@ -1297,10 +1384,121 @@ export function ModelTestView({
             <div className="mt-4 pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between text-xs text-[#525D56] dark:text-[#AABAB3] font-mono-tabular">
               <span>Locked: {answeredTotal}</span>
               <span className="dark:text-[#D6AA5E]">Flagged: {flaggedTotal}</span>
-              <span>Skipped: {examQuestions.length - answeredTotal}</span>
+              <span>Skipped: {skippedTotal}</span>
             </div>
           </div>
         </div>
+
+        {/* Submit Confirmation Modal */}
+        {submitConfirmOpen && (
+          <div
+            className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+            onClick={() => !submitting && setSubmitConfirmOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="model-test-submit-confirm-title"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      skippedTotal > 0
+                        ? 'bg-amber-100 text-amber-800 dark:bg-[#2F2A1D] dark:text-[#D6AA5E]'
+                        : 'bg-emerald-100 text-emerald-800 dark:bg-[#1B3731] dark:text-[#68BC95]'
+                    }`}
+                  >
+                    {skippedTotal > 0 ? (
+                      <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div>
+                    <h3
+                      id="model-test-submit-confirm-title"
+                      className="text-base font-bold text-[#242B26] dark:text-[#D5DFDA]"
+                    >
+                      Do you want to submit?
+                    </h3>
+                    <p className="text-xs text-[#525D56] dark:text-[#AABAB3] mt-1 leading-relaxed">
+                      {skippedTotal > 0
+                        ? `You still have ${skippedTotal} skipped question${skippedTotal === 1 ? '' : 's'}. Review your summary before submitting.`
+                        : 'All questions are answered. Ready to finalize your model test score.'}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setSubmitConfirmOpen(false)}
+                  aria-label="Close submit confirmation"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[#E2E5DC] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#2A3E48]">
+                <div className="text-center">
+                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                    Total Questions
+                  </div>
+                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
+                    {examQuestions.length}
+                  </div>
+                </div>
+                <div className="text-center border-x border-[#CFD4C9] dark:border-[#2A3E48]">
+                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                    Answered
+                  </div>
+                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-emerald-800 dark:text-[#68BC95]">
+                    {answeredTotal}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                    Skipped
+                  </div>
+                  <div
+                    className={`mt-0.5 text-lg font-bold font-mono-tabular ${
+                      skippedTotal > 0
+                        ? 'text-amber-800 dark:text-[#D6AA5E]'
+                        : 'text-[#242B26] dark:text-[#D5DFDA]'
+                    }`}
+                  >
+                    {skippedTotal}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setSubmitConfirmOpen(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#E2E5DC] dark:bg-[#1E2E36] hover:bg-slate-200 dark:hover:bg-[#273C46] rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleSubmitExam('manual')}
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg disabled:opacity-60 cursor-pointer"
+                >
+                  {submitting ? 'Submitting...' : 'Yes, Submit'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {timeoutToastOverlay}
       </div>
     );
   }
@@ -1815,6 +2013,8 @@ export function ModelTestView({
           onClose={() => !trashBusy && setPendingTrashQuestion(null)}
           onConfirm={handleConfirmTrashQuestion}
         />
+
+        {timeoutToastOverlay}
       </div>
     );
   }
