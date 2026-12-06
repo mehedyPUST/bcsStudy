@@ -30,6 +30,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Target,
   Timer,
   X,
 } from 'lucide-react';
@@ -41,6 +42,7 @@ import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { AuthGate } from '@/src/components/AuthGate';
 import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
+import { JobPrepView } from '@/src/components/JobPrepView';
 import { MiscInfoView } from '@/src/components/MiscInfoView';
 import { ModelTestView } from '@/src/components/ModelTestView';
 import { NotesView } from '@/src/components/NotesView';
@@ -100,6 +102,7 @@ import {
   timestampToIsoString,
   type MongoWorkspacePayload,
 } from '@/src/lib/mongoSync';
+import { EXAM_BLUEPRINTS } from '@/src/lib/examBlueprints';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import {
   buildWorkspacePathAndTitle,
@@ -107,6 +110,7 @@ import {
   parseWorkspaceUrl,
   type BankRouteState,
   type BlogsRouteState,
+  type JobPrepRouteState,
   type MiscInfoRouteState,
   type ModelTestRouteState,
   type NotesRouteState,
@@ -152,6 +156,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: LayoutDashboard,
     group: 'plan',
     iconColor: 'emerald',
+  },
+  {
+    id: 'job-prep',
+    label: 'Job Prep Hub',
+    shortLabel: 'Job Prep',
+    icon: Target,
+    group: 'plan',
+    iconColor: 'amber',
   },
   {
     id: 'syllabus',
@@ -1767,6 +1779,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
+  const syncJobPrepRoute = React.useCallback(
+    (nextJobPrep: JobPrepRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'job-prep') return;
+      commitRoute(
+        { ...prev, isRoot: false, jobPrep: nextJobPrep },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const syncModelTestRoute = React.useCallback(
     (nextModelTest: ModelTestRouteState, options?: { replace?: boolean }) => {
       const prev = routeStateRef.current;
@@ -1866,6 +1890,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       next.miscInfo = {
         category: 'all',
         query: '',
+      };
+    } else if (view === 'job-prep') {
+      next.jobPrep = {
+        track: prev.jobPrep.track || (EXAM_BLUEPRINTS[0]?.id ?? 'bcs-official-200'),
       };
     }
 
@@ -2310,6 +2338,27 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 category: cat.id,
                 query: '',
               },
+            },
+            'push'
+          );
+        },
+      })),
+      ...EXAM_BLUEPRINTS.map((bp) => ({
+        id: `job-track-${bp.id}`,
+        title: `Job Prep · ${bp.title}`,
+        subtitle: bp.subtitle,
+        badge: 'Readiness',
+        run: () => {
+          setPracticeLaunch(null);
+          setModelTestLaunch(null);
+          setMobileNavOpen(false);
+          const prev = routeStateRef.current;
+          commitRoute(
+            {
+              ...prev,
+              view: 'job-prep',
+              isRoot: false,
+              jobPrep: { track: bp.id },
             },
             'push'
           );
@@ -2975,6 +3024,20 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 modelTests={mergedModelTests}
                 tasks={mergedTasks}
                 sessions={mergedSessions}
+                onNavigate={handleNavigate}
+                onLaunchPracticeSet={handleLaunchPracticeSet}
+                onLaunchModelTest={handleLaunchModelTest}
+              />
+            )}
+            {activeView === 'job-prep' && (
+              <JobPrepView
+                allQuestions={allQuestions}
+                syllabusProgress={syllabusMap}
+                questionProgress={questionProgressMap}
+                modelTests={mergedModelTests}
+                tasks={mergedTasks}
+                initialTrack={routeState.jobPrep.track}
+                onUrlSync={syncJobPrepRoute}
                 onNavigate={handleNavigate}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}

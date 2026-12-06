@@ -3,6 +3,7 @@ import { MISC_CATEGORIES, type MiscCategoryId } from '@/src/data/miscInfoData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { BLOG_META_MAP, BLOG_SUBJECT_MAP } from '@/src/data/subjectBlogs';
 import { TOPIC_MODULE_MAP, TOPIC_MODULES } from '@/src/data/topicQuestions';
+import { EXAM_BLUEPRINTS } from '@/src/lib/examBlueprints';
 import type { AppView, BcsBatchGroup, SubjectId, SyllabusStatus } from '@/src/types/bcs';
 
 export type QuestionBankTab =
@@ -106,6 +107,10 @@ export interface MiscInfoRouteState {
   query: string;
 }
 
+export interface JobPrepRouteState {
+  track: string;
+}
+
 export interface ParsedWorkspaceRoute {
   view: AppView;
   isRoot?: boolean;
@@ -117,6 +122,7 @@ export interface ParsedWorkspaceRoute {
   notes: NotesRouteState;
   recent: RecentRouteState;
   miscInfo: MiscInfoRouteState;
+  jobPrep: JobPrepRouteState;
   modelTest: ModelTestRouteState;
 }
 
@@ -169,6 +175,7 @@ const VALID_BANK_TABS = new Set<string>([
 ]);
 const VALID_INFOGRAPHIC_IDS = new Set<string>(STUDY_INFOGRAPHICS.map((i) => i.id));
 const VALID_MISC_CATEGORY_IDS = new Set<string>(MISC_CATEGORIES.map((c) => c.id));
+const VALID_JOB_TRACK_IDS = new Set<string>(EXAM_BLUEPRINTS.map((b) => b.id));
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isSubjectId(value: string | null | undefined): value is SubjectId {
@@ -225,6 +232,9 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
       category: 'all',
       query: '',
     },
+    jobPrep: {
+      track: EXAM_BLUEPRINTS[0]?.id ?? 'bcs-official-200',
+    },
     modelTest: {
       mode: 'full_mock',
       subject: 'all',
@@ -271,6 +281,15 @@ export function parseWorkspaceUrl(
   if (first === 'overview') {
     const route = createDefaultWorkspaceRoute('overview');
     route.isRoot = false;
+    return route;
+  }
+
+  if (first === 'job-prep' || first === 'job-readiness') {
+    const route = createDefaultWorkspaceRoute('job-prep');
+    const trackCandidate = second || params.get('track') || '';
+    if (trackCandidate && VALID_JOB_TRACK_IDS.has(trackCandidate)) {
+      route.jobPrep.track = trackCandidate;
+    }
     return route;
   }
 
@@ -548,6 +567,18 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
     case 'overview': {
       path = route.isRoot ? '/' : '/overview';
       pageTitle = 'Overview';
+      break;
+    }
+
+    case 'job-prep': {
+      const matchedTrack = EXAM_BLUEPRINTS.find((b) => b.id === route.jobPrep.track);
+      path =
+        matchedTrack && matchedTrack.id !== EXAM_BLUEPRINTS[0]?.id
+          ? `/job-prep/${matchedTrack.id}`
+          : '/job-prep';
+      pageTitle = matchedTrack ? `Job Prep · ${matchedTrack.title}` : 'Job Prep Hub';
+      description =
+        'Multi-exam Bangladesh government job readiness tracker, smart daily revision queues, negative-marking risk simulator, and circular age calculator.';
       break;
     }
 

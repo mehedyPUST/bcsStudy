@@ -51,6 +51,7 @@ const PRELIMINARY_WEIGHTS: Array<{ label: string; marks: string }> = [
 
 const WORKSPACE_LINKS: Array<{ id: AppView; label: string }> = [
   { id: 'overview', label: 'Overview' },
+  { id: 'job-prep', label: 'Job Prep Hub' },
   { id: 'question-bank', label: 'BCS Bank' },
   { id: 'psc-question-bank', label: 'PSC Bank' },
   { id: 'topic-bank', label: 'Topic Bank' },

@@ -324,6 +324,7 @@ export type AccessCheckStatus =
 
 export type AppView =
   | 'overview'
+  | 'job-prep'
   | 'recent'
   | 'misc-info'
   | 'question-bank'
