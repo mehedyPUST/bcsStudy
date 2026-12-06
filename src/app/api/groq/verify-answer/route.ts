@@ -106,7 +106,11 @@ export async function POST(req: NextRequest) {
     await verifyFirebaseBearerToken(req.headers.get('authorization'));
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unauthorized';
-    const status = msg.startsWith('FORBIDDEN') ? 403 : 401;
+    const status = msg.startsWith('FORBIDDEN')
+      ? 403
+      : msg.startsWith('SERVICE_UNAVAILABLE')
+        ? 503
+        : 401;
     return NextResponse.json({ error: msg }, { status });
   }
 

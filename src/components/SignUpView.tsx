@@ -29,7 +29,7 @@ const TARGET_BCS_OPTIONS = [
 
 export function SignUpView() {
   const router = useRouter();
-  const { user, accessStatus, signInWithGoogle, signingIn } = useAuth();
+  const { user, accessStatus, authError, signInWithGoogle, signingIn } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -111,8 +111,10 @@ export function SignUpView() {
                 if (user && accessStatus === 'approved') {
                   router.push('/');
                 } else {
-                  await signInWithGoogle();
-                  router.push('/');
+                  const ok = await signInWithGoogle();
+                  if (ok) {
+                    router.push('/');
+                  }
                 }
               }}
               disabled={signingIn}
@@ -136,6 +138,15 @@ export function SignUpView() {
             </button>
           </div>
         </header>
+
+        {authError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 dark:border-[#D2838E]/60 bg-rose-50/95 dark:bg-[#2E2024] p-3.5 text-xs sm:text-sm text-rose-800 dark:text-[#FFE4E6] font-medium"
+          >
+            {authError}
+          </div>
+        )}
 
         {/* Main Content */}
         <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -235,8 +246,10 @@ export function SignUpView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        await signInWithGoogle();
-                        router.push('/');
+                        const ok = await signInWithGoogle();
+                        if (ok) {
+                          router.push('/');
+                        }
                       }}
                       disabled={signingIn}
                       className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-white dark:text-[#0F191C] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
@@ -274,8 +287,10 @@ export function SignUpView() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await signInWithGoogle();
-                          router.push('/');
+                          const ok = await signInWithGoogle();
+                          if (ok) {
+                            router.push('/');
+                          }
                         }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] hover:underline cursor-pointer"
                       >

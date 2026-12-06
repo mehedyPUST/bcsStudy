@@ -25,6 +25,7 @@ import {
   FIELD_LIMITS,
   isValidDateKey,
   isValidDocumentId,
+  isValidEmailDocId,
   truncateUtf8,
   utf8ByteLength,
 } from '@/src/lib/validation';
@@ -60,17 +61,36 @@ function generateSafeId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${randomPart}`;
 }
 
+function getTimestampOrderValue(value: unknown): number {
+  if (!value) return Date.now();
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string') {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof value === 'object') {
+    const maybeTs = value as { toMillis?: () => number; seconds?: number };
+    if (typeof maybeTs.toMillis === 'function') {
+      return maybeTs.toMillis();
+    }
+    if (typeof maybeTs.seconds === 'number') {
+      return maybeTs.seconds * 1000;
+    }
+  }
+  return 0;
+}
+
 export function subscribeUserCollection<T>(
   userId: string,
   subcollection: string,
   onData: (items: T[]) => void,
-  orderByField?: string
+  orderByField?: string,
+  onError?: (error: Error) => void
 ): Unsubscribe {
   const path = `users/${userId}/${subcollection}`;
   const colRef = collection(db, 'users', userId, subcollection);
-  const q = orderByField
-    ? query(colRef, where('userId', '==', userId), orderBy(orderByField, 'desc'))
-    : query(colRef, where('userId', '==', userId));
+  // Query solely on userId to avoid missing composite indexes; sort client-side when orderByField is specified.
+  const q = query(colRef, where('userId', '==', userId));
 
   return onSnapshot(
     q,
@@ -79,9 +99,21 @@ export function subscribeUserCollection<T>(
         id: d.id,
         ...(d.data() as Omit<T, 'id'>),
       })) as T[];
+      if (orderByField) {
+        items.sort((a, b) => {
+          const ta = getTimestampOrderValue((a as Record<string, unknown>)[orderByField]);
+          const tb = getTimestampOrderValue((b as Record<string, unknown>)[orderByField]);
+          return tb - ta;
+        });
+      }
       onData(items);
     },
     (error) => {
+      if (onError) {
+        console.error(`[Firestore Subscription Error @ ${path}]`, error);
+        onError(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
       handleFirestoreError(error, OperationType.LIST, path);
     }
   );
@@ -119,15 +151,15 @@ export async function saveSyllabusProgress(
         updatedAt: serverTimestamp(),
       } satisfies Omit<SyllabusProgressRecord, 'updatedAt'> & { updatedAt: unknown });
     }
-    await syncMongoAction('saveSyllabusProgress', {
-      topicId,
-      subjectId,
-      status,
-      confidence: safeConfidence,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('saveSyllabusProgress', {
+    topicId,
+    subjectId,
+    status,
+    confidence: safeConfidence,
+  });
 }
 
 function isNotFoundFirestoreError(error: unknown): boolean {
@@ -209,20 +241,20 @@ export async function recordQuestionAttempt(
         await setDoc(ref, createPayload);
       }
     }
-    await syncMongoAction('recordQuestionAttempt', {
-      questionId,
-      subjectId,
-      isCorrect,
-      baseAttempts: existing?.attempts ?? 0,
-      baseCorrectCount: existing?.correctCount ?? 0,
-      bookmarked: Boolean(existing?.bookmarked),
-      isRead: Boolean(existing?.isRead),
-      trashed: Boolean(existing?.trashed),
-      purged: Boolean(existing?.purged),
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('recordQuestionAttempt', {
+    questionId,
+    subjectId,
+    isCorrect,
+    baseAttempts: existing?.attempts ?? 0,
+    baseCorrectCount: existing?.correctCount ?? 0,
+    bookmarked: Boolean(existing?.bookmarked),
+    isRead: Boolean(existing?.isRead),
+    trashed: Boolean(existing?.trashed),
+    purged: Boolean(existing?.purged),
+  });
 }
 
 export async function toggleQuestionBookmark(
@@ -275,20 +307,20 @@ export async function toggleQuestionBookmark(
         await setDoc(ref, createPayload);
       }
     }
-    await syncMongoAction('toggleBookmark', {
-      questionId,
-      subjectId,
-      bookmarked: nextBookmarked,
-      attempts: existing?.attempts ?? 0,
-      correctCount: existing?.correctCount ?? 0,
-      lastWrong: Boolean(existing?.lastWrong),
-      isRead: Boolean(existing?.isRead),
-      trashed: Boolean(existing?.trashed),
-      purged: Boolean(existing?.purged),
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('toggleBookmark', {
+    questionId,
+    subjectId,
+    bookmarked: nextBookmarked,
+    attempts: existing?.attempts ?? 0,
+    correctCount: existing?.correctCount ?? 0,
+    lastWrong: Boolean(existing?.lastWrong),
+    isRead: Boolean(existing?.isRead),
+    trashed: Boolean(existing?.trashed),
+    purged: Boolean(existing?.purged),
+  });
 }
 
 export async function toggleQuestionRead(
@@ -332,14 +364,14 @@ export async function toggleQuestionRead(
     } else {
       await setDoc(ref, createPayload);
     }
-    await syncMongoAction('toggleRead', {
-      questionId,
-      subjectId,
-      isRead: nextRead,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('toggleRead', {
+    questionId,
+    subjectId,
+    isRead: nextRead,
+  });
 }
 
 export async function moveQuestionToTrash(
@@ -383,13 +415,13 @@ export async function moveQuestionToTrash(
     } else {
       await setDoc(ref, createPayload);
     }
-    await syncMongoAction('moveToTrash', {
-      questionId,
-      subjectId,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('moveToTrash', {
+    questionId,
+    subjectId,
+  });
 }
 
 export async function restoreQuestionFromTrash(
@@ -433,13 +465,13 @@ export async function restoreQuestionFromTrash(
     } else {
       await setDoc(ref, createPayload);
     }
-    await syncMongoAction('restoreFromTrash', {
-      questionId,
-      subjectId,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('restoreFromTrash', {
+    questionId,
+    subjectId,
+  });
 }
 
 export async function permanentlyDeleteTrashedQuestion(
@@ -488,15 +520,15 @@ export async function permanentlyDeleteTrashedQuestion(
           if (!isNotFoundFirestoreError(delErr)) throw delErr;
         }
       }
-      await syncMongoAction('purgeQuestion', {
-        questionId: question.id,
-        subjectId: question.subjectId,
-        isPureCustom: true,
-      });
-      return;
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, progressPath);
     }
+    await syncMongoAction('purgeQuestion', {
+      questionId: question.id,
+      subjectId: question.subjectId,
+      isPureCustom: true,
+    });
+    return;
   }
 
   const purgePayload = {
@@ -529,14 +561,14 @@ export async function permanentlyDeleteTrashedQuestion(
     } else {
       await setDoc(progressRef, purgePayload);
     }
-    await syncMongoAction('purgeQuestion', {
-      questionId: question.id,
-      subjectId: question.subjectId,
-      isPureCustom: false,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, progressPath);
   }
+  await syncMongoAction('purgeQuestion', {
+    questionId: question.id,
+    subjectId: question.subjectId,
+    isPureCustom: false,
+  });
 }
 
 export async function createCustomQuestion(
@@ -587,18 +619,18 @@ export async function createCustomQuestion(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    await syncMongoAction('saveCustomQuestion', {
-      questionId: id,
-      subjectId: input.subjectId,
-      question: cleanQuestion,
-      options: cleanOptions,
-      correctIndex: safeCorrectIndex,
-      explanation: cleanExplanation,
-      source: cleanSource,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
+  await syncMongoAction('saveCustomQuestion', {
+    questionId: id,
+    subjectId: input.subjectId,
+    question: cleanQuestion,
+    options: cleanOptions,
+    correctIndex: safeCorrectIndex,
+    explanation: cleanExplanation,
+    source: cleanSource,
+  });
 }
 
 export async function deleteCustomQuestion(
@@ -608,10 +640,10 @@ export async function deleteCustomQuestion(
   const path = `users/${userId}/customQuestions/${questionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'customQuestions', questionId));
-    await syncMongoAction('deleteCustomQuestion', { questionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteCustomQuestion', { questionId });
 }
 
 export async function seedQuestionBankToFirestore(
@@ -627,6 +659,7 @@ export async function seedQuestionBankToFirestore(
   const chunkSize = 400;
   let written = 0;
 
+  const mongoChunks: Array<Array<Record<string, unknown>>> = [];
   try {
     for (let i = 0; i < missing.length; i += chunkSize) {
       const chunk = missing.slice(i, i + chunkSize);
@@ -681,13 +714,16 @@ export async function seedQuestionBankToFirestore(
         });
       }
       await batch.commit();
-      await syncMongoAction('seedQuestionBank', { items: mongoChunk });
+      mongoChunks.push(mongoChunk);
       written += chunk.length;
     }
-    return written;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `users/${userId}/questionBank`);
   }
+  for (const mongoChunk of mongoChunks) {
+    await syncMongoAction('seedQuestionBank', { items: mongoChunk });
+  }
+  return written;
 }
 
 export function mergeVerificationResult(
@@ -892,23 +928,23 @@ export async function saveBankQuestion(
         updatedAt: serverTimestamp(),
       });
     }
-    await syncMongoAction('saveBankQuestion', {
-      questionId: id,
-      subjectId: input.subjectId,
-      bcsBatch: cleanBatch,
-      batchGroup: input.batchGroup,
-      question: cleanQuestion,
-      options: cleanOptions,
-      correctIndex: safeCorrectIndex,
-      explanation: cleanExplanation,
-      source: cleanSource,
-      updatedNote: cleanUpdatedNote,
-      isCustom: input.isCustom,
-    });
-    return id;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await syncMongoAction('saveBankQuestion', {
+    questionId: id,
+    subjectId: input.subjectId,
+    bcsBatch: cleanBatch,
+    batchGroup: input.batchGroup,
+    question: cleanQuestion,
+    options: cleanOptions,
+    correctIndex: safeCorrectIndex,
+    explanation: cleanExplanation,
+    source: cleanSource,
+    updatedNote: cleanUpdatedNote,
+    isCustom: input.isCustom,
+  });
+  return id;
 }
 
 export async function deleteBankQuestion(
@@ -918,10 +954,10 @@ export async function deleteBankQuestion(
   const path = `users/${userId}/questionBank/${questionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'questionBank', questionId));
-    await syncMongoAction('deleteBankQuestion', { questionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteBankQuestion', { questionId });
 }
 
 export async function importQuestionsToFirestore(
@@ -949,6 +985,7 @@ export async function importQuestionsToFirestore(
 
   const chunkSize = 350;
   let imported = 0;
+  const mongoChunks: Array<Array<Record<string, unknown>>> = [];
   try {
     for (let i = 0; i < validItems.length; i += chunkSize) {
       const chunk = validItems.slice(i, i + chunkSize);
@@ -1010,13 +1047,16 @@ export async function importQuestionsToFirestore(
         });
       }
       await batch.commit();
-      await syncMongoAction('importQuestions', { items: mongoChunk });
+      mongoChunks.push(mongoChunk);
       imported += chunk.length;
     }
-    return imported;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `users/${userId}/questionBank`);
   }
+  for (const mongoChunk of mongoChunks) {
+    await syncMongoAction('importQuestions', { items: mongoChunk });
+  }
+  return imported;
 }
 
 export async function saveModelTestResult(
@@ -1044,10 +1084,11 @@ export async function saveModelTestResult(
   );
   const cleanSubjectFilter = truncateUtf8(input.subjectFilter, 50) || 'all';
   const totalQuestions = clampInt(input.totalQuestions, 1, 200);
-  const answeredCount = clampInt(input.answeredCount, 0, 200);
-  const correctCount = clampInt(input.correctCount, 0, 200);
-  const wrongCount = clampInt(input.wrongCount, 0, 200);
-  const score = Number(input.score.toFixed(2));
+  const answeredCount = clampInt(input.answeredCount, 0, totalQuestions);
+  const correctCount = clampInt(input.correctCount, 0, answeredCount);
+  const wrongCount = clampInt(input.wrongCount, 0, Math.max(0, answeredCount - correctCount));
+  const rawScore = Number.isFinite(input.score) ? Number(input.score.toFixed(2)) : 0;
+  const score = Math.min(200, Math.max(-100, rawScore));
   const durationSeconds = clampInt(input.durationSeconds, 0, 18000);
 
   try {
@@ -1064,21 +1105,21 @@ export async function saveModelTestResult(
       durationSeconds,
       createdAt: serverTimestamp(),
     });
-    await syncMongoAction('saveModelTestResult', {
-      resultId: id,
-      title: cleanTitle,
-      mode: input.mode,
-      subjectFilter: cleanSubjectFilter,
-      totalQuestions,
-      answeredCount,
-      correctCount,
-      wrongCount,
-      score,
-      durationSeconds,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
+  await syncMongoAction('saveModelTestResult', {
+    resultId: id,
+    title: cleanTitle,
+    mode: input.mode,
+    subjectFilter: cleanSubjectFilter,
+    totalQuestions,
+    answeredCount,
+    correctCount,
+    wrongCount,
+    score,
+    durationSeconds,
+  });
 }
 
 export async function deleteModelTestResult(
@@ -1088,10 +1129,10 @@ export async function deleteModelTestResult(
   const path = `users/${userId}/modelTestResults/${resultId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'modelTestResults', resultId));
-    await syncMongoAction('deleteModelTestResult', { resultId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteModelTestResult', { resultId });
 }
 
 export async function saveStudyNote(
@@ -1142,17 +1183,17 @@ export async function saveStudyNote(
         updatedAt: serverTimestamp(),
       });
     }
-    await syncMongoAction('saveStudyNote', {
-      noteId: targetId,
-      subjectId: input.subjectId,
-      title: cleanTitle,
-      content: cleanContent,
-      pinned: input.pinned,
-    });
-    return targetId;
   } catch (error) {
     handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, path);
   }
+  await syncMongoAction('saveStudyNote', {
+    noteId: targetId,
+    subjectId: input.subjectId,
+    title: cleanTitle,
+    content: cleanContent,
+    pinned: input.pinned,
+  });
+  return targetId;
 }
 
 export async function toggleStudyNotePin(
@@ -1163,6 +1204,7 @@ export async function toggleStudyNotePin(
 ): Promise<void> {
   const path = `users/${userId}/studyNotes/${noteId}`;
   const ref = doc(db, 'users', userId, 'studyNotes', noteId);
+  let mutated = false;
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {
@@ -1170,6 +1212,7 @@ export async function toggleStudyNotePin(
         pinned,
         updatedAt: serverTimestamp(),
       });
+      mutated = true;
     } else if (fallbackBase) {
       await setDoc(ref, {
         userId,
@@ -1181,16 +1224,24 @@ export async function toggleStudyNotePin(
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+      mutated = true;
     }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+
+  if (mutated) {
     await syncMongoAction('toggleNotePin', {
       noteId,
       pinned,
-      subjectId: fallbackBase?.subjectId ?? 'bangla',
-      title: fallbackBase?.title ?? 'Revision Note',
-      content: fallbackBase?.content ?? 'Saved note',
+      ...(fallbackBase
+        ? {
+            subjectId: fallbackBase.subjectId,
+            title: fallbackBase.title,
+            content: fallbackBase.content,
+          }
+        : {}),
     });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
@@ -1201,10 +1252,10 @@ export async function deleteStudyNote(
   const path = `users/${userId}/studyNotes/${noteId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studyNotes', noteId));
-    await syncMongoAction('deleteStudyNote', { noteId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteStudyNote', { noteId });
 }
 
 export async function createStudyTask(
@@ -1235,16 +1286,16 @@ export async function createStudyTask(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    await syncMongoAction('createStudyTask', {
-      taskId: id,
-      subjectId: input.subjectId,
-      title: cleanTitle,
-      completed: false,
-      dueDate: cleanDate,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
+  await syncMongoAction('createStudyTask', {
+    taskId: id,
+    subjectId: input.subjectId,
+    title: cleanTitle,
+    completed: false,
+    dueDate: cleanDate,
+  });
 }
 
 export async function toggleStudyTask(
@@ -1258,10 +1309,10 @@ export async function toggleStudyTask(
       completed,
       updatedAt: serverTimestamp(),
     });
-    await syncMongoAction('toggleStudyTask', { taskId, completed });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
+  await syncMongoAction('toggleStudyTask', { taskId, completed });
 }
 
 export async function deleteStudyTask(
@@ -1271,10 +1322,10 @@ export async function deleteStudyTask(
   const path = `users/${userId}/studyTasks/${taskId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studyTasks', taskId));
-    await syncMongoAction('deleteStudyTask', { taskId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteStudyTask', { taskId });
 }
 
 export async function logStudySession(
@@ -1302,15 +1353,15 @@ export async function logStudySession(
       note: cleanNote,
       createdAt: serverTimestamp(),
     });
-    await syncMongoAction('logStudySession', {
-      sessionId: id,
-      subjectId: input.subjectId,
-      minutes: safeMinutes,
-      note: cleanNote,
-    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
+  await syncMongoAction('logStudySession', {
+    sessionId: id,
+    subjectId: input.subjectId,
+    minutes: safeMinutes,
+    note: cleanNote,
+  });
 }
 
 export async function deleteStudySession(
@@ -1320,10 +1371,10 @@ export async function deleteStudySession(
   const path = `users/${userId}/studySessions/${sessionId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'studySessions', sessionId));
-    await syncMongoAction('deleteStudySession', { sessionId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteStudySession', { sessionId });
 }
 
 export async function saveUserThemeToDatabases(
@@ -1401,7 +1452,8 @@ export async function submitSignupRequest(input: {
 }
 
 export function subscribeSignupRequests(
-  onData: (items: SignupRequestRecord[]) => void
+  onData: (items: SignupRequestRecord[]) => void,
+  onError?: (error: Error) => void
 ): Unsubscribe {
   const path = 'signupRequests';
   const q = query(
@@ -1424,13 +1476,19 @@ export function subscribeSignupRequests(
       onData(items);
     },
     (error) => {
+      if (onError) {
+        console.error(`[Firestore Subscription Error @ ${path}]`, error);
+        onError(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
       handleFirestoreError(error, OperationType.LIST, path);
     }
   );
 }
 
 export function subscribeApprovedUsers(
-  onData: (items: ApprovedUserRecord[]) => void
+  onData: (items: ApprovedUserRecord[]) => void,
+  onError?: (error: Error) => void
 ): Unsubscribe {
   const path = 'approvedUsers';
   const q = query(
@@ -1453,6 +1511,11 @@ export function subscribeApprovedUsers(
       onData(items);
     },
     (error) => {
+      if (onError) {
+        console.error(`[Firestore Subscription Error @ ${path}]`, error);
+        onError(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
       handleFirestoreError(error, OperationType.LIST, path);
     }
   );
@@ -1542,6 +1605,9 @@ export async function declineSignupRequest(
   requestId: string,
   reviewNote = ''
 ): Promise<void> {
+  if (!isValidEmailDocId(requestId)) {
+    throw new Error('Invalid signup request identifier.');
+  }
   const cleanAdmin = assertValidGmail(adminEmail);
   const cleanReviewNote = truncateUtf8(reviewNote, FIELD_LIMITS.reviewNoteMaxBytes);
   const reqRef = doc(db, 'signupRequests', requestId);
@@ -1644,6 +1710,9 @@ export async function revokeApprovedUser(
   adminEmail: string,
   emailId: string
 ): Promise<void> {
+  if (!isValidEmailDocId(emailId)) {
+    throw new Error('Invalid approved user identifier.');
+  }
   const cleanAdmin = assertValidGmail(adminEmail);
   const approvedRef = doc(db, 'approvedUsers', emailId);
   const reqRef = doc(db, 'signupRequests', emailId);
@@ -1668,6 +1737,9 @@ export async function revokeApprovedUser(
 }
 
 export async function deleteSignupRequest(requestId: string): Promise<void> {
+  if (!isValidEmailDocId(requestId)) {
+    throw new Error('Invalid signup request identifier.');
+  }
   const path = `signupRequests/${requestId}`;
   try {
     await deleteDoc(doc(db, 'signupRequests', requestId));
@@ -2231,22 +2303,22 @@ export async function saveMiscInfoEntry(
         updatedAt: serverTimestamp(),
       });
     }
-    await syncMongoAction('saveMiscInfoEntry', {
-      entryId: targetId,
-      categoryId: input.categoryId,
-      subjectId: input.subjectId,
-      title: cleanTitle,
-      subtitle: cleanSubtitle,
-      summary: cleanSummary,
-      facts: cleanFacts,
-      extraPoints: cleanExtraPoints,
-      examTip: cleanExamTip,
-      keywords: cleanKeywords,
-    });
-    return targetId;
   } catch (error) {
     handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, path);
   }
+  await syncMongoAction('saveMiscInfoEntry', {
+    entryId: targetId,
+    categoryId: input.categoryId,
+    subjectId: input.subjectId,
+    title: cleanTitle,
+    subtitle: cleanSubtitle,
+    summary: cleanSummary,
+    facts: cleanFacts,
+    extraPoints: cleanExtraPoints,
+    examTip: cleanExamTip,
+    keywords: cleanKeywords,
+  });
+  return targetId;
 }
 
 export async function deleteMiscInfoEntry(
@@ -2256,10 +2328,10 @@ export async function deleteMiscInfoEntry(
   const path = `users/${userId}/miscInfo/${entryId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'miscInfo', entryId));
-    await syncMongoAction('deleteMiscInfoEntry', { entryId });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  await syncMongoAction('deleteMiscInfoEntry', { entryId });
 }
 
 export type {

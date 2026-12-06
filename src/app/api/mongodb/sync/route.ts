@@ -30,6 +30,7 @@ export const dynamic = 'force-dynamic';
 function jsonErrorStatus(message: string): number {
   if (message.startsWith('UNAUTHORIZED:')) return 401;
   if (message.startsWith('FORBIDDEN:')) return 403;
+  if (message.startsWith('SERVICE_UNAVAILABLE:')) return 503;
   if (message.startsWith('INVALID_PAYLOAD:')) return 400;
   return 500;
 }
@@ -215,6 +216,8 @@ export async function POST(req: Request) {
         const questionId = requireDocId(body.questionId, FIELD_LIMITS.questionIdMaxBytes);
         const subjectId = requireSubjectId(body.subjectId);
         const bookmarked = Boolean(body.bookmarked);
+        const baseAttempts = clampInt(Number(body.attempts ?? 0), 0, 10000);
+        const baseCorrectCount = clampInt(Number(body.correctCount ?? 0), 0, baseAttempts);
 
         await db.collection('question_progress').updateOne(
           { userId, questionId },
@@ -227,8 +230,8 @@ export async function POST(req: Request) {
               updatedAt: nowIso,
             },
             $setOnInsert: {
-              attempts: clampInt(Number(body.attempts ?? 0), 0, 10000),
-              correctCount: clampInt(Number(body.correctCount ?? 0), 0, 10000),
+              attempts: baseAttempts,
+              correctCount: baseCorrectCount,
               lastWrong: Boolean(body.lastWrong),
               isRead: Boolean(body.isRead),
               trashed: Boolean(body.trashed),
@@ -513,33 +516,45 @@ export async function POST(req: Request) {
         const noteId = requireDocId(body.noteId, 128);
         const pinned = Boolean(body.pinned);
         const fallbackTitle = truncateUtf8(
-          requireSafeString(body.title, 'Revision Note'),
+          requireSafeString(body.title).trim(),
           FIELD_LIMITS.noteTitleMaxBytes
         );
         const fallbackContent = truncateUtf8(
-          requireSafeString(body.content, 'Saved revision note'),
+          requireSafeString(body.content).trim(),
           FIELD_LIMITS.noteContentMaxBytes
         );
-        const subjectId = requireSubjectId(body.subjectId || 'bangla');
 
-        await db.collection('study_notes').updateOne(
-          { userId, noteId },
-          {
-            $set: {
-              pinned,
-              updatedAt: nowIso,
+        if (fallbackTitle && fallbackContent) {
+          const subjectId = requireSubjectId(body.subjectId || 'bangla');
+          await db.collection('study_notes').updateOne(
+            { userId, noteId },
+            {
+              $set: {
+                pinned,
+                updatedAt: nowIso,
+              },
+              $setOnInsert: {
+                userId,
+                noteId,
+                subjectId,
+                title: fallbackTitle,
+                content: fallbackContent,
+                createdAt: nowIso,
+              },
             },
-            $setOnInsert: {
-              userId,
-              noteId,
-              subjectId,
-              title: fallbackTitle || 'Revision Note',
-              content: fallbackContent || 'Saved revision note',
-              createdAt: nowIso,
-            },
-          },
-          { upsert: true }
-        );
+            { upsert: true }
+          );
+        } else {
+          await db.collection('study_notes').updateOne(
+            { userId, noteId },
+            {
+              $set: {
+                pinned,
+                updatedAt: nowIso,
+              },
+            }
+          );
+        }
         return NextResponse.json({ ok: true, configured: true });
       }
 
@@ -652,11 +667,17 @@ export async function POST(req: Request) {
         const subjectFilter =
           truncateUtf8(requireSafeString(body.subjectFilter, 'all'), 50) || 'all';
         const totalQuestions = clampInt(Number(body.totalQuestions ?? 1), 1, 200);
-        const answeredCount = clampInt(Number(body.answeredCount ?? 0), 0, 200);
-        const correctCount = clampInt(Number(body.correctCount ?? 0), 0, 200);
-        const wrongCount = clampInt(Number(body.wrongCount ?? 0), 0, 200);
+        const answeredCount = clampInt(Number(body.answeredCount ?? 0), 0, totalQuestions);
+        const correctCount = clampInt(Number(body.correctCount ?? 0), 0, answeredCount);
+        const wrongCount = clampInt(
+          Number(body.wrongCount ?? 0),
+          0,
+          Math.max(0, answeredCount - correctCount)
+        );
         const rawScore = Number(body.score ?? 0);
-        const score = Number.isFinite(rawScore) ? Number(rawScore.toFixed(2)) : 0;
+        const score = Number.isFinite(rawScore)
+          ? Math.min(200, Math.max(-100, Number(rawScore.toFixed(2))))
+          : 0;
         const durationSeconds = clampInt(Number(body.durationSeconds ?? 0), 0, 18000);
 
         await db.collection('model_test_results').updateOne(

@@ -22,6 +22,7 @@ export const dynamic = 'force-dynamic';
 function jsonErrorStatus(message: string): number {
   if (message.startsWith('UNAUTHORIZED:')) return 401;
   if (message.startsWith('FORBIDDEN:')) return 403;
+  if (message.startsWith('SERVICE_UNAVAILABLE:')) return 503;
   if (message.startsWith('INVALID_PAYLOAD:')) return 400;
   return 500;
 }
@@ -416,7 +417,18 @@ export async function POST(req: Request) {
       const ops = body.modelTests.slice(0, 500).map((entry) => {
         const obj = asPlainRecord(entry);
         const resultId = requireDocId(obj.resultId ?? obj.id, 128);
+        const totalQuestions = clampInt(Number(obj.totalQuestions ?? 1), 1, 200);
+        const answeredCount = clampInt(Number(obj.answeredCount ?? 0), 0, totalQuestions);
+        const correctCount = clampInt(Number(obj.correctCount ?? 0), 0, answeredCount);
+        const wrongCount = clampInt(
+          Number(obj.wrongCount ?? 0),
+          0,
+          Math.max(0, answeredCount - correctCount)
+        );
         const rawScore = Number(obj.score ?? 0);
+        const score = Number.isFinite(rawScore)
+          ? Math.min(200, Math.max(-100, Number(rawScore.toFixed(2))))
+          : 0;
         return {
           updateOne: {
             filter: { userId, resultId },
@@ -432,11 +444,11 @@ export async function POST(req: Request) {
                 mode: requireModelTestMode(obj.mode),
                 subjectFilter:
                   truncateUtf8(requireSafeString(obj.subjectFilter, 'all'), 50) || 'all',
-                totalQuestions: clampInt(Number(obj.totalQuestions ?? 1), 1, 200),
-                answeredCount: clampInt(Number(obj.answeredCount ?? 0), 0, 200),
-                correctCount: clampInt(Number(obj.correctCount ?? 0), 0, 200),
-                wrongCount: clampInt(Number(obj.wrongCount ?? 0), 0, 200),
-                score: Number.isFinite(rawScore) ? Number(rawScore.toFixed(2)) : 0,
+                totalQuestions,
+                answeredCount,
+                correctCount,
+                wrongCount,
+                score,
                 durationSeconds: clampInt(Number(obj.durationSeconds ?? 0), 0, 18000),
                 createdAt: requireSafeString(obj.createdAt) || nowIso,
               },
@@ -446,6 +458,29 @@ export async function POST(req: Request) {
         };
       });
       await db.collection('model_test_results').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.blogProgress) && body.blogProgress.length > 0) {
+      const ops = body.blogProgress.slice(0, 1000).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const postId = requireDocId(obj.postId, 120);
+        return {
+          updateOne: {
+            filter: { userId, postId },
+            update: {
+              $setOnInsert: {
+                userId,
+                postId,
+                isRead: Boolean(obj.isRead),
+                bookmarked: Boolean(obj.bookmarked),
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('blog_progress').bulkWrite(ops, { ordered: false });
     }
 
     if (Array.isArray(body.miscInfo) && body.miscInfo.length > 0) {

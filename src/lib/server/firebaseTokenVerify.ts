@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import firebaseConfig from '@/firebase-applet-config.json';
-import { isAdminEmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
+import { emailToDocId, isAdminEmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
 
 interface CachedCerts {
   certs: Record<string, string>;
@@ -25,6 +25,9 @@ export interface VerifiedCaller {
 
 const CERTS_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+
+const APPROVED_CACHE_TTL_MS = 25_000;
+const approvedCallerCache = new Map<string, number>();
 
 let cachedCerts: CachedCerts | null = null;
 
@@ -68,6 +71,74 @@ function decodeBase64UrlJson<T>(segment: string): T {
   } catch {
     throw new Error('UNAUTHORIZED: Malformed token.');
   }
+}
+
+async function assertApprovedUserInFirestore(
+  uid: string,
+  email: string,
+  idToken: string
+): Promise<void> {
+  const cacheKey = `${uid}:${email}`;
+  const now = Date.now();
+  const cachedExpiry = approvedCallerCache.get(cacheKey);
+  if (cachedExpiry && cachedExpiry > now) {
+    return;
+  }
+
+  const docId = emailToDocId(email);
+  const projectId = firebaseConfig.projectId;
+  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(
+    databaseId
+  )}/documents/approvedUsers/${encodeURIComponent(docId)}`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+      signal: AbortSignal.timeout(5000),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error('SERVICE_UNAVAILABLE: Unable to verify workspace approval right now.');
+  }
+
+  if (res.status === 404 || res.status === 403) {
+    approvedCallerCache.delete(cacheKey);
+    throw new Error('FORBIDDEN: Workspace access has not been approved for this Gmail account.');
+  }
+  if (res.status === 401) {
+    approvedCallerCache.delete(cacheKey);
+    throw new Error('UNAUTHORIZED: Firebase session token was rejected.');
+  }
+  if (!res.ok) {
+    throw new Error('SERVICE_UNAVAILABLE: Unable to verify workspace approval status.');
+  }
+
+  const docJson = (await res.json().catch(() => null)) as {
+    fields?: {
+      status?: {
+        stringValue?: string;
+      };
+    };
+  } | null;
+
+  if (docJson?.fields?.status?.stringValue !== 'approved') {
+    approvedCallerCache.delete(cacheKey);
+    throw new Error('FORBIDDEN: Workspace access is not active for this Gmail account.');
+  }
+
+  if (approvedCallerCache.size > 500) {
+    for (const [k, exp] of approvedCallerCache.entries()) {
+      if (exp <= now) approvedCallerCache.delete(k);
+    }
+  }
+  approvedCallerCache.set(cacheKey, now + APPROVED_CACHE_TTL_MS);
 }
 
 export async function verifyFirebaseBearerToken(
@@ -138,9 +209,15 @@ export async function verifyFirebaseBearerToken(
     throw new Error('FORBIDDEN: Verified Gmail account required.');
   }
 
+  const isAdmin = isAdminEmail(email);
+  if (!isAdmin) {
+    await assertApprovedUserInFirestore(payload.sub, email, token);
+  }
+
   return {
     uid: payload.sub,
     email,
-    isAdmin: isAdminEmail(email),
+    isAdmin,
   };
 }
+

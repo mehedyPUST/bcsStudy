@@ -24,6 +24,7 @@ export function AccessStatusGate() {
     user,
     accessStatus,
     signupRequest,
+    authError,
     signOutUser,
     refreshAccessStatus,
   } = useAuth();
@@ -102,6 +103,30 @@ export function AccessStatusGate() {
             </button>
           </div>
         </div>
+
+        {authError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 dark:border-[#D2838E]/60 bg-rose-50/95 dark:bg-[#2E2024] p-3.5 text-xs text-rose-900 dark:text-[#FFE4E6] flex flex-wrap items-center justify-between gap-2.5"
+          >
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-[#D2838E]" aria-hidden="true" />
+              <span>{authError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-[#D2838E]/60 bg-white/80 dark:bg-[#1E2E36] hover:bg-rose-100 dark:hover:bg-[#273C46] text-[11px] font-semibold text-rose-800 dark:text-[#FFE4E6] cursor-pointer shrink-0"
+            >
+              <RefreshCw
+                className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{refreshing ? 'Retrying...' : 'Retry'}</span>
+            </button>
+          </div>
+        )}
 
         {accessStatus === 'pending' && (
           <SurfaceCard

@@ -49,7 +49,7 @@ interface AuthContextValue {
   profileReady: boolean;
   authError: string | null;
   signingIn: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
   refreshAccessStatus: () => Promise<void>;
   updateProfileSettings: (updates: {
@@ -61,6 +61,19 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function formatAuthGateFirestoreError(error: unknown, path: string): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  console.error(`[Auth Firestore Error @ ${path}]`, raw);
+  const lower = raw.toLowerCase();
+  if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
+    return 'Permission check failed while verifying workspace access. Please sign out and try again, or contact the workspace admin.';
+  }
+  if (lower.includes('unavailable') || lower.includes('offline') || lower.includes('network')) {
+    return 'Network error while verifying workspace access. Check your connection and retry.';
+  }
+  return 'Could not verify workspace access right now. Please retry.';
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -74,67 +87,101 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [signingIn, setSigningIn] = useState(false);
 
   const profileUnsubRef = useRef<(() => void) | null>(null);
+  const authGenerationRef = useRef(0);
+  const attachingUidRef = useRef<string | null>(null);
 
   const teardownProfileListener = useCallback(() => {
     if (profileUnsubRef.current) {
       profileUnsubRef.current();
       profileUnsubRef.current = null;
     }
+    attachingUidRef.current = null;
     setProfile(null);
     setProfileReady(false);
   }, []);
 
   const attachApprovedProfile = useCallback(
-    async (firebaseUser: User, fallbackTargetBcs = '47th BCS') => {
+    async (firebaseUser: User, fallbackTargetBcs = '47th BCS', generation?: number) => {
+      const targetGen = generation ?? authGenerationRef.current;
+      if (targetGen !== authGenerationRef.current) return;
+      if (profileUnsubRef.current || attachingUidRef.current === firebaseUser.uid) {
+        return;
+      }
+
+      attachingUidRef.current = firebaseUser.uid;
       const profilePath = `users/${firebaseUser.uid}`;
       const profileRef = doc(db, 'users', firebaseUser.uid);
+      const fallbackName =
+        truncateUtf8(
+          firebaseUser.displayName || 'BCS Aspirant',
+          FIELD_LIMITS.displayNameMaxBytes
+        ) || 'BCS Aspirant';
+      const cleanTarget = fallbackTargetBcs || '47th BCS';
 
       try {
         const snapshot = await getDoc(profileRef);
+        if (targetGen !== authGenerationRef.current) return;
+
         if (!snapshot.exists()) {
-          const fallbackName = truncateUtf8(
-            firebaseUser.displayName || 'BCS Aspirant',
-            FIELD_LIMITS.displayNameMaxBytes
-          );
-          const cleanName = fallbackName || 'BCS Aspirant';
-          const cleanTarget = fallbackTargetBcs || '47th BCS';
           await setDoc(profileRef, {
             uid: firebaseUser.uid,
-            displayName: cleanName,
+            displayName: fallbackName,
             targetBcs: cleanTarget,
             dailyGoalMinutes: 240,
             examDate: '',
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
+          if (targetGen !== authGenerationRef.current) return;
           void syncMongoAction('upsertProfile', {
-            displayName: cleanName,
+            displayName: fallbackName,
             targetBcs: cleanTarget,
             dailyGoalMinutes: 240,
             examDate: '',
           });
         }
 
+        if (targetGen !== authGenerationRef.current) return;
         if (profileUnsubRef.current) {
           profileUnsubRef.current();
         }
         profileUnsubRef.current = onSnapshot(
           profileRef,
           (docSnap) => {
+            if (targetGen !== authGenerationRef.current) return;
             if (docSnap.exists()) {
               setProfile(docSnap.data() as UserProfileRecord);
-              setProfileReady(true);
+            } else {
+              setProfile({
+                uid: firebaseUser.uid,
+                displayName: fallbackName,
+                targetBcs: cleanTarget,
+                dailyGoalMinutes: 240,
+                examDate: '',
+                createdAt: null,
+                updatedAt: null,
+              });
             }
+            setAuthError(null);
+            setProfileReady(true);
             setAuthLoading(false);
           },
           (error) => {
-            handleFirestoreError(error, OperationType.GET, profilePath);
+            if (targetGen !== authGenerationRef.current) return;
+            setProfileReady(false);
+            setAuthLoading(false);
+            setAuthError(formatAuthGateFirestoreError(error, profilePath));
           }
         );
       } catch (error) {
+        if (targetGen !== authGenerationRef.current) return;
         setAuthLoading(false);
         setProfileReady(false);
-        handleFirestoreError(error, OperationType.WRITE, profilePath);
+        setAuthError(formatAuthGateFirestoreError(error, profilePath));
+      } finally {
+        if (attachingUidRef.current === firebaseUser.uid) {
+          attachingUidRef.current = null;
+        }
       }
     },
     []
@@ -156,6 +203,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      const generation = ++authGenerationRef.current;
       cleanupAccessListeners();
       teardownProfileListener();
 
@@ -176,7 +224,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (adminUser) {
         setAccessStatus('approved');
-        await attachApprovedProfile(firebaseUser, '47th BCS');
+        await attachApprovedProfile(firebaseUser, '47th BCS', generation);
         return;
       }
 
@@ -199,15 +247,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       let requestChecked = false;
 
       const syncGateState = async () => {
+        if (generation !== authGenerationRef.current) return;
         if (!approvedChecked) return;
         if (approvedExists) {
           setAccessStatus('approved');
-          if (!profileUnsubRef.current) {
-            await attachApprovedProfile(
-              firebaseUser,
-              requestSnapshotData?.targetBcs || '47th BCS'
-            );
-          }
+          await attachApprovedProfile(
+            firebaseUser,
+            requestSnapshotData?.targetBcs || '47th BCS',
+            generation
+          );
           return;
         }
 
@@ -227,20 +275,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       unsubApproved = onSnapshot(
         approvedRef,
         (docSnap) => {
+          if (generation !== authGenerationRef.current) return;
           approvedChecked = true;
           approvedExists =
             docSnap.exists() && docSnap.data()?.status === 'approved';
           void syncGateState();
         },
         (error) => {
+          if (generation !== authGenerationRef.current) return;
+          approvedChecked = true;
+          approvedExists = false;
+          setAuthError(formatAuthGateFirestoreError(error, approvedPath));
+          if (requestChecked) {
+            setAccessStatus(
+              requestSnapshotData
+                ? requestSnapshotData.status === 'declined'
+                  ? 'declined'
+                  : 'pending'
+                : 'unregistered'
+            );
+          } else {
+            setAccessStatus('unregistered');
+          }
           setAuthLoading(false);
-          handleFirestoreError(error, OperationType.GET, approvedPath);
         }
       );
 
       unsubRequest = onSnapshot(
         requestRef,
         (docSnap) => {
+          if (generation !== authGenerationRef.current) return;
           requestChecked = true;
           requestSnapshotData = docSnap.exists()
             ? ({
@@ -252,30 +316,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           void syncGateState();
         },
         (error) => {
-          setAuthLoading(false);
-          handleFirestoreError(error, OperationType.GET, requestPath);
+          if (generation !== authGenerationRef.current) return;
+          requestChecked = true;
+          requestSnapshotData = null;
+          setSignupRequest(null);
+          if (!approvedExists) {
+            setAuthError(formatAuthGateFirestoreError(error, requestPath));
+            setAccessStatus('unregistered');
+            setAuthLoading(false);
+          }
         }
       );
     });
 
     return () => {
+      authGenerationRef.current += 1;
       cleanupAccessListeners();
       teardownProfileListener();
       unsubscribeAuth();
     };
   }, [attachApprovedProfile, teardownProfileListener]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (): Promise<boolean> => {
     setSigningIn(true);
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
+      return true;
     } catch (error) {
+      const code =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
       const message =
         error instanceof Error ? error.message : 'Could not sign in with Google.';
-      if (!message.includes('popup-closed-by-user')) {
+
+      if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
+        setAuthError(
+          'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.'
+        );
+      } else if (
+        code === 'auth/cancelled-popup-request' ||
+        code === 'auth/popup-closed-by-user' ||
+        message.includes('popup-closed-by-user') ||
+        message.includes('cancelled-popup-request')
+      ) {
+        // User intentionally closed or superseded the popup; keep screen clean.
+      } else if (
+        code === 'auth/network-request-failed' ||
+        message.includes('network-request-failed')
+      ) {
+        setAuthError('Network error while connecting to Google Sign-In. Please retry.');
+      } else {
         setAuthError('Sign-in did not complete. Please allow popups and try again.');
       }
+      return false;
     } finally {
       setSigningIn(false);
     }
@@ -289,10 +384,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshAccessStatus = async () => {
     if (!user) return;
     const email = normalizeEmail(user.email || '');
-    if (!user.emailVerified || !isValidGmailAddress(email)) return;
+    if (!user.emailVerified || !isValidGmailAddress(email)) {
+      setAccessStatus('not_gmail');
+      return;
+    }
+    setAuthError(null);
+
     if (isAdminEmail(email)) {
       setIsAdmin(true);
       setAccessStatus('approved');
+      await attachApprovedProfile(user);
       return;
     }
 
@@ -322,7 +423,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setAccessStatus('unregistered');
       }
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, `approvedUsers/${emailDocId}`);
+      setAuthError(formatAuthGateFirestoreError(error, `approvedUsers/${emailDocId}`));
     }
   };
 
@@ -332,7 +433,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dailyGoalMinutes: number;
     examDate: string;
   }) => {
-    if (!user || accessStatus !== 'approved') return;
+    if (!user || accessStatus !== 'approved') {
+      throw new Error('An approved signed-in session is required to update profile settings.');
+    }
     const profilePath = `users/${user.uid}`;
     const cleanName = assertValidString(
       updates.displayName,
@@ -361,15 +464,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         examDate: cleanExamDate,
         updatedAt: serverTimestamp(),
       });
-      await syncMongoAction('upsertProfile', {
-        displayName: cleanName,
-        targetBcs: cleanTarget,
-        dailyGoalMinutes: cleanMinutes,
-        examDate: cleanExamDate,
-      });
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, profilePath);
     }
+
+    await syncMongoAction('upsertProfile', {
+      displayName: cleanName,
+      targetBcs: cleanTarget,
+      dailyGoalMinutes: cleanMinutes,
+      examDate: cleanExamDate,
+    });
   };
 
   return (

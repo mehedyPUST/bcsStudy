@@ -631,13 +631,20 @@ export function TopicBankView({
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
     setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
     if (user) {
-      await recordQuestionAttempt(
-        user.uid,
-        q.id,
-        q.subjectId,
-        optIdx === q.correctIndex,
-        questionProgress[q.id]
-      );
+      try {
+        await recordQuestionAttempt(
+          user.uid,
+          q.id,
+          q.subjectId,
+          optIdx === q.correctIndex,
+          questionProgress[q.id]
+        );
+      } catch (err) {
+        setFloatingToast({
+          type: 'err',
+          text: err instanceof Error ? err.message : 'উত্তর সংরক্ষণ করা যায়নি।',
+        });
+      }
     }
   };
 
@@ -662,13 +669,20 @@ export function TopicBankView({
 
   const handleBookmark = async (q: TopicMcqItem) => {
     if (!user) return;
-    await toggleQuestionBookmark(
-      user.uid,
-      q.id,
-      q.subjectId,
-      !(questionProgress[q.id]?.bookmarked ?? false),
-      questionProgress[q.id]
-    );
+    try {
+      await toggleQuestionBookmark(
+        user.uid,
+        q.id,
+        q.subjectId,
+        !(questionProgress[q.id]?.bookmarked ?? false),
+        questionProgress[q.id]
+      );
+    } catch (err) {
+      setFloatingToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'বুকমার্ক আপডেট করা যায়নি।',
+      });
+    }
   };
 
   const handleSaveToNotes = async (q: TopicMcqItem) => {

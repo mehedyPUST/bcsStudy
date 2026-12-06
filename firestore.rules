@@ -21,6 +21,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 256 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isValidGmail(email) {
       return email is string
         && email.size() >= 11
@@ -417,10 +421,10 @@ service cloud.firestore {
 
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
-      allow get: if isValidId(requestId)
+      allow get: if isValidEmailDocId(requestId)
         && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && requestId == emailDocId(request.auth.token.email)));
       allow list: if isAdmin() && resource.data.email is string;
-      allow create: if isValidId(requestId)
+      allow create: if isValidEmailDocId(requestId)
         && isValidSignupRequest(incoming(), requestId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
@@ -433,33 +437,33 @@ service cloud.firestore {
           )
         );
       allow update: if isAdmin()
-        && isValidId(requestId)
+        && isValidEmailDocId(requestId)
         && isValidSignupRequest(incoming(), requestId)
         && incoming().email == existing().email
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
-      allow delete: if isAdmin() && isValidId(requestId);
+      allow delete: if isAdmin() && isValidEmailDocId(requestId);
     }
 
     // Admin-approved Gmail whitelist
     match /approvedUsers/{emailId} {
-      allow get: if isValidId(emailId)
+      allow get: if isValidEmailDocId(emailId)
         && (isAdmin() || (isVerifiedUser() && request.auth.token.email is string && emailId == emailDocId(request.auth.token.email)));
       allow list: if isAdmin() && resource.data.status == 'approved';
       allow create: if isAdmin()
-        && isValidId(emailId)
+        && isValidEmailDocId(emailId)
         && isValidApprovedUser(incoming(), emailId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isAdmin()
-        && isValidId(emailId)
+        && isValidEmailDocId(emailId)
         && isValidApprovedUser(incoming(), emailId)
         && incoming().email == existing().email
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'status', 'approvedBy', 'updatedAt']);
-      allow delete: if isAdmin() && isValidId(emailId);
+      allow delete: if isAdmin() && isValidEmailDocId(emailId);
     }
 
     // User profile document

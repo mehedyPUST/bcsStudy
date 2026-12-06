@@ -31,6 +31,10 @@ export function isValidDocumentId(id: string, maxBytes = 128): boolean {
   return id.length >= 1 && utf8ByteLength(id) <= maxBytes && VALID_ID_REGEX.test(id);
 }
 
+export function isValidEmailDocId(id: string): boolean {
+  return isValidDocumentId(id, 256);
+}
+
 export const ADMIN_EMAIL = 'mehedy.pust@gmail.com';
 export const ADMIN_EMAILS = ['mehedy.pust@gmail.com', 'mehedy.wzpdcl@gmail.com'] as const;
 
