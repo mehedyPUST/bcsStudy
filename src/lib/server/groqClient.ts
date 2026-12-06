@@ -78,31 +78,214 @@ export function isSafeHttpUrl(rawUrl: string): boolean {
   }
 }
 
-function sanitizeJsonString(raw: string): string {
-  // Replace unescaped newlines/tabs inside strings and strip trailing commas before } or ]
-  let out = '';
+function extractBalancedOuterObject(text: string): string {
+  const firstBrace = text.indexOf('{');
+  if (firstBrace === -1) return text;
+
   let inString = false;
   let escaped = false;
+  let depth = 0;
+
+  for (let i = firstBrace; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        return text.slice(firstBrace, i + 1);
+      }
+    }
+  }
+
+  const lastBrace = text.lastIndexOf('}');
+  return lastBrace > firstBrace ? text.slice(firstBrace, lastBrace + 1) : text.slice(firstBrace);
+}
+
+function skipWsAndComments(text: string, start: number): number {
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      i += 2;
+      while (i < text.length && text[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+      continue;
+    }
+    break;
+  }
+  return i;
+}
+
+function isLikelyJsonClosingQuote(
+  text: string,
+  quoteIdx: number,
+  stringIsKey: boolean,
+  containerType: '{' | '[' | undefined
+): boolean {
+  const afterIdx = skipWsAndComments(text, quoteIdx + 1);
+  if (afterIdx >= text.length) {
+    return !stringIsKey;
+  }
+
+  const after = text[afterIdx];
+  if (stringIsKey) {
+    return after === ':';
+  }
+
+  if (after === '}') {
+    return containerType === '{';
+  }
+  if (after === ']') {
+    return containerType === '[';
+  }
+
+  const hasNewlineBeforeNext = text.slice(quoteIdx + 1, afterIdx).includes('\n');
+  if (hasNewlineBeforeNext && containerType === '[' && (after === '"' || after === '{' || after === '[')) {
+    return true;
+  }
+  if (hasNewlineBeforeNext && containerType === '{' && after === '"') {
+    let k = afterIdx + 1;
+    let esc = false;
+    while (k < text.length && k - afterIdx < 160) {
+      const c = text[k];
+      if (esc) {
+        esc = false;
+      } else if (c === '\\') {
+        esc = true;
+      } else if (c === '"') {
+        const keyAfter = skipWsAndComments(text, k + 1);
+        return text[keyAfter] === ':';
+      } else if (c === '\n' || c === '\r') {
+        return false;
+      }
+      k++;
+    }
+    return false;
+  }
+
+  if (after !== ',') {
+    return false;
+  }
+
+  const afterCommaIdx = skipWsAndComments(text, afterIdx + 1);
+  if (afterCommaIdx >= text.length) {
+    return true;
+  }
+  const nextTok = text[afterCommaIdx];
+
+  if (containerType === '{') {
+    if (nextTok === '}') return true;
+    if (nextTok !== '"') return false;
+    // Verify the next quoted token in an object is actually a key followed by ':'
+    let k = afterCommaIdx + 1;
+    let esc = false;
+    while (k < text.length && k - afterCommaIdx < 160) {
+      const c = text[k];
+      if (esc) {
+        esc = false;
+      } else if (c === '\\') {
+        esc = true;
+      } else if (c === '"') {
+        const keyAfter = skipWsAndComments(text, k + 1);
+        return text[keyAfter] === ':';
+      } else if (c === '\n' || c === '\r') {
+        return false;
+      }
+      k++;
+    }
+    return false;
+  }
+
+  if (containerType === '[') {
+    if (
+      nextTok === ']' ||
+      nextTok === '{' ||
+      nextTok === '[' ||
+      nextTok === '-' ||
+      (nextTok >= '0' && nextTok <= '9')
+    ) {
+      return true;
+    }
+    if (
+      text.startsWith('true', afterCommaIdx) ||
+      text.startsWith('false', afterCommaIdx) ||
+      text.startsWith('null', afterCommaIdx)
+    ) {
+      return true;
+    }
+    if (nextTok === '"') {
+      return true;
+    }
+    return false;
+  }
+
+  return false;
+}
+
+function repairJsonCandidate(raw: string): string {
+  interface ContainerFrame {
+    type: '{' | '[';
+    expectingKey: boolean;
+    awaitingValue: boolean;
+    needComma: boolean;
+  }
+
+  const stack: ContainerFrame[] = [];
+  const top = () => stack[stack.length - 1];
+  let out = '';
+  let inString = false;
+  let stringIsKey = false;
 
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
 
     if (inString) {
-      if (escaped) {
-        out += ch;
-        escaped = false;
-        continue;
-      }
       if (ch === '\\') {
-        out += ch;
-        escaped = true;
+        const next = raw[i + 1];
+        if (next === undefined) {
+          continue;
+        }
+        if ('"\\/bfnrt'.includes(next)) {
+          out += '\\' + next;
+          i++;
+          continue;
+        }
+        if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(raw.slice(i + 2, i + 6))) {
+          out += raw.slice(i, i + 6);
+          i += 5;
+          continue;
+        }
+        if (next === "'") {
+          out += "'";
+          i++;
+          continue;
+        }
+        out += '\\\\';
         continue;
       }
-      if (ch === '"') {
-        inString = false;
-        out += ch;
-        continue;
-      }
+
       if (ch === '\n') {
         out += '\\n';
         continue;
@@ -115,31 +298,223 @@ function sanitizeJsonString(raw: string): string {
         out += '\\t';
         continue;
       }
-      out += ch;
-    } else {
-      if (ch === '"') {
-        inString = true;
-        out += ch;
+      if (ch.charCodeAt(0) < 0x20) {
+        out += ' ';
         continue;
       }
-      if (ch === ',') {
-        let j = i + 1;
-        while (j < raw.length && /\s/.test(raw[j])) {
-          j++;
+
+      if (ch === '"') {
+        if (isLikelyJsonClosingQuote(raw, i, stringIsKey, top()?.type)) {
+          inString = false;
+          out += '"';
+          const frame = top();
+          if (frame) {
+            if (stringIsKey) {
+              frame.expectingKey = false;
+              frame.awaitingValue = false;
+            } else {
+              frame.awaitingValue = false;
+              frame.needComma = true;
+            }
+          }
+          stringIsKey = false;
+        } else {
+          out += '\\"';
         }
-        if (j < raw.length && (raw[j] === '}' || raw[j] === ']')) {
+        continue;
+      }
+
+      out += ch;
+      continue;
+    }
+
+    if (/\s/.test(ch)) {
+      out += ch;
+      continue;
+    }
+
+    if (ch === '/' && raw[i + 1] === '/') {
+      i += 2;
+      while (i < raw.length && raw[i] !== '\n') i++;
+      if (i < raw.length && raw[i] === '\n') out += '\n';
+      continue;
+    }
+
+    if (ch === '/' && raw[i + 1] === '*') {
+      const end = raw.indexOf('*/', i + 2);
+      i = end === -1 ? raw.length - 1 : end + 1;
+      continue;
+    }
+
+    const frame = top();
+    if (frame?.needComma) {
+      if (ch === ',') {
+        const afterCommaIdx = skipWsAndComments(raw, i + 1);
+        const afterComma = raw[afterCommaIdx];
+        frame.needComma = false;
+        if (afterComma === '}' || afterComma === ']' || afterComma === undefined) {
           continue;
         }
+        out += ',';
+        if (frame.type === '{') {
+          frame.expectingKey = true;
+          frame.awaitingValue = false;
+        } else {
+          frame.awaitingValue = true;
+        }
+        continue;
       }
-      out += ch;
+      if (ch !== '}' && ch !== ']' && ch !== ':') {
+        out += ', ';
+        frame.needComma = false;
+        if (frame.type === '{') {
+          frame.expectingKey = true;
+          frame.awaitingValue = false;
+        } else {
+          frame.awaitingValue = true;
+        }
+      }
+    } else if (ch === ',') {
+      // Stray or leading comma; drop if followed by } or ] or nothing
+      const afterCommaIdx = skipWsAndComments(raw, i + 1);
+      const afterComma = raw[afterCommaIdx];
+      if (afterComma === '}' || afterComma === ']' || afterComma === undefined) {
+        continue;
+      }
     }
+
+    if (ch === '{') {
+      out += '{';
+      stack.push({ type: '{', expectingKey: true, awaitingValue: false, needComma: false });
+      continue;
+    }
+
+    if (ch === '[') {
+      out += '[';
+      stack.push({ type: '[', expectingKey: false, awaitingValue: true, needComma: false });
+      continue;
+    }
+
+    if (ch === '}') {
+      if (top()?.type === '{') {
+        stack.pop();
+        out += '}';
+        const parent = top();
+        if (parent) {
+          parent.awaitingValue = false;
+          parent.needComma = true;
+        }
+      }
+      continue;
+    }
+
+    if (ch === ']') {
+      if (top()?.type === '[') {
+        stack.pop();
+        out += ']';
+        const parent = top();
+        if (parent) {
+          parent.awaitingValue = false;
+          parent.needComma = true;
+        }
+      }
+      continue;
+    }
+
+    if (ch === ':') {
+      out += ':';
+      const cur = top();
+      if (cur?.type === '{') {
+        cur.expectingKey = false;
+        cur.awaitingValue = true;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+      stringIsKey = Boolean(top()?.type === '{' && top()?.expectingKey);
+      out += '"';
+      continue;
+    }
+
+    // Numbers, booleans, null
+    if (ch === '-' || (ch >= '0' && ch <= '9')) {
+      const numMatch = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(raw.slice(i));
+      if (numMatch) {
+        out += numMatch[0];
+        i += numMatch[0].length - 1;
+        const cur = top();
+        if (cur) {
+          cur.awaitingValue = false;
+          cur.needComma = true;
+        }
+        continue;
+      }
+    }
+
+    if (raw.startsWith('true', i) && !/[a-zA-Z0-9_]/.test(raw[i + 4] ?? '')) {
+      out += 'true';
+      i += 3;
+      const cur = top();
+      if (cur) {
+        cur.awaitingValue = false;
+        cur.needComma = true;
+      }
+      continue;
+    }
+    if (raw.startsWith('false', i) && !/[a-zA-Z0-9_]/.test(raw[i + 5] ?? '')) {
+      out += 'false';
+      i += 4;
+      const cur = top();
+      if (cur) {
+        cur.awaitingValue = false;
+        cur.needComma = true;
+      }
+      continue;
+    }
+    if (raw.startsWith('null', i) && !/[a-zA-Z0-9_]/.test(raw[i + 4] ?? '')) {
+      out += 'null';
+      i += 3;
+      const cur = top();
+      if (cur) {
+        cur.awaitingValue = false;
+        cur.needComma = true;
+      }
+      continue;
+    }
+
+    out += ch;
+  }
+
+  if (inString) {
+    out += '"';
+    const cur = top();
+    if (cur) {
+      if (stringIsKey) {
+        out += ': null';
+      }
+      cur.awaitingValue = false;
+      cur.needComma = true;
+    }
+  }
+
+  out = out.replace(/[,\s]+$/, '');
+  if (top()?.type === '{' && top()?.awaitingValue) {
+    out = out.replace(/:\s*$/, ': null');
+  }
+
+  while (stack.length > 0) {
+    const popped = stack.pop()!;
+    out += popped.type === '{' ? '}' : ']';
   }
 
   return out;
 }
 
-function extractBalancedArrayObjects(text: string): unknown[] {
-  const itemsKeyMatch = /"items"\s*:\s*\[/i.exec(text);
+function extractBalancedArrayObjects(text: string, fieldName: 'items' | 'topics' = 'items'): unknown[] {
+  const keyPattern = new RegExp(`"${fieldName}"\\s*:\\s*\\[`, 'i');
+  const itemsKeyMatch = keyPattern.exec(text);
   if (!itemsKeyMatch) return [];
 
   const startIdx = itemsKeyMatch.index + itemsKeyMatch[0].length;
@@ -178,7 +553,7 @@ function extractBalancedArrayObjects(text: string): unknown[] {
         if (depth === 0 && objStart !== -1) {
           const objSlice = text.slice(objStart, i + 1);
           try {
-            recovered.push(JSON.parse(sanitizeJsonString(objSlice)));
+            recovered.push(JSON.parse(repairJsonCandidate(objSlice)));
           } catch {
             // Skip malformed individual object, keep valid items
           }
@@ -194,44 +569,64 @@ function extractBalancedArrayObjects(text: string): unknown[] {
 }
 
 export function extractJsonObject<T>(rawText: string): T {
-  const withoutThinking = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-  const fencedMatch = withoutThinking.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fencedMatch ? fencedMatch[1].trim() : withoutThinking;
+  const withoutBom = rawText.replace(/^\uFEFF/, '');
+  const withoutThinking = withoutBom.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const fencedMatches = [...withoutThinking.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
 
-  const firstBrace = candidate.indexOf('{');
-  const lastBrace = candidate.lastIndexOf('}');
-  const sliced =
-    firstBrace !== -1 && lastBrace > firstBrace
-      ? candidate.slice(firstBrace, lastBrace + 1)
-      : candidate;
-
-  try {
-    return JSON.parse(sliced) as T;
-  } catch {
-    try {
-      return JSON.parse(sanitizeJsonString(sliced)) as T;
-    } catch (parseErr) {
-      const salvagedItems = extractBalancedArrayObjects(candidate);
-      if (salvagedItems.length > 0) {
-        const titleMatch = candidate.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-        const summaryMatch = candidate.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-        const safeDecode = (val?: string): string | undefined => {
-          if (!val) return undefined;
-          try {
-            return JSON.parse(`"${val}"`) as string;
-          } catch {
-            return val;
-          }
-        };
-        return {
-          title: safeDecode(titleMatch?.[1]),
-          summary: safeDecode(summaryMatch?.[1]),
-          items: salvagedItems,
-        } as unknown as T;
-      }
-      throw parseErr instanceof Error ? parseErr : new Error('Groq did not return valid JSON.');
+  const candidates: string[] = [];
+  if (fencedMatches.length > 0) {
+    for (const m of fencedMatches) {
+      const inner = m[1]?.trim();
+      if (inner) candidates.push(inner);
     }
   }
+  candidates.push(withoutThinking);
+
+  let lastParseErr: unknown = null;
+
+  for (const rawCandidate of candidates) {
+    const sliced = extractBalancedOuterObject(rawCandidate);
+    try {
+      return JSON.parse(sliced) as T;
+    } catch {
+      try {
+        return JSON.parse(repairJsonCandidate(sliced)) as T;
+      } catch (err) {
+        lastParseErr = err;
+      }
+    }
+  }
+
+  const repairedFull = repairJsonCandidate(extractBalancedOuterObject(withoutThinking));
+  const salvagedItems = extractBalancedArrayObjects(repairedFull, 'items');
+  if (salvagedItems.length > 0) {
+    const titleMatch = repairedFull.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    const summaryMatch = repairedFull.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    const safeDecode = (val?: string): string | undefined => {
+      if (!val) return undefined;
+      try {
+        return JSON.parse(`"${val}"`) as string;
+      } catch {
+        return val;
+      }
+    };
+    return {
+      title: safeDecode(titleMatch?.[1]),
+      summary: safeDecode(summaryMatch?.[1]),
+      items: salvagedItems,
+    } as unknown as T;
+  }
+
+  const salvagedTopics = extractBalancedArrayObjects(repairedFull, 'topics');
+  if (salvagedTopics.length > 0) {
+    return {
+      topics: salvagedTopics,
+    } as unknown as T;
+  }
+
+  throw lastParseErr instanceof Error
+    ? lastParseErr
+    : new Error('Groq did not return valid JSON.');
 }
 
 async function getCandidateModels(apiKey: string, preferWebSearch?: boolean): Promise<string[]> {
@@ -435,6 +830,22 @@ export async function callGroqChat(params: {
           if (!content) {
             lastError = 'Groq returned an empty response.';
             continue modelLoop;
+          }
+
+          if (params.jsonMode) {
+            try {
+              const parsed = extractJsonObject<Record<string, unknown>>(content);
+              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                lastError = 'Groq returned non-object JSON.';
+                continue modelLoop;
+              }
+            } catch (jsonErr) {
+              lastError =
+                jsonErr instanceof Error
+                  ? `Groq returned malformed JSON (${jsonErr.message}).`
+                  : 'Groq returned malformed JSON.';
+              continue modelLoop;
+            }
           }
 
           const toolSources: GroqSourceCitation[] = [];
