@@ -132,10 +132,10 @@ export function McqEditorModal({
         aria-modal="true"
         aria-labelledby="mcq-editor-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none"
+        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none"
       >
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
             <div>
               <h3
                 id="mcq-editor-modal-title"
@@ -154,7 +154,7 @@ export function McqEditorModal({
               disabled={busy}
               onClick={onClose}
               aria-label="Close editor"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,7 +178,7 @@ export function McqEditorModal({
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value as SubjectId)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -199,7 +199,7 @@ export function McqEditorModal({
                   onChange={(e) => setTopicTag(e.target.value)}
                   maxLength={100}
                   placeholder="যেমন: অর্থনীতি, জলবায়ু কূটনীতি, সংবিধান"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             ) : !hideBatchFields ? (
@@ -214,7 +214,7 @@ export function McqEditorModal({
                     onChange={(e) => setBcsBatch(e.target.value)}
                     maxLength={80}
                     required
-                    className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </div>
                 <div>
@@ -224,7 +224,7 @@ export function McqEditorModal({
                   <select
                     value={batchGroup}
                     onChange={(e) => setBatchGroup(e.target.value as BcsBatchGroup)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     <option value="psc-non-cadre">PSC Non-BCS Exams</option>
                     <option value="other-exams">Other Exams</option>
@@ -246,7 +246,7 @@ export function McqEditorModal({
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   maxLength={300}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             )}
@@ -261,7 +261,7 @@ export function McqEditorModal({
               rows={2}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
           </div>
 
@@ -284,7 +284,7 @@ export function McqEditorModal({
                   required
                   value={item.val}
                   onChange={(e) => item.setter(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             ))}
@@ -298,7 +298,7 @@ export function McqEditorModal({
               <select
                 value={correctIndex}
                 onChange={(e) => setCorrectIndex(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {OPTION_LABELS.map((label, idx) => (
                   <option key={label} value={idx}>
@@ -318,7 +318,7 @@ export function McqEditorModal({
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   maxLength={300}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             ) : !hideBatchFields ? (
@@ -331,7 +331,7 @@ export function McqEditorModal({
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   maxLength={300}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             ) : null}
@@ -348,7 +348,7 @@ export function McqEditorModal({
                 onChange={(e) => setSourceUrl(e.target.value)}
                 maxLength={600}
                 placeholder="https://..."
-                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </div>
           )}
@@ -361,7 +361,7 @@ export function McqEditorModal({
               rows={3}
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
           </div>
 
@@ -375,17 +375,17 @@ export function McqEditorModal({
                 value={updatedNote}
                 onChange={(e) => setUpdatedNote(e.target.value)}
                 placeholder="যেমন: সর্বশেষ সংশোধনী বা নতুন তথ্য নোট"
-                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
             <button
               type="button"
               disabled={busy}
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] bg-slate-100 dark:bg-[#112733] hover:bg-slate-200 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] bg-[#DFE6E0] dark:bg-[#112733] hover:bg-slate-200 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
             >
               Cancel
             </button>

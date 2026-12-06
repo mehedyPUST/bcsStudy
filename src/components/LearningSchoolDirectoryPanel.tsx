@@ -315,7 +315,7 @@ export function LearningSchoolDirectoryPanel({
   };
 
   return (
-    <div className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/55 dark:bg-[#0E2634]">
+    <div className="no-print border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/55 dark:bg-[#0E2634]">
       {/* Header Row */}
       {!isControlled ? (
         <div className="px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -343,7 +343,7 @@ export function LearningSchoolDirectoryPanel({
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'papers'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  : 'bg-[#EFF3EE] text-slate-800 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
               }`}
             >
               Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
@@ -358,7 +358,7 @@ export function LearningSchoolDirectoryPanel({
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'taxonomy'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-white text-slate-800 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  : 'bg-[#EFF3EE] text-slate-800 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
               }`}
             >
               Subjects &amp; Chapters
@@ -369,14 +369,14 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setInternalExpanded((prev) => !prev)}
               aria-expanded={expanded}
               aria-label={expanded ? 'Collapse papers directory' : 'Expand papers directory'}
-              className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
             >
               {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
           </div>
         </div>
       ) : (
-        <div className="px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-[#1C3442]">
+        <div className="px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#CBD4CC] dark:border-[#1C3442]">
           <div className="bcs-slide-bar gap-1.5">
             <button
               type="button"
@@ -384,7 +384,7 @@ export function LearningSchoolDirectoryPanel({
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'papers'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  : 'bg-[#EFF3EE] text-slate-700 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
               }`}
             >
               Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
@@ -395,7 +395,7 @@ export function LearningSchoolDirectoryPanel({
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'taxonomy'
                   ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  : 'bg-[#EFF3EE] text-slate-700 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
               }`}
             >
               Subjects ({LEARNING_SCHOOL_SUBJECTS.length}) &amp; Chapters ({LEARNING_SCHOOL_CHAPTERS.length})
@@ -433,7 +433,7 @@ export function LearningSchoolDirectoryPanel({
                     }}
                     placeholder="Search exam papers by post, ministry, bank, or year..."
                     aria-label="Search exam papers"
-                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </div>
 
@@ -453,7 +453,7 @@ export function LearningSchoolDirectoryPanel({
                           className={`min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-emerald-50 text-emerald-950 border-emerald-400 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                              : 'bg-[#EFF3EE] text-slate-700 border-[#CBD4CC] hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
                           }`}
                         >
                           {TRACK_LABELS[trk]}
@@ -470,11 +470,11 @@ export function LearningSchoolDirectoryPanel({
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-[104px] rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-3.5 animate-pulse space-y-2.5"
+                      className="h-[104px] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-3.5 animate-pulse space-y-2.5"
                     >
                       <div className="h-3 w-28 rounded bg-slate-200 dark:bg-[#1C3442]" />
                       <div className="h-4 w-4/5 rounded bg-slate-200 dark:bg-[#1C3442]" />
-                      <div className="h-6 w-32 rounded bg-slate-100 dark:bg-[#112733]" />
+                      <div className="h-6 w-32 rounded bg-[#DFE6E0] dark:bg-[#112733]" />
                     </div>
                   ))}
                 </div>
@@ -487,7 +487,7 @@ export function LearningSchoolDirectoryPanel({
                       setPapersLoaded(false);
                       setPapersRetryTick((t) => t + 1);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-[#0B2230] border border-rose-300 dark:border-[#FB7185]/60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#EFF3EE] dark:bg-[#0B2230] border border-rose-300 dark:border-[#FB7185]/60 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Retry</span>
@@ -511,7 +511,7 @@ export function LearningSchoolDirectoryPanel({
                           className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
                             isActiveBatch
                               ? 'border-emerald-500 bg-emerald-50/60 dark:border-[#00ED64] dark:bg-[#023430]/75'
-                              : 'border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]'
+                              : 'border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230]'
                           }`}
                         >
                           <div className="space-y-1.5">
@@ -534,7 +534,7 @@ export function LearningSchoolDirectoryPanel({
                                 <button
                                   type="button"
                                   onClick={() => onOpenBcsBatch(paper.bcsBatchMatch)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer"
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
                                   <span>Open in BCS</span>
@@ -549,7 +549,7 @@ export function LearningSchoolDirectoryPanel({
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-45 ${
                                     isActiveBatch
                                       ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100 dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                                      : 'bg-[#E2E8E3] text-slate-800 border-[#CBD4CC] hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
                                   }`}
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
@@ -573,7 +573,7 @@ export function LearningSchoolDirectoryPanel({
                               <button
                                 type="button"
                                 onClick={() => onLaunchModelTest(matchedQs, paper.bcsBatchMatch)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer"
                               >
                                 <Timer className="w-3 h-3" aria-hidden="true" />
                                 <span>Exam</span>
@@ -597,7 +597,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage === 0}
                           onClick={() => setPaperPage((p) => Math.max(0, p - 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
                           aria-label="Previous exam papers page"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -609,7 +609,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage >= totalPages - 1}
                           onClick={() => setPaperPage((p) => Math.min(totalPages - 1, p + 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
                           aria-label="Next exam papers page"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -660,7 +660,7 @@ export function LearningSchoolDirectoryPanel({
                             selectedCollection.label
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#E8EDEB] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400 dark:border-[#00684A] bg-[#EFF3EE] dark:bg-[#0B2230] text-emerald-900 dark:text-[#E8EDEB] cursor-pointer"
                       >
                         <Timer className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Model Test</span>
@@ -672,7 +672,7 @@ export function LearningSchoolDirectoryPanel({
                         setSelectedCollection(null);
                         onClearCustomFilter?.();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Clear</span>
@@ -699,7 +699,7 @@ export function LearningSchoolDirectoryPanel({
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                              : 'border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
+                              : 'border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
                           }`}
                         >
                           <span>{sub.name}</span>{' '}
@@ -728,7 +728,7 @@ export function LearningSchoolDirectoryPanel({
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                              : 'border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] hover:bg-slate-100 dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
+                              : 'border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
                           }`}
                         >
                           <span className="font-medium">{ch.name}</span>{' '}

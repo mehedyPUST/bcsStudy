@@ -255,7 +255,7 @@ export function AuthGate() {
     <div className="min-h-screen bcs-ambient-canvas text-slate-900 dark:text-[#E8EDEB] p-2 sm:p-4 lg:p-6 flex flex-col">
       <div className="max-w-[1320px] mx-auto w-full flex-1 flex flex-col gap-6 sm:gap-8">
         {/* Top Navbar: Single-line Brand + 4 Nav Links + 1 Action Cluster */}
-        <header className="sticky top-2 sm:top-3 z-40 w-full bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md rounded-xl border border-slate-200 dark:border-[#1C3442]">
+        <header className="sticky top-2 sm:top-3 z-40 w-full bg-[#EFF3EE]/95 dark:bg-[#0B2230]/95 backdrop-blur-md rounded-xl border border-[#CBD4CC] dark:border-[#1C3442]">
           <div className="px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-3">
             <a
               href="#overview"
@@ -313,7 +313,7 @@ export function AuthGate() {
 
               <Link
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] border border-slate-200 dark:border-[#244252] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#E2E8E3] dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] border border-[#CBD4CC] dark:border-[#244252] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign Up</span>
@@ -333,7 +333,7 @@ export function AuthGate() {
                 type="button"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden w-10 h-10 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
+                className="lg:hidden w-10 h-10 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
@@ -346,34 +346,34 @@ export function AuthGate() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="lg:hidden overflow-hidden border-t border-slate-200 dark:border-[#1C3442] px-4 py-3 space-y-2.5"
+                className="lg:hidden overflow-hidden border-t border-[#CBD4CC] dark:border-[#1C3442] px-4 py-3 space-y-2.5"
               >
                 <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB]">
                   <button
                     type="button"
                     onClick={() => scrollToSection('overview')}
-                    className="min-h-[42px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] text-left cursor-pointer"
+                    className="min-h-[42px] px-3 py-2 rounded-lg bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-left cursor-pointer"
                   >
                     Overview
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('highlights')}
-                    className="min-h-[42px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] text-left cursor-pointer"
+                    className="min-h-[42px] px-3 py-2 rounded-lg bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-left cursor-pointer"
                   >
                     Modules
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('workflow')}
-                    className="min-h-[42px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] text-left cursor-pointer"
+                    className="min-h-[42px] px-3 py-2 rounded-lg bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-left cursor-pointer"
                   >
                     Exam Engine
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('marks')}
-                    className="min-h-[42px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] text-left cursor-pointer"
+                    className="min-h-[42px] px-3 py-2 rounded-lg bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-left cursor-pointer"
                   >
                     200-Mark Grid
                   </button>
@@ -406,7 +406,7 @@ export function AuthGate() {
         <main className="flex-1 space-y-10 sm:space-y-12">
           {/* Split Hero + Unified 4-Cell Telemetry Strip */}
           <section id="overview" className="scroll-mt-24 space-y-4">
-            <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-5 sm:p-8 lg:p-10">
+            <div className="rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-5 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-stretch">
                 <div className="lg:col-span-7 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
@@ -461,7 +461,7 @@ export function AuthGate() {
                       <button
                         type="button"
                         onClick={() => scrollToSection('marks')}
-                        className="min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#18384A] text-sm font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] text-sm font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         200-Mark Curriculum
                       </button>
@@ -479,7 +479,7 @@ export function AuthGate() {
                 </div>
 
                 <div className="lg:col-span-5 flex">
-                  <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] rounded-xl overflow-hidden border border-slate-200 dark:border-[#1C3442] bg-slate-100 dark:bg-[#081A24]">
+                  <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] rounded-xl overflow-hidden border border-[#CBD4CC] dark:border-[#1C3442] bg-[#DFE6E0] dark:bg-[#081A24]">
                     {!imgError ? (
                       <>
                         <img
@@ -497,7 +497,7 @@ export function AuthGate() {
                         </div>
                       </>
                     ) : (
-                      <div className="w-full h-full p-8 bg-slate-50 dark:bg-[#0B2230] flex flex-col items-center justify-center text-center gap-3">
+                      <div className="w-full h-full p-8 bg-[#E2E8E3] dark:bg-[#0B2230] flex flex-col items-center justify-center text-center gap-3">
                         <BookOpen className="w-10 h-10 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
                         <div className="font-display text-base font-semibold text-slate-900 dark:text-[#E8EDEB]">
                           BCS Preliminary &amp; Revision Desk
@@ -514,7 +514,7 @@ export function AuthGate() {
             </div>
 
             {/* Unified 4-Column Hairline Telemetry Strip (Single Elevation) */}
-            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] overflow-hidden divide-y xl:divide-y-0 divide-x divide-slate-200 dark:divide-[#1C3442]">
+            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] overflow-hidden divide-y xl:divide-y-0 divide-x divide-slate-200 dark:divide-[#1C3442]">
               {HERO_METRICS.map((metric) => (
                 <div
                   key={metric.key}
@@ -543,7 +543,7 @@ export function AuthGate() {
 
           {/* Platform Modules (Open Canvas Section Header + 3 Crisp Cards — No Card-in-Card) */}
           <section id="highlights" className="scroll-mt-24 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
               <div className="max-w-2xl space-y-1">
                 <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                   Integrated Study Architecture
@@ -563,7 +563,7 @@ export function AuthGate() {
                 return (
                   <div
                     key={item.key}
-                    className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] hover:border-emerald-300 dark:hover:border-[#00684A] transition-colors p-5 flex flex-col justify-between gap-5"
+                    className="rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] hover:border-emerald-300 dark:hover:border-[#00684A] transition-colors p-5 flex flex-col justify-between gap-5"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -613,7 +613,7 @@ export function AuthGate() {
 
           {/* 4-Stage Preparation Workflow */}
           <section id="workflow" className="scroll-mt-24 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
               <div className="max-w-2xl space-y-1">
                 <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                   Preparation Lifecycle
@@ -629,7 +629,7 @@ export function AuthGate() {
               <div
                 role="tablist"
                 aria-label="Workflow track"
-                className="bcs-slide-bar gap-1 p-1 rounded-lg border border-slate-200 dark:border-[#1C3442] bg-slate-100 dark:bg-[#0B2230] self-start lg:self-auto shrink-0"
+                className="bcs-slide-bar gap-1 p-1 rounded-lg border border-[#CBD4CC] dark:border-[#1C3442] bg-[#DFE6E0] dark:bg-[#0B2230] self-start lg:self-auto shrink-0"
               >
                 {(
                   [
@@ -672,7 +672,7 @@ export function AuthGate() {
                   return (
                     <div
                       key={step.number}
-                      className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-5 flex flex-col justify-between gap-4"
+                      className="rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-5 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
@@ -707,9 +707,9 @@ export function AuthGate() {
           {/* Official 200-Mark Preliminary Distribution Grid */}
           <section
             id="marks"
-            className="scroll-mt-24 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden"
+            className="scroll-mt-24 bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl overflow-hidden"
           >
-            <div className="px-5 sm:px-7 py-5 border-b border-slate-200 dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="px-5 sm:px-7 py-5 border-b border-[#CBD4CC] dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
                   PSC Curriculum Map
@@ -730,7 +730,7 @@ export function AuthGate() {
               {BCS_SUBJECTS.map((subject, idx) => (
                 <div
                   key={subject.id}
-                  className="px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-[#112733]/70 transition-colors"
+                  className="px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#E2E8E3] dark:hover:bg-[#112733]/70 transition-colors"
                 >
                   <div className="flex items-baseline gap-3 min-w-0">
                     <span className="font-mono-tabular text-xs text-slate-400 dark:text-[#8899A0] w-6 shrink-0">

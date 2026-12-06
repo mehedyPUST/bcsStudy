@@ -937,7 +937,7 @@ export function TopicBankView({
 
   const renderChapterDirectoryBody = (inDrawer: boolean) => (
     <>
-      <div className="p-3.5 border-b border-slate-200 dark:border-[#1C3442] space-y-2.5">
+      <div className="p-3.5 border-b border-[#CBD4CC] dark:border-[#1C3442] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <FolderTree
@@ -955,14 +955,14 @@ export function TopicBankView({
           <div
             role="group"
             aria-label="Sort chapters"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] shrink-0"
+            className="inline-flex items-center p-0.5 rounded-lg bg-[#DFE6E0] dark:bg-[#001E2B] border border-[#CBD4CC] dark:border-[#1C3442] shrink-0"
           >
             <button
               type="button"
               onClick={() => setChapterSort('order')}
               className={`px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'order'
-                  ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:text-[#00ED64] shadow-xs'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:text-[#00ED64] shadow-xs'
                   : 'text-slate-600 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -974,7 +974,7 @@ export function TopicBankView({
               title="বেশি প্রশ্নের অধ্যায় আগে দেখুন"
               className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'count'
-                  ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:text-[#00ED64] shadow-xs'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:text-[#00ED64] shadow-xs'
                   : 'text-slate-600 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -996,7 +996,7 @@ export function TopicBankView({
               onChange={(e) => setChapterSearch(e.target.value)}
               placeholder="অধ্যায় বা টপিক খুঁজুন…"
               aria-label="Filter chapters by name"
-              className="w-full min-h-[38px] pl-8 pr-7 py-1.5 text-xs bg-slate-50/80 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full min-h-[38px] pl-8 pr-7 py-1.5 text-xs bg-[#E2E8E3]/80 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
             {chapterSearch && (
               <button
@@ -1025,7 +1025,7 @@ export function TopicBankView({
           className={`w-full text-left px-3 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
             subtopicId === 'all'
               ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-              : 'border-transparent text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-100/80 dark:hover:bg-[#112733]'
+              : 'border-transparent text-slate-800 dark:text-[#E8EDEB] hover:bg-[#DFE6E0]/80 dark:hover:bg-[#112733]'
           }`}
         >
           <span className="text-xs font-semibold truncate">
@@ -1036,7 +1036,7 @@ export function TopicBankView({
           </span>
         </button>
 
-        <div className="my-1.5 border-t border-slate-200/80 dark:border-[#1C3442]" />
+        <div className="my-1.5 border-t border-[#CBD4CC] dark:border-[#1C3442]" />
 
         {organizedSubtopics.length === 0 ? (
           <div className="px-3 py-6 text-center space-y-2">
@@ -1064,7 +1064,7 @@ export function TopicBankView({
                 className={`w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer group ${
                   active
                     ? 'bg-emerald-50/90 border-emerald-500 dark:bg-[#023430] dark:border-[#00684A]'
-                    : 'border-transparent hover:bg-slate-100/80 dark:hover:bg-[#112733]'
+                    : 'border-transparent hover:bg-[#DFE6E0]/80 dark:hover:bg-[#112733]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -1127,7 +1127,7 @@ export function TopicBankView({
     <div className="space-y-4">
       {/* Level 1: Masthead + Structured BCS Domain & Module Navigator */}
       <header className="no-print space-y-3">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-slate-200/90 dark:border-[#1C3442]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-[#E8EDEB] [text-wrap:balance]">
               Topic-Based Question Bank · টপিক ভিত্তিক প্রশ্ন ব্যাংক
@@ -1170,10 +1170,10 @@ export function TopicBankView({
 
         {/* Optional Expanded 5-Track Full Catalog */}
         {allModulesOpen && (
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div className="p-4 rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {TOPIC_DOMAIN_GROUPS.map((group) => (
               <div key={group.id} className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#8899A0] border-b border-slate-200/80 dark:border-[#1C3442] pb-1">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#8899A0] border-b border-[#CBD4CC] dark:border-[#1C3442] pb-1">
                   {group.shortBn}
                 </div>
                 <div className="space-y-1.5">
@@ -1192,7 +1192,7 @@ export function TopicBankView({
                         className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-emerald-50/90 border-emerald-600 dark:bg-[#023430] dark:border-[#00ED64]'
-                            : 'bg-slate-50/70 dark:bg-[#112733]/70 border-slate-200 dark:border-[#244252] hover:border-emerald-400 dark:hover:border-[#00684A]'
+                            : 'bg-[#E2E8E3]/70 dark:bg-[#112733]/70 border-[#CBD4CC] dark:border-[#244252] hover:border-emerald-400 dark:hover:border-[#00684A]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -1230,7 +1230,7 @@ export function TopicBankView({
         <div
           role="tablist"
           aria-label="BCS Subject Domains"
-          className="bcs-slide-bar md:flex-wrap gap-1.5 p-1 rounded-xl bg-slate-200/75 dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442]"
+          className="bcs-slide-bar md:flex-wrap gap-1.5 p-1 rounded-xl bg-slate-200/75 dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442]"
         >
           {TOPIC_DOMAIN_GROUPS.map((group) => {
             const isActiveDomain = group.id === activeDomain.id;
@@ -1252,7 +1252,7 @@ export function TopicBankView({
                 }}
                 className={`min-h-[38px] md:min-h-[34px] px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   isActiveDomain
-                    ? 'bg-white text-slate-950 font-semibold border border-slate-300/80 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                    ? 'bg-[#EFF3EE] text-slate-950 font-semibold border border-slate-300/80 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] shadow-xs dark:shadow-none'
                     : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] border border-transparent'
                 }`}
               >
@@ -1292,7 +1292,7 @@ export function TopicBankView({
                 className={`text-left px-3.5 py-3 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-emerald-600 bg-emerald-50/55 dark:bg-[#023430] dark:border-[#00ED64]'
-                    : 'bg-white dark:bg-[#0B2230] border-slate-200 dark:border-[#1C3442] hover:border-emerald-400 dark:hover:border-[#00684A]'
+                    : 'bg-[#EFF3EE] dark:bg-[#0B2230] border-[#CBD4CC] dark:border-[#1C3442] hover:border-emerald-400 dark:hover:border-[#00684A]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5">
@@ -1340,7 +1340,7 @@ export function TopicBankView({
       {/* Level 2 + 3: Two-Column Workspace (Sticky Chapter Directory + Focused Study Stream) */}
       <div className="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)] gap-4 items-start">
         {/* Desktop Sticky Chapter Directory */}
-        <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] lg:sticky lg:top-4 overflow-hidden">
+        <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] lg:sticky lg:top-4 overflow-hidden">
           {renderChapterDirectoryBody(false)}
         </aside>
 
@@ -1348,10 +1348,10 @@ export function TopicBankView({
         <section
           ref={questionStreamTopRef}
           aria-labelledby="topic-bank-heading"
-          className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden touch-pan-y overscroll-x-contain min-w-0"
+          className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl overflow-hidden touch-pan-y overscroll-x-contain min-w-0"
         >
           {/* Context Header & Study Actions */}
-          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/90 dark:bg-[#112733] space-y-3">
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/90 dark:bg-[#112733] space-y-3">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-[#8899A0]">
@@ -1398,7 +1398,7 @@ export function TopicBankView({
                   className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     showAllAnswers
                       ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                      : 'bg-white border-slate-300/90 text-slate-800 hover:bg-slate-100 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                      : 'bg-[#EFF3EE] border-slate-300/90 text-slate-800 hover:bg-[#DFE6E0] dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                   }`}
                 >
                   {showAllAnswers ? (
@@ -1442,7 +1442,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       )
                     }
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Timer className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Model Test</span>
@@ -1454,7 +1454,7 @@ export function TopicBankView({
                   onClick={handleExportJson}
                   aria-label="Export filtered questions as JSON"
                   title="Export JSON"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">JSON</span>
@@ -1465,7 +1465,7 @@ export function TopicBankView({
                   onClick={() => window.print()}
                   aria-label="Print filtered question sheet"
                   title="Print Sheet"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Print</span>
@@ -1481,7 +1481,7 @@ export function TopicBankView({
                   onClick={() => setMobileChapterDrawerOpen(true)}
                   aria-expanded={mobileChapterDrawerOpen}
                   aria-controls="topic-bank-chapter-drawer"
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FolderTree
                     className="w-4 h-4 text-emerald-700 dark:text-[#00ED64]"
@@ -1494,7 +1494,7 @@ export function TopicBankView({
                   value={subtopicId}
                   onChange={(e) => selectSubtopic(e.target.value)}
                   aria-label="Select chapter or subtopic"
-                  className="flex-1 min-w-0 min-h-[42px] px-3 py-2 text-xs bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 py-2 text-xs bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">
                     সব অধ্যায় ({moduleDisplayTotal.toLocaleString()})
@@ -1530,7 +1530,7 @@ export function TopicBankView({
                       : `${activeModule?.titleBn ?? 'এই বিষয়ে'} প্রশ্ন, অপশন বা ব্যাখ্যা খুঁজুন…`
                   }
                   aria-label="Search topic questions"
-                  className="w-full min-h-[40px] pl-9 pr-8 py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full min-h-[40px] pl-9 pr-8 py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
                 {searchQuery && (
                   <button
@@ -1573,7 +1573,7 @@ export function TopicBankView({
                     }}
                     className={`min-h-[34px] md:min-h-[30px] px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                       readFilter === item.id
-                        ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                        ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-xs dark:shadow-none'
                         : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                     }`}
                   >
@@ -1585,7 +1585,7 @@ export function TopicBankView({
 
             {/* Active Filter Context Bar & Trash Management */}
             {(activeFilterCount > 0 || (readFilter === 'trash' && statsSummary.trashed > 0)) && (
-              <div className="pt-2 border-t border-slate-200/80 dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-slate-700 dark:text-[#B8C7CC] truncate">
                     সক্রিয় ফিল্টার: <strong className="text-slate-950 dark:text-[#E8EDEB]">{buildFilterLabel()}</strong>
@@ -1679,8 +1679,8 @@ export function TopicBankView({
                     ? revealedIds[q.id]
                     : showAllAnswers || picked !== undefined;
                 const rowSurfaceClass = isEvenRow
-                  ? 'bg-slate-50 dark:bg-[#112733]/70'
-                  : 'bg-white dark:bg-[#0B2230]';
+                  ? 'bg-[#E2E8E3] dark:bg-[#112733]/70'
+                  : 'bg-[#EFF3EE] dark:bg-[#0B2230]';
                 const mcqForPanel = toMcqQuestion(q);
 
                 return (
@@ -1747,7 +1747,7 @@ export function TopicBankView({
                         const isPicked = picked === optIdx;
 
                         let optClass =
-                          'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60 dark:hover:bg-[#18384A]';
+                          'bg-[#EFF3EE] border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/60 dark:hover:bg-[#18384A]';
                         if (isRevealed) {
                           if (isCorrect) {
                             optClass =
@@ -1757,7 +1757,7 @@ export function TopicBankView({
                               'bg-rose-50 border-rose-600 text-rose-950 dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
                           } else {
                             optClass =
-                              'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
+                              'bg-[#DFE6E0]/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
                           }
                         }
 
@@ -1802,7 +1802,7 @@ export function TopicBankView({
                     </div>
 
                     {/* Actions Row (Below MCQ) */}
-                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
+                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-[#CBD4CC] dark:border-[#1C3442]/80">
                       {readFilter === 'trash' ? (
                         <>
                           <button
@@ -2012,7 +2012,7 @@ export function TopicBankView({
 
           {/* Pagination Footer */}
           {filteredQuestions.length > pageSize && (
-            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733]/70 border-t border-slate-200 dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[#E2E8E3]/90 dark:bg-[#112733]/70 border-t border-[#CBD4CC] dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
                 Showing {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
@@ -2024,7 +2024,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage - 1)}
                   disabled={safePage === 0}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -2035,7 +2035,7 @@ export function TopicBankView({
                     value={safePage}
                     onChange={(e) => goToPage(Number(e.target.value))}
                     aria-label="Jump to page"
-                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     {Array.from({ length: totalPages }, (_, i) => (
                       <option key={i} value={i}>
@@ -2053,7 +2053,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage + 1)}
                   disabled={safePage >= totalPages - 1}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -2077,13 +2077,13 @@ export function TopicBankView({
       <aside
         id="topic-bank-chapter-drawer"
         aria-label="Chapter directory"
-        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-[#EFF3EE] dark:bg-[#0B2230] border-r border-[#CBD4CC] dark:border-[#1C3442] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
           mobileChapterDrawerOpen
             ? 'translate-x-0 pointer-events-auto'
             : '-translate-x-full pointer-events-none'
         }`}
       >
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/90 dark:bg-[#112733] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3 border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/90 dark:bg-[#112733] flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
             <div className="font-display text-sm font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
               {activeModule?.titleBn}
@@ -2096,7 +2096,7 @@ export function TopicBankView({
             type="button"
             onClick={() => setMobileChapterDrawerOpen(false)}
             aria-label="Close chapter drawer"
-            className="w-9 h-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] text-slate-700 dark:text-[#E8EDEB] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

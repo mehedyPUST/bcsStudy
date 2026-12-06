@@ -313,10 +313,10 @@ export function AdminPanelView({
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="aspirant@gmail.com"
-              className={`w-full h-10 px-3 rounded-xl border bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 ${
+              className={`w-full h-10 px-3 rounded-xl border bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 ${
                 preApproveInvalid
                   ? 'border-rose-300 dark:border-[#FB7185] focus:ring-rose-500/25 dark:focus:ring-[#FB7185]/40'
-                  : 'border-slate-200 dark:border-[#244252] focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]'
+                  : 'border-[#CBD4CC] dark:border-[#244252] focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]'
               }`}
             />
             {preApproveInvalid && (
@@ -329,14 +329,14 @@ export function AdminPanelView({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Full name"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
+              className="w-full h-10 px-3 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
             />
           </div>
           <div className="sm:col-span-2">
             <select
               value={newTargetBcs}
               onChange={(e) => setNewTargetBcs(e.target.value)}
-              className="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
+              className="w-full h-10 px-2.5 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
             >
               <option value="47th BCS">47th BCS</option>
               <option value="48th BCS">48th BCS</option>
@@ -357,8 +357,8 @@ export function AdminPanelView({
       </SurfaceCard>
 
       {/* Sign-Up Requests Moderation Queue */}
-      <section className="bg-white dark:bg-[#0B2230] rounded-xl border border-slate-200 dark:border-[#1C3442] overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-slate-200/75 dark:border-[#1C3442] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#CBD4CC] dark:border-[#1C3442] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="bcs-slide-bar md:flex-wrap gap-1.5 w-full md:w-auto">
             {(
               [
@@ -377,7 +377,7 @@ export function AdminPanelView({
                   className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B]'
-                      : 'bg-slate-100 dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
+                      : 'bg-[#DFE6E0] dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
                   }`}
                 >
                   {tab.label}
@@ -396,7 +396,7 @@ export function AdminPanelView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search email or name..."
-              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50/70 dark:bg-[#112733] text-xs text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:bg-white dark:focus:bg-[#112733]"
+              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3]/70 dark:bg-[#112733] text-xs text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:bg-[#EFF3EE] dark:focus:bg-[#112733]"
             />
           </div>
         </div>
@@ -419,7 +419,7 @@ export function AdminPanelView({
               return (
                 <div
                   key={req.id}
-                  className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-[#112733]/70 transition-colors"
+                  className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#E2E8E3]/60 dark:hover:bg-[#112733]/70 transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -441,7 +441,7 @@ export function AdminPanelView({
                     </div>
 
                     {req.note && (
-                      <p className="text-xs text-slate-600 dark:text-[#B8C7CC] bg-slate-50 dark:bg-[#112733] border border-slate-200/70 dark:border-[#244252] rounded-lg px-2.5 py-1.5">
+                      <p className="text-xs text-slate-600 dark:text-[#B8C7CC] bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] rounded-lg px-2.5 py-1.5">
                         {req.note}
                       </p>
                     )}
@@ -465,7 +465,7 @@ export function AdminPanelView({
                         }))
                       }
                       placeholder="Optional review note..."
-                      className="h-10 sm:h-9 px-3 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
+                      className="h-10 sm:h-9 px-3 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -499,7 +499,7 @@ export function AdminPanelView({
                         title="Delete request log"
                         aria-label={`Delete request for ${req.email}`}
                         onClick={() => handleDeleteRequest(req)}
-                        className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#2D1419] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#2D1419] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -513,8 +513,8 @@ export function AdminPanelView({
       </section>
 
       {/* Approved Users Whitelist */}
-      <section className="bg-white dark:bg-[#0B2230] rounded-xl border border-slate-200 dark:border-[#1C3442] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/75 dark:border-[#1C3442] flex items-center justify-between">
+      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
               Approved Google Login Allowlist ({filteredApproved.length})
@@ -534,7 +534,7 @@ export function AdminPanelView({
             filteredApproved.map((entry) => (
               <div
                 key={entry.id}
-                className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/60 dark:hover:bg-[#112733]/70"
+                className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#E2E8E3]/60 dark:hover:bg-[#112733]/70"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -558,7 +558,7 @@ export function AdminPanelView({
                     type="button"
                     disabled={busyId === entry.id}
                     onClick={() => handleRevoke(entry)}
-                    className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-white dark:bg-[#2D1419] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
+                    className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-[#EFF3EE] dark:bg-[#2D1419] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
                   >
                     Revoke Access
                   </button>

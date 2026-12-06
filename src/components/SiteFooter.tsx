@@ -80,7 +80,7 @@ export function SiteFooter(props: SiteFooterProps) {
     } = props;
 
     return (
-      <footer className="no-print mt-4 sm:mt-5 rounded-2xl border border-slate-200/90 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] overflow-hidden">
+      <footer className="no-print mt-4 sm:mt-5 rounded-2xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -100,7 +100,7 @@ export function SiteFooter(props: SiteFooterProps) {
             <button
               type="button"
               onClick={onScrollTop}
-              className="self-start sm:self-auto min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] hover:bg-slate-100 dark:hover:bg-[#112733] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="self-start sm:self-auto min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C2CDC4] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] hover:bg-[#E2E8E1] dark:hover:bg-[#112733] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Back to top</span>
@@ -109,7 +109,7 @@ export function SiteFooter(props: SiteFooterProps) {
 
           <nav
             aria-label="Workspace footer quick navigation"
-            className="bcs-slide-bar md:flex-wrap gap-1 py-1.5 border-y border-slate-200 dark:border-[#1C3442]"
+            className="bcs-slide-bar md:flex-wrap gap-1 py-1.5 border-y border-[#CFD8D0] dark:border-[#1C3442]"
           >
             {WORKSPACE_LINKS.map((item) => {
               const isActive = activeView === item.id;
@@ -120,8 +120,8 @@ export function SiteFooter(props: SiteFooterProps) {
                   onClick={() => onNavigate(item.id)}
                   className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'font-semibold text-emerald-800 dark:text-[#00ED64] bg-emerald-50 dark:bg-[#023430]'
-                      : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:bg-white dark:hover:bg-[#112733]'
+                      ? 'font-semibold text-emerald-800 dark:text-[#00ED64] bg-[#D9EBE0] dark:bg-[#023430]'
+                      : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:bg-[#E2E8E1] dark:hover:bg-[#112733]'
                   }`}
                 >
                   {item.label}
@@ -145,7 +145,7 @@ export function SiteFooter(props: SiteFooterProps) {
     const { showHomeLink = true, showSignUpLink = false } = props;
 
     return (
-      <footer className="w-full rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] overflow-hidden">
+      <footer className="w-full rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
@@ -193,7 +193,7 @@ export function SiteFooter(props: SiteFooterProps) {
   const { onScrollToSection, onSignIn, signingIn } = props;
 
   return (
-    <footer className="w-full bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
+    <footer className="w-full bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl overflow-hidden">
       <div className="px-4 sm:px-7 lg:px-10 py-7 sm:py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-7 sm:gap-x-8 items-start">
           {/* Column 1: Identity & Scope */}
@@ -325,7 +325,7 @@ export function SiteFooter(props: SiteFooterProps) {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 dark:border-[#1C3442] bg-slate-50/75 dark:bg-[#071923] px-4 sm:px-7 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500 dark:text-[#8899A0]">
+      <div className="border-t border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3] dark:bg-[#071923] px-4 sm:px-7 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-600 dark:text-[#8899A0]">
         <span className="text-center sm:text-left">
           BCS Prep Desk · Bangladesh Civil Service Preparation Workspace
         </span>

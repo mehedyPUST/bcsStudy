@@ -700,7 +700,7 @@ export function MiscInfoView({
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 recallMode
                   ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
-                  : 'bg-white dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] hover:bg-slate-50 dark:hover:bg-[#18384A]'
+                  : 'bg-[#EFF3EE] dark:bg-[#112733] border-slate-300 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A]'
               }`}
             >
               {recallMode ? (
@@ -714,7 +714,7 @@ export function MiscInfoView({
             <button
               type="button"
               onClick={() => handleExpandAllExtras(!anyExtraExpanded)}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-50 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-[#FFC010] shrink-0" aria-hidden="true" />
               <span>{anyExtraExpanded ? 'Collapse Extra Notes' : 'Expand All Notes'}</span>
@@ -723,7 +723,7 @@ export function MiscInfoView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-50 dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Print Sheet</span>
@@ -732,7 +732,7 @@ export function MiscInfoView({
         </div>
 
         {/* Search + Recall Banner Controls */}
-        <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-xl">
             <Search
               className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -744,7 +744,7 @@ export function MiscInfoView({
               onChange={(e) => handleQueryChange(e.target.value)}
               placeholder="তথ্য খুঁজুন (যেমন: SCO, ৪,০৯৬, হাকালুকি, বিপ্রকর্ষ, Ubiquitous, Eliot...)"
               aria-label="Search miscellaneous info"
-              className="w-full h-10 pl-9 pr-9 text-sm rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full h-10 pl-9 pr-9 text-sm rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
             {query && (
               <button
@@ -770,7 +770,7 @@ export function MiscInfoView({
               <button
                 type="button"
                 onClick={handleResetRecall}
-                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>Hide Again</span>
@@ -791,7 +791,7 @@ export function MiscInfoView({
             className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
-                : 'bg-white dark:bg-[#112733] border-slate-200 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63]'
+                : 'bg-[#EFF3EE] dark:bg-[#112733] border-[#CBD4CC] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63]'
             }`}
           >
             সবগুলো · {allTopics.length}
@@ -809,7 +809,7 @@ export function MiscInfoView({
                 className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
-                    : 'bg-white dark:bg-[#112733] border-slate-200 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63]'
+                    : 'bg-[#EFF3EE] dark:bg-[#112733] border-[#CBD4CC] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63]'
                 }`}
               >
                 <Icon
@@ -839,9 +839,9 @@ export function MiscInfoView({
         <section
           ref={composerRef}
           aria-label="Add and organize miscellaneous info with AI"
-          className="no-print rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-4 sm:p-5 space-y-4"
+          className="no-print rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-4 sm:p-5 space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-xs font-mono-tabular font-semibold text-emerald-700 dark:text-[#00ED64]">
                 <Wand2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -864,7 +864,7 @@ export function MiscInfoView({
               <button
                 type="button"
                 onClick={handleAddBlankDraft}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-50 dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Blank Card</span>
@@ -873,7 +873,7 @@ export function MiscInfoView({
                 type="button"
                 aria-label="Close Add Panel"
                 onClick={() => setComposerOpen(false)}
-                className="min-h-[38px] w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#244252] text-slate-500 hover:text-slate-800 dark:text-[#8899A0] dark:hover:text-[#E8EDEB] cursor-pointer"
+                className="min-h-[38px] w-9 inline-flex items-center justify-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] text-slate-500 hover:text-slate-800 dark:text-[#8899A0] dark:hover:text-[#E8EDEB] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -894,7 +894,7 @@ export function MiscInfoView({
               value={rawInputText}
               onChange={(e) => setRawInputText(e.target.value)}
               placeholder="উদাহরণ: ন্যাটো (NATO) গঠিত ৪ এপ্রিল ১৯৪৯ ওয়াশিংটনে, সদরদপ্তর ব্রাসেলস, সদস্য ৩২টি (সর্বশেষ সুইডেন)। অথবা একাধিক টপিক একসাথে পেস্ট করুন..."
-              className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-3.5 py-2.5 text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-3.5 py-2.5 text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -909,7 +909,7 @@ export function MiscInfoView({
                   id="misc-ai-category-hint"
                   value={categoryHint}
                   onChange={(e) => setCategoryHint(e.target.value as MiscCategoryId | 'auto')}
-                  className="h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="auto">Auto-detect with AI (স্বয়ংক্রিয়)</option>
                   {MISC_CATEGORIES.map((cat) => (
@@ -927,7 +927,7 @@ export function MiscInfoView({
                     type="button"
                     onClick={() => setRawInputText('')}
                     disabled={organizingAi}
-                    className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-[#244252] text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-50 dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 dark:border-[#244252] text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Clear Text
                   </button>
@@ -985,7 +985,7 @@ export function MiscInfoView({
 
           {/* Editable Preview Drafts */}
           {drafts.length > 0 && (
-            <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442] space-y-4">
+            <div className="pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-800 dark:text-[#E8EDEB]">
                   ড্রাফট প্রিভিউ ও সম্পাদনা ({drafts.length})
@@ -995,7 +995,7 @@ export function MiscInfoView({
                     type="button"
                     onClick={() => setDrafts([])}
                     disabled={savingAllDrafts}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-50 dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Discard Drafts
                   </button>
@@ -1054,7 +1054,7 @@ export function MiscInfoView({
                                 prev.filter((d) => d.localKey !== draft.localKey)
                               )
                             }
-                            className="min-h-[36px] w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#244252] text-slate-500 hover:text-rose-700 dark:text-[#8899A0] dark:hover:text-[#FB7185] cursor-pointer"
+                            className="min-h-[36px] w-9 inline-flex items-center justify-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] text-slate-500 hover:text-rose-700 dark:text-[#8899A0] dark:hover:text-[#FB7185] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1073,7 +1073,7 @@ export function MiscInfoView({
                                 categoryId: e.target.value as MiscCategoryId,
                               })
                             }
-                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                           >
                             {MISC_CATEGORIES.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -1094,7 +1094,7 @@ export function MiscInfoView({
                                 subjectId: e.target.value as SubjectId,
                               })
                             }
-                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                           >
                             {BCS_SUBJECTS.map((sub) => (
                               <option key={sub.id} value={sub.id}>
@@ -1115,7 +1115,7 @@ export function MiscInfoView({
                               updateDraft(draft.localKey, { title: e.target.value })
                             }
                             placeholder="যেমন: ন্যাটো (NATO)"
-                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                           />
                         </label>
 
@@ -1130,7 +1130,7 @@ export function MiscInfoView({
                               updateDraft(draft.localKey, { subtitle: e.target.value })
                             }
                             placeholder="যেমন: North Atlantic Treaty Organization"
-                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                            className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                           />
                         </label>
                       </div>
@@ -1146,7 +1146,7 @@ export function MiscInfoView({
                             updateDraft(draft.localKey, { summary: e.target.value })
                           }
                           placeholder="১-২ বাক্যে মূল পরিচিতি..."
-                          className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 py-2 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                          className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 py-2 text-xs text-slate-900 dark:text-[#E8EDEB]"
                         />
                       </label>
 
@@ -1184,7 +1184,7 @@ export function MiscInfoView({
                                 }
                                 placeholder="Label (যেমন: সদরদপ্তর)"
                                 aria-label="Fact label"
-                                className="sm:col-span-3 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                                className="sm:col-span-3 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                               />
                               <input
                                 type="text"
@@ -1196,7 +1196,7 @@ export function MiscInfoView({
                                 }
                                 placeholder="Value (যেমন: ব্রাসেলস, বেলজিয়াম)"
                                 aria-label="Fact value"
-                                className="sm:col-span-6 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                                className="sm:col-span-6 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                               />
                               <input
                                 type="text"
@@ -1208,7 +1208,7 @@ export function MiscInfoView({
                                 }
                                 placeholder="Recall cue (ঐচ্ছিক)"
                                 aria-label="Recall highlight cue"
-                                className="sm:col-span-2 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                                className="sm:col-span-2 h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                               />
                               <div className="sm:col-span-1 flex justify-end">
                                 <button
@@ -1216,7 +1216,7 @@ export function MiscInfoView({
                                   disabled={draft.facts.length <= 1}
                                   aria-label="Remove fact row"
                                   onClick={() => removeDraftFactRow(draft.localKey, factIdx)}
-                                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#244252] text-slate-500 hover:text-rose-700 disabled:opacity-40 dark:text-[#8899A0] dark:hover:text-[#FB7185] cursor-pointer"
+                                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] text-slate-500 hover:text-rose-700 disabled:opacity-40 dark:text-[#8899A0] dark:hover:text-[#FB7185] cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -1240,7 +1240,7 @@ export function MiscInfoView({
                               })
                             }
                             placeholder="অতিরিক্ত প্রাসঙ্গিক তথ্য..."
-                            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 py-2 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 py-2 text-xs text-slate-900 dark:text-[#E8EDEB]"
                           />
                         </label>
 
@@ -1256,7 +1256,7 @@ export function MiscInfoView({
                                 updateDraft(draft.localKey, { examTip: e.target.value })
                               }
                               placeholder="যেমন: সর্বশেষ সদস্য দেশ..."
-                              className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                              className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                             />
                           </label>
 
@@ -1273,7 +1273,7 @@ export function MiscInfoView({
                                 })
                               }
                               placeholder="NATO, ব্রাসেলস, সুইডেন"
-                              className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
+                              className="w-full h-9 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] px-2.5 text-xs text-slate-900 dark:text-[#E8EDEB]"
                             />
                           </label>
                         </div>
@@ -1299,7 +1299,7 @@ export function MiscInfoView({
 
       {/* Empty Search State */}
       {groupedSections.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] p-8 text-center space-y-3">
+        <div className="rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
             &ldquo;{query}&rdquo; সংক্রান্ত কোনো তথ্য পাওয়া যায়নি।
           </p>
@@ -1331,7 +1331,7 @@ export function MiscInfoView({
                 {/* Section Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                   <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-lg border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-lg border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] flex items-center justify-center shrink-0">
                       <CategoryIcon
                         className={`w-4 h-4 ${category.accentText}`}
                         aria-hidden="true"
@@ -1380,10 +1380,10 @@ export function MiscInfoView({
                     return (
                       <article
                         key={topic.id}
-                        className="rounded-xl border border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] overflow-hidden flex flex-col"
+                        className="rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] overflow-hidden flex flex-col"
                       >
                         {/* Topic Card Header */}
-                        <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-slate-200 dark:border-[#1C3442] flex items-start justify-between gap-3">
+                        <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-start justify-between gap-3">
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
                               <span className={`font-semibold ${category.accentText}`}>
@@ -1422,7 +1422,7 @@ export function MiscInfoView({
                                 className={`min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                                   isSaved
                                     ? 'border-emerald-300 dark:border-[#00684A] bg-emerald-50 dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64]'
-                                    : 'border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:border-emerald-300 dark:hover:border-[#00684A] hover:text-emerald-800 dark:hover:text-[#00ED64]'
+                                    : 'border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] hover:border-emerald-300 dark:hover:border-[#00684A] hover:text-emerald-800 dark:hover:text-[#00ED64]'
                                 }`}
                               >
                                 {isSaving ? (
@@ -1441,7 +1441,7 @@ export function MiscInfoView({
                                     type="button"
                                     aria-label={`Edit ${topic.title}`}
                                     onClick={() => handleEditCustomTopic(topic)}
-                                    className="min-h-[34px] inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-[11px] font-semibold text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63] whitespace-nowrap shrink-0 cursor-pointer"
+                                    className="min-h-[34px] inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-[11px] font-semibold text-slate-700 dark:text-[#B8C7CC] hover:border-slate-300 dark:hover:border-[#2C4F63] whitespace-nowrap shrink-0 cursor-pointer"
                                   >
                                     <Pencil className="w-3 h-3 shrink-0" aria-hidden="true" />
                                     <span>Edit</span>
@@ -1461,7 +1461,7 @@ export function MiscInfoView({
                                         type="button"
                                         disabled={isDeletingThis}
                                         onClick={() => setConfirmDeleteId(null)}
-                                        className="min-h-[34px] px-2 py-1 rounded-lg border border-slate-200 dark:border-[#244252] text-[11px] font-semibold text-slate-600 dark:text-[#B8C7CC] whitespace-nowrap shrink-0 cursor-pointer"
+                                        className="min-h-[34px] px-2 py-1 rounded-lg border border-[#CBD4CC] dark:border-[#244252] text-[11px] font-semibold text-slate-600 dark:text-[#B8C7CC] whitespace-nowrap shrink-0 cursor-pointer"
                                       >
                                         Cancel
                                       </button>
@@ -1471,7 +1471,7 @@ export function MiscInfoView({
                                       type="button"
                                       aria-label={`Delete ${topic.title}`}
                                       onClick={() => setConfirmDeleteId(topic.id)}
-                                      className="min-h-[34px] w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-500 hover:text-rose-700 hover:border-rose-300 dark:text-[#8899A0] dark:hover:text-[#FB7185] shrink-0 cursor-pointer"
+                                      className="min-h-[34px] w-8 inline-flex items-center justify-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-500 hover:text-rose-700 hover:border-rose-300 dark:text-[#8899A0] dark:hover:text-[#FB7185] shrink-0 cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     </button>
@@ -1534,7 +1534,7 @@ export function MiscInfoView({
 
                         {/* Extra Insights & Exam Tip Accordion */}
                         {hasExtra && (
-                          <div className="border-t border-slate-200 dark:border-[#1C3442] bg-slate-50/70 dark:bg-[#071923]/65">
+                          <div className="border-t border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/70 dark:bg-[#071923]/65">
                             <button
                               type="button"
                               onClick={() => toggleExtraSection(topic.id)}
@@ -1582,7 +1582,7 @@ export function MiscInfoView({
                                 </ul>
                               )}
                               {topic.examTip && (
-                                <p className="pt-1.5 border-t border-slate-200/80 dark:border-[#1C3442] text-amber-900 dark:text-[#FFD666] font-medium">
+                                <p className="pt-1.5 border-t border-[#CBD4CC] dark:border-[#1C3442] text-amber-900 dark:text-[#FFD666] font-medium">
                                   <span className="font-semibold">Exam Tip:</span>{' '}
                                   <ShonarBanglaText text={topic.examTip} />
                                 </p>

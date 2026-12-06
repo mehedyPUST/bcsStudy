@@ -140,10 +140,10 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Deep Study Timer</h3>
-            <div className="bcs-slide-bar gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-200/80 dark:border-[#1C3442] rounded-lg">
+            <div className="bcs-slide-bar gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-[#CBD4CC] dark:border-[#1C3442] rounded-lg">
               {[25, 50, 90].map((m) => (
                 <button
                   key={m}
@@ -151,7 +151,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                   onClick={() => selectPreset(m)}
                   className={`px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-mono-tabular rounded-md transition-colors cursor-pointer ${
                     timerPresetMinutes === m
-                      ? 'bg-white dark:bg-[#00ED64] text-slate-950 font-semibold dark:text-[#001E2B] shadow-sm dark:shadow-none'
+                      ? 'bg-[#EFF3EE] dark:bg-[#00ED64] text-slate-950 font-semibold dark:text-[#001E2B] shadow-sm dark:shadow-none'
                       : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                   }`}
                 >
@@ -161,7 +161,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             </div>
           </div>
 
-          <div className="py-5 sm:py-6 border-y border-slate-200 dark:border-[#1C3442] text-center">
+          <div className="py-5 sm:py-6 border-y border-[#CBD4CC] dark:border-[#1C3442] text-center">
             <div
               className={`font-mono-tabular text-5xl font-bold tracking-tight ${
                 running ? 'text-emerald-700 dark:text-[#00ED64]' : 'text-slate-900 dark:text-[#E8EDEB]'
@@ -179,7 +179,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               value={timerSubject}
               onChange={(e) => setTimerSubject(e.target.value as SubjectId)}
               aria-label="Study timer subject"
-              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             >
               {BCS_SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -192,7 +192,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               value={timerNote}
               onChange={(e) => setTimerNote(e.target.value)}
               placeholder="Topic covered (optional)"
-              className="px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
           </div>
 
@@ -209,7 +209,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <button
                 type="button"
                 onClick={() => selectPreset(timerPresetMinutes)}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset
@@ -229,7 +229,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
         </div>
 
         {/* Manual Log & Subject Distribution */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Log Completed Study Session</h3>
             <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-0.5">
@@ -242,7 +242,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <select
                 value={manualSubject}
                 onChange={(e) => setManualSubject(e.target.value as SubjectId)}
-                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -258,7 +258,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                 value={manualMinutes}
                 onChange={(e) => setManualMinutes(e.target.value)}
                 placeholder="Minutes"
-                className="px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </div>
 
@@ -268,7 +268,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                 value={manualNote}
                 onChange={(e) => setManualNote(e.target.value)}
                 placeholder="e.g. Solved 43rd BCS Math & Mental Ability"
-                className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
               <button
                 type="submit"
@@ -282,7 +282,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             {logError && <p className="text-xs text-rose-700 dark:text-[#FB7185]">{logError}</p>}
           </form>
 
-          <div className="pt-4 border-t border-slate-200 dark:border-[#1C3442]">
+          <div className="pt-4 border-t border-[#CBD4CC] dark:border-[#1C3442]">
             <div className="flex items-center justify-between text-xs text-slate-600 dark:text-[#B8C7CC] mb-3">
               <span>Cumulative Logged Study</span>
               <span className="font-mono-tabular font-semibold text-slate-900 dark:text-[#00ED64]">
@@ -305,8 +305,8 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
       </div>
 
       {/* Session History */}
-      <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden">
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between">
+      <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl overflow-hidden">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">Recent Study Sessions</h3>
           <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
             {sessions.length} entries
@@ -356,7 +356,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#1C3442] text-xs text-slate-600 dark:text-[#8899A0] bg-slate-50 dark:bg-[#112733]">
+                  <tr className="border-b border-[#CBD4CC] dark:border-[#1C3442] text-xs text-slate-600 dark:text-[#8899A0] bg-[#E2E8E3] dark:bg-[#112733]">
                     <th className="py-2.5 px-6 font-semibold">Subject</th>
                     <th className="py-2.5 px-4 font-semibold">Covered Note</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Duration</th>
@@ -366,7 +366,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-[#1C3442] text-sm">
                   {sessions.map((ses) => (
-                    <tr key={ses.id} className="hover:bg-slate-50 dark:hover:bg-[#112733]/70">
+                    <tr key={ses.id} className="hover:bg-[#E2E8E3] dark:hover:bg-[#112733]/70">
                       <td className="py-3 px-6 font-medium text-slate-900 dark:text-[#E8EDEB]">
                         {SUBJECT_MAP[ses.subjectId]?.nameBn ?? ses.subjectId}
                       </td>

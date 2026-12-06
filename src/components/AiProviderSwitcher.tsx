@@ -36,7 +36,7 @@ export function AiProviderSwitcher({
       <div
         role="group"
         aria-label="AI engine selector"
-        className={`inline-flex items-center rounded-lg border border-slate-300/90 dark:border-[#244252] bg-white dark:bg-[#0B2230] p-0.5 shrink-0 ${className}`}
+        className={`inline-flex items-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] p-0.5 shrink-0 ${className}`}
       >
         {ENGINE_OPTIONS.map((opt) => {
           const active = provider === opt.id;
@@ -72,7 +72,7 @@ export function AiProviderSwitcher({
       <div
         role="group"
         aria-label="Switch AI engine between Groq and Gemini"
-        className={`inline-flex items-center h-9 rounded-xl border border-slate-200/85 dark:border-[#244252] bg-slate-50/90 dark:bg-[#112733] p-0.5 shrink-0 ${className}`}
+        className={`inline-flex items-center h-9 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] p-0.5 shrink-0 ${className}`}
       >
         <span className="hidden xl:inline-flex items-center px-2 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#8899A0] select-none">
           AI
@@ -110,7 +110,7 @@ export function AiProviderSwitcher({
     <div
       role="group"
       aria-label="Switch AI engine between Groq and Gemini"
-      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-slate-300 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] p-0.5 shrink-0 ${className}`}
+      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-[#C2CDC4] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] p-0.5 shrink-0 ${className}`}
     >
       <span className="px-2 text-[11px] font-semibold text-slate-500 dark:text-[#8899A0] select-none whitespace-nowrap">
         AI:

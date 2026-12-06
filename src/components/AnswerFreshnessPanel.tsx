@@ -193,7 +193,7 @@ export function AnswerFreshnessPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#112733] border border-rose-200 dark:border-[#FB7185]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF3EE] dark:bg-[#112733] border border-rose-200 dark:border-[#FB7185]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3 h-3" />
             আবার চেষ্টা করুন
@@ -350,7 +350,7 @@ export function AnswerFreshnessPanel({
   return (
     <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
       {loading && (
-        <div className="px-3 py-2 rounded-lg bg-white/80 dark:bg-[#0B2230]/80 border border-emerald-300/80 dark:border-[#00684A] flex items-center gap-2 text-xs text-emerald-900 dark:text-[#E3FCF7]">
+        <div className="px-3 py-2 rounded-lg bg-[#EFF3EE]/80 dark:bg-[#0B2230]/80 border border-emerald-300/80 dark:border-[#00684A] flex items-center gap-2 text-xs text-emerald-900 dark:text-[#E3FCF7]">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
           <span>{loadingMessage}</span>
         </div>
@@ -417,7 +417,7 @@ export function AnswerFreshnessPanel({
       )}
 
       {suggestedChanged && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
+        <div className="px-3.5 py-2.5 rounded-lg bg-[#EFF3EE]/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
           <span className="font-semibold text-amber-900 dark:text-[#FFC010]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
@@ -428,8 +428,8 @@ export function AnswerFreshnessPanel({
 
       {/* Exam-Oriented Short Note & Related Topics Block */}
       {showShortNoteSection && (
-        <div className="p-3.5 sm:p-4 rounded-xl bg-white/90 dark:bg-[#0B2230]/95 border border-slate-200/90 dark:border-[#1C3442] space-y-3 text-slate-900 dark:text-[#E8EDEB]">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-[#1C3442]">
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#EFF3EE]/90 dark:bg-[#0B2230]/95 border border-[#CBD4CC] dark:border-[#1C3442] space-y-3 text-slate-900 dark:text-[#E8EDEB]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#CBD4CC] dark:border-[#1C3442]">
             <div className="flex items-center gap-2 min-w-0">
               <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
               <span className="font-display text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
@@ -481,7 +481,7 @@ export function AnswerFreshnessPanel({
                 {activeResult.relatedTopics.map((topic, idx) => (
                   <div
                     key={idx}
-                    className="p-2.5 sm:p-3 rounded-lg bg-slate-50/90 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] space-y-1"
+                    className="p-2.5 sm:p-3 rounded-lg bg-[#E2E8E3]/90 dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] space-y-1"
                   >
                     <div className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]">
                       {topic.title}
@@ -523,7 +523,7 @@ export function AnswerFreshnessPanel({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={src.url}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] text-[11px] font-medium text-slate-800 dark:text-[#E8EDEB] hover:text-emerald-800 dark:hover:border-[#00ED64] dark:hover:text-[#00ED64] hover:border-emerald-400 transition-colors max-w-[220px] truncate"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] text-[11px] font-medium text-slate-800 dark:text-[#E8EDEB] hover:text-emerald-800 dark:hover:border-[#00ED64] dark:hover:text-[#00ED64] hover:border-emerald-400 transition-colors max-w-[220px] truncate"
               >
                 <span className="truncate">{cleanLabel}</span>
                 <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -548,7 +548,7 @@ export function AnswerFreshnessPanel({
       {feedbackOpen && (
         <form
           onSubmit={(e) => void handleSubmitFeedback(e)}
-          className="p-3 sm:p-3.5 rounded-xl bg-white/95 dark:bg-[#0B2230] border border-emerald-300/80 dark:border-[#00684A] space-y-2.5 text-slate-900 dark:text-[#E8EDEB]"
+          className="p-3 sm:p-3.5 rounded-xl bg-[#EFF3EE]/95 dark:bg-[#0B2230] border border-emerald-300/80 dark:border-[#00684A] space-y-2.5 text-slate-900 dark:text-[#E8EDEB]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
@@ -577,7 +577,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={submittingFeedback}
                 onClick={() => handleSelectQuickPrompt(preset.prompt)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] text-[11.5px] font-medium text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer disabled:opacity-50"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] text-[11.5px] font-medium text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {preset.label}
               </button>
@@ -592,7 +592,7 @@ export function AnswerFreshnessPanel({
             disabled={submittingFeedback}
             maxLength={600}
             placeholder="কোন তথ্যটি ভুল মনে হচ্ছে তা লিখুন অথবা কী নতুন তথ্য (যেমন: ছন্দ, ধারা, সাম্প্রতিক আপডেট, উদাহরণ) যোগ করতে চান লিখুন..."
-            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#081A24] px-3 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#7D9199] focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-[#00ED64] resize-y"
+            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#081A24] px-3 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#7D9199] focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-[#00ED64] resize-y"
           />
 
           {feedbackError && (
@@ -636,7 +636,7 @@ export function AnswerFreshnessPanel({
             setFeedbackError(null);
             setFeedbackOpen((prev) => !prev);
           }}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
           <span>{feedbackOpen ? 'মন্তব্য বক্স বন্ধ করুন' : 'ভুল সংশোধন / AI-কে মন্তব্য করুন'}</span>
@@ -654,7 +654,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={savingNote}
                 onClick={() => void handleSaveShortNote()}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {savingNote ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -677,7 +677,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={addingToExplanation}
                 onClick={onAddToExplanation}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-emerald-700 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-emerald-900 dark:text-[#00ED64] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-emerald-700 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-emerald-900 dark:text-[#00ED64] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {addingToExplanation ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

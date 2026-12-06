@@ -584,7 +584,7 @@ export function NotesView({
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export .md</span>
@@ -592,7 +592,7 @@ export function NotesView({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>
@@ -640,7 +640,7 @@ export function NotesView({
       )}
 
       {/* Tabs & Filters */}
-      <div className="no-print bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="no-print bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#001E2B] border border-slate-300/70 dark:border-[#1C3442] rounded-lg">
             <button
@@ -652,7 +652,7 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                   : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -667,7 +667,7 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                   : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -681,7 +681,7 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'infographics'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                   : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -697,7 +697,7 @@ export function NotesView({
               emitNotesUrlSync({ subject: next });
             }}
             aria-label="Filter notes by subject"
-            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
           >
             <option value="all">All Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -725,7 +725,7 @@ export function NotesView({
                   ? 'Search mistakes...'
                   : 'Search infographics...'
             }
-            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
           />
         </div>
       </div>
@@ -745,7 +745,7 @@ export function NotesView({
         />
       ) : activeTab === 'notes' ? (
         filteredNotes.length === 0 ? (
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-10 text-center">
+          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-10 text-center">
             <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">No revision notes yet</p>
             <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5 max-w-md mx-auto leading-relaxed">
               Capture high-yield Bangla literature facts, English idioms, or save tricky MCQs from
@@ -759,7 +759,7 @@ export function NotesView({
               return (
                 <article
                   key={note.id}
-                  className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
+                  className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -783,7 +783,7 @@ export function NotesView({
                           className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
                             note.pinned
                               ? 'bg-emerald-100 border-emerald-400 text-emerald-950 dark:text-[#FEF3C7] dark:bg-[#29200A] dark:border-[#FFC010]'
-                              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC] dark:hover:bg-[#18384A]'
+                              : 'bg-[#EFF3EE] border-slate-300 text-slate-700 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC] dark:hover:bg-[#18384A]'
                           }`}
                         >
                           <Pin className="w-3.5 h-3.5" />
@@ -792,7 +792,7 @@ export function NotesView({
                           type="button"
                           aria-label="Edit note"
                           onClick={() => openEditNote(note)}
-                          className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] hover:text-slate-950 dark:hover:text-[#00ED64] rounded-lg transition-colors cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] hover:text-slate-950 dark:hover:text-[#00ED64] rounded-lg transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -802,7 +802,7 @@ export function NotesView({
                           disabled={isBusy}
                           aria-label="Delete note"
                           onClick={() => void handleDeleteNote(note)}
-                          className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                          className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 dark:hover:bg-[#2D1419] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -821,7 +821,7 @@ export function NotesView({
           </div>
         )
       ) : mistakeQuestions.length === 0 ? (
-        <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-10 text-center">
+        <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-10 text-center">
           <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">Your Mistake Vault is clear</p>
           <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
             Any MCQ you answer incorrectly during Practice or Model Tests will appear here for
@@ -840,7 +840,7 @@ export function NotesView({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl divide-y divide-slate-200 dark:divide-[#1C3442]">
+          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl divide-y divide-slate-200 dark:divide-[#1C3442]">
             {mistakeQuestions.map((q) => {
               const isSavingMistake = savingMistakeId === q.id;
               const isSaved = Boolean(savedFromMistake[q.id]);
@@ -1014,10 +1014,10 @@ export function NotesView({
             aria-modal="true"
             aria-labelledby="note-editor-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleSaveNote} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
                 <h3
                   id="note-editor-title"
                   className="text-base sm:text-lg font-bold text-slate-950 dark:text-[#E8EDEB]"
@@ -1029,7 +1029,7 @@ export function NotesView({
                   disabled={saving}
                   onClick={() => setShowEditor(false)}
                   aria-label="Close note editor"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1041,7 +1041,7 @@ export function NotesView({
                   <select
                     value={noteSubject}
                     onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1059,7 +1059,7 @@ export function NotesView({
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder="e.g. Important Constitutional Amendments (1st to 17th)"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
               </div>
@@ -1072,7 +1072,7 @@ export function NotesView({
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder="Write bullet points, dates, formulas, or Bangla grammar rules..."
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] leading-relaxed"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] leading-relaxed"
                 />
               </label>
 
@@ -1083,7 +1083,7 @@ export function NotesView({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] cursor-pointer">
                   <input
                     type="checkbox"
@@ -1099,7 +1099,7 @@ export function NotesView({
                     type="button"
                     disabled={saving}
                     onClick={() => setShowEditor(false)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>

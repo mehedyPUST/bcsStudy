@@ -95,7 +95,7 @@ export function AccessStatusGate() {
             <button
               type="button"
               onClick={signOutUser}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-200 dark:hover:border-[#FB7185]/60 hover:text-rose-700 dark:hover:text-[#FB7185] text-xs font-medium text-slate-600 dark:text-[#B8C7CC] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-rose-50 dark:hover:bg-[#2D1419] hover:border-rose-200 dark:hover:border-[#FB7185]/60 hover:text-rose-700 dark:hover:text-[#FB7185] text-xs font-medium text-slate-600 dark:text-[#B8C7CC] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign out</span>
@@ -125,7 +125,7 @@ export function AccessStatusGate() {
             </div>
 
             {signupRequest && (
-              <div className="rounded-xl border border-amber-200/80 dark:border-[#1C3442] bg-white/80 dark:bg-[#112733] p-3.5 text-xs text-slate-600 dark:text-[#B8C7CC] space-y-1">
+              <div className="rounded-xl border border-amber-200/80 dark:border-[#1C3442] bg-[#EFF3EE]/80 dark:bg-[#112733] p-3.5 text-xs text-slate-600 dark:text-[#B8C7CC] space-y-1">
                 <div>
                   <span className="font-semibold text-slate-800 dark:text-[#E8EDEB]">Applicant:</span>{' '}
                   {signupRequest.displayName}
@@ -153,7 +153,7 @@ export function AccessStatusGate() {
               <button
                 type="button"
                 onClick={signOutUser}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] cursor-pointer"
               >
                 Switch Google Account
               </button>
@@ -180,7 +180,7 @@ export function AccessStatusGate() {
                 declined by the administrator.
               </p>
               {signupRequest?.reviewNote && (
-                <div className="mt-2 rounded-xl border border-rose-200 dark:border-[#FB7185]/50 bg-white/85 dark:bg-[#2D1419] p-3 text-xs text-rose-900 dark:text-[#FFE4E6]">
+                <div className="mt-2 rounded-xl border border-rose-200 dark:border-[#FB7185]/50 bg-[#EFF3EE]/85 dark:bg-[#2D1419] p-3 text-xs text-rose-900 dark:text-[#FFE4E6]">
                   <span className="font-semibold">Admin Note:</span> {signupRequest.reviewNote}
                 </div>
               )}
@@ -231,7 +231,7 @@ export function AccessStatusGate() {
               </button>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB]"
               >
                 Open Sign-Up Page
               </Link>
@@ -240,7 +240,7 @@ export function AccessStatusGate() {
         )}
 
         {accessStatus === 'unregistered' && (
-          <div className="bg-white/95 dark:bg-[#0B2230] backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-6 space-y-4">
+          <div className="bg-[#EFF3EE]/95 dark:bg-[#0B2230] backdrop-blur-xl rounded-2xl border border-[#CBD4CC] dark:border-[#1C3442] ring-1 ring-inset ring-white/75 dark:ring-0 shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-[#023430] border border-emerald-200 dark:border-[#00684A] text-emerald-700 dark:text-[#00ED64] flex items-center justify-center shrink-0">
                 <UserPlus className="w-5 h-5" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function AccessStatusGate() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export function AccessStatusGate() {
                   id="gate-bcs"
                   value={targetBcs}
                   onChange={(e) => setTargetBcs(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
                 >
                   <option value="47th BCS">47th BCS</option>
                   <option value="48th BCS">48th BCS</option>
@@ -318,7 +318,7 @@ export function AccessStatusGate() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Optional note"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
+                  className="w-full h-10 px-3 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:border-emerald-500 dark:focus:border-[#00ED64]"
                 />
               </div>
 
@@ -326,7 +326,7 @@ export function AccessStatusGate() {
                 <button
                   type="button"
                   onClick={signOutUser}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] cursor-pointer"
                 >
                   Use Another Account
                 </button>

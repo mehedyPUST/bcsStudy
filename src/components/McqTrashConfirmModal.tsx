@@ -75,7 +75,7 @@ export function McqTrashConfirmModal({
         aria-modal="true"
         aria-labelledby="mcq-trash-confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+        className="w-full max-w-md rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -106,14 +106,14 @@ export function McqTrashConfirmModal({
             disabled={busy}
             onClick={onClose}
             aria-label="Close confirmation dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {questionText && (
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#1C3442] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] line-clamp-3">
+          <div className="p-3 rounded-xl bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] line-clamp-3">
             <ShonarBanglaText text={questionText} />
           </div>
         )}
@@ -123,7 +123,7 @@ export function McqTrashConfirmModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-slate-100 dark:bg-[#112733] hover:bg-slate-200 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+            className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#DFE6E0] dark:bg-[#112733] hover:bg-slate-200 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
           >
             Cancel
           </button>

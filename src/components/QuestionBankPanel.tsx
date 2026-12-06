@@ -1528,7 +1528,7 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className={`bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl overflow-hidden ${
+      className={`bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl overflow-hidden ${
         !compact ? 'touch-pan-y overscroll-x-contain' : ''
       }`}
     >
@@ -1542,7 +1542,7 @@ export function QuestionBankPanel({
       {!compact && (
         <div
           ref={toolbarRef}
-          className="no-print border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230]"
+          className="no-print border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230]"
         >
           {/* Primary Toolbar Row */}
           <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-2.5">
@@ -1552,7 +1552,7 @@ export function QuestionBankPanel({
               onClick={() => setMobileSidebarOpen(true)}
               aria-expanded={mobileSidebarOpen}
               aria-controls="question-list-mobile-sidebar"
-              className="md:hidden min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-slate-50 dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="md:hidden min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-[#E8EDEB] bg-[#E2E8E3] dark:bg-[#112733] border border-slate-300/80 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <PanelLeftOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
               <span>Filters &amp; Tools</span>
@@ -1578,7 +1578,7 @@ export function QuestionBankPanel({
                   }}
                   placeholder={inlineSearchPlaceholder}
                   aria-label={`Search ${bankHeadingTitle}`}
-                  className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-slate-50/80 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-[#E2E8E3]/80 dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-[#EFF3EE] dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
                 {searchQuery && (
                   <button
@@ -1605,7 +1605,7 @@ export function QuestionBankPanel({
                   emitBankUrlSync({ subject: next });
                 }}
                 aria-label="Filter by subject"
-                className="h-9 max-w-[165px] px-2.5 text-xs font-medium bg-slate-50/80 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                className="h-9 max-w-[165px] px-2.5 text-xs font-medium bg-[#E2E8E3]/80 dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1624,7 +1624,7 @@ export function QuestionBankPanel({
                   emitBankUrlSync({ batch: next });
                 }}
                 aria-label="Filter by exam cycle or paper"
-                className="hidden xl:block h-9 max-w-[220px] px-2.5 text-xs font-medium bg-slate-50/80 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                className="hidden xl:block h-9 max-w-[220px] px-2.5 text-xs font-medium bg-[#E2E8E3]/80 dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
               >
                 <option value="all">{inlineBatchAllLabel}</option>
                 {uniqueBatches.map((batch) => (
@@ -1649,7 +1649,7 @@ export function QuestionBankPanel({
                 className={`min-h-[40px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   showAllAnswers
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-white border-slate-300/80 text-slate-800 hover:bg-slate-50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                    : 'bg-[#EFF3EE] border-slate-300/80 text-slate-800 hover:bg-[#E2E8E3] dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                 }`}
               >
                 {showAllAnswers ? (
@@ -1675,7 +1675,7 @@ export function QuestionBankPanel({
                 className={`hidden md:inline-flex h-9 items-center gap-1.5 px-3 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   desktopFilterModalOpen || specificBatch !== 'all'
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'text-slate-700 dark:text-[#B8C7CC] bg-white dark:bg-[#112733] border-slate-300/80 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A]'
+                    : 'text-slate-700 dark:text-[#B8C7CC] bg-[#EFF3EE] dark:bg-[#112733] border-slate-300/80 dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1704,7 +1704,7 @@ export function QuestionBankPanel({
                 }}
                 placeholder={inlineSearchPlaceholder}
                 aria-label={`Search ${bankHeadingTitle}`}
-                className="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full h-10 pl-9 pr-8 text-sm bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:bg-[#EFF3EE] dark:focus:bg-[#0B2230] focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
               {searchQuery && (
                 <button
@@ -1724,7 +1724,7 @@ export function QuestionBankPanel({
           </div>
 
           {/* Track Tabs & Read Filter Row */}
-          <div className="px-3.5 py-2.5 sm:px-6 border-t border-slate-100 dark:border-[#1C3442] bg-slate-50/60 dark:bg-[#0E2634] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div className="px-3.5 py-2.5 sm:px-6 border-t border-slate-100 dark:border-[#1C3442] bg-[#E2E8E3]/60 dark:bg-[#0E2634] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <div className="bcs-slide-bar lg:flex-wrap gap-1 min-w-0">
               {bankTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -1741,7 +1741,7 @@ export function QuestionBankPanel({
                     className={`min-h-[34px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] sm:text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                        : 'bg-white border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#B8C7CC] dark:hover:bg-[#132E3D]'
+                        : 'bg-[#EFF3EE] border-[#CBD4CC] text-slate-700 hover:bg-[#DFE6E0] hover:text-slate-950 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#B8C7CC] dark:hover:bg-[#132E3D]'
                     }`}
                   >
                     {tab.id === 'trash' && <Trash2 className="w-3 h-3" aria-hidden="true" />}
@@ -1756,7 +1756,7 @@ export function QuestionBankPanel({
                 <div
                   role="group"
                   aria-label="Filter questions by read status"
-                  className="bcs-slide-bar max-w-full items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] p-0.5 text-[11.5px]"
+                  className="bcs-slide-bar max-w-full items-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] p-0.5 text-[11.5px]"
                 >
                   {(['all', 'unread', 'read'] as const).map((status) => {
                     const active = readFilter === status;
@@ -1843,7 +1843,7 @@ export function QuestionBankPanel({
         aria-labelledby={!compact ? 'question-bank-modal-title' : undefined}
         className={
           !compact
-            ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-white dark:bg-[#0B2230] border-r border-slate-200 dark:border-[#1C3442] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+            ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-[#EFF3EE] dark:bg-[#0B2230] border-r border-[#CBD4CC] dark:border-[#1C3442] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
                 mobileSidebarOpen
                   ? 'translate-x-0 pointer-events-auto'
                   : '-translate-x-full pointer-events-none'
@@ -1856,7 +1856,7 @@ export function QuestionBankPanel({
         }
       >
         {!compact && (
-          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/90 dark:bg-[#112733] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/90 dark:bg-[#112733] flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
               <div
                 id="question-bank-modal-title"
@@ -1877,7 +1877,7 @@ export function QuestionBankPanel({
                 setDesktopFilterModalOpen(false);
               }}
               aria-label="Close question bank tools"
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#0B2230] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -1887,7 +1887,7 @@ export function QuestionBankPanel({
         <div className={!compact ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-subtle' : ''}>
           {/* Header & Actions */}
           <div
-            className={`px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-[#1C3442] flex flex-col gap-3.5 sm:gap-4 ${
+            className={`px-4 py-4 sm:px-6 sm:py-5 border-b border-[#CBD4CC] dark:border-[#1C3442] flex flex-col gap-3.5 sm:gap-4 ${
               compact ? 'xl:flex-row xl:items-center justify-between' : ''
             }`}
           >
@@ -1928,7 +1928,7 @@ export function QuestionBankPanel({
                 <button
                   type="button"
                   onClick={handleToggleShowAllAnswers}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {showAllAnswers ? (
                     <>
@@ -1971,7 +1971,7 @@ export function QuestionBankPanel({
                     }
                     onLaunchModelTest(filteredQuestions, buildFilterLabel());
                   }}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 text-emerald-800 dark:text-[#00ED64]" />
                   <span>Test Filtered</span>
@@ -1986,7 +1986,7 @@ export function QuestionBankPanel({
                     setMobileSidebarOpen(false);
                     setDesktopFilterModalOpen(false);
                   }}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-800 dark:text-[#00ED64]" aria-hidden="true" />
                   <span>
@@ -2006,7 +2006,7 @@ export function QuestionBankPanel({
                   }
                   openCreateForm();
                 }}
-                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-emerald-800 dark:text-[#00ED64]" />
                 <span>Add Question</span>
@@ -2015,7 +2015,7 @@ export function QuestionBankPanel({
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0]" />
                 <span>Export JSON</span>
@@ -2034,7 +2034,7 @@ export function QuestionBankPanel({
                     type="button"
                     disabled={syncBusy}
                     onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0]" />
                     <span>Import JSON</span>
@@ -2047,7 +2047,7 @@ export function QuestionBankPanel({
                       setMobileSidebarOpen(false);
                       setDesktopFilterModalOpen(false);
                     }}
-                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0]" />
                     <span>Paste MCQs</span>
@@ -2058,7 +2058,7 @@ export function QuestionBankPanel({
                       type="button"
                       disabled={syncBusy}
                       onClick={handleSyncOfficialBank}
-                      className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0] ${syncBusy ? 'animate-spin' : ''}`} />
                       <span>Sync Core DB</span>
@@ -2072,7 +2072,7 @@ export function QuestionBankPanel({
                       setDesktopFilterModalOpen(false);
                       window.print();
                     }}
-                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-[#8899A0]" />
                     <span>Print Sheet</span>
@@ -2120,7 +2120,7 @@ export function QuestionBankPanel({
           </div>
 
           {/* Search & Filter Controls */}
-          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] space-y-3">
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#E2E8E3]/90 dark:bg-[#112733] border-b border-[#CBD4CC] dark:border-[#1C3442] space-y-3">
             <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 min-w-0">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <div className="relative flex-1 min-w-0">
@@ -2146,7 +2146,7 @@ export function QuestionBankPanel({
                               : 'Search BCS, PSC, Other Exams & Live MCQ...'
                     }
                     aria-label="Search question bank"
-                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </div>
 
@@ -2158,7 +2158,7 @@ export function QuestionBankPanel({
                     className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
                       mobileFiltersOpen || activeFilterCount > 0
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                        : 'bg-white border-slate-300/90 text-slate-800 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB]'
+                        : 'bg-[#EFF3EE] border-slate-300/90 text-slate-800 dark:bg-[#0B2230] dark:border-[#244252] dark:text-[#E8EDEB]'
                     }`}
                   >
                     <SlidersHorizontal className="w-4 h-4" />
@@ -2190,7 +2190,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ subject: next });
                   }}
                   aria-label="Filter question bank by subject"
-                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">All 10 Subjects</option>
                   {BCS_SUBJECTS.map((s) => (
@@ -2209,7 +2209,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ batch: next });
                   }}
                   aria-label="Filter question bank by exam batch"
-                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 >
                   <option value="all">
                     {bankScope === 'psc' || activeTab === 'psc-non-cadre'
@@ -2253,7 +2253,7 @@ export function QuestionBankPanel({
                     }}
                     className={`min-h-[38px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       activeTab === tab.id
-                        ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
+                        ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
                         : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                     }`}
                   >
@@ -2279,7 +2279,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                         readFilter === 'all'
-                          ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
+                          ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
                           : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                       }`}
                     >
@@ -2294,7 +2294,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                         readFilter === 'unread'
-                          ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
+                          ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
                           : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                       }`}
                     >
@@ -2309,7 +2309,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                         readFilter === 'read'
-                          ? 'bg-white text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
+                          ? 'bg-[#EFF3EE] text-slate-950 font-semibold dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] shadow-sm dark:shadow-none'
                           : 'font-medium text-slate-700 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                       }`}
                     >
@@ -2348,12 +2348,12 @@ export function QuestionBankPanel({
         </div>
 
         {!compact && (
-          <div className="px-4 py-3 sm:px-6 border-t border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+          <div className="px-4 py-3 sm:px-6 border-t border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
             {mobileFilterBadgeCount > 0 && (
               <button
                 type="button"
                 onClick={resetBankFilters}
-                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl transition-colors cursor-pointer"
+                className="min-h-[42px] sm:min-h-[38px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl transition-colors cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -2378,7 +2378,7 @@ export function QuestionBankPanel({
       {pasteOpen && (
         <form
           onSubmit={handleBulkTextImport}
-          className="no-print px-6 py-5 bg-slate-50 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] space-y-4"
+          className="no-print px-6 py-5 bg-[#E2E8E3] dark:bg-[#112733] border-b border-[#CBD4CC] dark:border-[#1C3442] space-y-4"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -2404,7 +2404,7 @@ export function QuestionBankPanel({
               <select
                 value={pasteSubject}
                 onChange={(e) => setPasteSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -2420,7 +2420,7 @@ export function QuestionBankPanel({
                 value={pasteBatch}
                 onChange={(e) => setPasteBatch(e.target.value)}
                 placeholder="e.g. 51st BCS Prep / Digest"
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] dark:text-[#E8EDEB] dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] dark:text-[#E8EDEB] dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </label>
           </div>
@@ -2431,7 +2431,7 @@ export function QuestionBankPanel({
             value={pasteRaw}
             onChange={(e) => setPasteRaw(e.target.value)}
             placeholder={`১. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে শিক্ষার কথা বলা হয়েছে?\nক) ১৫ অনুচ্ছেদ\nখ) ১৭ অনুচ্ছেদ\nগ) ১৯ অনুচ্ছেদ\nঘ) ২১ অনুচ্ছেদ\nউত্তর: খ\nব্যাখ্যা: সংবিধানের ১৭ নং অনুচ্ছেদে অবৈতনিক ও বাধ্যতামূলক শিক্ষার কথা বলা হয়েছে।`}
-            className="w-full px-3 py-2 text-sm bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] dark:text-[#E8EDEB] dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] leading-relaxed"
+            className="w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] dark:text-[#E8EDEB] dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] leading-relaxed"
           />
 
           <div className="flex justify-end gap-2">
@@ -2448,7 +2448,7 @@ export function QuestionBankPanel({
 
       {(actionMessage || actionError) && (
         <div
-          className={`px-4 sm:px-6 py-2.5 text-xs border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between ${
+          className={`px-4 sm:px-6 py-2.5 text-xs border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between ${
             actionError
               ? 'bg-rose-50 text-rose-800 dark:bg-[#2D1419] dark:text-[#FFE4E6]'
               : 'bg-emerald-50 text-emerald-900 dark:bg-[#023430] dark:text-[#E3FCF7]'
@@ -2470,7 +2470,7 @@ export function QuestionBankPanel({
 
       {/* Trash Banner */}
       {activeTab === 'trash' && (
-        <div className="no-print px-4 py-3 sm:px-6 bg-slate-100/80 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print px-4 py-3 sm:px-6 bg-[#DFE6E0]/80 dark:bg-[#112733] border-b border-[#CBD4CC] dark:border-[#1C3442] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-[#B8C7CC]">
             <Trash2 className="w-4 h-4 text-slate-500 dark:text-[#8899A0] shrink-0" aria-hidden="true" />
             <span>
@@ -2486,7 +2486,7 @@ export function QuestionBankPanel({
                   count: scopedTrashedQuestions.length,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-white bg-white dark:bg-[#E11D48] border border-rose-200 dark:border-[#E11D48] hover:bg-rose-50 dark:hover:bg-[#F43F5E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-white bg-[#EFF3EE] dark:bg-[#E11D48] border border-rose-200 dark:border-[#E11D48] hover:bg-rose-50 dark:hover:bg-[#F43F5E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Empty Trash ({scopedTrashedQuestions.length})</span>
@@ -2564,7 +2564,7 @@ export function QuestionBankPanel({
               <button
                 type="button"
                 onClick={() => onLaunchModelTest(filteredQuestions, buildFilterLabel())}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-emerald-900 dark:text-[#00ED64] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-[#00684A] bg-[#EFF3EE] dark:bg-[#0B2230] text-emerald-900 dark:text-[#00ED64] font-semibold cursor-pointer"
               >
                 <Timer className="w-3 h-3" aria-hidden="true" />
                 <span>Model Test</span>
@@ -2578,7 +2578,7 @@ export function QuestionBankPanel({
                 setPage(0);
                 emitBankUrlSync({ batch: 'all' });
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300/80 dark:border-[#00684A] bg-white dark:bg-[#0B2230] text-slate-700 dark:text-[#B8C7CC] font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300/80 dark:border-[#00684A] bg-[#EFF3EE] dark:bg-[#0B2230] text-slate-700 dark:text-[#B8C7CC] font-medium cursor-pointer"
             >
               <X className="w-3 h-3" aria-hidden="true" />
               <span>Clear</span>
@@ -2589,7 +2589,7 @@ export function QuestionBankPanel({
 
       {/* Subtle Streaming Archive Progress & Error Retry Strip */}
       {!compact && isLoadingArchives && scopedQuestions.length > 0 && (
-        <div className="no-print px-4 py-2 sm:px-6 bg-slate-50 dark:bg-[#0E2634] border-b border-slate-200/80 dark:border-[#1C3442] flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8899A0]">
+        <div className="no-print px-4 py-2 sm:px-6 bg-[#E2E8E3] dark:bg-[#0E2634] border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-[#8899A0]">
           <span className="inline-flex items-center gap-2 font-mono-tabular">
             <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
             <span>
@@ -2608,7 +2608,7 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={onRetryArchives}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-white dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/60 text-amber-900 dark:text-[#FFC010] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-[#EFF3EE] dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/60 text-amber-900 dark:text-[#FFC010] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Retry</span>
@@ -2625,23 +2625,23 @@ export function QuestionBankPanel({
               <div
                 key={idx}
                 className={`p-4 sm:p-6 space-y-4 animate-pulse ${
-                  idx % 2 === 1 ? 'bg-slate-50/70 dark:bg-[#112733]/50' : 'bg-white dark:bg-[#0B2230]'
+                  idx % 2 === 1 ? 'bg-[#E2E8E3]/70 dark:bg-[#112733]/50' : 'bg-[#EFF3EE] dark:bg-[#0B2230]'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <div className="h-3.5 w-8 rounded bg-slate-200 dark:bg-[#1C3442]" />
                   <div className="h-3.5 w-44 rounded bg-slate-200 dark:bg-[#1C3442]" />
-                  <div className="h-3.5 w-24 rounded bg-slate-100 dark:bg-[#112733]" />
+                  <div className="h-3.5 w-24 rounded bg-[#DFE6E0] dark:bg-[#112733]" />
                 </div>
                 <div className="space-y-2">
                   <div className="h-5 w-11/12 rounded bg-slate-200 dark:bg-[#1C3442]" />
                   <div className="h-5 w-2/3 rounded bg-slate-200 dark:bg-[#1C3442]" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
-                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
-                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
-                  <div className="h-[54px] rounded-xl bg-slate-100 dark:bg-[#112733] border border-slate-200/70 dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-[#DFE6E0] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-[#DFE6E0] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-[#DFE6E0] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442]" />
+                  <div className="h-[54px] rounded-xl bg-[#DFE6E0] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442]" />
                 </div>
               </div>
             ))}
@@ -2712,8 +2712,8 @@ export function QuestionBankPanel({
                 ? revealedIds[q.id]
                 : showAllAnswers || picked !== undefined;
             const rowSurfaceClass = isEvenRow
-              ? 'bg-slate-50 dark:bg-[#112733]/70'
-              : 'bg-white dark:bg-[#0B2230]';
+              ? 'bg-[#E2E8E3] dark:bg-[#112733]/70'
+              : 'bg-[#EFF3EE] dark:bg-[#0B2230]';
 
             return (
               <article
@@ -2766,7 +2766,7 @@ export function QuestionBankPanel({
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-white border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64] dark:hover:bg-[#18384A]';
+                      'bg-[#EFF3EE] border-slate-300/90 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64] dark:hover:bg-[#18384A]';
                     if (isRevealed) {
                       if (isCorrect) {
                         optClass =
@@ -2776,7 +2776,7 @@ export function QuestionBankPanel({
                           'bg-rose-50 border-rose-600 text-rose-950 dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
                       } else {
                         optClass =
-                          'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
+                          'bg-[#DFE6E0]/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
                       }
                     }
 
@@ -2819,7 +2819,7 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Action Controls Row (Below MCQ) */}
-                <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-slate-200/70 dark:border-[#1C3442]/80">
+                <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-[#CBD4CC] dark:border-[#1C3442]/80">
                   {activeTab === 'trash' ? (
                     <>
                       <button
@@ -2834,7 +2834,7 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-[#EFF3EE] dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/60 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete Forever</span>
@@ -3018,7 +3018,7 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/90 dark:bg-[#112733]/70 border-t border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-3 sm:gap-4">
+        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[#E2E8E3]/90 dark:bg-[#112733]/70 border-t border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs font-mono-tabular text-slate-600 dark:text-[#8899A0]">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
@@ -3030,7 +3030,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={safePage === 0}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
@@ -3044,7 +3044,7 @@ export function QuestionBankPanel({
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={safePage >= totalPages - 1}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300/90 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -3067,7 +3067,7 @@ export function QuestionBankPanel({
             aria-labelledby="bank-confirm-title"
             aria-describedby="bank-confirm-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-2xl p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-md bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-2xl p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -3090,7 +3090,7 @@ export function QuestionBankPanel({
                 disabled={confirmBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setConfirmDialog(null)}
-                className="w-8 h-8 rounded-lg text-slate-400 dark:text-[#8899A0] hover:text-slate-700 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#112733] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                className="w-8 h-8 rounded-lg text-slate-400 dark:text-[#8899A0] hover:text-slate-700 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -3108,7 +3108,7 @@ export function QuestionBankPanel({
             </p>
 
             {confirmDialog.mode !== 'empty-trash' && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] space-y-1">
+              <div className="p-3 rounded-xl bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] space-y-1">
                 {confirmDialog.question.bcsBatch && (
                   <div className="text-[11px] font-medium text-slate-500 dark:text-[#8899A0]">
                     {confirmDialog.question.bcsBatch} · {SUBJECT_MAP[confirmDialog.question.subjectId]?.nameBn}
@@ -3125,7 +3125,7 @@ export function QuestionBankPanel({
                 type="button"
                 disabled={confirmBusy}
                 onClick={() => setConfirmDialog(null)}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-200 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -3162,9 +3162,9 @@ export function QuestionBankPanel({
             aria-labelledby="bank-editor-title"
             onSubmit={handleSaveQuestion}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] rounded-2xl p-4 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
           >
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
               <h4
                 id="bank-editor-title"
                 className="font-display text-base font-bold text-slate-950 dark:text-[#E8EDEB]"
@@ -3178,7 +3178,7 @@ export function QuestionBankPanel({
                 disabled={savingForm}
                 aria-label="Close editor"
                 onClick={() => setEditorOpen(false)}
-                className="w-8 h-8 rounded-lg text-slate-500 dark:text-[#8899A0] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#112733] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg text-slate-500 dark:text-[#8899A0] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3196,7 +3196,7 @@ export function QuestionBankPanel({
                 <select
                   value={fSubject}
                   onChange={(e) => setFSubject(e.target.value as SubjectId)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
                   {BCS_SUBJECTS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -3214,7 +3214,7 @@ export function QuestionBankPanel({
                   value={fBatch}
                   onChange={(e) => setFBatch(e.target.value)}
                   placeholder="e.g. 46th BCS / PSC Non-Cadre"
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 />
               </label>
 
@@ -3223,7 +3223,7 @@ export function QuestionBankPanel({
                 <select
                   value={fGroup}
                   onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
                   <option value="45th-50th">45th–50th BCS</option>
                   <option value="35th-44th">35th–44th BCS</option>
@@ -3241,7 +3241,7 @@ export function QuestionBankPanel({
                   type="text"
                   value={fSource}
                   onChange={(e) => setFSource(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 />
               </label>
             </div>
@@ -3254,7 +3254,7 @@ export function QuestionBankPanel({
                 value={fQuestion}
                 onChange={(e) => setFQuestion(e.target.value)}
                 placeholder="Write question prompt in Bangla or English..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64] leading-relaxed"
+                className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64] leading-relaxed"
               />
             </label>
 
@@ -3272,7 +3272,7 @@ export function QuestionBankPanel({
                     required
                     value={item.val}
                     onChange={(e) => item.set(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                   />
                 </label>
               ))}
@@ -3284,7 +3284,7 @@ export function QuestionBankPanel({
                 <select
                   value={fCorrect}
                   onChange={(e) => setFCorrect(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 >
                   <option value={0}>Option (ক) A</option>
                   <option value={1}>Option (খ) B</option>
@@ -3302,7 +3302,7 @@ export function QuestionBankPanel({
                   value={fUpdatedNote}
                   onChange={(e) => setFUpdatedNote(e.target.value)}
                   placeholder="Updated fact if previous BCS/PSC answer changed..."
-                  className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64]"
                 />
               </label>
             </div>
@@ -3314,16 +3314,16 @@ export function QuestionBankPanel({
                 value={fExplanation}
                 onChange={(e) => setFExplanation(e.target.value)}
                 placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64] leading-relaxed"
+                className="mt-1 w-full px-3 py-2 text-sm bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-slate-950 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] dark:focus:border-[#00ED64] leading-relaxed"
               />
             </label>
 
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-[#1C3442]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442]">
               <button
                 type="button"
                 disabled={savingForm}
                 onClick={() => setEditorOpen(false)}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -3349,9 +3349,9 @@ export function QuestionBankPanel({
               <div
                 role="dialog"
                 aria-label={`${bankHeadingTitle} quick controls`}
-                className="pointer-events-auto w-[min(92vw,460px)] max-h-[72dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-slate-300 dark:border-[#244252] bg-white/98 dark:bg-[#0B2230]/98 backdrop-blur-md shadow-2xl dark:shadow-none p-4 space-y-3.5"
+                className="pointer-events-auto w-[min(92vw,460px)] max-h-[72dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE]/98 dark:bg-[#0B2230]/98 backdrop-blur-md shadow-2xl dark:shadow-none p-4 space-y-3.5"
               >
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#1C3442]">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#CBD4CC] dark:border-[#1C3442]">
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-950 dark:text-[#E8EDEB] truncate">
                       {bankHeadingTitle}
@@ -3364,7 +3364,7 @@ export function QuestionBankPanel({
                     type="button"
                     onClick={() => setStickyPanelOpen(false)}
                     aria-label="Close sticky controls"
-                    className="w-8 h-8 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
+                    className="w-8 h-8 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -3398,7 +3398,7 @@ export function QuestionBankPanel({
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] border transition-colors cursor-pointer ${
                               isActive
                                 ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
+                                : 'bg-[#E2E8E3] border-[#CBD4CC] text-slate-700 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
                             }`}
                           >
                             <span>{stream.label}</span>
@@ -3431,7 +3431,7 @@ export function QuestionBankPanel({
                     }}
                     placeholder={inlineSearchPlaceholder}
                     aria-label={`Search ${bankHeadingTitle}`}
-                    className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                   {searchQuery && (
                     <button
@@ -3460,7 +3460,7 @@ export function QuestionBankPanel({
                       emitBankUrlSync({ subject: next });
                     }}
                     aria-label="Filter by subject"
-                    className="w-full h-9 px-2.5 text-xs font-medium bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                    className="w-full h-9 px-2.5 text-xs font-medium bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
                   >
                     <option value="all">All Subjects</option>
                     {BCS_SUBJECTS.map((s) => (
@@ -3479,7 +3479,7 @@ export function QuestionBankPanel({
                       emitBankUrlSync({ batch: next });
                     }}
                     aria-label="Filter by exam cycle or paper"
-                    className="w-full h-9 px-2.5 text-xs font-medium bg-slate-50 dark:bg-[#112733] border border-slate-200 dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
+                    className="w-full h-9 px-2.5 text-xs font-medium bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] text-slate-800 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64] cursor-pointer"
                   >
                     <option value="all">{inlineBatchAllLabel}</option>
                     {uniqueBatches.map((batch) => (
@@ -3507,7 +3507,7 @@ export function QuestionBankPanel({
                         className={`px-2.5 py-1 text-[11.5px] rounded-lg border transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
+                            : 'bg-[#E2E8E3] border-[#CBD4CC] text-slate-700 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:border-[#244252] dark:text-[#B8C7CC]'
                         }`}
                       >
                         {tab.label}
@@ -3517,12 +3517,12 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Read Filter & Show Answers */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-[#1C3442]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                   {activeTab !== 'trash' && (
                     <div
                       role="group"
                       aria-label="Filter questions by read status"
-                      className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] p-0.5 text-[11px]"
+                      className="inline-flex items-center rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] p-0.5 text-[11px]"
                     >
                       {(['all', 'unread', 'read'] as const).map((status) => {
                         const active = readFilter === status;
@@ -3560,7 +3560,7 @@ export function QuestionBankPanel({
                     className={`h-8 inline-flex items-center gap-1.5 px-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       showAllAnswers
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                        : 'bg-white border-slate-300/80 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
+                        : 'bg-[#EFF3EE] border-slate-300/80 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
                     }`}
                   >
                     {showAllAnswers ? (
@@ -3578,7 +3578,7 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-[#1C3442]">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -3628,7 +3628,7 @@ export function QuestionBankPanel({
                 className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg dark:shadow-none backdrop-blur-md transition-colors cursor-pointer ${
                   stickyPanelOpen
                     ? 'bg-emerald-700 border-emerald-700 text-white dark:bg-[#00ED64] dark:border-[#00ED64] dark:text-[#001E2B]'
-                    : 'bg-white/95 border-slate-300 text-slate-900 hover:border-emerald-600 dark:bg-[#0B2230]/95 dark:border-[#00684A] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]'
+                    : 'bg-[#EFF3EE]/95 border-slate-300 text-slate-900 hover:border-emerald-600 dark:bg-[#0B2230]/95 dark:border-[#00684A] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]'
                 }`}
               >
                 <SlidersHorizontal
@@ -3653,7 +3653,7 @@ export function QuestionBankPanel({
                   <span
                     className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-mono-tabular font-bold ${
                       stickyPanelOpen
-                        ? 'bg-white/20 text-white dark:bg-[#001E2B]/15 dark:text-[#001E2B]'
+                        ? 'bg-[#EFF3EE]/20 text-white dark:bg-[#001E2B]/15 dark:text-[#001E2B]'
                         : 'bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B]'
                     }`}
                   >
@@ -3667,7 +3667,7 @@ export function QuestionBankPanel({
                 onClick={scrollToTopOfBank}
                 aria-label="Scroll to top of question bank"
                 title="Back to top"
-                className="min-h-[44px] w-11 rounded-xl border border-slate-300 dark:border-[#244252] bg-white/95 dark:bg-[#0B2230]/95 backdrop-blur-md shadow-lg dark:shadow-none text-slate-700 dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:border-emerald-600 dark:hover:border-[#00684A] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="min-h-[44px] w-11 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE]/95 dark:bg-[#0B2230]/95 backdrop-blur-md shadow-lg dark:shadow-none text-slate-700 dark:text-[#B8C7CC] hover:text-emerald-800 dark:hover:text-[#00ED64] hover:border-emerald-600 dark:hover:border-[#00684A] inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ArrowUp className="w-4 h-4" aria-hidden="true" />
               </button>

@@ -15,7 +15,7 @@ export type CardHue =
 
 const HUE_SURFACE_CLASS: Record<CardHue, string> = {
   neutral:
-    'bg-white dark:bg-[#0B2230] border-slate-200 hover:border-slate-300 dark:border-[#1C3442] dark:hover:border-[#244252]',
+    'bg-[#EEF2EC] dark:bg-[#0B2230] border-[#CBD4CC] hover:border-[#B6C3B8] dark:border-[#1C3442] dark:hover:border-[#244252]',
   emerald:
     'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/80 dark:border-[#0D4B3E] dark:hover:border-[#00ED64]/60',
   'deep-emerald':

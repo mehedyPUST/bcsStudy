@@ -240,7 +240,7 @@ export function WeeklyTestsView({
               href={`${activePaper.sourceUrl}#page=${activePage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap shrink-0"
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Open PDF</span>
@@ -273,7 +273,7 @@ export function WeeklyTestsView({
               className={`text-left rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                 isSelected
                   ? 'border-sky-600 bg-sky-50/90 ring-2 ring-sky-500/20 dark:border-[#00ED64] dark:bg-[#023430]/75 dark:ring-[#00ED64]/20'
-                  : 'border-slate-300/90 bg-white hover:border-slate-400 hover:bg-slate-50/70 dark:border-[#1C3442] dark:bg-[#0B2230] dark:hover:border-[#00684A] dark:hover:bg-[#112733]'
+                  : 'border-slate-300/90 bg-[#EFF3EE] hover:border-slate-400 hover:bg-[#E2E8E3]/70 dark:border-[#1C3442] dark:bg-[#0B2230] dark:hover:border-[#00684A] dark:hover:bg-[#112733]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -285,7 +285,7 @@ export function WeeklyTestsView({
                   className={`px-2 py-0.5 rounded-lg text-[11px] font-mono-tabular font-semibold ${
                     isSelected
                       ? 'bg-sky-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B]'
-                      : 'bg-slate-100 text-slate-700 dark:bg-[#112733] dark:text-[#B8C7CC]'
+                      : 'bg-[#DFE6E0] text-slate-700 dark:bg-[#112733] dark:text-[#B8C7CC]'
                   }`}
                 >
                   {paper.totalQuestions} MCQs
@@ -301,7 +301,7 @@ export function WeeklyTestsView({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-[#1C3442] text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0]">
+              <div className="flex items-center justify-between pt-1 border-t border-[#CBD4CC] dark:border-[#1C3442] text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0]">
                 <span>
                   {paper.provider} · {paper.totalPages} pages · {paper.fileSizeLabel}
                   {paper.id === '07-oct-2022' && extractedOct07Questions.length > 0
@@ -356,7 +356,7 @@ export function WeeklyTestsView({
                     `Live MCQ · ${activePaper.shortLabel}`
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-700 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-emerald-100/70 dark:hover:bg-[#18384A] text-emerald-950 dark:text-[#E8EDEB] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-700 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-emerald-100/70 dark:hover:bg-[#18384A] text-emerald-950 dark:text-[#E8EDEB] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Timer className="w-3.5 h-3.5 dark:text-[#00ED64]" aria-hidden="true" />
                 <span>Start Timed Test</span>
@@ -370,7 +370,7 @@ export function WeeklyTestsView({
       {noteOpen && (
         <form
           onSubmit={handleSaveQuickNote}
-          className="bg-white dark:bg-[#0B2230] border border-emerald-300 dark:border-[#00684A] rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm dark:shadow-none"
+          className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-emerald-300 dark:border-[#00684A] rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm dark:shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export function WeeklyTestsView({
               <select
                 value={noteSubject}
                 onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 {BCS_SUBJECTS.map((sub) => (
                   <option key={sub.id} value={sub.id}>
@@ -415,7 +415,7 @@ export function WeeklyTestsView({
                 value={noteTitle}
                 onChange={(e) => setNoteTitle(e.target.value)}
                 placeholder={`[${activePaper.shortLabel} · p.${activePage}] Key Rule / Reference`}
-                className="mt-1 w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="mt-1 w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </label>
           </div>
@@ -429,7 +429,7 @@ export function WeeklyTestsView({
               value={noteContent}
               onChange={(e) => setNoteContent(e.target.value)}
               placeholder="Write the key formula, article, literary fact, or tricky exception from this model test..."
-              className="mt-1 w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="mt-1 w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
             />
           </label>
 
@@ -464,7 +464,7 @@ export function WeeklyTestsView({
       )}
 
       {/* Subject Quick-Jump Index + Page Controls */}
-      <section className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 space-y-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none">
+      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl p-4 space-y-3.5 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.06)] dark:shadow-none">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-[#E8EDEB] flex items-center gap-2">
@@ -482,7 +482,7 @@ export function WeeklyTestsView({
               type="button"
               onClick={() => jumpToPage(1)}
               title="Jump to Cover Page (Page 1)"
-              className="h-8 px-2.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] inline-flex items-center gap-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>p.1</span>
@@ -492,7 +492,7 @@ export function WeeklyTestsView({
               onClick={() => jumpToPage(activePage - 1)}
               disabled={activePage <= 1}
               aria-label="Previous PDF page"
-              className="w-8 h-8 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] disabled:opacity-40 text-slate-800 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] disabled:opacity-40 text-slate-800 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -505,7 +505,7 @@ export function WeeklyTestsView({
                 value={pageInput}
                 onChange={(e) => setPageInput(e.target.value)}
                 aria-label="PDF Page Number"
-                className="w-14 h-8 px-2 text-center rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] font-mono-tabular text-xs focus:outline-none focus:ring-2 focus:ring-sky-600 dark:focus:ring-[#00ED64]"
+                className="w-14 h-8 px-2 text-center rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] font-mono-tabular text-xs focus:outline-none focus:ring-2 focus:ring-sky-600 dark:focus:ring-[#00ED64]"
               />
               <span className="text-slate-500 dark:text-[#8899A0]">/ {activePaper.totalPages}</span>
             </div>
@@ -520,7 +520,7 @@ export function WeeklyTestsView({
               onClick={() => jumpToPage(activePage + 1)}
               disabled={activePage >= activePaper.totalPages}
               aria-label="Next PDF page"
-              className="w-8 h-8 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] disabled:opacity-40 text-slate-800 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] disabled:opacity-40 text-slate-800 dark:text-[#E8EDEB] flex items-center justify-center cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -544,7 +544,7 @@ export function WeeklyTestsView({
                 className={`rounded-xl border px-3 py-2 text-left transition-all cursor-pointer ${
                   isSectionActive
                     ? 'border-sky-600 bg-sky-50 text-sky-950 ring-1 ring-sky-500/25 dark:border-[#00ED64] dark:bg-[#023430] dark:text-[#E3FCF7] dark:ring-[#00ED64]/20'
-                    : 'border-slate-200 bg-slate-50/75 hover:bg-slate-100 text-slate-800 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
+                    : 'border-[#CBD4CC] bg-[#E2E8E3]/75 hover:bg-[#DFE6E0] text-slate-800 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB] dark:hover:bg-[#18384A]'
                 }`}
               >
                 <div className="text-xs font-bold truncate">
@@ -567,8 +567,8 @@ export function WeeklyTestsView({
       </section>
 
       {/* Embedded PDF Document Reader */}
-      <section className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl overflow-hidden shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none">
-        <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#1C3442] bg-slate-50/90 dark:bg-[#112733] flex flex-wrap items-center justify-between gap-2 text-xs">
+      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-2xl overflow-hidden shadow-[0_6px_24px_-14px_rgba(15,23,42,0.08)] dark:shadow-none">
+        <div className="px-4 py-2.5 border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/90 dark:bg-[#112733] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-slate-700 dark:text-[#E8EDEB] min-w-0">
             <FileText className="w-4 h-4 text-sky-700 dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
             <span className="font-semibold truncate">{activePaper.title}</span>
@@ -592,7 +592,7 @@ export function WeeklyTestsView({
         </div>
 
         {/* Helpful mobile fallback strip (mobile WebViews often open PDF externally) */}
-        <div className="md:hidden px-4 py-3 bg-sky-50/80 dark:bg-[#112733] border-b border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-2">
+        <div className="md:hidden px-4 py-3 bg-sky-50/80 dark:bg-[#112733] border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between gap-2">
           <p className="text-[11px] text-slate-700 dark:text-[#B8C7CC]">
             On mobile browsers, open or download the PDF directly if the inline preview does not scroll.
           </p>
@@ -606,7 +606,7 @@ export function WeeklyTestsView({
           </a>
         </div>
 
-        <div className="w-full h-[56dvh] min-h-[360px] sm:h-[640px] lg:h-[780px] bg-slate-100 dark:bg-[#001E2B]">
+        <div className="w-full h-[56dvh] min-h-[360px] sm:h-[640px] lg:h-[780px] bg-[#DFE6E0] dark:bg-[#001E2B]">
           <iframe
             key={`${activePaper.id}-${viewerRevision}`}
             src={pdfEmbedUrl}

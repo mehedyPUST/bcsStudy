@@ -105,7 +105,7 @@ export function PWAInstallButton({
           onClick={() => setShowGuide(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl sm:rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-sm rounded-3xl sm:rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -126,14 +126,14 @@ export function PWAInstallButton({
                 type="button"
                 aria-label="Close install instructions"
                 onClick={() => setShowGuide(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200 dark:hover:bg-[#18384A] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#DFE6E0] dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-[#D2DCD4] dark:hover:bg-[#18384A] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {isIOS ? (
-              <ol className="text-xs text-slate-700 dark:text-[#B8C7CC] space-y-2.5 leading-relaxed bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#1C3442] rounded-xl p-3.5">
+              <ol className="text-xs text-slate-700 dark:text-[#B8C7CC] space-y-2.5 leading-relaxed bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-3.5">
                 <li className="flex items-start gap-2">
                   <span className="font-bold text-emerald-700 dark:text-[#00ED64]">1.</span>
                   <span>
@@ -154,7 +154,7 @@ export function PWAInstallButton({
                 </li>
               </ol>
             ) : (
-              <ol className="text-xs text-slate-700 dark:text-[#B8C7CC] space-y-2.5 leading-relaxed bg-slate-50 dark:bg-[#112733] border border-slate-200/80 dark:border-[#1C3442] rounded-xl p-3.5">
+              <ol className="text-xs text-slate-700 dark:text-[#B8C7CC] space-y-2.5 leading-relaxed bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-3.5">
                 <li className="flex items-start gap-2">
                   <span className="font-bold text-emerald-700 dark:text-[#00ED64]">1.</span>
                   <span>

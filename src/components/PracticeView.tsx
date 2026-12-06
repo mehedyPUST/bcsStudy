@@ -902,7 +902,7 @@ export function PracticeView({
               }}
               className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                   : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -916,7 +916,7 @@ export function PracticeView({
               }}
               className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                   : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
               }`}
             >
@@ -934,7 +934,7 @@ export function PracticeView({
                 className={`lg:hidden relative inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mobileFiltersOpen || activeFilterCount > 0
                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-white border-slate-300 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
+                    : 'bg-[#EFF3EE] border-slate-300 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -956,7 +956,7 @@ export function PracticeView({
               }}
               aria-label="Shuffle questions"
               title="Shuffle questions"
-              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:dark:bg-[#18384A] rounded-xl active:scale-95 transition-all shrink-0 cursor-pointer"
+              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:dark:bg-[#18384A] rounded-xl active:scale-95 transition-all shrink-0 cursor-pointer"
             >
               <Shuffle className="w-4 h-4" />
             </button>
@@ -1003,7 +1003,7 @@ export function PracticeView({
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 space-y-3`}
+          } bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 space-y-3`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 min-w-0 w-full lg:w-auto">
@@ -1015,7 +1015,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ subject: next });
                 }}
                 aria-label="Filter questions by subject"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1033,7 +1033,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ batchGroup: next });
                 }}
                 aria-label="Filter questions by BCS cycle"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -1064,7 +1064,7 @@ export function PracticeView({
                     }}
                     className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
-                        ? 'bg-white text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                        ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
                         : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
                     }`}
                   >
@@ -1083,7 +1083,7 @@ export function PracticeView({
                   setCurrentIndex(0);
                 }}
                 aria-label="Queue priority order"
-                className="px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               >
                 <option value="unattempted">Unattempted First</option>
                 <option value="weakest">Weakest First</option>
@@ -1102,7 +1102,7 @@ export function PracticeView({
                   }}
                   placeholder="Search question..."
                   aria-label="Search practice questions"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
 
@@ -1114,7 +1114,7 @@ export function PracticeView({
                   setFlashcardRevealed(false);
                 }}
                 title="Shuffle question order"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Shuffle</span>
@@ -1223,7 +1223,7 @@ export function PracticeView({
                     }
                   }}
                   aria-label="Jump to question number"
-                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#244252] rounded-md bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#244252] rounded-md bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </div>
             </div>
@@ -1240,7 +1240,7 @@ export function PracticeView({
       {/* Question Card */}
       {!activeQuestion ? (
         isLoadingData ? (
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
+          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
             <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
               Loading your question bank &amp; progress...
             </p>
@@ -1249,7 +1249,7 @@ export function PracticeView({
             </p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
+          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
               {bankFilter === 'mistakes'
                 ? 'No missed questions in this filter'
@@ -1275,7 +1275,7 @@ export function PracticeView({
                     query: '',
                   });
                 }}
-                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] text-slate-800 dark:text-[#00ED64] hover:bg-slate-100 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] text-slate-800 dark:text-[#00ED64] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] transition-colors cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -1305,7 +1305,7 @@ export function PracticeView({
               }
             }
           }}
-          className="bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
+          className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
           {/* Metadata & Action Bar (top-right on sm+, actions move below question on mobile) */}
           <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
@@ -1465,7 +1465,7 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={() => setFlashcardRevealed(true)}
-                  className="w-full py-10 px-6 border border-dashed border-slate-400 dark:border-[#244252] rounded-xl bg-slate-100/70 dark:bg-[#112733] hover:bg-slate-100 dark:hover:bg-[#132E3D] hover:dark:border-[#00ED64]/60 text-center transition-colors cursor-pointer"
+                  className="w-full py-10 px-6 border border-dashed border-slate-400 dark:border-[#244252] rounded-xl bg-[#DFE6E0]/70 dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#132E3D] hover:dark:border-[#00ED64]/60 text-center transition-colors cursor-pointer"
                 >
                   <span className="block text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
                     Recall answer mentally, then click or press Space to reveal
@@ -1501,7 +1501,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-[#FFE4E6] bg-white dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-[#FFE4E6] bg-[#EFF3EE] dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1529,7 +1529,7 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-white border-slate-300 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/70 dark:hover:bg-[#132E3D]';
+                    'bg-[#EFF3EE] border-slate-300 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/70 dark:hover:bg-[#132E3D]';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
@@ -1539,7 +1539,7 @@ export function PracticeView({
                         'bg-rose-50 border-rose-500 text-rose-950 font-medium dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
                     } else {
                       styleClass =
-                        'bg-slate-100/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
+                        'bg-[#DFE6E0]/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
                     }
                   }
 
@@ -1642,12 +1642,12 @@ export function PracticeView({
           </div>
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}
-          <div className="order-8 sm:order-none pt-4 border-t border-slate-200 dark:border-[#1C3442] flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="order-8 sm:order-none pt-4 border-t border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handlePrev}
               disabled={safeIndex === 0}
-              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -1686,10 +1686,10 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-add-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleCreateQuestion} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
                 <h3
                   id="practice-add-title"
                   className="text-base sm:text-lg font-bold text-slate-950 dark:text-[#E8EDEB]"
@@ -1701,7 +1701,7 @@ export function PracticeView({
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
                   aria-label="Close modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1713,7 +1713,7 @@ export function PracticeView({
                   <select
                     value={cSubject}
                     onChange={(e) => setCSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1730,7 +1730,7 @@ export function PracticeView({
                     value={cSource}
                     onChange={(e) => setCSource(e.target.value)}
                     placeholder="e.g. 44th BCS / MP3 Digest"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
               </div>
@@ -1743,7 +1743,7 @@ export function PracticeView({
                   value={cQuestion}
                   onChange={(e) => setCQuestion(e.target.value)}
                   placeholder="Write the MCQ question in Bangla or English..."
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </label>
 
@@ -1761,7 +1761,7 @@ export function PracticeView({
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                     />
                     <span className="sr-only">Index {idx}</span>
                   </label>
@@ -1774,7 +1774,7 @@ export function PracticeView({
                   <select
                     value={cCorrect}
                     onChange={(e) => setCCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1792,7 +1792,7 @@ export function PracticeView({
                     value={cExplanation}
                     onChange={(e) => setCExplanation(e.target.value)}
                     placeholder="Key fact or mnemonic to remember..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
               </div>
@@ -1804,12 +1804,12 @@ export function PracticeView({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                 <button
                   type="button"
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1837,10 +1837,10 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-edit-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleSaveEditQuestion} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#1C3442]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
                 <div>
                   <h3
                     id="practice-edit-title"
@@ -1857,7 +1857,7 @@ export function PracticeView({
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
                   aria-label="Close edit modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1869,7 +1869,7 @@ export function PracticeView({
                   <select
                     value={editSubject}
                     onChange={(e) => setEditSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1886,7 +1886,7 @@ export function PracticeView({
                     value={editBatch}
                     onChange={(e) => setEditBatch(e.target.value)}
                     placeholder="e.g. 46th BCS"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
 
@@ -1897,7 +1897,7 @@ export function PracticeView({
                     value={editSource}
                     onChange={(e) => setEditSource(e.target.value)}
                     placeholder="e.g. PSC Official / Digest"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
               </div>
@@ -1909,7 +1909,7 @@ export function PracticeView({
                   rows={2}
                   value={editQuestionText}
                   onChange={(e) => setEditQuestionText(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </label>
 
@@ -1927,7 +1927,7 @@ export function PracticeView({
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                     />
                   </label>
                 ))}
@@ -1939,7 +1939,7 @@ export function PracticeView({
                   <select
                     value={editCorrect}
                     onChange={(e) => setEditCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1957,7 +1957,7 @@ export function PracticeView({
                     value={editUpdatedNote}
                     onChange={(e) => setEditUpdatedNote(e.target.value)}
                     placeholder="Optional statutory or current-affairs update..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                   />
                 </label>
               </div>
@@ -1970,7 +1970,7 @@ export function PracticeView({
                   rows={2}
                   value={editExplanation}
                   onChange={(e) => setEditExplanation(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </label>
 
@@ -1981,12 +1981,12 @@ export function PracticeView({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                 <button
                   type="button"
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2015,7 +2015,7 @@ export function PracticeView({
             aria-labelledby="practice-delete-title"
             aria-describedby="practice-delete-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -2043,13 +2043,13 @@ export function PracticeView({
                 disabled={trashBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setPendingTrashQuestion(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-slate-100 dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-xs sm:text-sm text-slate-900 dark:text-[#E8EDEB] line-clamp-3">
+            <div className="p-3 rounded-xl bg-[#DFE6E0]/80 dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-xs sm:text-sm text-slate-900 dark:text-[#E8EDEB] line-clamp-3">
               <ShonarBanglaText text={pendingTrashQuestion.question} />
             </div>
 
@@ -2058,7 +2058,7 @@ export function PracticeView({
                 type="button"
                 disabled={trashBusy}
                 onClick={() => setPendingTrashQuestion(null)}
-                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-100 dark:hover:bg-[#18384A] rounded-xl cursor-pointer transition-colors"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl cursor-pointer transition-colors"
               >
                 Cancel
               </button>

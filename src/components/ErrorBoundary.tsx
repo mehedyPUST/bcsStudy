@@ -47,8 +47,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#001E2B] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white dark:bg-[#0B2230] border border-slate-200 dark:border-[#244252] rounded-xl p-8">
+        <div className="min-h-screen bg-[#DAE2DC] dark:bg-[#001E2B] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] rounded-xl p-8">
             <div className="flex items-center gap-3 text-rose-700 dark:text-[#FB7185] mb-4">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h1 className="text-lg font-semibold text-slate-900 dark:text-[#E8EDEB]">Something interrupted your study session</h1>

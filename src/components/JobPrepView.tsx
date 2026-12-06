@@ -603,7 +603,7 @@ export function JobPrepView({
           <div
             role="tablist"
             aria-label="Job examination track selector"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-[#1C3442] bg-slate-50 dark:bg-[#112733]"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3] dark:bg-[#112733]"
           >
             {EXAM_BLUEPRINTS.map((bp) => {
               const active = bp.id === activeBlueprint.id;
@@ -616,8 +616,8 @@ export function JobPrepView({
                   onClick={() => handleSelectTrack(bp.id)}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                     active
-                      ? 'bg-white dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] text-emerald-900 dark:text-[#00ED64] shadow-xs dark:shadow-none'
-                      : 'border border-transparent text-slate-700 dark:text-[#B8C7CC] hover:bg-white/70 dark:hover:bg-[#18384A]'
+                      ? 'bg-[#EFF3EE] dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] text-emerald-900 dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                      : 'border border-transparent text-slate-700 dark:text-[#B8C7CC] hover:bg-[#EFF3EE]/70 dark:hover:bg-[#18384A]'
                   }`}
                 >
                   <div className="text-xs font-semibold truncate">{bp.title}</div>
@@ -631,7 +631,7 @@ export function JobPrepView({
         </div>
 
         {/* Summary Metrics & Primary CTA Strip */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-200 dark:border-[#1C3442] items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442] items-center">
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <div className="text-xs text-slate-500 dark:text-[#8899A0]">Projected Score</div>
@@ -705,7 +705,7 @@ export function JobPrepView({
               <button
                 type="button"
                 onClick={() => onNavigate('practice', trackAnalysis.topPriority!.subjectId, 'all')}
-                className="min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Target className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
                 <span>Drill {trackAnalysis.topPriority.shortCode}</span>
@@ -729,10 +729,10 @@ export function JobPrepView({
         )}
 
         {/* Subject Weight Breakdown Table */}
-        <div className="overflow-x-auto border border-slate-200 dark:border-[#1C3442] rounded-xl">
+        <div className="overflow-x-auto border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-[#1C3442] bg-slate-50 dark:bg-[#112733] text-xs text-slate-600 dark:text-[#8899A0]">
+              <tr className="border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3] dark:bg-[#112733] text-xs text-slate-600 dark:text-[#8899A0]">
                 <th className="py-2.5 px-4 font-semibold">Subject in {activeBlueprint.title}</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Weight</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Unseen / Pool</th>
@@ -746,7 +746,7 @@ export function JobPrepView({
               {trackAnalysis.rows.map((row) => (
                 <tr
                   key={row.subjectId}
-                  className="hover:bg-slate-50/85 dark:hover:bg-[#112733]/75 transition-colors"
+                  className="hover:bg-[#E2E8E3]/85 dark:hover:bg-[#112733]/75 transition-colors"
                 >
                   <td className="py-3 px-4 min-w-[180px]">
                     <div className="font-medium text-slate-900 dark:text-[#E8EDEB]">
@@ -795,7 +795,7 @@ export function JobPrepView({
                           onClick={() => void handleAddFocusTask(row)}
                           disabled={addingTaskSubject === row.subjectId}
                           title="Add to today's study checklist"
-                          className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-[#244252] bg-white dark:bg-[#112733] hover:bg-slate-50 dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-medium text-slate-700 dark:text-[#B8C7CC] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <ClipboardPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{addingTaskSubject === row.subjectId ? 'Adding…' : 'Plan'}</span>
@@ -889,12 +889,12 @@ export function JobPrepView({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-200/75 dark:border-[#1C3442]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442]">
                   <button
                     type="button"
                     disabled={count === 0}
                     onClick={() => onLaunchPracticeSet(deck.questions, deck.drillLabel)}
-                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-slate-50 dark:hover:bg-[#18384A] disabled:opacity-45 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] disabled:opacity-45 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
                     <span>Practice</span>
@@ -946,7 +946,7 @@ export function JobPrepView({
             <div
               role="group"
               aria-label="Negative marking penalty"
-              className="inline-flex items-center p-1 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] gap-1"
+              className="inline-flex items-center p-1 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] gap-1"
             >
               {[
                 { label: '-0.50 (BCS / PSC)', value: 0.5 },
@@ -961,7 +961,7 @@ export function JobPrepView({
                     onClick={() => setPenaltyPerWrong(opt.value)}
                     className={`min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-white dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                        ? 'bg-[#EFF3EE] dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] shadow-xs dark:shadow-none'
                         : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
                     }`}
                   >
@@ -1025,13 +1025,13 @@ export function JobPrepView({
                     Math.min(activeBlueprint.questionCount, Math.max(1, Number(e.target.value) || 1))
                   )
                 }
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
               />
             </label>
           </div>
 
           {/* Output Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
             <div>
               <div className="text-xs text-slate-500 dark:text-[#8899A0]">Net Score</div>
               <div
@@ -1115,7 +1115,7 @@ export function JobPrepView({
                   type="date"
                   value={dobInput}
                   onChange={(e) => handleDobChange(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </label>
 
@@ -1127,7 +1127,7 @@ export function JobPrepView({
                   type="date"
                   value={cutoffDateInput}
                   onChange={(e) => setCutoffDateInput(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-mono-tabular text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
                 />
               </label>
             </div>
@@ -1139,7 +1139,7 @@ export function JobPrepView({
               <div
                 role="group"
                 aria-label="Maximum age rule"
-                className="inline-flex items-center p-1 rounded-lg border border-slate-200 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] gap-1"
+                className="inline-flex items-center p-1 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] gap-1"
               >
                 {[30, 32, 35].map((yr) => (
                   <button
@@ -1148,7 +1148,7 @@ export function JobPrepView({
                     onClick={() => setAgeLimitYears(yr)}
                     className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                       ageLimitYears === yr
-                        ? 'bg-white dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] shadow-xs dark:shadow-none'
+                        ? 'bg-[#EFF3EE] dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] shadow-xs dark:shadow-none'
                         : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
                     }`}
                   >
@@ -1159,7 +1159,7 @@ export function JobPrepView({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-[#1C3442]">
+          <div className="pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
             {!ageResult.valid ? (
               <div className="text-xs text-rose-700 dark:text-[#FB7185]">{ageResult.error}</div>
             ) : (

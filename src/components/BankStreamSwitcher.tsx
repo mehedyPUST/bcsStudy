@@ -81,7 +81,7 @@ export function BankStreamSwitcher({
   return (
     <nav
       aria-label="Question library streams"
-      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-[#0B2230] border border-slate-200 dark:border-[#1C3442]"
+      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1.5 p-1 rounded-xl bg-[#DFE6E0] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442]"
     >
       {STREAM_TABS.map((tab) => {
         const Icon = tab.icon;
@@ -95,8 +95,8 @@ export function BankStreamSwitcher({
             aria-current={active ? 'page' : undefined}
             className={`min-h-[38px] md:min-h-[34px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               active
-                ? 'bg-white text-slate-950 font-semibold border border-slate-300/80 shadow-xs dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
-                : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] border border-transparent hover:bg-white/60 dark:hover:bg-[#112733]'
+                ? 'bg-[#EFF3EE] text-slate-950 font-semibold border border-[#C2CDC4] shadow-xs dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
+                : 'font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] border border-transparent hover:bg-[#EFF3EE]/70 dark:hover:bg-[#112733]'
             }`}
           >
             <Icon
