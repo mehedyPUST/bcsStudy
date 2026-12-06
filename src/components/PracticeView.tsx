@@ -1285,6 +1285,33 @@ export function PracticeView({
       ) : (
         <div
           onTouchStart={(e) => {
+            if (e.touches.length !== 1) {
+              touchStartRef.current = null;
+              return;
+            }
+            const rawTarget = e.target as Node | null;
+            const targetEl =
+              rawTarget instanceof HTMLElement ? rawTarget : rawTarget?.parentElement ?? null;
+            if (
+              targetEl?.closest(
+                '[data-no-question-swipe="true"], .bcs-slide-bar, .overflow-x-auto, input, textarea, select, [role="dialog"], [role="alertdialog"]'
+              )
+            ) {
+              touchStartRef.current = null;
+              return;
+            }
+            let node: HTMLElement | null = targetEl;
+            while (node && node !== e.currentTarget) {
+              const style = window.getComputedStyle(node);
+              if (
+                (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+                node.scrollWidth > node.clientWidth + 2
+              ) {
+                touchStartRef.current = null;
+                return;
+              }
+              node = node.parentElement;
+            }
             const touch = e.changedTouches[0];
             if (touch) {
               touchStartRef.current = { x: touch.clientX, y: touch.clientY };
@@ -1304,6 +1331,9 @@ export function PracticeView({
                 handlePrev();
               }
             }
+          }}
+          onTouchCancel={() => {
+            touchStartRef.current = null;
           }}
           className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
@@ -1345,7 +1375,10 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0">
+            <div
+              data-no-question-swipe="true"
+              className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0"
+            >
               <button
                 type="button"
                 onClick={() => void handleToggleRead()}
@@ -1614,7 +1647,7 @@ export function PracticeView({
             </>
           )}
 
-          <div className="order-7 sm:order-none empty:hidden">
+          <div data-no-question-swipe="true" className="order-7 sm:order-none empty:hidden">
             <AnswerFreshnessPanel
               question={activeQuestion}
               result={verifyResults[activeQuestion.id]}
@@ -1642,7 +1675,10 @@ export function PracticeView({
           </div>
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}
-          <div className="order-8 sm:order-none pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3">
+          <div
+            data-no-question-swipe="true"
+            className="order-8 sm:order-none pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3"
+          >
             <button
               type="button"
               onClick={handlePrev}

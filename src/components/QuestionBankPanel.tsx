@@ -456,7 +456,7 @@ export function QuestionBankPanel({
         return;
       }
 
-      const scroller = target.closest('.overflow-x-auto') as HTMLElement | null;
+      const scroller = target.closest('.overflow-x-auto, .bcs-slide-bar') as HTMLElement | null;
       const isScrollableHorizontal = Boolean(
         scroller && scroller.scrollWidth > scroller.clientWidth + 4
       );

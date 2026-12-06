@@ -1011,6 +1011,33 @@ export function ModelTestView({
           {/* Question Stage */}
           <div
             onTouchStart={(e) => {
+              if (e.touches.length !== 1) {
+                touchStartRef.current = null;
+                return;
+              }
+              const rawTarget = e.target as Node | null;
+              const targetEl =
+                rawTarget instanceof HTMLElement ? rawTarget : rawTarget?.parentElement ?? null;
+              if (
+                targetEl?.closest(
+                  '[data-no-question-swipe="true"], .bcs-slide-bar, .overflow-x-auto, input, textarea, select, [role="dialog"], [role="alertdialog"]'
+                )
+              ) {
+                touchStartRef.current = null;
+                return;
+              }
+              let node: HTMLElement | null = targetEl;
+              while (node && node !== e.currentTarget) {
+                const style = window.getComputedStyle(node);
+                if (
+                  (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+                  node.scrollWidth > node.clientWidth + 2
+                ) {
+                  touchStartRef.current = null;
+                  return;
+                }
+                node = node.parentElement;
+              }
               const touch = e.changedTouches[0];
               if (touch) {
                 touchStartRef.current = { x: touch.clientX, y: touch.clientY };
@@ -1030,6 +1057,9 @@ export function ModelTestView({
                   setActiveIdx((i) => Math.max(0, i - 1));
                 }
               }
+            }}
+            onTouchCancel={() => {
+              touchStartRef.current = null;
             }}
             className="lg:col-span-8 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
           >
@@ -1104,7 +1134,10 @@ export function ModelTestView({
               })}
             </div>
 
-            <div className="pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3">
+            <div
+              data-no-question-swipe="true"
+              className="pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3"
+            >
               <button
                 type="button"
                 disabled={activeIdx === 0}
