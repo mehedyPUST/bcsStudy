@@ -295,6 +295,7 @@ export type AccessCheckStatus =
 export type AppView =
   | 'overview'
   | 'recent'
+  | 'misc-info'
   | 'question-bank'
   | 'psc-question-bank'
   | 'other-question-bank'

@@ -56,6 +56,7 @@ const WORKSPACE_LINKS: Array<{ id: AppView; label: string }> = [
   { id: 'topic-bank', label: 'Topic Bank' },
   { id: 'subject-blogs', label: 'Subject Blogs' },
   { id: 'recent', label: 'Daily Recent' },
+  { id: 'misc-info', label: 'Miscellaneous Info' },
   { id: 'model-test', label: 'Model Test' },
   { id: 'notes', label: 'Notes & Mistakes' },
   { id: 'study-log', label: 'Study Log' },

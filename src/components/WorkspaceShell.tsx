@@ -40,6 +40,7 @@ import { AdminPanelView } from '@/src/components/AdminPanelView';
 import { AuthGate } from '@/src/components/AuthGate';
 import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
+import { MiscInfoView } from '@/src/components/MiscInfoView';
 import { ModelTestView } from '@/src/components/ModelTestView';
 import { NotesView } from '@/src/components/NotesView';
 import { OverviewView } from '@/src/components/OverviewView';
@@ -56,6 +57,7 @@ import { TopicBankView } from '@/src/components/TopicBankView';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK } from '@/src/data/bcsData';
+import { MISC_CATEGORIES, MISC_INFO_TOPICS } from '@/src/data/miscInfoData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { BLOG_SUBJECTS, BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import {
@@ -102,6 +104,7 @@ import {
   parseWorkspaceUrl,
   type BankRouteState,
   type BlogsRouteState,
+  type MiscInfoRouteState,
   type ModelTestRouteState,
   type NotesRouteState,
   type ParsedWorkspaceRoute,
@@ -178,6 +181,14 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Globe,
     group: 'learn',
     iconColor: 'amber',
+  },
+  {
+    id: 'misc-info',
+    label: 'Miscellaneous Info',
+    shortLabel: 'Misc Info',
+    icon: Sparkles,
+    group: 'learn',
+    iconColor: 'violet',
   },
   {
     id: 'question-bank',
@@ -1682,6 +1693,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     [commitRoute]
   );
 
+  const syncMiscInfoRoute = React.useCallback(
+    (nextMiscInfo: MiscInfoRouteState, options?: { replace?: boolean }) => {
+      const prev = routeStateRef.current;
+      if (prev.view !== 'misc-info') return;
+      commitRoute(
+        { ...prev, isRoot: false, miscInfo: nextMiscInfo },
+        options?.replace ? 'replace' : 'push'
+      );
+    },
+    [commitRoute]
+  );
+
   const syncModelTestRoute = React.useCallback(
     (nextModelTest: ModelTestRouteState, options?: { replace?: boolean }) => {
       const prev = routeStateRef.current;
@@ -1776,6 +1799,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       next.recent = {
         date: null,
         subject: subjectFilter,
+      };
+    } else if (view === 'misc-info') {
+      next.miscInfo = {
+        category: 'all',
+        query: '',
       };
     }
 
@@ -1976,6 +2004,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
     if (id === 'topic-bank' && TOPIC_TOTAL_COUNT > 0) return TOPIC_TOTAL_COUNT;
     if (id === 'subject-blogs' && BLOG_TOTAL_COUNT > 0) return BLOG_TOTAL_COUNT;
+    if (id === 'misc-info' && MISC_INFO_TOPICS.length > 0) return MISC_INFO_TOPICS.length;
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -2181,6 +2210,30 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 postId: null,
                 statusFilter: 'all',
                 onlyTables: false,
+                query: '',
+              },
+            },
+            'push'
+          );
+        },
+      })),
+      ...MISC_CATEGORIES.map((cat) => ({
+        id: `misc-cat-${cat.id}`,
+        title: `Misc Info · ${cat.titleBn}`,
+        subtitle: cat.titleEn,
+        badge: 'Misc Info',
+        run: () => {
+          setPracticeLaunch(null);
+          setModelTestLaunch(null);
+          setMobileNavOpen(false);
+          const prev = routeStateRef.current;
+          commitRoute(
+            {
+              ...prev,
+              view: 'misc-info',
+              isRoot: false,
+              miscInfo: {
+                category: cat.id,
                 query: '',
               },
             },
@@ -2853,6 +2906,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onUrlSync={syncRecentRoute}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
+              />
+            )}
+            {activeView === 'misc-info' && (
+              <MiscInfoView
+                initialCategory={routeState.miscInfo.category}
+                initialQuery={routeState.miscInfo.query}
+                savedNoteTitles={mergedNotes.map((n) => n.title)}
+                onUrlSync={syncMiscInfoRoute}
+                onNavigatePractice={(subId) => handleNavigate('practice', subId, 'all')}
               />
             )}
             {activeView === 'question-bank' && (

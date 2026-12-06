@@ -1,4 +1,5 @@
 import { SUBJECT_MAP } from '@/src/data/bcsData';
+import { MISC_CATEGORIES, type MiscCategoryId } from '@/src/data/miscInfoData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { BLOG_META_MAP, BLOG_SUBJECT_MAP } from '@/src/data/subjectBlogs';
 import { TOPIC_MODULE_MAP, TOPIC_MODULES } from '@/src/data/topicQuestions';
@@ -100,6 +101,11 @@ export interface BlogsRouteState {
   query: string;
 }
 
+export interface MiscInfoRouteState {
+  category: MiscCategoryId | 'all';
+  query: string;
+}
+
 export interface ParsedWorkspaceRoute {
   view: AppView;
   isRoot?: boolean;
@@ -110,6 +116,7 @@ export interface ParsedWorkspaceRoute {
   syllabus: SyllabusRouteState;
   notes: NotesRouteState;
   recent: RecentRouteState;
+  miscInfo: MiscInfoRouteState;
   modelTest: ModelTestRouteState;
 }
 
@@ -161,6 +168,7 @@ const VALID_BANK_TABS = new Set<string>([
   'trash',
 ]);
 const VALID_INFOGRAPHIC_IDS = new Set<string>(STUDY_INFOGRAPHICS.map((i) => i.id));
+const VALID_MISC_CATEGORY_IDS = new Set<string>(MISC_CATEGORIES.map((c) => c.id));
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isSubjectId(value: string | null | undefined): value is SubjectId {
@@ -212,6 +220,10 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
     recent: {
       date: null,
       subject: 'all',
+    },
+    miscInfo: {
+      category: 'all',
+      query: '',
     },
     modelTest: {
       mode: 'full_mock',
@@ -279,6 +291,19 @@ export function parseWorkspaceUrl(
     const qDate = params.get('date');
     if (!route.recent.date && qDate && DATE_PATTERN.test(qDate)) {
       route.recent.date = qDate;
+    }
+    return route;
+  }
+
+  if (first === 'misc-info' || first === 'miscellaneous' || first === 'miscellaneous-info') {
+    const route = createDefaultWorkspaceRoute('misc-info');
+    const catCandidate = second || params.get('category') || '';
+    if (catCandidate && VALID_MISC_CATEGORY_IDS.has(catCandidate)) {
+      route.miscInfo.category = catCandidate as MiscCategoryId;
+    }
+    const qParam = params.get('q');
+    if (qParam) {
+      route.miscInfo.query = qParam;
     }
     return route;
   }
@@ -537,6 +562,24 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       const meta = [route.recent.date, subName].filter(Boolean).join(' · ');
       pageTitle = meta ? `Recent Affairs · ${meta}` : 'Recent Current Affairs';
       description = 'Daily curated Bangladesh and international current affairs MCQs for BCS and PSC preparation.';
+      break;
+    }
+
+    case 'misc-info': {
+      path =
+        route.miscInfo.category !== 'all'
+          ? `/misc-info/${route.miscInfo.category}`
+          : '/misc-info';
+      if (route.miscInfo.query.trim()) {
+        params.set('q', route.miscInfo.query.trim());
+      }
+      const matchedCat =
+        route.miscInfo.category !== 'all'
+          ? MISC_CATEGORIES.find((c) => c.id === route.miscInfo.category)
+          : null;
+      pageTitle = matchedCat ? `Miscellaneous Info · ${matchedCat.titleBn}` : 'Miscellaneous Info';
+      description =
+        'High-yield BCS & job preparation miscellaneous notes covering international treaties, Bangladesh geography & history, general science, Bangla, and English.';
       break;
     }
 

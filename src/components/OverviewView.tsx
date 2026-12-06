@@ -19,6 +19,7 @@ import {
   Layers,
   Newspaper,
   Plus,
+  Sparkles,
   Square,
   Timer,
   Trash2,
@@ -26,6 +27,7 @@ import {
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
+import { MISC_CATEGORIES, MISC_INFO_TOPICS } from '@/src/data/miscInfoData';
 import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import { TOPIC_TOTAL_COUNT } from '@/src/data/topicQuestions';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
@@ -453,6 +455,13 @@ export function OverviewView({
       iconColor: 'text-amber-700 dark:text-[#FFC010]',
     },
     {
+      id: 'misc-info',
+      title: 'Miscellaneous Info',
+      detail: `${MISC_CATEGORIES.length} sections · ${MISC_INFO_TOPICS.length} high-yield topics`,
+      icon: Sparkles,
+      iconColor: 'text-violet-700 dark:text-[#C084FC]',
+    },
+    {
       id: 'notes',
       title: 'Notes & Mistakes',
       detail: `${stats.bookmarkedCount} saved · ${stats.mistakeCount} missed`,
@@ -837,7 +846,7 @@ export function OverviewView({
           })}
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {studyWorkspaceTools.map((tool) => {
             const Icon = tool.icon;
             return (
