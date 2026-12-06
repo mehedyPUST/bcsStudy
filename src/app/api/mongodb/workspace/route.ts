@@ -249,6 +249,7 @@ export async function POST(req: Request) {
                 lastWrong: Boolean(obj.lastWrong),
                 bookmarked: Boolean(obj.bookmarked),
                 isRead: Boolean(obj.isRead),
+                ...(obj.readAt ? { readAt: requireSafeString(obj.readAt) } : {}),
                 trashed: Boolean(obj.trashed),
                 purged: Boolean(obj.purged),
                 updatedAt: requireSafeString(obj.updatedAt) || nowIso,

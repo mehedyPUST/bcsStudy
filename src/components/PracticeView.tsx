@@ -27,6 +27,7 @@ import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
+  getQuestionReadOrderMs,
   mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
@@ -208,7 +209,7 @@ export function PracticeView({
         .map((q) => questionOverrides[q.id] ?? q);
     }
     const needle = searchQuery.trim().toLowerCase();
-    return allQuestions.filter((q) => {
+    const list = allQuestions.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
       if (batchFilter === 'recent-affairs') {
         if (!isRecentAffairsQuestion(q)) return false;
@@ -247,6 +248,14 @@ export function PracticeView({
       }
       return true;
     });
+    if (bankFilter === 'read') {
+      list.sort(
+        (a, b) =>
+          getQuestionReadOrderMs(questionProgress[b.id]) -
+          getQuestionReadOrderMs(questionProgress[a.id])
+      );
+    }
+    return list;
   }, [
     launchQuestions,
     allQuestions,

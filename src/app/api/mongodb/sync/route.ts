@@ -255,6 +255,7 @@ export async function POST(req: Request) {
               questionId,
               subjectId,
               isRead,
+              ...(isRead ? { readAt: nowIso } : {}),
               updatedAt: nowIso,
             },
             $setOnInsert: {

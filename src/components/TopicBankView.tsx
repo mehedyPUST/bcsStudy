@@ -57,6 +57,7 @@ import {
 import { useAuth } from '@/src/contexts/AuthContext';
 import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import {
+  getQuestionReadOrderMs,
   mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
@@ -513,7 +514,7 @@ export function TopicBankView({
   const filteredQuestions = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
     const pool = readFilter === 'trash' ? scopedTrashedQuestions : scopedPoolQuestions;
-    return pool.filter((q) => {
+    const list = pool.filter((q) => {
       const prog = questionProgress[q.id];
       if (readFilter === 'unread' && prog?.isRead) return false;
       if (readFilter === 'read' && !prog?.isRead) return false;
@@ -536,6 +537,14 @@ export function TopicBankView({
       }
       return true;
     });
+    if (readFilter === 'read') {
+      list.sort(
+        (a, b) =>
+          getQuestionReadOrderMs(questionProgress[b.id]) -
+          getQuestionReadOrderMs(questionProgress[a.id])
+      );
+    }
+    return list;
   }, [
     scopedPoolQuestions,
     scopedTrashedQuestions,

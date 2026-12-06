@@ -41,6 +41,7 @@ import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
 import { LEARNING_SCHOOL_META } from '@/src/data/learningSchoolCatalog';
 import {
+  getQuestionReadOrderMs,
   importQuestionsToFirestore,
   mergeVerificationIntoExplanation,
   mergeVerificationResult,
@@ -796,10 +797,16 @@ export function QuestionBankPanel({
     if (activeTab === 'trash' || readFilter === 'all') {
       return preReadFilteredQuestions;
     }
-    return preReadFilteredQuestions.filter((q) => {
-      const isRead = Boolean(questionProgress[q.id]?.isRead);
-      return readFilter === 'read' ? isRead : !isRead;
-    });
+    if (readFilter === 'unread') {
+      return preReadFilteredQuestions.filter((q) => !questionProgress[q.id]?.isRead);
+    }
+    return preReadFilteredQuestions
+      .filter((q) => Boolean(questionProgress[q.id]?.isRead))
+      .sort(
+        (a, b) =>
+          getQuestionReadOrderMs(questionProgress[b.id]) -
+          getQuestionReadOrderMs(questionProgress[a.id])
+      );
   }, [activeTab, readFilter, preReadFilteredQuestions, questionProgress]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));

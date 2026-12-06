@@ -69,15 +69,53 @@ function getTimestampOrderValue(value: unknown): number {
     return Number.isFinite(ms) ? ms : 0;
   }
   if (typeof value === 'object') {
-    const maybeTs = value as { toMillis?: () => number; seconds?: number };
+    const maybeTs = value as {
+      toMillis?: () => number;
+      seconds?: number;
+      nanoseconds?: number;
+    };
     if (typeof maybeTs.toMillis === 'function') {
       return maybeTs.toMillis();
     }
     if (typeof maybeTs.seconds === 'number') {
-      return maybeTs.seconds * 1000;
+      return maybeTs.seconds * 1000 + Math.floor((maybeTs.nanoseconds ?? 0) / 1_000_000);
     }
   }
   return 0;
+}
+
+function resolveOptionalProgressTimestampMs(value: unknown, pendingFallbackMs: number): number {
+  if (value === undefined) return 0;
+  if (value === null) return pendingFallbackMs;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string') {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof value === 'object') {
+    const maybeTs = value as {
+      toMillis?: () => number;
+      seconds?: number;
+      nanoseconds?: number;
+    };
+    if (typeof maybeTs.toMillis === 'function') {
+      return maybeTs.toMillis();
+    }
+    if (typeof maybeTs.seconds === 'number') {
+      return maybeTs.seconds * 1000 + Math.floor((maybeTs.nanoseconds ?? 0) / 1_000_000);
+    }
+  }
+  return 0;
+}
+
+export function getQuestionReadOrderMs(prog?: QuestionProgressRecord): number {
+  if (!prog || !prog.isRead) return 0;
+  const now = Date.now();
+  if (prog.readAt !== undefined) {
+    const readMs = resolveOptionalProgressTimestampMs(prog.readAt, now);
+    if (readMs > 0) return readMs;
+  }
+  return resolveOptionalProgressTimestampMs(prog.updatedAt, now);
 }
 
 export function subscribeUserCollection<T>(

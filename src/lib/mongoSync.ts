@@ -32,7 +32,10 @@ export interface MongoWorkspacePayload {
     Omit<SyllabusProgressRecord, 'updatedAt'> & { updatedAt?: string | null }
   >;
   questionProgress?: Array<
-    Omit<QuestionProgressRecord, 'updatedAt'> & { updatedAt?: string | null }
+    Omit<QuestionProgressRecord, 'updatedAt' | 'readAt'> & {
+      readAt?: string | null;
+      updatedAt?: string | null;
+    }
   >;
   bankQuestions?: Array<
     Omit<BankQuestionRecord, 'id' | 'createdAt' | 'updatedAt'> & {

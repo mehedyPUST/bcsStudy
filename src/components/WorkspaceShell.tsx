@@ -403,6 +403,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [questionProgItems, setQuestionProgItems] = useState<
     (QuestionProgressRecord & { id: string })[]
   >([]);
+  const [localReadAtMap, setLocalReadAtMap] = useState<Record<string, number>>({});
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [topicProgressModules, setTopicProgressModules] = useState<
     Record<string, TopicMcqItem[]>
@@ -890,6 +891,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       setSessions([]);
       setMiscInfoEntries([]);
       setMongoWorkspace(null);
+      setLocalReadAtMap({});
       setWorkspaceDbError(null);
       seededForUidRef.current = null;
       mongoBackfilledForUidRef.current = null;
@@ -901,6 +903,26 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     let cancelled = false;
     setWorkspaceDbError(null);
     const activeUid = user.uid;
+
+    try {
+      const rawReadAt = window.localStorage.getItem(`bcs_read_at_${activeUid}`);
+      if (rawReadAt) {
+        const parsed = JSON.parse(rawReadAt) as Record<string, unknown>;
+        const valid: Record<string, number> = {};
+        if (parsed && typeof parsed === 'object') {
+          for (const [k, v] of Object.entries(parsed)) {
+            if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+              valid[k] = v;
+            }
+          }
+        }
+        setLocalReadAtMap(valid);
+      } else {
+        setLocalReadAtMap({});
+      }
+    } catch {
+      setLocalReadAtMap({});
+    }
 
     void fetchMongoWorkspace()
       .then((ws) => {
@@ -954,6 +976,22 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         deletedIdsRef.current.miscInfo.add(payload.entryId);
       } else if (action === 'saveMiscInfoEntry' && typeof payload.entryId === 'string') {
         deletedIdsRef.current.miscInfo.delete(payload.entryId);
+      } else if (
+        action === 'toggleRead' &&
+        typeof payload.questionId === 'string' &&
+        Boolean(payload.isRead)
+      ) {
+        const readTs = Date.now();
+        const qid = payload.questionId;
+        setLocalReadAtMap((prev) => {
+          const next = { ...prev, [qid]: readTs };
+          try {
+            window.localStorage.setItem(`bcs_read_at_${activeUid}`, JSON.stringify(next));
+          } catch {
+            // Ignore quota errors
+          }
+          return next;
+        });
       }
 
       setMongoWorkspace((prev) => {
@@ -1083,8 +1121,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         if (action === 'toggleRead' && typeof payload.questionId === 'string') {
           const list = [...(prev.questionProgress ?? [])];
           const idx = list.findIndex((q) => q.questionId === payload.questionId);
+          const nextRead = Boolean(payload.isRead);
           if (idx >= 0) {
-            list[idx] = { ...list[idx], isRead: Boolean(payload.isRead), updatedAt: nowIso };
+            list[idx] = {
+              ...list[idx],
+              isRead: nextRead,
+              ...(nextRead ? { readAt: nowIso } : {}),
+              updatedAt: nowIso,
+            };
           } else {
             list.push({
               userId: activeUid,
@@ -1094,7 +1138,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               correctCount: 0,
               lastWrong: false,
               bookmarked: false,
-              isRead: Boolean(payload.isRead),
+              isRead: nextRead,
+              ...(nextRead ? { readAt: nowIso } : {}),
               trashed: false,
               purged: false,
               updatedAt: nowIso,
@@ -1660,6 +1705,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         lastWrong: p.lastWrong,
         bookmarked: p.bookmarked,
         isRead: p.isRead,
+        ...(p.readAt ? { readAt: timestampToIsoString(p.readAt) } : {}),
         trashed: p.trashed,
         purged: p.purged,
         updatedAt: timestampToIsoString(p.updatedAt),
@@ -2155,9 +2201,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     const getMs = (ts: unknown): number => {
       if (!ts) return 0;
       if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
+        const t = ts as { toMillis?: () => number; seconds?: number; nanoseconds?: number };
         if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
+        if (typeof t.seconds === 'number') {
+          return t.seconds * 1000 + Math.floor((t.nanoseconds ?? 0) / 1_000_000);
+        }
       }
       return 0;
     };
@@ -2172,6 +2220,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         lastWrong: item.lastWrong,
         bookmarked: item.bookmarked,
         isRead: item.isRead,
+        ...(item.readAt ? { readAt: isoToFirestoreLikeTimestamp(item.readAt) } : {}),
         trashed: item.trashed,
         purged: item.purged,
         updatedAt: isoToFirestoreLikeTimestamp(item.updatedAt),
@@ -2186,11 +2235,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       const fsMs = getMs(item.updatedAt);
       const mongoMs = getMs(existing.updatedAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
-        map[item.questionId] = item;
+        map[item.questionId] = {
+          ...item,
+          ...(existing.readAt && item.readAt === undefined ? { readAt: existing.readAt } : {}),
+        };
+      }
+    });
+    Object.entries(localReadAtMap).forEach(([qid, readMs]) => {
+      const prog = map[qid];
+      if (!prog || !prog.isRead) return;
+      const existingReadMs = getMs(prog.readAt);
+      if (readMs > existingReadMs) {
+        map[qid] = {
+          ...prog,
+          readAt: isoToFirestoreLikeTimestamp(new Date(readMs).toISOString()),
+        };
       }
     });
     return map;
-  }, [questionProgItems, mongoWorkspace?.questionProgress]);
+  }, [questionProgItems, mongoWorkspace?.questionProgress, localReadAtMap]);
 
   // Stabilize allQuestions & trashedQuestions so toggling read/bookmark never forces 49k-item recalculations
   const { trashedSignature, trashedSet, purgedSet } = useMemo(() => {
