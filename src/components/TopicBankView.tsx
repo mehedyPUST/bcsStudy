@@ -951,17 +951,17 @@ export function TopicBankView({
 
   const renderChapterDirectoryBody = (inDrawer: boolean) => (
     <>
-      <div className="p-3.5 border-b border-[#CFD4C9] dark:border-[#2A3E48] space-y-2.5">
+      <div className="p-3.5 border-b border-[var(--border-hairline)] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <FolderTree
-              className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0"
+              className="w-4 h-4 text-[var(--accent-ink)] shrink-0"
               aria-hidden="true"
             />
-            <span className="font-display text-sm font-bold text-[#242B26] dark:text-[#D5DFDA] truncate">
+            <span className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
               অধ্যায় তালিকা
             </span>
-            <span className="font-mono-tabular text-xs text-[#68736C] dark:text-[#83948E] shrink-0">
+            <span className="font-mono-tabular text-xs text-[var(--ink-muted)] shrink-0">
               ({activeModule?.subtopics.length ?? 0})
             </span>
           </div>
@@ -969,15 +969,15 @@ export function TopicBankView({
           <div
             role="group"
             aria-label="Sort chapters"
-            className="inline-flex items-center p-0.5 rounded-lg bg-[#E2E5DC] dark:bg-[#121C20] border border-[#CFD4C9] dark:border-[#2A3E48] shrink-0"
+            className="inline-flex items-center p-0.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] shrink-0"
           >
             <button
               type="button"
               onClick={() => setChapterSort('order')}
               className={`px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'order'
-                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold dark:bg-[#1B3731] dark:text-[#68BC95] shadow-xs'
-                  : 'text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold shadow-xs dark:shadow-none'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
               ক্রম
@@ -988,8 +988,8 @@ export function TopicBankView({
               title="বেশি প্রশ্নের অধ্যায় আগে দেখুন"
               className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'count'
-                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold dark:bg-[#1B3731] dark:text-[#68BC95] shadow-xs'
-                  : 'text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold shadow-xs dark:shadow-none'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <ArrowDownUp className="w-2.5 h-2.5" aria-hidden="true" />
@@ -1001,7 +1001,7 @@ export function TopicBankView({
         {(activeModule?.subtopics.length ?? 0) > 6 && (
           <div className="relative">
             <Search
-              className="w-3.5 h-3.5 text-slate-400 dark:text-[#83948E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -1010,14 +1010,14 @@ export function TopicBankView({
               onChange={(e) => setChapterSearch(e.target.value)}
               placeholder="অধ্যায় বা টপিক খুঁজুন…"
               aria-label="Filter chapters by name"
-              className="w-full min-h-[38px] pl-8 pr-7 py-1.5 text-xs bg-[#E2E5DC]/80 dark:bg-[#1E2E36] border border-slate-300/80 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="w-full min-h-[38px] pl-8 pr-7 py-1.5 text-xs bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:bg-[var(--bg-surface-elevated)] focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
             />
             {chapterSearch && (
               <button
                 type="button"
                 onClick={() => setChapterSearch('')}
                 aria-label="Clear chapter search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3E4841] dark:text-[#83948E] dark:hover:text-[#D5DFDA] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1038,8 +1038,8 @@ export function TopicBankView({
           aria-current={subtopicId === 'all' ? 'true' : undefined}
           className={`w-full text-left px-3 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
             subtopicId === 'all'
-              ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
-              : 'border-transparent text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC]/80 dark:hover:bg-[#1E2E36]'
+              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+              : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
           }`}
         >
           <span className="text-xs font-semibold truncate">
@@ -1050,17 +1050,17 @@ export function TopicBankView({
           </span>
         </button>
 
-        <div className="my-1.5 border-t border-[#CFD4C9] dark:border-[#2A3E48]" />
+        <div className="my-1.5 border-t border-[var(--border-hairline)]" />
 
         {organizedSubtopics.length === 0 ? (
           <div className="px-3 py-6 text-center space-y-2">
-            <p className="text-xs text-[#68736C] dark:text-[#83948E]">
+            <p className="text-xs text-[var(--ink-muted)]">
               “{chapterSearch}” নামে কোনো অধ্যায় পাওয়া যায়নি
             </p>
             <button
               type="button"
               onClick={() => setChapterSearch('')}
-              className="text-xs font-semibold text-emerald-800 dark:text-[#68BC95] underline cursor-pointer"
+              className="text-xs font-semibold text-[var(--accent-ink)] underline cursor-pointer"
             >
               সব অধ্যায় দেখান
             </button>
@@ -1077,8 +1077,8 @@ export function TopicBankView({
                 aria-current={active ? 'true' : undefined}
                 className={`w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer group ${
                   active
-                    ? 'bg-emerald-50/90 border-emerald-500 dark:bg-[#1B3731] dark:border-[#2D5B4E]'
-                    : 'border-transparent hover:bg-[#E2E5DC]/80 dark:hover:bg-[#1E2E36]'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
+                    : 'border-transparent hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -1086,8 +1086,8 @@ export function TopicBankView({
                     <span
                       className={`font-mono-tabular text-[11px] pt-0.5 shrink-0 ${
                         active
-                          ? 'text-emerald-800 dark:text-[#68BC95] font-semibold'
-                          : 'text-slate-400 dark:text-[#83948E]'
+                          ? 'text-[var(--accent-ink)] font-semibold'
+                          : 'text-[var(--ink-muted)]'
                       }`}
                     >
                       {String(orderIndex).padStart(2, '0')}
@@ -1096,14 +1096,14 @@ export function TopicBankView({
                       <div
                         className={`text-xs leading-snug ${
                           active
-                            ? 'font-semibold text-emerald-950 dark:text-[#68BC95]'
-                            : 'font-medium text-[#2F3832] dark:text-[#D5DFDA] group-hover:text-[#242B26] dark:group-hover:text-white'
+                            ? 'font-semibold text-[var(--accent-ink)]'
+                            : 'font-medium text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         {sub.titleBn}
                       </div>
                       {subtitle && (
-                        <div className="text-[11px] text-[#68736C] dark:text-[#83948E] mt-0.5 truncate">
+                        <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 truncate">
                           {subtitle}
                         </div>
                       )}
@@ -1113,8 +1113,8 @@ export function TopicBankView({
                   <span
                     className={`font-mono-tabular text-[11px] shrink-0 pt-0.5 ${
                       active
-                        ? 'font-semibold text-emerald-900 dark:text-[#68BC95]'
-                        : 'text-[#525D56] dark:text-[#83948E]'
+                        ? 'font-semibold text-[var(--accent-ink)]'
+                        : 'text-[var(--ink-muted)]'
                     }`}
                   >
                     {readCount > 0 ? `${readCount}/${count}` : count}
@@ -1122,9 +1122,9 @@ export function TopicBankView({
                 </div>
 
                 {pct > 0 && (
-                  <div className="mt-1.5 h-1 rounded-full bg-[#DCE1D6] dark:bg-[#121C20] overflow-hidden">
+                  <div className="mt-1.5 h-1 rounded-full bg-[var(--bg-canvas)] overflow-hidden">
                     <div
-                      className="h-full bg-[#2C684C] dark:bg-[#4FA67F] transition-all"
+                      className="h-full bg-[var(--accent-primary)] transition-all"
                       style={{ width: `${Math.min(100, pct)}%` }}
                     />
                   </div>
@@ -1141,24 +1141,24 @@ export function TopicBankView({
     <div className="space-y-4">
       {/* Level 1: Masthead + Structured BCS Domain & Module Navigator */}
       <header className="no-print space-y-3">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA] [text-wrap:balance]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] [text-wrap:balance]">
               Topic-Based Question Bank · টপিক ভিত্তিক প্রশ্ন ব্যাংক
             </h2>
-            <p className="text-xs sm:text-sm text-[#525D56] dark:text-[#AABAB3] mt-0.5">
+            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-0.5">
               বিসিএস সিলেবাসের ৫টি প্রধান বিভাগ · {TOPIC_MODULES.length}টি বিষয় ·{' '}
-              <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+              <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                 {TOPIC_TOTAL_COUNT.toLocaleString()}+
               </span>{' '}
               অধ্যায়ভিত্তিক প্রশ্ন
             </p>
           </div>
 
-          <div className="flex items-center flex-wrap gap-3 text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E] shrink-0">
+          <div className="flex items-center flex-wrap gap-3 text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
             <span>
               মোট পঠিত:{' '}
-              <strong className="text-[#242B26] dark:text-[#68BC95]">
+              <strong className="text-[var(--accent-ink)]">
                 {totalTopicReadCount.toLocaleString()}
               </strong>{' '}
               / {TOPIC_TOTAL_COUNT.toLocaleString()}
@@ -1168,7 +1168,7 @@ export function TopicBankView({
               type="button"
               onClick={() => setAllModulesOpen((v) => !v)}
               aria-expanded={allModulesOpen}
-              className="inline-flex items-center gap-1.5 font-sans font-semibold text-emerald-800 dark:text-[#68BC95] hover:underline cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 font-sans font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer whitespace-nowrap"
             >
               <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{allModulesOpen ? 'সব বিষয় বন্ধ করুন' : 'সব ১২টি বিষয় একসাথে দেখুন'}</span>
@@ -1184,10 +1184,10 @@ export function TopicBankView({
 
         {/* Optional Expanded 5-Track Full Catalog */}
         {allModulesOpen && (
-          <div className="p-4 rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#18252B] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {TOPIC_DOMAIN_GROUPS.map((group) => (
               <div key={group.id} className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wide text-[#68736C] dark:text-[#83948E] border-b border-[#CFD4C9] dark:border-[#2A3E48] pb-1">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--border-hairline)] pb-1">
                   {group.shortBn}
                 </div>
                 <div className="space-y-1.5">
@@ -1205,8 +1205,8 @@ export function TopicBankView({
                         onClick={() => selectModule(mod.id)}
                         className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#DCE9DF] border-[#2C684C] dark:bg-[#1B3731] dark:border-[#68BC95]'
-                            : 'bg-[#E2E5DC]/70 dark:bg-[#1E2E36]/70 border-[#CFD4C9] dark:border-[#324753] hover:border-[#8EB098] dark:hover:border-[#2D5B4E]'
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)]'
+                            : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] hover:border-[var(--accent-border)]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -1214,20 +1214,20 @@ export function TopicBankView({
                             <Icon
                               className={`w-3.5 h-3.5 shrink-0 ${
                                 isSelected
-                                  ? 'text-emerald-700 dark:text-[#68BC95]'
-                                  : 'text-[#68736C] dark:text-[#83948E]'
+                                  ? 'text-[var(--accent-ink)]'
+                                  : 'text-[var(--ink-muted)]'
                               }`}
                               aria-hidden="true"
                             />
-                            <span className="text-xs font-semibold text-[#242B26] dark:text-[#D5DFDA] truncate">
+                            <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
                               {mod.titleBn}
                             </span>
                           </span>
-                          <span className="font-mono-tabular text-[11px] font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
+                          <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
                             {mod.totalCount.toLocaleString()}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
+                        <div className="mt-1 flex items-center justify-between text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                           <span>{mod.subtopics.length} অধ্যায়</span>
                           <span>{pct}% পঠিত</span>
                         </div>
@@ -1244,7 +1244,7 @@ export function TopicBankView({
         <div
           role="tablist"
           aria-label="BCS Subject Domains"
-          className="bcs-slide-bar md:flex-wrap gap-1.5 p-1 rounded-xl bg-[#DCE1D6]/85 dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48]"
+          className="bcs-slide-bar md:flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]"
         >
           {TOPIC_DOMAIN_GROUPS.map((group) => {
             const isActiveDomain = group.id === activeDomain.id;
@@ -1266,16 +1266,16 @@ export function TopicBankView({
                 }}
                 className={`min-h-[38px] md:min-h-[34px] px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   isActiveDomain
-                    ? 'bg-[#F2F3ED] text-[#242B26] font-semibold border border-slate-300/80 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95] shadow-xs dark:shadow-none'
-                    : 'font-medium text-[#3E4841] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] border border-transparent'
+                    ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                    : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                 }`}
               >
                 <span>{group.shortBn}</span>
                 <span
                   className={`font-mono-tabular text-[11px] ${
                     isActiveDomain
-                      ? 'text-emerald-800 dark:text-[#68BC95]'
-                      : 'text-[#68736C] dark:text-[#83948E]'
+                      ? 'text-[var(--accent-ink)]'
+                      : 'text-[var(--ink-muted)]'
                   }`}
                 >
                   {groupTotal.toLocaleString()}
@@ -1305,8 +1305,8 @@ export function TopicBankView({
                 onClick={() => selectModule(mod.id)}
                 className={`text-left px-3.5 py-3 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'border-[#2C684C] bg-[#DCE9DF]/65 dark:bg-[#1B3731] dark:border-[#68BC95]'
-                    : 'bg-[#F2F3ED] dark:bg-[#18252B] border-[#CFD4C9] dark:border-[#2A3E48] hover:border-[#8EB098] dark:hover:border-[#2D5B4E]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--accent-border)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2.5">
@@ -1314,33 +1314,33 @@ export function TopicBankView({
                     <span
                       className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-[#2C684C] border-[#2C684C] text-white dark:bg-[#4FA67F] dark:border-[#68BC95] dark:text-[#0F191C]'
-                          : 'bg-[#DCE9DF] border-[#B7CEBD] text-[#285E43] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#68BC95]'
+                          ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                          : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
                       }`}
                     >
                       <TopicIcon className="w-4 h-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <div className="font-display font-bold text-sm text-[#242B26] dark:text-[#D5DFDA] truncate">
+                      <div className="font-display font-bold text-sm text-[var(--ink-primary)] truncate">
                         {mod.titleBn}
                       </div>
-                      <div className="text-[11px] text-[#68736C] dark:text-[#83948E] font-mono-tabular truncate">
+                      <div className="text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate">
                         {mod.subtopics.length} অধ্যায় · পঠিত {modReadCount}/
                         {mod.totalCount.toLocaleString()} ({pct}%)
                       </div>
                     </div>
                   </div>
-                  <span className="font-mono-tabular text-xs font-bold text-[#285E43] dark:text-[#68BC95] shrink-0">
+                  <span className="font-mono-tabular text-xs font-bold text-[var(--accent-ink)] shrink-0">
                     {mod.totalCount.toLocaleString()}
                   </span>
                 </div>
 
-                <div className="mt-2.5 h-1 rounded-full bg-[#DCE1D6] dark:bg-[#121C20] overflow-hidden">
+                <div className="mt-2.5 h-1 rounded-full bg-[var(--bg-canvas)] overflow-hidden">
                   <div
                     className={`h-full transition-all ${
                       isSelected
-                        ? 'bg-[#2C684C] dark:bg-[#4FA67F]'
-                        : 'bg-[#2C684C]/65 dark:bg-[#2D5B4E]'
+                        ? 'bg-[var(--accent-primary)]'
+                        : 'bg-[var(--accent-primary)]/60'
                     }`}
                     style={{ width: `${Math.min(100, pct)}%` }}
                   />
@@ -1354,7 +1354,7 @@ export function TopicBankView({
       {/* Level 2 + 3: Two-Column Workspace (Sticky Chapter Directory + Focused Study Stream) */}
       <div className="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)] gap-4 items-start">
         {/* Desktop Sticky Chapter Directory */}
-        <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#18252B] lg:sticky lg:top-4 overflow-hidden">
+        <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:sticky lg:top-4 overflow-hidden">
           {renderChapterDirectoryBody(false)}
         </aside>
 
@@ -1362,14 +1362,14 @@ export function TopicBankView({
         <section
           ref={questionStreamTopRef}
           aria-labelledby="topic-bank-heading"
-          className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden touch-pan-y overscroll-x-contain min-w-0"
+          className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden touch-pan-y overscroll-x-contain min-w-0"
         >
           {/* Context Header & Study Actions */}
-          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC]/90 dark:bg-[#1E2E36] space-y-3">
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] space-y-3">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#525D56] dark:text-[#83948E]">
-                  <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--ink-muted)]">
+                  <span className="font-semibold text-[var(--accent-ink)]">
                     {activeDomain.shortBn}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -1377,7 +1377,7 @@ export function TopicBankView({
                   {statsSummary.accuracy !== null && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-tabular font-semibold text-emerald-800 dark:text-[#68BC95]">
+                      <span className="font-mono-tabular font-semibold text-[var(--accent-ink)]">
                         সঠিকতা {statsSummary.accuracy}%
                       </span>
                     </>
@@ -1387,18 +1387,18 @@ export function TopicBankView({
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <h3
                     id="topic-bank-heading"
-                    className="font-display text-lg sm:text-xl font-bold text-[#242B26] dark:text-[#D5DFDA]"
+                    className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)]"
                   >
                     {activeSubtopicObj ? activeSubtopicObj.titleBn : activeModule?.titleBn}
                   </h3>
-                  <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] whitespace-nowrap">
+                  <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] whitespace-nowrap">
                     {filteredQuestions.length.toLocaleString()} /{' '}
                     {moduleDisplayTotal.toLocaleString()} প্রশ্ন
                   </span>
                 </div>
 
                 {!activeSubtopicObj && activeModule?.description && (
-                  <p className="text-xs text-[#525D56] dark:text-[#AABAB3] line-clamp-2 max-w-3xl">
+                  <p className="text-xs text-[var(--ink-secondary)] line-clamp-2 max-w-3xl">
                     {activeModule.description}
                   </p>
                 )}
@@ -1411,8 +1411,8 @@ export function TopicBankView({
                   onClick={handleToggleShowAllAnswers}
                   className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     showAllAnswers
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
-                      : 'bg-[#F2F3ED] border-slate-300/90 text-[#2F3832] hover:bg-[#E2E5DC] dark:bg-[#18252B] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:bg-[#273C46]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {showAllAnswers ? (
@@ -1423,7 +1423,7 @@ export function TopicBankView({
                   ) : (
                     <>
                       <Eye
-                        className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]"
+                        className="w-3.5 h-3.5 text-[var(--accent-ink)]"
                         aria-hidden="true"
                       />
                       <span>Show Answers</span>
@@ -1440,7 +1440,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       )
                     }
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Drill ({filteredQuestions.length})</span>
@@ -1456,7 +1456,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       )
                     }
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Timer className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Model Test</span>
@@ -1468,7 +1468,7 @@ export function TopicBankView({
                   onClick={handleExportJson}
                   aria-label="Export filtered questions as JSON"
                   title="Export JSON"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">JSON</span>
@@ -1479,7 +1479,7 @@ export function TopicBankView({
                   onClick={() => window.print()}
                   aria-label="Print filtered question sheet"
                   title="Print Sheet"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Print</span>
@@ -1495,10 +1495,10 @@ export function TopicBankView({
                   onClick={() => setMobileChapterDrawerOpen(true)}
                   aria-expanded={mobileChapterDrawerOpen}
                   aria-controls="topic-bank-chapter-drawer"
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#242B26] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FolderTree
-                    className="w-4 h-4 text-emerald-700 dark:text-[#68BC95]"
+                    className="w-4 h-4 text-[var(--accent-ink)]"
                     aria-hidden="true"
                   />
                   <span>অধ্যায় ({activeModule.subtopics.length})</span>
@@ -1508,7 +1508,7 @@ export function TopicBankView({
                   value={subtopicId}
                   onChange={(e) => selectSubtopic(e.target.value)}
                   aria-label="Select chapter or subtopic"
-                  className="flex-1 min-w-0 min-h-[42px] px-3 py-2 text-xs bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  className="flex-1 min-w-0 min-h-[42px] px-3 py-2 text-xs bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="all">
                     সব অধ্যায় ({moduleDisplayTotal.toLocaleString()})
@@ -1526,7 +1526,7 @@ export function TopicBankView({
             <div className="flex flex-col md:flex-row md:items-center gap-2.5 min-w-0">
               <div className="relative flex-1 min-w-0">
                 <Search
-                  className="w-4 h-4 text-[#68736C] dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1544,7 +1544,7 @@ export function TopicBankView({
                       : `${activeModule?.titleBn ?? 'এই বিষয়ে'} প্রশ্ন, অপশন বা ব্যাখ্যা খুঁজুন…`
                   }
                   aria-label="Search topic questions"
-                  className="w-full min-h-[40px] pl-9 pr-8 py-2 text-sm bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  className="w-full min-h-[40px] pl-9 pr-8 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 />
                 {searchQuery && (
                   <button
@@ -1555,7 +1555,7 @@ export function TopicBankView({
                       emitTopicUrlSync({ query: '' }, { replace: true });
                     }}
                     aria-label="Clear question search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3E4841] dark:text-[#83948E] dark:hover:text-[#D5DFDA] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1565,7 +1565,7 @@ export function TopicBankView({
               <div
                 role="group"
                 aria-label="Filter topic questions by progress"
-                className="bcs-slide-bar md:flex-wrap gap-1 p-1 bg-slate-200/85 border border-slate-300/60 dark:bg-[#121C20] dark:border-[#2A3E48] rounded-lg shrink-0"
+                className="bcs-slide-bar md:flex-wrap gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg shrink-0"
               >
                 {(
                   [
@@ -1587,8 +1587,8 @@ export function TopicBankView({
                     }}
                     className={`min-h-[34px] md:min-h-[30px] px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                       readFilter === item.id
-                        ? 'bg-[#F2F3ED] text-[#242B26] font-semibold dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] shadow-xs dark:shadow-none'
-                        : 'font-medium text-[#3E4841] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                     }`}
                   >
                     {item.label}
@@ -1599,10 +1599,10 @@ export function TopicBankView({
 
             {/* Active Filter Context Bar & Trash Management */}
             {(activeFilterCount > 0 || (readFilter === 'trash' && statsSummary.trashed > 0)) && (
-              <div className="pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="pt-2 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[#3E4841] dark:text-[#AABAB3] truncate">
-                    সক্রিয় ফিল্টার: <strong className="text-[#242B26] dark:text-[#D5DFDA]">{buildFilterLabel()}</strong>
+                  <span className="text-[var(--ink-secondary)] truncate">
+                    সক্রিয় ফিল্টার: <strong className="text-[var(--ink-primary)]">{buildFilterLabel()}</strong>
                   </span>
                 </div>
 
@@ -1616,7 +1616,7 @@ export function TopicBankView({
                           count: scopedTrashedQuestions.length,
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/50 rounded-md hover:bg-rose-100 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#C97884]/50 rounded-md hover:bg-rose-100 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Empty Trash</span>
@@ -1627,7 +1627,7 @@ export function TopicBankView({
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="font-semibold text-emerald-800 dark:text-[#68BC95] hover:underline cursor-pointer"
+                      className="font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                     >
                       Reset Filters
                     </button>
@@ -1639,33 +1639,33 @@ export function TopicBankView({
 
           {/* Question Feed */}
           {loadingTopic ? (
-            <div className="p-12 text-center space-y-3">
-              <Loader2 className="w-6 h-6 animate-spin text-emerald-700 dark:text-[#68BC95] mx-auto" />
-              <p className="text-sm font-medium text-[#2F3832] dark:text-[#D5DFDA]">
+            <div className="p-12 text-center space-y-3 bg-[var(--bg-surface)]">
+              <Loader2 className="w-6 h-6 animate-spin text-[var(--accent-ink)] mx-auto" />
+              <p className="text-sm font-medium text-[var(--ink-primary)]">
                 {activeModule?.titleBn} ({activeModule?.totalCount.toLocaleString()} প্রশ্ন) লোড হচ্ছে...
               </p>
             </div>
           ) : topicLoadError ? (
-            <div className="p-10 text-center space-y-2.5">
-              <p className="text-sm font-medium text-rose-700 dark:text-[#D2838E]">
+            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
+              <p className="text-sm font-medium text-rose-700 dark:text-[#E598A3]">
                 {topicLoadError}
               </p>
               <button
                 type="button"
                 onClick={() => setReloadToken((n) => n + 1)}
-                className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer"
               >
                 আবার চেষ্টা করুন
               </button>
             </div>
           ) : pageItems.length === 0 ? (
-            <div className="p-10 text-center space-y-2.5">
-              <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 {readFilter === 'trash'
                   ? 'ট্র্যাশে কোনো প্রশ্ন নেই'
                   : 'আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি'}
               </p>
-              <p className="text-xs text-[#68736C] dark:text-[#83948E]">
+              <p className="text-xs text-[var(--ink-muted)]">
                 {readFilter === 'trash'
                   ? 'ডিলিট করা প্রশ্নগুলো পুনরুদ্ধারের জন্য এখানে সংরক্ষিত থাকে।'
                   : 'সার্চ শব্দ, পঠিত অবস্থা বা অধ্যায় ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।'}
@@ -1674,17 +1674,16 @@ export function TopicBankView({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-1 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] dark:bg-[#4FA67F] hover:bg-[#23543D] dark:hover:bg-[#5EB58E] rounded-lg transition-colors cursor-pointer"
+                  className="mt-1 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   Reset Filters
                 </button>
               )}
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-[#2A3E48]">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {pageItems.map((q, idx) => {
                 const globalNumber = safePage * pageSize + idx + 1;
-                const isEvenRow = globalNumber % 2 === 0;
                 const progress = questionProgress[q.id];
                 const isRead = Boolean(progress?.isRead);
                 const picked = selectedOptions[q.id];
@@ -1692,57 +1691,54 @@ export function TopicBankView({
                   revealedIds[q.id] !== undefined
                     ? revealedIds[q.id]
                     : showAllAnswers || picked !== undefined;
-                const rowSurfaceClass = isEvenRow
-                  ? 'bg-[#E2E5DC] dark:bg-[#1E2E36]/70'
-                  : 'bg-[#F2F3ED] dark:bg-[#18252B]';
                 const mcqForPanel = toMcqQuestion(q);
 
                 return (
                   <article
                     key={q.id}
-                    className={`p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-4 transition-colors ${rowSurfaceClass}`}
+                    className="group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]/40 transition-colors"
                   >
                     {/* Unboxed Metadata Line */}
-                    <div className="text-xs text-[#525D56] dark:text-[#83948E] flex flex-wrap items-center gap-y-1">
-                      <span className="font-mono-tabular font-semibold text-[#2F3832] dark:text-[#D5DFDA]">
+                    <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">
+                      <span className="font-mono-tabular font-semibold text-[var(--ink-secondary)]">
                         #{String(globalNumber).padStart(2, '0')}
                       </span>
                       {q.articleRef && (
                         <>
-                          <span className="mx-2" aria-hidden="true">
+                          <span className="mx-2 opacity-60" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                          <span className="font-semibold text-[var(--accent-ink)]">
                             {q.articleRef}
                           </span>
                         </>
                       )}
-                      <span className="mx-2" aria-hidden="true">
+                      <span className="mx-2 opacity-60" aria-hidden="true">
                         ·
                       </span>
                       <button
                         type="button"
                         onClick={() => selectSubtopic(q.subtopicId)}
-                        className="dark:text-[#AABAB3] hover:text-emerald-800 dark:hover:text-[#68BC95] hover:underline text-left cursor-pointer"
+                        className="text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:underline text-left cursor-pointer"
                       >
                         {q.subtopicLabel}
                       </button>
                       {q.updatedNote && (
                         <>
-                          <span className="mx-2" aria-hidden="true">
+                          <span className="mx-2 opacity-60" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                          <span className="font-semibold text-[var(--accent-ink)]">
                             Updated Note
                           </span>
                         </>
                       )}
                       {isRead && (
                         <>
-                          <span className="mx-2" aria-hidden="true">
+                          <span className="mx-2 opacity-60" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                          <span className="font-semibold text-[var(--accent-ink)]">
                             Read
                           </span>
                         </>
@@ -1750,28 +1746,28 @@ export function TopicBankView({
                     </div>
 
                     {/* Question Prompt */}
-                    <h4 className="text-[17px] sm:text-[18.5px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.68]">
+                    <h4 className="reading-question reading-measure font-semibold text-[var(--ink-primary)]">
                       <ShonarBanglaText text={q.question} />
                     </h4>
 
                     {/* 4 Options Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 reading-measure">
                       {q.options.map((opt, optIdx) => {
                         const isCorrect = q.correctIndex === optIdx;
                         const isPicked = picked === optIdx;
 
                         let optClass =
-                          'bg-[#F2F3ED] border-slate-300/90 text-[#242B26] hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:border-[#68BC95]/60 dark:hover:bg-[#273C46]';
+                          'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
                         if (isRevealed) {
                           if (isCorrect) {
                             optClass =
-                              'bg-emerald-50 border-emerald-600 text-emerald-950 font-medium dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7]';
+                              'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
                           } else if (isPicked && !isCorrect) {
                             optClass =
-                              'bg-rose-50 border-rose-600 text-rose-950 dark:bg-[#2E2024] dark:border-2 dark:border-[#D2838E] dark:text-[#FFE4E6]';
+                              'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-[#2A1D21] dark:border-2 dark:border-[#C97884] dark:text-[#FCE7EA]';
                           } else {
                             optClass =
-                              'bg-[#E2E5DC]/80 border-slate-300/80 text-[#3E4841] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E]';
+                              'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
                           }
                         }
 
@@ -1784,28 +1780,28 @@ export function TopicBankView({
                           >
                             <div className="flex items-baseline gap-3 min-w-0">
                               <span
-                                className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                className={`font-bangla-ui text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                                   isRevealed && isCorrect
-                                    ? 'text-emerald-800 dark:text-[#68BC95]'
+                                    ? 'text-[var(--accent-ink)]'
                                     : isRevealed && isPicked && !isCorrect
-                                      ? 'text-rose-700 dark:text-[#D2838E]'
-                                      : 'text-[#525D56] dark:text-[#83948E]'
+                                      ? 'text-rose-700 dark:text-[#E598A3]'
+                                      : 'text-[var(--ink-muted)]'
                                 }`}
                               >
                                 ({OPTION_LABELS[optIdx]})
                               </span>
-                              <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.65]">
+                              <span className="reading-option">
                                 {opt}
                               </span>
                             </div>
                             {isRevealed && isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Correct</span>
                               </span>
                             )}
                             {isRevealed && isPicked && !isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] shrink-0">
                                 <XCircle className="w-4 h-4" />
                                 <span>Wrong</span>
                               </span>
@@ -1815,14 +1811,14 @@ export function TopicBankView({
                       })}
                     </div>
 
-                    {/* Actions Row (Below MCQ) */}
-                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-1 border-t border-[#CFD4C9] dark:border-[#2A3E48]/80">
+                    {/* Calm Quiet Action Controls Row (Below MCQ) */}
+                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-between gap-2 w-full pt-2 border-t border-[var(--border-hairline)]/80">
                       {readFilter === 'trash' ? (
-                        <>
+                        <div className="flex items-center gap-2 ml-auto">
                           <button
                             type="button"
                             onClick={() => void handleRestoreItem(q)}
-                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-emerald-900 dark:text-[#68BC95] bg-emerald-50 dark:bg-[#1B3731] border border-emerald-300 dark:border-[#2D5B4E] hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" />
                             <span>Restore</span>
@@ -1830,146 +1826,152 @@ export function TopicBankView({
                           <button
                             type="button"
                             onClick={() => setConfirmDialog({ mode: 'purge', item: q })}
-                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-[#D2838E] bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/60 hover:bg-rose-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#C97884]/60 hover:bg-rose-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Delete Forever</span>
                           </button>
-                        </>
+                        </div>
                       ) : (
                         <>
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleRead(q)}
-                            aria-pressed={isRead}
-                            aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                              isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                            }`}
-                          >
-                            {isRead ? (
-                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            ) : (
-                              <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                            )}
-                            <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextRevealed = !isRevealed;
+                                setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                                if (!nextRevealed && picked !== undefined) {
+                                  setSelectedOptions((prev) => {
+                                    const next = { ...prev };
+                                    delete next[q.id];
+                                    return next;
+                                  });
+                                }
+                              }}
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                                isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                              }`}
+                            >
+                              {isRevealed ? 'Hide' : 'Answer'}
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => void handleCheckLatest(q, 'verify')}
-                            disabled={Boolean(verifyLoading[q.id])}
-                            title="Verify latest accuracy against web sources"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            <span>
-                              {verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleRead(q)}
+                              aria-pressed={isRead}
+                              aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                                isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                              }`}
+                            >
+                              {isRead ? (
+                                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                              ) : (
+                                <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                              )}
+                              <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => void handleCheckLatest(q, 'short_note')}
-                            disabled={Boolean(verifyLoading[q.id])}
-                            title="Generate job-exam short note and related topics"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
-                          >
-                            <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" />
-                            <span>
-                              {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleBookmark(q)}
+                              aria-label="Bookmark question"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                                progress?.bookmarked
+                                  ? MCQ_ACTION_THEME.activeAmber
+                                  : MCQ_ACTION_THEME.neutral
+                              }`}
+                            >
+                              <Bookmark className="w-3 h-3" />
+                              <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                            </button>
+                          </div>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextRevealed = !isRevealed;
-                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                              if (!nextRevealed && picked !== undefined) {
-                                setSelectedOptions((prev) => {
-                                  const next = { ...prev };
-                                  delete next[q.id];
-                                  return next;
-                                });
-                              }
-                            }}
-                            className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-                          >
-                            {isRevealed ? 'Hide' : 'Answer'}
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
+                            <button
+                              type="button"
+                              onClick={() => void handleSaveToNotes(q)}
+                              disabled={savingNoteId === q.id}
+                              aria-label="Save question to Revision Notes"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                                savedNoteIds[q.id]
+                                  ? MCQ_ACTION_THEME.activeEmerald
+                                  : MCQ_ACTION_THEME.emeraldHover
+                              }`}
+                            >
+                              {savedNoteIds[q.id] ? (
+                                <CheckCircle2 className="w-3 h-3" />
+                              ) : (
+                                <FilePlus2 className="w-3 h-3" />
+                              )}
+                              <span>
+                                {savingNoteId === q.id
+                                  ? 'Saving...'
+                                  : savedNoteIds[q.id]
+                                    ? 'Noted'
+                                    : 'Note'}
+                              </span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => void handleSaveToNotes(q)}
-                            disabled={savingNoteId === q.id}
-                            aria-label="Save question to Revision Notes"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                              savedNoteIds[q.id]
-                                ? MCQ_ACTION_THEME.activeEmerald
-                                : MCQ_ACTION_THEME.emeraldHover
-                            }`}
-                          >
-                            {savedNoteIds[q.id] ? (
-                              <CheckCircle2 className="w-3 h-3" />
-                            ) : (
-                              <FilePlus2 className="w-3 h-3" />
-                            )}
-                            <span>
-                              {savingNoteId === q.id
-                                ? 'Saving...'
-                                : savedNoteIds[q.id]
-                                  ? 'Noted'
-                                  : 'Note'}
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCheckLatest(q, 'verify')}
+                              disabled={Boolean(verifyLoading[q.id])}
+                              title="Verify latest accuracy against web sources"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>
+                                {verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}
+                              </span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditError(null);
-                              setEditingItem(q);
-                            }}
-                            aria-label="Edit question"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-                          >
-                            <Edit3 className="w-3 h-3" />
-                            <span>Edit</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCheckLatest(q, 'short_note')}
+                              disabled={Boolean(verifyLoading[q.id])}
+                              title="Generate job-exam short note and related topics"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
+                            >
+                              <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
+                              <span>
+                                {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
+                              </span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => void handleBookmark(q)}
-                            aria-label="Bookmark question"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                              progress?.bookmarked
-                                ? MCQ_ACTION_THEME.activeAmber
-                                : MCQ_ACTION_THEME.neutral
-                            }`}
-                          >
-                            <Bookmark className="w-3 h-3" />
-                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditError(null);
+                                setEditingItem(q);
+                              }}
+                              aria-label="Edit question"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
-                            aria-label="Move question to Trash"
-                            className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Delete</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
+                              aria-label="Move question to Trash"
+                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
                         </>
                       )}
                     </div>
 
                     {/* Explanation & Updated Note + Freshness */}
-                    <div className="space-y-3.5 sm:space-y-4 empty:hidden">
+                    <div className="space-y-3.5 sm:space-y-4 empty:hidden reading-measure">
                       {isRevealed && (
-                        <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/75 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl space-y-2 text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#D5DFDA] leading-[1.72]">
+                        <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                           <div>
-                            <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
+                            <span className="font-semibold text-[var(--accent-ink)]">
                               ব্যাখ্যা:{' '}
                             </span>
                             <span className="whitespace-pre-line">
@@ -1981,8 +1983,8 @@ export function TopicBankView({
                             </span>
                           </div>
                           {q.updatedNote && (
-                            <div className="pt-2 border-t border-emerald-200/80 dark:border-[#2D5B4E] text-xs sm:text-[13.5px]">
-                              <span className="font-semibold text-emerald-900 dark:text-[#68BC95]">
+                            <div className="pt-2.5 border-t border-[var(--accent-border)]/60 text-xs sm:text-[14px]">
+                              <span className="font-semibold text-[var(--accent-ink)]">
                                 হালনাগাদ তথ্য:{' '}
                               </span>
                               <RichTextWithLinks
@@ -2026,8 +2028,8 @@ export function TopicBankView({
 
           {/* Pagination Footer */}
           {filteredQuestions.length > pageSize && (
-            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[#E2E5DC]/90 dark:bg-[#1E2E36]/70 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-              <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+              <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
                 Showing {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
                 {filteredQuestions.length.toLocaleString()}
@@ -2038,7 +2040,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage - 1)}
                   disabled={safePage === 0}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -2049,7 +2051,7 @@ export function TopicBankView({
                     value={safePage}
                     onChange={(e) => goToPage(Number(e.target.value))}
                     aria-label="Jump to page"
-                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                   >
                     {Array.from({ length: totalPages }, (_, i) => (
                       <option key={i} value={i}>
@@ -2058,7 +2060,7 @@ export function TopicBankView({
                     ))}
                   </select>
                 ) : (
-                  <span className="text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3] px-1">
+                  <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
                     {safePage + 1} / {totalPages}
                   </span>
                 )}
@@ -2067,7 +2069,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage + 1)}
                   disabled={safePage >= totalPages - 1}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300/90 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -2081,7 +2083,7 @@ export function TopicBankView({
       {/* Mobile Slide-Over Chapter Drawer (< lg) */}
       <div
         onClick={() => setMobileChapterDrawerOpen(false)}
-        className={`no-print lg:hidden fixed inset-0 z-[55] bg-slate-950/55 dark:bg-[#121C20]/80 backdrop-blur-[2px] transition-opacity duration-200 ${
+        className={`no-print lg:hidden fixed inset-0 z-[55] bg-black/50 dark:bg-black/70 backdrop-blur-[2px] transition-opacity duration-200 ${
           mobileChapterDrawerOpen
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -2091,18 +2093,18 @@ export function TopicBankView({
       <aside
         id="topic-bank-chapter-drawer"
         aria-label="Chapter directory"
-        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-[#F2F3ED] dark:bg-[#18252B] border-r border-[#CFD4C9] dark:border-[#2A3E48] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
           mobileChapterDrawerOpen
             ? 'translate-x-0 pointer-events-auto'
             : '-translate-x-full pointer-events-none'
         }`}
       >
-        <div className="px-4 py-3 border-b border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC]/90 dark:bg-[#1E2E36] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] flex items-center justify-between gap-2 shrink-0">
           <div className="min-w-0">
-            <div className="font-display text-sm font-bold text-[#242B26] dark:text-[#D5DFDA] truncate">
+            <div className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
               {activeModule?.titleBn}
             </div>
-            <div className="text-[11px] text-[#68736C] dark:text-[#83948E] truncate">
+            <div className="text-[11px] text-[var(--ink-muted)] truncate">
               অধ্যায় ও পরিচ্ছেদ নির্বাচন করুন
             </div>
           </div>
@@ -2110,7 +2112,7 @@ export function TopicBankView({
             type="button"
             onClick={() => setMobileChapterDrawerOpen(false)}
             aria-label="Close chapter drawer"
-            className="w-9 h-9 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#18252B] text-[#3E4841] dark:text-[#D5DFDA] flex items-center justify-center shrink-0 cursor-pointer"
+            className="w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -2124,8 +2126,8 @@ export function TopicBankView({
           role="status"
           className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
             floatingToast.type === 'ok'
-              ? 'bg-[#2C684C] border-emerald-700 text-white dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7]'
-              : 'bg-rose-700 border-rose-600 text-white dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]'
+              ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:bg-[#1B3731] dark:border-[var(--accent-border)] dark:text-[#DCE6E0]'
+              : 'bg-rose-700 border-rose-600 text-white dark:bg-[#2E2024] dark:border-[#C97884] dark:text-[#FFE4E6]'
           }`}
         >
           {floatingToast.text}

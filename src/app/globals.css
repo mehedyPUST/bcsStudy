@@ -3,9 +3,109 @@
 
 @layer base {
   :root {
-    --font-display: 'Bricolage Grotesque', 'Hind Siliguri', sans-serif;
-    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
+
+    /* Botanical Ivory Paper (Glare-free Light Reading Palette) */
+    --bg-canvas: #EBE8DF;
+    --bg-shell: #F3F0E8;
+    --bg-surface: #F8F6F0;
+    --bg-surface-soft: #F0EDE4;
+    --bg-surface-elevated: #FCFBF7;
+    --border-hairline: #DCD8CA;
+    --border-strong: #C6C1B0;
+    --ink-primary: #1F2722;
+    --ink-secondary: #3C4840;
+    --ink-muted: #58665E;
+    --accent-primary: #276347;
+    --accent-hover: #1E5039;
+    --accent-soft: #E3EDE6;
+    --accent-border: #9CC0A8;
+    --accent-ink: #1D4C36;
+
+    /* Reader Typography & Measure Defaults */
+    --read-q-size: clamp(1.0625rem, 1.02rem + 0.22vw, 1.15rem);
+    --read-opt-size: clamp(0.98rem, 0.95rem + 0.14vw, 1.0625rem);
+    --read-body-size: 1rem;
+    --read-lh: 1.72;
+    --read-measure: 70ch;
+  }
+
+  .dark {
+    /* Deep Matte Pine-Slate (Zero-Halation Dark Reading Palette) */
+    --bg-canvas: #0E1519;
+    --bg-shell: #131C21;
+    --bg-surface: #172228;
+    --bg-surface-soft: #1D2A31;
+    --bg-surface-elevated: #213038;
+    --border-hairline: #283942;
+    --border-strong: #354C58;
+    --ink-primary: #DCE6E0;
+    --ink-secondary: #B7C8C0;
+    --ink-muted: #96ACA4;
+    --accent-primary: #4CA47C;
+    --accent-hover: #5CB48C;
+    --accent-soft: #1A352E;
+    --accent-border: #2E5D4E;
+    --accent-ink: #72C7A0;
+  }
+
+  /* Kindle-Inspired Warm Eye-Shield Mode (Reduced Blue Wavelength) */
+  :root[data-eye-shield="warm"] {
+    --bg-canvas: #E6DEC9;
+    --bg-shell: #EFE7D4;
+    --bg-surface: #F5EFE1;
+    --bg-surface-soft: #ECE4D2;
+    --bg-surface-elevated: #FAF6EB;
+    --border-hairline: #D7CCB4;
+    --border-strong: #C2B59B;
+    --ink-primary: #292117;
+    --ink-secondary: #4A3E2F;
+    --ink-muted: #685B49;
+    --accent-primary: #2D6644;
+    --accent-hover: #235236;
+    --accent-soft: #E4E8D5;
+    --accent-border: #A3B899;
+    --accent-ink: #204F33;
+  }
+
+  .dark[data-eye-shield="warm"] {
+    --bg-canvas: #11100D;
+    --bg-shell: #171612;
+    --bg-surface: #1C1A15;
+    --bg-surface-soft: #23201A;
+    --bg-surface-elevated: #2A261F;
+    --border-hairline: #343027;
+    --border-strong: #443E33;
+    --ink-primary: #E4DDD0;
+    --ink-secondary: #C2B9A8;
+    --ink-muted: #A29987;
+    --accent-primary: #57A379;
+    --accent-hover: #67B489;
+    --accent-soft: #202B22;
+    --accent-border: #365742;
+    --accent-ink: #7BC89C;
+  }
+
+  /* Reader Scale Presets */
+  :root[data-read-scale="comfort"] {
+    --read-q-size: clamp(1.14rem, 1.09rem + 0.28vw, 1.25rem);
+    --read-opt-size: clamp(1.05rem, 1.01rem + 0.18vw, 1.13rem);
+    --read-body-size: 1.075rem;
+    --read-lh: 1.78;
+  }
+
+  :root[data-read-scale="large"] {
+    --read-q-size: clamp(1.24rem, 1.18rem + 0.34vw, 1.36rem);
+    --read-opt-size: clamp(1.13rem, 1.08rem + 0.24vw, 1.22rem);
+    --read-body-size: 1.15rem;
+    --read-lh: 1.84;
+  }
+
+  /* Reader Line-Width Measure Presets */
+  :root[data-read-measure="wide"] {
+    --read-measure: 100%;
   }
 
   html,
@@ -16,15 +116,11 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #E1E3DA;
-    color: #242B26;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  .dark body {
-    background-color: #121C20;
-    color: #D5DFDA;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   .dark input,
@@ -35,8 +131,8 @@
   }
 
   .dark option {
-    background-color: #18252B;
-    color: #D5DFDA;
+    background-color: var(--bg-surface-soft);
+    color: var(--ink-primary);
   }
 
   h1, h2, h3, .font-display {
@@ -48,10 +144,29 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .font-shonar-bangla {
-    font-family: 'Shonar Bangla', 'Noto Serif Bengali', 'SolaimanLipi', 'Hind Siliguri', serif;
-    line-height: 1.76;
+  /* Crisp UI Bengali font for MCQ stems, options & numerals */
+  .font-bangla-ui {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.68;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Editorial serif Bengali for long-form blog reading */
+  .font-bangla-editorial {
+    font-family: 'Noto Serif Bengali', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+    line-height: 1.84;
     letter-spacing: 0.005em;
+    text-rendering: optimizeLegibility;
+  }
+
+  .dark .font-bangla-editorial {
+    letter-spacing: 0.01em;
+  }
+
+  .font-shonar-bangla {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Noto Serif Bengali', sans-serif;
+    line-height: 1.7;
+    letter-spacing: 0.004em;
     text-rendering: optimizeLegibility;
   }
 }
@@ -64,89 +179,109 @@
   text-wrap: balance;
 }
 
-.bcs-ambient-canvas {
-  background-color: #E1E3DA;
+/* Ergonomic Reader Utilities */
+.reading-measure {
+  max-width: var(--read-measure, 70ch);
 }
 
-.dark .bcs-ambient-canvas {
-  background-color: #121C20;
+.reading-question {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-size: var(--read-q-size);
+  line-height: var(--read-lh);
+  text-rendering: optimizeLegibility;
+}
+
+.reading-option {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-size: var(--read-opt-size);
+  line-height: 1.62;
+  text-rendering: optimizeLegibility;
+}
+
+.reading-explanation {
+  font-size: calc(var(--read-body-size) * 0.94);
+  line-height: 1.76;
+}
+
+.bcs-ambient-canvas {
+  background-color: var(--bg-canvas);
 }
 
 .bcs-card-emerald {
-  background-color: #E6EFE8;
-  border-color: rgba(45, 108, 78, 0.24);
+  background-color: #E7F0E9;
+  border-color: rgba(39, 99, 71, 0.22);
 }
 .bcs-card-emerald:hover {
-  border-color: rgba(45, 108, 78, 0.42);
+  border-color: rgba(39, 99, 71, 0.42);
 }
 
 .bcs-card-teal {
-  background-color: #E5EEEB;
-  border-color: rgba(44, 108, 102, 0.24);
+  background-color: #E6EFEC;
+  border-color: rgba(44, 108, 102, 0.22);
 }
 .bcs-card-teal:hover {
   border-color: rgba(44, 108, 102, 0.42);
 }
 
 .bcs-card-amber {
-  background-color: #EFEBE0;
-  border-color: rgba(154, 108, 46, 0.24);
+  background-color: #F2EDE0;
+  border-color: rgba(154, 108, 46, 0.22);
 }
 .bcs-card-amber:hover {
   border-color: rgba(154, 108, 46, 0.42);
 }
 
 .bcs-card-sky {
-  background-color: #E6EDF0;
-  border-color: rgba(56, 103, 134, 0.24);
+  background-color: #E8EEF1;
+  border-color: rgba(56, 103, 134, 0.22);
 }
 .bcs-card-sky:hover {
   border-color: rgba(56, 103, 134, 0.42);
 }
 
 .bcs-card-violet {
-  background-color: #ECE9F0;
-  border-color: rgba(104, 84, 140, 0.24);
+  background-color: #EDEAF1;
+  border-color: rgba(104, 84, 140, 0.22);
 }
 .bcs-card-violet:hover {
   border-color: rgba(104, 84, 140, 0.42);
 }
 
 .bcs-card-rose {
-  background-color: #F0E8E8;
-  border-color: rgba(156, 76, 88, 0.24);
+  background-color: #F2EAE9;
+  border-color: rgba(156, 76, 88, 0.22);
 }
 .bcs-card-rose:hover {
   border-color: rgba(156, 76, 88, 0.42);
 }
 
 .dark .bcs-card-emerald {
-  background-color: #182929;
+  background-color: #172726;
   border-color: #294A41;
 }
 .dark .bcs-card-teal {
-  background-color: #18252B;
+  background-color: #172429;
   border-color: #2A3E48;
 }
 .dark .bcs-card-amber {
-  background-color: #1D2527;
-  border-color: #383B33;
+  background-color: #1D2424;
+  border-color: #3A3D33;
 }
 .dark .bcs-card-sky {
-  background-color: #18262E;
+  background-color: #17242B;
   border-color: #2A414E;
 }
 .dark .bcs-card-violet {
-  background-color: #1B252E;
+  background-color: #1B232B;
   border-color: #323B4B;
 }
 .dark .bcs-card-rose {
-  background-color: #1E2429;
-  border-color: #3F343B;
+  background-color: #1F2327;
+  border-color: #41353B;
 }
 
 .dark .bcs-card-emerald:hover {
-  border-color: rgba(104, 188, 149, 0.48);
+  border-color: rgba(114, 199, 160, 0.48);
 }
 .dark .bcs-card-teal:hover {
   border-color: rgba(103, 184, 174, 0.45);
@@ -173,24 +308,24 @@
   margin: 4px 0;
 }
 .scrollbar-subtle::-webkit-scrollbar-thumb {
-  background-color: rgba(87, 98, 91, 0.2);
+  background-color: rgba(88, 102, 94, 0.22);
   border-radius: 9999px;
 }
 .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(87, 98, 91, 0.34);
+  background-color: rgba(88, 102, 94, 0.36);
 }
 .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(44, 104, 76, 0.5);
+  background-color: rgba(39, 99, 71, 0.5);
 }
 
 .dark .scrollbar-subtle::-webkit-scrollbar-thumb {
-  background-color: rgba(160, 178, 171, 0.18);
+  background-color: rgba(150, 172, 164, 0.2);
 }
 .dark .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(160, 178, 171, 0.32);
+  background-color: rgba(150, 172, 164, 0.34);
 }
 .dark .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(104, 188, 149, 0.5);
+  background-color: rgba(114, 199, 160, 0.5);
 }
 
 .no-scrollbar::-webkit-scrollbar {

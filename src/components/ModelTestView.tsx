@@ -964,15 +964,15 @@ export function ModelTestView({
       aria-live="assertive"
       className="no-print fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4"
     >
-      <div className="pointer-events-auto w-full max-w-sm rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border-2 border-amber-500/80 dark:border-[#D6AA5E] shadow-2xl px-5 py-4 flex items-start gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 dark:bg-[#2F2A1D] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
+      <div className="pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 border-amber-500/80 dark:border-[#D6AA5E] shadow-2xl px-5 py-4 flex items-start gap-3.5">
+        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
           <Clock className="w-5 h-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-bold text-[#242B26] dark:text-[#D5DFDA]">
+          <h4 className="text-sm font-bold text-[var(--ink-primary)]">
             Time&rsquo;s up! Model test auto-submitted
           </h4>
-          <p className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] mt-1">
+          <p className="text-xs font-mono-tabular text-[var(--ink-secondary)] mt-1">
             Total: {timeoutToast.totalQuestions} · Answered: {timeoutToast.answeredCount} · Skipped:{' '}
             {timeoutToast.skippedCount}
           </p>
@@ -981,7 +981,7 @@ export function ModelTestView({
           type="button"
           onClick={() => setTimeoutToast(null)}
           aria-label="Dismiss timeout toast"
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -1004,11 +1004,11 @@ export function ModelTestView({
       if (totalExamPages <= 1) return null;
       return (
         <div
-          className={`flex flex-wrap items-center justify-between gap-2.5 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl px-3.5 py-2.5 sm:px-5 ${
+          className={`flex flex-wrap items-center justify-between gap-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-3.5 py-2.5 sm:px-5 ${
             position === 'top' ? '' : 'mt-1'
           }`}
         >
-          <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
+          <span className="text-xs font-mono-tabular text-[var(--ink-secondary)]">
             Questions {pageStartIdx + 1}–{pageEndIdx} of {examQuestions.length}
           </span>
 
@@ -1017,7 +1017,7 @@ export function ModelTestView({
               type="button"
               disabled={safeExamPage === 0}
               onClick={() => goToExamPage(safeExamPage - 1)}
-              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#EAECE4] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#DDE1D7] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Prev</span>
@@ -1033,8 +1033,8 @@ export function ModelTestView({
                     aria-current={pIdx === safeExamPage ? 'page' : undefined}
                     className={`min-w-[32px] h-[34px] px-2 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       pIdx === safeExamPage
-                        ? 'bg-[#2C684C] border-[#2C684C] text-white dark:bg-[#4FA67F] dark:border-[#68BC95] dark:text-[#0F191C]'
-                        : 'bg-[#F2F3ED] border-[#CFD4C9] text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                        ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                        : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {pIdx + 1}
@@ -1042,12 +1042,12 @@ export function ModelTestView({
                 ))}
               </div>
             ) : (
-              <span className="text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3] px-1.5">
+              <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1.5">
                 Page {safeExamPage + 1} / {totalExamPages}
               </span>
             )}
 
-            <span className="sm:hidden text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3] px-1">
+            <span className="sm:hidden text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
               {safeExamPage + 1} / {totalExamPages}
             </span>
 
@@ -1055,7 +1055,7 @@ export function ModelTestView({
               type="button"
               disabled={safeExamPage >= totalExamPages - 1}
               onClick={() => goToExamPage(safeExamPage + 1)}
-              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#EAECE4] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#DDE1D7] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1068,21 +1068,21 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-5">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
+        <div className="sticky top-0 z-20 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
-              <div className="hidden sm:block text-xs text-[#525D56] dark:text-[#83948E] font-medium">
+              <div className="hidden sm:block text-xs text-[var(--ink-muted)] font-medium">
                 BCS Negative Marking: +1.00 right · -0.50 wrong · Chosen answers lock immediately
               </div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA] leading-tight truncate">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-tight truncate">
                 {totalExamPages > 1
                   ? `Questions ${pageStartIdx + 1}–${pageEndIdx}`
                   : `Exam Paper (${examQuestions.length} Qs)`}{' '}
-                <span className="text-[#68736C] dark:text-[#83948E] font-normal">
+                <span className="text-[var(--ink-muted)] font-normal">
                   / {examQuestions.length}
                 </span>
               </h2>
-              <div className="sm:hidden text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
+              <div className="sm:hidden text-[11px] font-mono-tabular text-[var(--ink-secondary)]">
                 +1 / -0.50 · {answeredTotal} locked
               </div>
             </div>
@@ -1095,8 +1095,8 @@ export function ModelTestView({
                 aria-expanded={mobileOmrOpen}
                 className={`lg:hidden inline-flex items-center gap-1.5 min-h-[40px] px-2.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                   mobileOmrOpen
-                    ? 'bg-[#DCE9DF] border-[#8EB098] text-[#1E3B2B] dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
-                    : 'bg-[#E2E5DC] border-[#CFD4C9] text-[#2F3832] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA]'
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                 }`}
               >
                 {mobileOmrOpen ? <X className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
@@ -1106,10 +1106,10 @@ export function ModelTestView({
               <div
                 className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
                   secondsLeft < 60
-                    ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]'
+                    ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884] dark:text-[#FCE7EA]'
                     : secondsLeft < 300
-                    ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-[#2F2A1D] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
-                    : 'bg-[#E2E5DC] border-slate-300 text-[#242B26] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA]'
+                    ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-[#2E281B] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
+                    : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1120,7 +1120,7 @@ export function ModelTestView({
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitConfirmOpen(true)}
-                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Saving...' : (
                   <>
@@ -1131,9 +1131,9 @@ export function ModelTestView({
               </button>
             </div>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[#DCE1D6] dark:bg-[#1E2E36] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#2C684C] dark:bg-[#4FA67F] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -1144,15 +1144,15 @@ export function ModelTestView({
             role={actionNotice.kind === 'error' ? 'alert' : 'status'}
             className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
               actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
-                : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+                : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
             }`}
           >
             <span className="inline-flex items-center gap-2">
               {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
               )}
               <span>{actionNotice.text}</span>
             </span>
@@ -1160,7 +1160,7 @@ export function ModelTestView({
               type="button"
               onClick={() => setActionNotice(null)}
               aria-label="Dismiss notification"
-              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#1E2E36] cursor-pointer"
+              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1169,12 +1169,12 @@ export function ModelTestView({
 
         {/* Mobile Quick OMR Drawer */}
         {mobileOmrOpen && (
-          <div className="lg:hidden bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 space-y-3">
+          <div className="lg:hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA]">
+              <h4 className="text-xs font-semibold text-[var(--ink-primary)]">
                 Jump to Question (OMR Palette)
               </h4>
-              <span className="text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
+              <span className="text-[11px] font-mono-tabular text-[var(--ink-secondary)]">
                 {answeredTotal} locked · {flaggedTotal} flagged
               </span>
             </div>
@@ -1193,12 +1193,12 @@ export function ModelTestView({
                     }}
                     className={`h-10 text-xs font-mono-tabular font-semibold rounded-xl border transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-slate-900 bg-slate-900 text-white dark:border-[#68BC95] dark:bg-[#4FA67F] dark:text-[#0F191C]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2F2A1D] dark:text-[#FEF3C7]'
+                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2E281B] dark:text-[#FEF3C7]'
                         : isAnswered
-                        ? 'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731] dark:text-[#CBE0D7]'
-                        : 'border-slate-300 bg-[#F2F3ED] text-[#3E4841] dark:border-[#324753] dark:bg-[#1E2E36] dark:text-[#AABAB3]'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
                     }`}
                   >
                     {idx + 1}
@@ -1215,45 +1215,41 @@ export function ModelTestView({
             <div id="exam-stage-top" className="scroll-mt-28" />
             {renderExamPagination('top')}
 
-            <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl divide-y divide-[#CFD4C9] dark:divide-[#2A3E48] overflow-hidden">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
               {pageItems.map((q, localIdx) => {
                 const globalIdx = pageStartIdx + localIdx;
                 const chosenIdx = answers[q.id];
                 const hasAnswered = chosenIdx !== undefined;
                 const isQFlagged = Boolean(flaggedIds[q.id]);
-                const rowSurfaceClass =
-                  localIdx % 2 === 1
-                    ? 'bg-[#E2E5DC]/65 dark:bg-[#1E2E36]/65'
-                    : 'bg-[#F2F3ED] dark:bg-[#18252B]';
 
                 return (
                   <article
                     key={q.id}
                     id={`exam-q-${globalIdx}`}
                     onFocus={() => setActiveIdx(globalIdx)}
-                    className={`scroll-mt-28 p-4 sm:p-6 space-y-4 transition-colors ${rowSurfaceClass}`}
+                    className="scroll-mt-28 p-4 sm:p-6 space-y-4 bg-[var(--bg-surface)] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium flex flex-wrap items-center gap-y-1">
-                        <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                      <div className="text-xs text-[var(--ink-secondary)] font-medium flex flex-wrap items-center gap-y-1">
+                        <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                           #{String(globalIdx + 1).padStart(2, '0')}
                         </span>
-                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                        <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
+                        <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                        <span className="text-[var(--accent-ink)] font-semibold">
                           {SUBJECT_MAP[q.subjectId]?.nameBn}
                         </span>
                         {q.bcsBatch && (
                           <>
-                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                            <span className="dark:text-[#D5DFDA]">{q.bcsBatch}</span>
+                            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                            <span className="text-[var(--ink-primary)]">{q.bcsBatch}</span>
                           </>
                         )}
-                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                        <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
                         <span>{q.source}</span>
                         {hasAnswered && (
                           <>
-                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-[#68BC95]">
+                            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
                               <Lock className="w-3 h-3" aria-hidden="true" />
                               <span>Locked</span>
                             </span>
@@ -1269,8 +1265,8 @@ export function ModelTestView({
                         }}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isQFlagged
-                            ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-[#2F2A1D] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
-                            : 'bg-[#F2F3ED] border-slate-300 text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                            ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-semibold dark:bg-[#2E281B] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
+                            : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         <Flag className="w-3.5 h-3.5" />
@@ -1278,11 +1274,11 @@ export function ModelTestView({
                       </button>
                     </div>
 
-                    <h3 className="text-[17px] sm:text-[19px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
+                    <h3 className="reading-question reading-measure font-semibold text-[var(--ink-primary)]">
                       <ShonarBanglaText text={q.question} />
                     </h3>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 reading-measure">
                       {q.options.map((opt, idx) => {
                         const selected = chosenIdx === idx;
                         return (
@@ -1299,29 +1295,29 @@ export function ModelTestView({
                             }}
                             className={`min-h-[54px] w-full px-4 py-3 text-left border rounded-xl transition-all flex items-center justify-between gap-3 ${
                               selected
-                                ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-semibold dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] cursor-default'
+                                ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold cursor-default'
                                 : hasAnswered
-                                ? 'bg-[#E2E5DC]/75 border-slate-300/75 text-[#68736C] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E] cursor-default'
-                                : 'bg-[#F2F3ED] border-slate-300 text-[#242B26] hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:border-[#68BC95] dark:hover:bg-[#22343D] active:scale-[0.99] cursor-pointer'
+                                ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)] cursor-default'
+                                : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]/45 active:scale-[0.99] cursor-pointer'
                             }`}
                           >
                             <div className="flex items-baseline gap-3 min-w-0">
                               <span
-                                className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                className={`font-bangla-ui text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                                   selected
-                                    ? 'text-emerald-800 dark:text-[#68BC95]'
-                                    : 'text-[#525D56] dark:text-[#83948E]'
+                                    ? 'text-[var(--accent-ink)]'
+                                    : 'text-[var(--ink-muted)]'
                                 }`}
                               >
                                 ({OPTION_LABELS[idx]})
                               </span>
-                              <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.65]">
+                              <span className="font-bangla-ui reading-option">
                                 {opt}
                               </span>
                             </div>
                             {selected && (
                               <Lock
-                                className="w-3.5 h-3.5 text-emerald-800 dark:text-[#68BC95] shrink-0"
+                                className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
                                 aria-label="Answer locked"
                               />
                             )}
@@ -1337,14 +1333,14 @@ export function ModelTestView({
             {renderExamPagination('bottom')}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+              <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
                 {answeredTotal} / {examQuestions.length} locked · {examQuestions.length - answeredTotal} remaining
               </span>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitConfirmOpen(true)}
-                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Submitting...' : `Submit Exam (${answeredTotal}/${examQuestions.length})`}
               </button>
@@ -1352,8 +1348,8 @@ export function ModelTestView({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 self-start">
-            <h4 className="text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] mb-3">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 self-start">
+            <h4 className="text-xs font-semibold text-[var(--ink-primary)] mb-3">
               OMR Question Palette
             </h4>
             <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
@@ -1368,12 +1364,12 @@ export function ModelTestView({
                     onClick={() => jumpToExamQuestion(idx)}
                     className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-slate-900 bg-slate-900 text-white dark:border-[#68BC95] dark:bg-[#4FA67F] dark:text-[#0F191C]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2F2A1D] dark:text-[#FEF3C7]'
+                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2E281B] dark:text-[#FEF3C7]'
                         : isAnswered
-                        ? 'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731] dark:text-[#CBE0D7]'
-                        : 'border-slate-300 bg-[#F2F3ED] text-[#3E4841] hover:bg-[#E2E5DC] dark:border-[#324753] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {idx + 1}
@@ -1381,9 +1377,9 @@ export function ModelTestView({
                 );
               })}
             </div>
-            <div className="mt-4 pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between text-xs text-[#525D56] dark:text-[#AABAB3] font-mono-tabular">
+            <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--ink-secondary)] font-mono-tabular">
               <span>Locked: {answeredTotal}</span>
-              <span className="dark:text-[#D6AA5E]">Flagged: {flaggedTotal}</span>
+              <span className="text-amber-700 dark:text-[#D6AA5E]">Flagged: {flaggedTotal}</span>
               <span>Skipped: {skippedTotal}</span>
             </div>
           </div>
@@ -1392,7 +1388,7 @@ export function ModelTestView({
         {/* Submit Confirmation Modal */}
         {submitConfirmOpen && (
           <div
-            className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+            className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
             onClick={() => !submitting && setSubmitConfirmOpen(false)}
           >
             <div
@@ -1400,15 +1396,15 @@ export function ModelTestView({
               aria-modal="true"
               aria-labelledby="model-test-submit-confirm-title"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+              className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       skippedTotal > 0
-                        ? 'bg-amber-100 text-amber-800 dark:bg-[#2F2A1D] dark:text-[#D6AA5E]'
-                        : 'bg-emerald-100 text-emerald-800 dark:bg-[#1B3731] dark:text-[#68BC95]'
+                        ? 'bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E]'
+                        : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                     }`}
                   >
                     {skippedTotal > 0 ? (
@@ -1420,11 +1416,11 @@ export function ModelTestView({
                   <div>
                     <h3
                       id="model-test-submit-confirm-title"
-                      className="text-base font-bold text-[#242B26] dark:text-[#D5DFDA]"
+                      className="text-base font-bold text-[var(--ink-primary)]"
                     >
                       Do you want to submit?
                     </h3>
-                    <p className="text-xs text-[#525D56] dark:text-[#AABAB3] mt-1 leading-relaxed">
+                    <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
                       {skippedTotal > 0
                         ? `You still have ${skippedTotal} skipped question${skippedTotal === 1 ? '' : 's'}. Review your summary before submitting.`
                         : 'All questions are answered. Ready to finalize your model test score.'}
@@ -1437,38 +1433,38 @@ export function ModelTestView({
                   disabled={submitting}
                   onClick={() => setSubmitConfirmOpen(false)}
                   aria-label="Close submit confirmation"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[#E2E5DC] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#2A3E48]">
+              <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
                 <div className="text-center">
-                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Total Questions
                   </div>
-                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
+                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--ink-primary)]">
                     {examQuestions.length}
                   </div>
                 </div>
-                <div className="text-center border-x border-[#CFD4C9] dark:border-[#2A3E48]">
-                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                <div className="text-center border-x border-[var(--border-hairline)]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Answered
                   </div>
-                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-emerald-800 dark:text-[#68BC95]">
+                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--accent-ink)]">
                     {answeredTotal}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E]">
+                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Skipped
                   </div>
                   <div
                     className={`mt-0.5 text-lg font-bold font-mono-tabular ${
                       skippedTotal > 0
-                        ? 'text-amber-800 dark:text-[#D6AA5E]'
-                        : 'text-[#242B26] dark:text-[#D5DFDA]'
+                        ? 'text-amber-700 dark:text-[#D6AA5E]'
+                        : 'text-[var(--ink-primary)]'
                     }`}
                   >
                     {skippedTotal}
@@ -1481,7 +1477,7 @@ export function ModelTestView({
                   type="button"
                   disabled={submitting}
                   onClick={() => setSubmitConfirmOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#E2E5DC] dark:bg-[#1E2E36] hover:bg-slate-200 dark:hover:bg-[#273C46] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
@@ -1489,7 +1485,7 @@ export function ModelTestView({
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmitExam('manual')}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   {submitting ? 'Submitting...' : 'Yes, Submit'}
                 </button>
@@ -1558,15 +1554,15 @@ export function ModelTestView({
             role={actionNotice.kind === 'error' ? 'alert' : 'status'}
             className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
               actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
-                : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+                : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
             }`}
           >
             <span className="inline-flex items-center gap-2">
               {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
               )}
               <span>{actionNotice.text}</span>
             </span>
@@ -1574,20 +1570,20 @@ export function ModelTestView({
               type="button"
               onClick={() => setActionNotice(null)}
               aria-label="Dismiss notification"
-              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#1E2E36] cursor-pointer"
+              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-6 sm:p-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-6 sm:p-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
             <div>
-              <p className="text-xs text-emerald-800 dark:text-[#68BC95] font-semibold font-mono-tabular">
+              <p className="text-xs text-[var(--accent-ink)] font-semibold font-mono-tabular">
                 {examTitleHint || 'Model Test Submitted'} · Time {formatTimer(elapsedSeconds)} · {avgPaceSec}s/Q
               </p>
-              <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA] mt-1">
+              <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)] mt-1">
                 Exam Scorecard &amp; Subject Breakdown
               </h2>
             </div>
@@ -1603,7 +1599,7 @@ export function ModelTestView({
                       `Retake Wrong & Skipped (${wrongOrSkippedQuestions.length} Qs)`
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-amber-50 dark:bg-[#2F2A1D] border border-amber-300 dark:border-[#78350F] hover:bg-amber-100 dark:hover:bg-[#3A2C0E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-950 dark:text-[#FEF3C7] bg-amber-50/90 dark:bg-[#2E281B] border border-amber-400 dark:border-[#D6AA5E]/60 hover:bg-amber-100 dark:hover:bg-[#3A311E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Retake {wrongOrSkippedQuestions.length} Weak Qs</span>
@@ -1618,16 +1614,16 @@ export function ModelTestView({
                       `Mock Wrong Answers (${wrongOnlyQuestions.length} Qs)`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
                   <span>Drill Mistakes</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setPhase('setup')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>New Model Test</span>
@@ -1637,14 +1633,14 @@ export function ModelTestView({
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
             <div className="col-span-2 sm:col-span-1">
-              <div className="text-xs text-[#525D56] dark:text-[#83948E] font-medium">Net BCS Score</div>
-              <div className="font-mono-tabular text-2xl font-bold text-emerald-800 dark:text-[#68BC95] mt-1">
+              <div className="text-xs text-[var(--ink-muted)] font-medium">Net BCS Score</div>
+              <div className="font-mono-tabular text-2xl font-bold text-[var(--accent-ink)] mt-1">
                 {score} / {examQuestions.length}
               </div>
               <div
                 className={`text-[11px] font-mono-tabular font-medium mt-1 ${
                   inPassZone
-                    ? 'text-emerald-700 dark:text-[#68BC95]'
+                    ? 'text-[var(--accent-ink)]'
                     : 'text-amber-700 dark:text-[#D6AA5E]'
                 }`}
               >
@@ -1654,38 +1650,38 @@ export function ModelTestView({
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#525D56] dark:text-[#83948E] font-medium">Correct (+1)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-[#242B26] dark:text-[#D5DFDA] mt-1">
+              <div className="text-xs text-[var(--ink-muted)] font-medium">Correct (+1)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)] mt-1">
                 {correctCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#525D56] dark:text-[#83948E] font-medium">Penalty Lost (-0.50)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-[#D2838E] mt-1">
+              <div className="text-xs text-[var(--ink-muted)] font-medium">Penalty Lost (-0.50)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-[#E598A3] mt-1">
                 -{penalty} ({wrongCount})
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#525D56] dark:text-[#83948E] font-medium">Skipped (0)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-[#3E4841] dark:text-[#AABAB3] mt-1">
+              <div className="text-xs text-[var(--ink-muted)] font-medium">Skipped (0)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-secondary)] mt-1">
                 {skippedCount}
               </div>
             </div>
             <div>
-              <div className="text-xs text-[#525D56] dark:text-[#83948E] font-medium">Accuracy</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-[#242B26] dark:text-[#D5DFDA] mt-1">
+              <div className="text-xs text-[var(--ink-muted)] font-medium">Accuracy</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)] mt-1">
                 {accuracy}%
               </div>
             </div>
           </div>
 
           {wrongCount > 0 && (
-            <div className="mt-5 pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] text-xs text-[#3E4841] dark:text-[#AABAB3] font-mono-tabular flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-5 pt-4 border-t border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] font-mono-tabular flex flex-wrap items-center justify-between gap-2">
               <span>
                 Negative-mark insight: Guessing {wrongCount} wrong option(s) deducted{' '}
-                <span className="font-semibold text-rose-700 dark:text-[#D2838E]">-{penalty}</span> marks.
+                <span className="font-semibold text-rose-700 dark:text-[#E598A3]">-{penalty}</span> marks.
                 Skipping uncertain Qs would have preserved{' '}
-                <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">{correctCount}</span> net.
+                <span className="font-semibold text-[var(--accent-ink)]">{correctCount}</span> net.
               </span>
             </div>
           )}
@@ -1693,24 +1689,24 @@ export function ModelTestView({
 
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
-          <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden">
-            <div className="px-4 sm:px-6 py-4 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
-              <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-[var(--border-hairline)]">
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
                 Subject-Wise Score Breakdown
               </h3>
             </div>
-            <div className="sm:hidden divide-y divide-slate-200 dark:divide-[#2A3E48]">
+            <div className="sm:hidden divide-y divide-[var(--border-hairline)]">
               {subjectStats.map((row) => (
                 <div key={row.sub.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-medium text-sm text-[#242B26] dark:text-[#D5DFDA] truncate">
+                    <div className="font-medium text-sm text-[var(--ink-primary)] truncate">
                       {row.sub.nameBn}
                     </div>
-                    <div className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] mt-0.5">
+                    <div className="text-xs font-mono-tabular text-[var(--ink-secondary)] mt-0.5">
                       +{row.right} · -{row.wrong} · {row.skipped} skip
                     </div>
                   </div>
-                  <div className="font-mono-tabular text-sm font-semibold text-[#242B26] dark:text-[#68BC95] shrink-0">
+                  <div className="font-mono-tabular text-sm font-semibold text-[var(--accent-ink)] shrink-0">
                     {row.net} / {row.total}
                   </div>
                 </div>
@@ -1719,7 +1715,7 @@ export function ModelTestView({
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#CFD4C9] dark:border-[#2A3E48] text-xs text-[#525D56] dark:text-[#83948E] bg-[#E2E5DC]/70 dark:bg-[#1E2E36]">
+                  <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)] bg-[var(--bg-surface-soft)]">
                     <th className="py-2.5 px-6 font-semibold">Subject</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Right</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Wrong</th>
@@ -1727,20 +1723,20 @@ export function ModelTestView({
                     <th className="py-2.5 px-6 font-semibold text-right">Net Score</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#2A3E48] text-sm">
+                <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
                   {subjectStats.map((row) => (
-                    <tr key={row.sub.id}>
-                      <td className="py-3 px-6 font-medium text-[#242B26] dark:text-[#D5DFDA]">{row.sub.nameBn}</td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-emerald-800 dark:text-[#68BC95]">
+                    <tr key={row.sub.id} className="even:bg-[var(--bg-surface-soft)]/45">
+                      <td className="py-3 px-6 font-medium text-[var(--ink-primary)]">{row.sub.nameBn}</td>
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[var(--accent-ink)]">
                         {row.right}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-[#D2838E]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-[#E598A3]">
                         {row.wrong}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[var(--ink-muted)]">
                         {row.skipped}
                       </td>
-                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                      <td className="py-3 px-6 text-right font-mono-tabular font-semibold text-[var(--ink-primary)]">
                         {row.net} / {row.total}
                       </td>
                     </tr>
@@ -1752,10 +1748,10 @@ export function ModelTestView({
         )}
 
         {/* Answer Review Filters & List */}
-        <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#E2E5DC]/70 dark:bg-[#1E2E36] border-b border-[#CFD4C9] dark:border-[#2A3E48] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-            <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Solution Review</h3>
-            <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[#DCE1D6]/85 dark:bg-[#121C20] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-lg">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Solution Review</h3>
+            <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
               {(
                 [
                   { id: 'all', label: `All (${examQuestions.length})` },
@@ -1773,8 +1769,8 @@ export function ModelTestView({
                   onClick={() => setReviewFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     reviewFilter === tab.id
-                      ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
-                      : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                      ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                      : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
                   }`}
                 >
                   {tab.label}
@@ -1784,11 +1780,11 @@ export function ModelTestView({
           </div>
 
           {reviewedItems.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#525D56] dark:text-[#83948E]">
+            <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
               No questions in this review category.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-[#2A3E48]">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {reviewedItems.map(({ q, idx }) => {
                 const chosen = answers[q.id];
                 const isCorrect = chosen === q.correctIndex;
@@ -1797,27 +1793,27 @@ export function ModelTestView({
                 const isNoted = Boolean(savedNoteIds[q.id]);
                 const showExplanation = !hiddenExplanationIds[q.id];
                 return (
-                  <div key={q.id} className="p-4 sm:p-6 flex flex-col gap-3">
+                  <div key={q.id} className="group/mcq p-4 sm:p-6 flex flex-col gap-3 bg-[var(--bg-surface)]">
                     <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-                      <div className="order-1 sm:order-none text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
-                        <span className="font-mono-tabular text-[#2F3832] dark:text-[#D5DFDA] font-semibold">Q{idx + 1}</span>
-                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                        <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
+                      <div className="order-1 sm:order-none text-xs text-[var(--ink-secondary)] font-medium">
+                        <span className="font-mono-tabular text-[var(--ink-primary)] font-semibold">Q{idx + 1}</span>
+                        <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                        <span className="text-[var(--accent-ink)] font-semibold">{SUBJECT_MAP[q.subjectId]?.nameBn}</span>
                         {(timeSpentById[q.id] ?? 0) > 0 && (
                           <>
-                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
                             <span className="font-mono-tabular">{timeSpentById[q.id]}s</span>
                           </>
                         )}
                         {flaggedIds[q.id] && (
                           <>
-                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                            <span className="text-amber-800 dark:text-[#D6AA5E] font-semibold">Flagged</span>
+                            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                            <span className="text-amber-700 dark:text-[#D6AA5E] font-semibold">Flagged</span>
                           </>
                         )}
                       </div>
 
-                      <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
+                      <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
                         <button
                           type="button"
                           onClick={() => void handleCheckLatest(q, 'verify')}
@@ -1836,7 +1832,7 @@ export function ModelTestView({
                           title="Generate job-exam short note and related topics"
                           className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                         >
-                          <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" />
+                          <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
                           <span>
                             {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                           </span>
@@ -1898,14 +1894,14 @@ export function ModelTestView({
                         </button>
 
                         {isSkipped ? (
-                          <span className="text-xs font-semibold text-[#525D56] dark:text-[#83948E] whitespace-nowrap">Skipped (0.00)</span>
+                          <span className="text-xs font-semibold text-[var(--ink-muted)] whitespace-nowrap">Skipped (0.00)</span>
                         ) : isCorrect ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] whitespace-nowrap">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Correct (+1.00)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] whitespace-nowrap">
                             <XCircle className="w-3.5 h-3.5" />
                             Wrong (-0.50)
                           </span>
@@ -1913,28 +1909,28 @@ export function ModelTestView({
                       </div>
                     </div>
 
-                    <h4 className="order-2 sm:order-none text-base sm:text-[17px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
+                    <h4 className="order-2 sm:order-none reading-question reading-measure font-semibold text-[var(--ink-primary)]">
                       <ShonarBanglaText text={q.question} />
                     </h4>
 
                     <div className="order-4 sm:order-none space-y-3 empty:hidden">
                       {showExplanation && (
-                        <div className="p-3.5 rounded-xl bg-emerald-50/55 dark:bg-[#1B3731]/60 border border-emerald-200/90 dark:border-[#2D5B4E] text-[13.5px] sm:text-sm space-y-1.5">
-                          <p className="text-emerald-950 dark:text-[#CBE0D7]">
-                            <span className="font-semibold dark:text-[#68BC95]">Correct Answer:</span>{' '}
-                            <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-semibold">
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/75 text-[13.5px] sm:text-sm space-y-1.5">
+                          <p className="text-[var(--ink-primary)] reading-measure">
+                            <span className="font-semibold text-[var(--accent-ink)]">Correct Answer:</span>{' '}
+                            <span className="font-bangla-ui text-[16px] sm:text-[17px] font-semibold">
                               ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                             </span>
                           </p>
                           {!isSkipped && !isCorrect && (
-                            <p className="text-rose-800 dark:text-[#FFE4E6]">
-                              <span className="font-semibold dark:text-[#D2838E]">Your Answer:</span>{' '}
-                              <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
+                            <p className="text-rose-800 dark:text-[#FCE7EA] reading-measure">
+                              <span className="font-semibold text-rose-700 dark:text-[#E598A3]">Your Answer:</span>{' '}
+                              <span className="font-bangla-ui text-[16px] sm:text-[17px] font-medium">
                                 ({OPTION_LABELS[chosen]}) {q.options[chosen]}
                               </span>
                             </p>
                           )}
-                          <p className="text-[#2F3832] dark:text-[#D5DFDA] pt-1 leading-[1.7] whitespace-pre-line">
+                          <p className="reading-explanation reading-measure text-[var(--ink-primary)] pt-1 whitespace-pre-line">
                             {q.explanation ? (
                               <RichTextWithLinks text={q.explanation} kind="link" />
                             ) : (
@@ -1942,8 +1938,8 @@ export function ModelTestView({
                             )}
                           </p>
                           {q.updatedNote && (
-                            <p className="text-emerald-950 dark:text-[#AABAB3] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
-                              <span className="font-semibold dark:text-[#68BC95]">Updated Answer Note:</span>{' '}
+                            <p className="reading-measure text-[var(--ink-secondary)] pt-1 leading-relaxed text-xs sm:text-[13.5px]">
+                              <span className="font-semibold text-[var(--accent-ink)]">Updated Answer Note:</span>{' '}
                               <RichTextWithLinks text={q.updatedNote} kind="link" />
                             </p>
                           )}
@@ -2022,10 +2018,10 @@ export function ModelTestView({
   return (
     <div className="space-y-4 sm:space-y-8">
       <div className="hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+        <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
           Timed BCS &amp; PSC Model Test Simulator
         </h2>
-        <p className="text-sm text-[#3E4841] dark:text-[#AABAB3] mt-1">
+        <p className="text-sm text-[var(--ink-secondary)] mt-1">
           Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative
           marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring.
         </p>
@@ -2036,15 +2032,15 @@ export function ModelTestView({
           role={actionNotice.kind === 'error' ? 'alert' : 'status'}
           className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             actionNotice.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
-              : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {actionNotice.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
             )}
             <span>{actionNotice.text}</span>
           </span>
@@ -2052,7 +2048,7 @@ export function ModelTestView({
             type="button"
             onClick={() => setActionNotice(null)}
             aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#1E2E36] cursor-pointer"
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -2061,9 +2057,9 @@ export function ModelTestView({
 
       {/* Unfinished Exam Recovery Banner */}
       {savedSnapshot && !usingCustomLaunch && (
-        <div className="bg-amber-50/90 dark:bg-[#2F2A1D] border border-amber-300 dark:border-[#78350F] rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-amber-50/90 dark:bg-[#2E281B] border border-amber-400 dark:border-[#D6AA5E]/60 rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-amber-900 dark:text-[#D6AA5E]">
+            <div className="text-xs font-semibold text-amber-800 dark:text-[#D6AA5E]">
               Unfinished Exam Saved Locally
             </div>
             <div className="text-xs text-amber-950/85 dark:text-[#FEF3C7] mt-0.5 font-mono-tabular">
@@ -2076,14 +2072,14 @@ export function ModelTestView({
             <button
               type="button"
               onClick={clearSavedSnapshot}
-              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-[#F2F3ED]/80 dark:bg-[#1E2E36] border border-amber-300 dark:border-[#324753] hover:bg-[#F2F3ED] rounded-lg whitespace-nowrap cursor-pointer"
+              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/40 hover:bg-[var(--bg-surface-soft)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
             >
               Discard
             </button>
             <button
               type="button"
               onClick={handleResumeSavedExam}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg whitespace-nowrap cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
             >
               Resume Exam
             </button>
@@ -2093,18 +2089,18 @@ export function ModelTestView({
 
       {/* Custom Filtered Pool Banner */}
       {usingCustomLaunch && launchQuestions && (
-        <div className="bg-emerald-50 dark:bg-[#1B3731]/75 border border-emerald-300 dark:border-[#2D5B4E] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-emerald-950 dark:text-[#CBE0D7]">
-            <span className="font-semibold text-emerald-900 dark:text-[#68BC95]">Question Bank Test Pool Ready:</span>{' '}
+        <div className="bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-[var(--ink-primary)]">
+            <span className="font-semibold text-[var(--accent-ink)]">Question Bank Test Pool Ready:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Set'}</span>
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span className="font-mono-tabular">{launchQuestions.length} questions</span>
+            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+            <span className="font-mono-tabular text-[var(--ink-secondary)]">{launchQuestions.length} questions</span>
           </div>
           {onClearLaunch && (
             <button
               type="button"
               onClick={onClearLaunch}
-              className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95] hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap cursor-pointer"
             >
               Switch to Standard Configurator
             </button>
@@ -2114,7 +2110,7 @@ export function ModelTestView({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       {/* Test Configurator */}
-      <div className="xl:col-span-7 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="xl:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -2147,18 +2143,18 @@ export function ModelTestView({
                 }}
                 className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
                   mode === item.id
-                    ? 'border-emerald-700 bg-emerald-50/65 text-[#242B26] dark:border-[#68BC95] dark:bg-[#1B3731] dark:text-[#D5DFDA]'
-                    : 'border-slate-300 bg-[#F2F3ED] hover:bg-[#E2E5DC]/70 text-[#242B26] dark:border-[#324753] dark:bg-[#1E2E36] dark:hover:bg-[#22343D] dark:text-[#D5DFDA]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)]'
                 }`}
               >
-                <div className={`text-sm font-semibold ${mode === item.id ? 'dark:text-[#68BC95]' : ''}`}>
+                <div className={`text-sm font-semibold ${mode === item.id ? 'text-[var(--accent-ink)]' : ''}`}>
                   {item.title}
                 </div>
                 <div
                   className={`text-xs mt-1 ${
                     mode === item.id
-                      ? 'text-[#3E4841] dark:text-[#AABAB3]'
-                      : 'text-[#525D56] dark:text-[#83948E]'
+                      ? 'text-[var(--ink-secondary)]'
+                      : 'text-[var(--ink-muted)]'
                   }`}
                 >
                   {item.desc}
@@ -2172,10 +2168,10 @@ export function ModelTestView({
         {!usingCustomLaunch && mode === 'full_mock' && (
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">
                 Official Job Exam Blueprints
               </span>
-              <span className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
+              <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 Weighted subject quota · {Math.round((activeBlueprint?.cutOffRatio ?? 0.6) * 100)}% safe cut-off
               </span>
             </div>
@@ -2189,14 +2185,14 @@ export function ModelTestView({
                     onClick={() => handleApplyBlueprint(bp.id)}
                     className={`p-2.5 text-left rounded-xl border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-700 bg-emerald-50/75 text-[#242B26] dark:border-[#68BC95] dark:bg-[#1B3731] dark:text-[#CBE0D7]'
-                        : 'border-[#CFD4C9] bg-[#E2E5DC]/70 hover:bg-[#E2E5DC] text-[#242B26] dark:border-[#324753] dark:bg-[#1E2E36] dark:hover:bg-[#273C46] dark:text-[#D5DFDA]'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)]'
                     }`}
                   >
-                    <div className={`text-xs font-semibold ${isSelected ? 'dark:text-[#68BC95]' : ''}`}>
+                    <div className={`text-xs font-semibold ${isSelected ? 'text-[var(--accent-ink)]' : ''}`}>
                       {bp.title}
                     </div>
-                    <div className="text-[11px] text-[#525D56] dark:text-[#83948E] mt-0.5 truncate">
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 truncate">
                       {bp.subtitle}
                     </div>
                   </button>
@@ -2208,7 +2204,7 @@ export function ModelTestView({
 
         {/* Quick Duration & Size Presets */}
         <div className="space-y-2">
-          <div className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Quick Time &amp; Size Presets</div>
+          <div className="text-xs font-semibold text-[var(--ink-secondary)]">Quick Time &amp; Size Presets</div>
           <div className="bcs-slide-bar sm:flex-wrap gap-2 w-full">
             {[
               { label: 'Sprint 15 Qs · 12m', q: 15, m: 12 },
@@ -2220,7 +2216,7 @@ export function ModelTestView({
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset.q, preset.m)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#E2E5DC]/80 dark:bg-[#1E2E36] hover:bg-slate-200/80 dark:hover:bg-[#273C46] border border-slate-300 dark:border-[#324753] hover:dark:border-[#2D5B4E] rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:border-[var(--accent-border)] rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -2231,7 +2227,7 @@ export function ModelTestView({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {!usingCustomLaunch && (
             <label className="block min-w-0">
-              <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Exam Cycle / Stream</span>
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Exam Cycle / Stream</span>
               <select
                 value={batchFilter}
                 onChange={(e) => {
@@ -2240,7 +2236,7 @@ export function ModelTestView({
                   setSpecificBatch('all');
                   emitModelTestUrlSync({ batchGroup: next, batch: 'all' });
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -2255,7 +2251,7 @@ export function ModelTestView({
 
           {!usingCustomLaunch && (
             <label className="block min-w-0">
-              <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Exact Past Paper</span>
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Exact Past Paper</span>
               <select
                 value={specificBatch}
                 onChange={(e) => {
@@ -2270,7 +2266,7 @@ export function ModelTestView({
                     }
                   }
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">
                   {batchFilter === 'psc-non-cadre'
@@ -2292,7 +2288,7 @@ export function ModelTestView({
 
           {!usingCustomLaunch && mode === 'subject_test' && (
             <label className="block min-w-0">
-              <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Select Subject</span>
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Select Subject</span>
               <select
                 value={subjectFilter}
                 onChange={(e) => {
@@ -2300,7 +2296,7 @@ export function ModelTestView({
                   setSubjectFilter(next);
                   emitModelTestUrlSync({ subject: next });
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -2313,7 +2309,7 @@ export function ModelTestView({
           )}
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
+            <span className="text-xs font-semibold text-[var(--ink-secondary)]">
               Questions (Available: {availablePool.length})
             </span>
             <input
@@ -2322,32 +2318,32 @@ export function ModelTestView({
               max={Math.max(1, availablePool.length)}
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Time Limit (Minutes)</span>
+            <span className="text-xs font-semibold text-[var(--ink-secondary)]">Time Limit (Minutes)</span>
             <input
               type="number"
               min={1}
               max={180}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
             />
           </label>
         </div>
 
         {!usingCustomLaunch && (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#3E4841] dark:text-[#AABAB3]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--ink-secondary)]">
             {mode !== 'mistake_drill' && (
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={preferUnseen}
                   onChange={(e) => setPreferUnseen(e.target.checked)}
-                  className="rounded border-slate-300 dark:border-[#324753] text-emerald-700 focus:ring-emerald-700"
+                  className="rounded border-[var(--border-strong)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
                 />
                 <span>
                   Prioritize unseen Qs ({unattemptedIdSet.size.toLocaleString()} new)
@@ -2360,7 +2356,7 @@ export function ModelTestView({
                   type="checkbox"
                   checked={useWeightedDistribution}
                   onChange={(e) => setUseWeightedDistribution(e.target.checked)}
-                  className="rounded border-slate-300 dark:border-[#324753] text-emerald-700 focus:ring-emerald-700"
+                  className="rounded border-[var(--border-strong)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
                 />
                 <span>Match {activeBlueprint?.title ?? 'BCS'} subject marks weight</span>
               </label>
@@ -2368,8 +2364,8 @@ export function ModelTestView({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
-          <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium font-mono-tabular">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-[var(--border-hairline)]">
+          <div className="text-xs text-[var(--ink-secondary)] font-medium font-mono-tabular">
             {availablePool.length === 0
               ? 'No questions in this selection yet. Practice questions or switch mode.'
               : `Ready with ${Math.min(questionCount, availablePool.length)} questions · ${durationMinutes} min timer`}
@@ -2378,7 +2374,7 @@ export function ModelTestView({
             type="button"
             disabled={availablePool.length === 0}
             onClick={handleStartTest}
-            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
           >
             <Play className="w-4 h-4" />
             Start Model Test
@@ -2387,10 +2383,10 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History & Score Trend Panel */}
-      <div className="xl:col-span-5 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden">
-        <div className="px-4 sm:px-6 py-4 border-b border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Past Model Test History</h3>
-          <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+      <div className="xl:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Past Model Test History</h3>
+          <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             {modelTests.length} attempts
           </span>
         </div>
@@ -2426,12 +2422,12 @@ export function ModelTestView({
           const polylinePts = points.map((p) => `${p.x},${p.y}`).join(' ');
 
           return (
-            <div className="px-4 sm:px-6 py-3.5 border-b border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC]/70 dark:bg-[#17242A] space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
+            <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[var(--ink-secondary)]">
                 <span>Score Trend (last {recentSeries.length})</span>
                 <span>
-                  Avg <strong className="text-[#242B26] dark:text-[#D5DFDA]">{avgPct}%</strong> · Best{' '}
-                  <strong className="text-emerald-700 dark:text-[#68BC95]">{bestPct}%</strong>
+                  Avg <strong className="text-[var(--ink-primary)]">{avgPct}%</strong> · Best{' '}
+                  <strong className="text-[var(--accent-ink)]">{bestPct}%</strong>
                 </span>
               </div>
               <svg
@@ -2447,7 +2443,7 @@ export function ModelTestView({
                   y2={cutoffY}
                   stroke="currentColor"
                   strokeDasharray="3 3"
-                  className="text-amber-500/70 dark:text-[#D6AA5E]/60"
+                  className="text-amber-600/70 dark:text-[#D6AA5E]/60"
                   strokeWidth={1}
                 />
                 <polyline
@@ -2456,7 +2452,7 @@ export function ModelTestView({
                   strokeWidth={2}
                   strokeLinejoin="round"
                   strokeLinecap="round"
-                  className="text-emerald-700 dark:text-[#68BC95]"
+                  className="text-[var(--accent-ink)]"
                   points={polylinePts}
                 />
                 {points.map((p, idx) => (
@@ -2467,7 +2463,7 @@ export function ModelTestView({
                     r={3}
                     className={
                       p.pct >= 60
-                        ? 'fill-emerald-700 dark:fill-[#68BC95]'
+                        ? 'fill-[var(--accent-primary)]'
                         : 'fill-amber-600 dark:fill-[#D6AA5E]'
                     }
                   >
@@ -2475,7 +2471,7 @@ export function ModelTestView({
                   </circle>
                 ))}
               </svg>
-              <div className="text-[10px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
+              <div className="text-[10px] font-mono-tabular text-[var(--ink-muted)]">
                 Dashed line = 60% BCS Preliminary pass-zone benchmark
               </div>
             </div>
@@ -2483,21 +2479,21 @@ export function ModelTestView({
         })()}
 
         {modelTests.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#525D56] dark:text-[#83948E]">
+          <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
             Completed model test scores and accuracy logs will appear here.
           </div>
         ) : (
           <>
             {/* Mobile History Cards */}
-            <div className="sm:hidden divide-y divide-slate-200 dark:divide-[#2A3E48]">
+            <div className="sm:hidden divide-y divide-[var(--border-hairline)]">
               {modelTests.map((mt) => (
                 <div key={mt.id} className="p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-medium text-sm text-[#242B26] dark:text-[#D5DFDA] truncate">
+                    <div className="font-medium text-sm text-[var(--ink-primary)] truncate">
                       {mt.title}
                     </div>
-                    <div className="text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3] flex flex-wrap items-center gap-x-2">
-                      <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                    <div className="text-[11px] font-mono-tabular text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-2">
+                      <span className="font-semibold text-[var(--accent-ink)]">
                         {mt.score}/{mt.totalQuestions}
                       </span>
                       <span>·</span>
@@ -2510,7 +2506,7 @@ export function ModelTestView({
                     type="button"
                     aria-label="Delete model test record"
                     onClick={() => void handleDeleteModelTest(mt.id)}
-                    className="w-10 h-10 rounded-lg flex items-center justify-center text-[#525D56] dark:text-[#83948E] hover:text-rose-700 dark:hover:text-[#D2838E] cursor-pointer shrink-0"
+                    className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] cursor-pointer shrink-0 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -2521,7 +2517,7 @@ export function ModelTestView({
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#CFD4C9] dark:border-[#2A3E48] text-xs text-[#525D56] dark:text-[#83948E] bg-[#E2E5DC]/70 dark:bg-[#1E2E36]">
+                  <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)] bg-[var(--bg-surface-soft)]">
                     <th className="py-2.5 px-6 font-semibold">Test Session</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Right / Wrong</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Net Score</th>
@@ -2529,24 +2525,24 @@ export function ModelTestView({
                     <th className="py-2.5 px-6 font-semibold text-right">Remove</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#2A3E48] text-sm">
+                <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
                   {modelTests.map((mt) => (
-                    <tr key={mt.id} className="hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36]/70">
+                    <tr key={mt.id} className="hover:bg-[var(--bg-surface-soft)]/70 transition-colors">
                       <td className="py-3 px-6">
-                        <div className="font-medium text-[#242B26] dark:text-[#D5DFDA]">{mt.title}</div>
-                        <div className="text-xs text-[#525D56] dark:text-[#83948E]">
+                        <div className="font-medium text-[var(--ink-primary)]">{mt.title}</div>
+                        <div className="text-xs text-[var(--ink-muted)]">
                           {mt.createdAt
                             ? mt.createdAt.toDate().toLocaleDateString()
                             : 'Just now'}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-[#2F3832] dark:text-[#AABAB3]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[var(--ink-secondary)]">
                         {mt.correctCount} / {mt.wrongCount}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-[#68BC95]">
+                      <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[var(--accent-ink)]">
                         {mt.score} / {mt.totalQuestions}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[var(--ink-muted)]">
                         {formatTimer(mt.durationSeconds)}
                       </td>
                       <td className="py-3 px-6 text-right">
@@ -2554,7 +2550,7 @@ export function ModelTestView({
                           type="button"
                           aria-label="Delete model test record"
                           onClick={() => void handleDeleteModelTest(mt.id)}
-                          className="text-[#525D56] dark:text-[#83948E] hover:text-rose-700 dark:hover:text-[#D2838E] p-1 cursor-pointer"
+                          className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] p-1 cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

@@ -81,7 +81,7 @@ export function BankStreamSwitcher({
   return (
     <nav
       aria-label="Question library streams"
-      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1.5 p-1 rounded-xl bg-[#E2E5DC] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48]"
+      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]"
     >
       {STREAM_TABS.map((tab) => {
         const Icon = tab.icon;
@@ -95,15 +95,15 @@ export function BankStreamSwitcher({
             aria-current={active ? 'page' : undefined}
             className={`min-h-[38px] md:min-h-[34px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               active
-                ? 'bg-[#F2F3ED] text-[#242B26] font-semibold border border-[#C7CDC1] shadow-xs dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
-                : 'font-medium text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] border border-transparent hover:bg-[#F2F3ED]/70 dark:hover:bg-[#1E2E36]'
+                ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-2xs dark:shadow-none'
+                : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent hover:bg-[var(--bg-surface)]/70'
             }`}
           >
             <Icon
               className={`w-3.5 h-3.5 shrink-0 ${
                 active
-                  ? 'text-[#285E43] dark:text-[#68BC95]'
-                  : 'text-[#68736C] dark:text-[#83948E]'
+                  ? 'text-[var(--accent-ink)]'
+                  : 'text-[var(--ink-muted)]'
               }`}
               aria-hidden="true"
             />
@@ -113,8 +113,8 @@ export function BankStreamSwitcher({
               <span
                 className={`font-mono-tabular text-[11px] ${
                   active
-                    ? 'text-[#285E43] dark:text-[#68BC95]'
-                    : 'text-[#68736C] dark:text-[#83948E]'
+                    ? 'text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-muted)]'
                 }`}
               >
                 {count.toLocaleString()}
