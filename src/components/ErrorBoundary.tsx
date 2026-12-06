@@ -47,19 +47,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#DAE2DC] dark:bg-[#001E2B] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] rounded-xl p-8">
-            <div className="flex items-center gap-3 text-rose-700 dark:text-[#FB7185] mb-4">
+        <div className="min-h-screen bg-[#E1E3DA] dark:bg-[#121C20] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#324753] rounded-xl p-8">
+            <div className="flex items-center gap-3 text-rose-700 dark:text-[#D2838E] mb-4">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h1 className="text-lg font-semibold text-slate-900 dark:text-[#E8EDEB]">Something interrupted your study session</h1>
+              <h1 className="text-lg font-semibold text-[#242B26] dark:text-[#D5DFDA]">Something interrupted your study session</h1>
             </div>
-            <p className="text-sm text-slate-600 dark:text-[#B8C7CC] leading-relaxed mb-6 break-words">
+            <p className="text-sm text-[#525D56] dark:text-[#AABAB3] leading-relaxed mb-6 break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Reload workspace

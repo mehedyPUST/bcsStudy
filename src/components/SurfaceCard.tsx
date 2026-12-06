@@ -15,18 +15,18 @@ export type CardHue =
 
 const HUE_SURFACE_CLASS: Record<CardHue, string> = {
   neutral:
-    'bg-[#EEF2EC] dark:bg-[#0B2230] border-[#CBD4CC] hover:border-[#B6C3B8] dark:border-[#1C3442] dark:hover:border-[#244252]',
+    'bg-[#F2F3ED] dark:bg-[#18252B] border-[#CFD4C9] hover:border-[#BFC6B8] dark:border-[#2A3E48] dark:hover:border-[#364F5B]',
   emerald:
-    'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/80 dark:border-[#0D4B3E] dark:hover:border-[#00ED64]/60',
+    'bcs-card-emerald border-[#C5D4C8] hover:border-[#AEC5B3] dark:border-[#294A41] dark:hover:border-[#68BC95]/50',
   'deep-emerald':
-    'bcs-card-emerald border-emerald-300/85 hover:border-emerald-500/75 dark:border-[#00684A] dark:hover:border-[#00ED64]/70',
-  teal: 'bcs-card-teal border-teal-200/90 hover:border-teal-400/80 dark:border-[#1C3442] dark:hover:border-teal-400/50',
+    'bcs-card-emerald border-[#BDD0C1] hover:border-[#9EBCA5] dark:border-[#2D5B4E] dark:hover:border-[#68BC95]/55',
+  teal: 'bcs-card-teal border-[#C4D3CF] hover:border-[#ABC1BC] dark:border-[#2A3E48] dark:hover:border-[#67B8AE]/45',
   violet:
-    'bcs-card-violet border-purple-200/90 hover:border-purple-400/80 dark:border-[#1C3442] dark:hover:border-violet-400/50',
+    'bcs-card-violet border-[#CFCAD8] hover:border-[#BBB4C8] dark:border-[#323B4B] dark:hover:border-[#AA94C8]/45',
   amber:
-    'bcs-card-amber border-amber-200/90 hover:border-amber-400/80 dark:border-[#1C3442] dark:hover:border-amber-400/50',
-  sky: 'bcs-card-sky border-blue-200/90 hover:border-blue-400/80 dark:border-[#1C3442] dark:hover:border-sky-400/50',
-  rose: 'bcs-card-rose border-rose-200/90 hover:border-rose-400/80 dark:border-[#1C3442] dark:hover:border-rose-400/50',
+    'bcs-card-amber border-[#D7D0BE] hover:border-[#C5BC9F] dark:border-[#383B33] dark:hover:border-[#D6AA5E]/45',
+  sky: 'bcs-card-sky border-[#C6D2D8] hover:border-[#B0C2CB] dark:border-[#2A414E] dark:hover:border-[#74AFCB]/45',
+  rose: 'bcs-card-rose border-[#D8C6C8] hover:border-[#C5ADB0] dark:border-[#3F343B] dark:hover:border-[#D2838E]/45',
 };
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];

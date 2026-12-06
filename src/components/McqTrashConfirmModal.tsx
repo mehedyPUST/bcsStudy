@@ -67,7 +67,7 @@ export function McqTrashConfirmModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
       onClick={() => !busy && onClose()}
     >
       <div
@@ -75,14 +75,14 @@ export function McqTrashConfirmModal({
         aria-modal="true"
         aria-labelledby="mcq-trash-confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+        className="w-full max-w-md rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 isPermanent
-                  ? 'bg-rose-100 text-rose-700 dark:bg-[#2D1419] dark:text-[#FB7185]'
+                  ? 'bg-rose-100 text-rose-700 dark:bg-[#2E2024] dark:text-[#D2838E]'
                   : 'bg-amber-100 text-amber-800 dark:bg-[#2B200B] dark:text-[#F59E0B]'
               }`}
             >
@@ -91,11 +91,11 @@ export function McqTrashConfirmModal({
             <div>
               <h3
                 id="mcq-trash-confirm-title"
-                className="text-base font-bold text-slate-950 dark:text-[#E8EDEB]"
+                className="text-base font-bold text-[#242B26] dark:text-[#D5DFDA]"
               >
                 {heading}
               </h3>
-              <p className="text-xs text-slate-600 dark:text-[#B8C7CC] mt-1 leading-relaxed">
+              <p className="text-xs text-[#525D56] dark:text-[#AABAB3] mt-1 leading-relaxed">
                 {description}
               </p>
             </div>
@@ -106,14 +106,14 @@ export function McqTrashConfirmModal({
             disabled={busy}
             onClick={onClose}
             aria-label="Close confirmation dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#B8C7CC] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {questionText && (
-          <div className="p-3 rounded-xl bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#1C3442] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] line-clamp-3">
+          <div className="p-3 rounded-xl bg-[#E2E5DC] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#2A3E48] text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] line-clamp-3">
             <ShonarBanglaText text={questionText} />
           </div>
         )}
@@ -123,7 +123,7 @@ export function McqTrashConfirmModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#DFE6E0] dark:bg-[#112733] hover:bg-slate-200 dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+            className="px-4 py-2 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#E2E5DC] dark:bg-[#1E2E36] hover:bg-slate-200 dark:hover:bg-[#273C46] rounded-lg cursor-pointer"
           >
             Cancel
           </button>

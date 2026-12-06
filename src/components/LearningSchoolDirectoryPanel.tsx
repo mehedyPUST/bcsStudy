@@ -315,19 +315,19 @@ export function LearningSchoolDirectoryPanel({
   };
 
   return (
-    <div className="no-print border-b border-[#CBD4CC] dark:border-[#1C3442] bg-[#E2E8E3]/55 dark:bg-[#0E2634]">
+    <div className="no-print border-b border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC]/55 dark:bg-[#17242A]">
       {/* Header Row */}
       {!isControlled ? (
         <div className="px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95] flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
+              <div className="text-xs sm:text-sm font-bold text-[#242B26] dark:text-[#D5DFDA] truncate">
                 Exam Papers, Subjects &amp; Chapters
               </div>
-              <div className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8899A0] font-mono-tabular truncate">
+              <div className="text-[11px] sm:text-xs text-[#525D56] dark:text-[#83948E] font-mono-tabular truncate">
                 {LEARNING_SCHOOL_META.stats.totalPapers} Papers · {LEARNING_SCHOOL_SUBJECTS.length} Subjects · {LEARNING_SCHOOL_CHAPTERS.length} Chapters
               </div>
             </div>
@@ -342,8 +342,8 @@ export function LearningSchoolDirectoryPanel({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'papers'
-                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-[#EFF3EE] text-slate-800 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95]'
+                  : 'bg-[#F2F3ED] text-[#2F3832] border-slate-300/90 hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#D5DFDA] dark:border-[#324753] dark:hover:bg-[#273C46]'
               }`}
             >
               Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
@@ -357,8 +357,8 @@ export function LearningSchoolDirectoryPanel({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'taxonomy'
-                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-[#EFF3EE] text-slate-800 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95]'
+                  : 'bg-[#F2F3ED] text-[#2F3832] border-slate-300/90 hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#D5DFDA] dark:border-[#324753] dark:hover:bg-[#273C46]'
               }`}
             >
               Subjects &amp; Chapters
@@ -369,22 +369,22 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setInternalExpanded((prev) => !prev)}
               aria-expanded={expanded}
               aria-label={expanded ? 'Collapse papers directory' : 'Expand papers directory'}
-              className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#3E4841] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
             >
               {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
           </div>
         </div>
       ) : (
-        <div className="px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#CBD4CC] dark:border-[#1C3442]">
+        <div className="px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
           <div className="bcs-slide-bar gap-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('papers')}
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'papers'
-                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-[#EFF3EE] text-slate-700 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95]'
+                  : 'bg-[#F2F3ED] text-[#3E4841] border-slate-300/90 hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:border-[#324753] dark:hover:bg-[#273C46]'
               }`}
             >
               Exam Papers ({LEARNING_SCHOOL_META.stats.totalPapers})
@@ -394,8 +394,8 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setActiveTab('taxonomy')}
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'taxonomy'
-                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                  : 'bg-[#EFF3EE] text-slate-700 border-slate-300/90 hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                  ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95]'
+                  : 'bg-[#F2F3ED] text-[#3E4841] border-slate-300/90 hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:border-[#324753] dark:hover:bg-[#273C46]'
               }`}
             >
               Subjects ({LEARNING_SCHOOL_SUBJECTS.length}) &amp; Chapters ({LEARNING_SCHOOL_CHAPTERS.length})
@@ -407,7 +407,7 @@ export function LearningSchoolDirectoryPanel({
               type="button"
               onClick={onClose}
               aria-label="Close papers and chapters explorer"
-              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB] hover:bg-slate-200/70 dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-slate-200/70 dark:hover:bg-[#273C46] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Close</span>
@@ -423,7 +423,7 @@ export function LearningSchoolDirectoryPanel({
             <div className="space-y-3.5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                 <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#68736C] dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={paperSearch}
@@ -433,7 +433,7 @@ export function LearningSchoolDirectoryPanel({
                     }}
                     placeholder="Search exam papers by post, ministry, bank, or year..."
                     aria-label="Search exam papers"
-                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </div>
 
@@ -452,8 +452,8 @@ export function LearningSchoolDirectoryPanel({
                           }}
                           className={`min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
-                              ? 'bg-emerald-50 text-emerald-950 border-emerald-400 font-semibold dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                              : 'bg-[#EFF3EE] text-slate-700 border-[#CBD4CC] hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#B8C7CC] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                              ? 'bg-emerald-50 text-emerald-950 border-emerald-400 font-semibold dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
+                              : 'bg-[#F2F3ED] text-[#3E4841] border-[#CFD4C9] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:border-[#324753] dark:hover:bg-[#273C46]'
                           }`}
                         >
                           {TRACK_LABELS[trk]}
@@ -470,16 +470,16 @@ export function LearningSchoolDirectoryPanel({
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-[104px] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230] p-3.5 animate-pulse space-y-2.5"
+                      className="h-[104px] rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#18252B] p-3.5 animate-pulse space-y-2.5"
                     >
-                      <div className="h-3 w-28 rounded bg-slate-200 dark:bg-[#1C3442]" />
-                      <div className="h-4 w-4/5 rounded bg-slate-200 dark:bg-[#1C3442]" />
-                      <div className="h-6 w-32 rounded bg-[#DFE6E0] dark:bg-[#112733]" />
+                      <div className="h-3 w-28 rounded bg-slate-200 dark:bg-[#2A3E48]" />
+                      <div className="h-4 w-4/5 rounded bg-slate-200 dark:bg-[#2A3E48]" />
+                      <div className="h-6 w-32 rounded bg-[#E2E5DC] dark:bg-[#1E2E36]" />
                     </div>
                   ))}
                 </div>
               ) : papersError ? (
-                <div className="py-6 px-4 rounded-xl border border-rose-200 dark:border-[#FB7185]/40 bg-rose-50/70 dark:bg-[#2D1419] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-[#FFE4E6]">
+                <div className="py-6 px-4 rounded-xl border border-rose-200 dark:border-[#D2838E]/40 bg-rose-50/70 dark:bg-[#2E2024] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-[#FFE4E6]">
                   <span>{papersError}</span>
                   <button
                     type="button"
@@ -487,14 +487,14 @@ export function LearningSchoolDirectoryPanel({
                       setPapersLoaded(false);
                       setPapersRetryTick((t) => t + 1);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#EFF3EE] dark:bg-[#0B2230] border border-rose-300 dark:border-[#FB7185]/60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[#F2F3ED] dark:bg-[#18252B] border border-rose-300 dark:border-[#D2838E]/60 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Retry</span>
                   </button>
                 </div>
               ) : pagePapers.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-600 dark:text-[#8899A0]">
+                <div className="py-8 text-center text-xs text-[#525D56] dark:text-[#83948E]">
                   No exam papers match your search.
                 </div>
               ) : (
@@ -510,31 +510,31 @@ export function LearningSchoolDirectoryPanel({
                           key={paper.id}
                           className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
                             isActiveBatch
-                              ? 'border-emerald-500 bg-emerald-50/60 dark:border-[#00ED64] dark:bg-[#023430]/75'
-                              : 'border-[#CBD4CC] dark:border-[#1C3442] bg-[#EFF3EE] dark:bg-[#0B2230]'
+                              ? 'border-emerald-500 bg-emerald-50/60 dark:border-[#68BC95] dark:bg-[#1B3731]/75'
+                              : 'border-[#CFD4C9] dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#18252B]'
                           }`}
                         >
                           <div className="space-y-1.5">
-                            <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] flex items-center gap-1.5">
+                            <div className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E] flex items-center gap-1.5">
                               <span>{paper.date || paper.year || 'Archived'}</span>
                               <span aria-hidden="true">·</span>
-                              <span className="font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                              <span className="font-semibold text-[#3E4841] dark:text-[#AABAB3]">
                                 {displayCount} MCQs
                               </span>
                             </div>
 
-                            <h4 className="text-xs sm:text-[13.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-snug line-clamp-2">
+                            <h4 className="text-xs sm:text-[13.5px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-snug line-clamp-2">
                               {paper.title}
                             </h4>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-[#1C3442]">
+                          <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-[#2A3E48]">
                             {paper.track === 'bcs' ? (
                               onOpenBcsBatch && (
                                 <button
                                   type="button"
                                   onClick={() => onOpenBcsBatch(paper.bcsBatchMatch)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-[#E8EDEB] bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#2F3832] dark:text-[#D5DFDA] bg-[#E2E5DC] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer"
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
                                   <span>Open in BCS</span>
@@ -548,8 +548,8 @@ export function LearningSchoolDirectoryPanel({
                                   onClick={() => handleFilterPaper(paper.bcsBatchMatch)}
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-45 ${
                                     isActiveBatch
-                                      ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64]'
-                                      : 'bg-[#E2E8E3] text-slate-800 border-[#CBD4CC] hover:bg-[#DFE6E0] dark:bg-[#112733] dark:text-[#E8EDEB] dark:border-[#244252] dark:hover:bg-[#18384A]'
+                                      ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95]'
+                                      : 'bg-[#E2E5DC] text-[#2F3832] border-[#CFD4C9] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:text-[#D5DFDA] dark:border-[#324753] dark:hover:bg-[#273C46]'
                                   }`}
                                 >
                                   <Filter className="w-3 h-3" aria-hidden="true" />
@@ -562,7 +562,7 @@ export function LearningSchoolDirectoryPanel({
                               <button
                                 type="button"
                                 onClick={() => onLaunchPracticeSet(matchedQs, paper.bcsBatchMatch)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 dark:bg-[#023430] dark:text-[#00ED64] dark:border-[#00684A] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 dark:bg-[#1B3731] dark:text-[#68BC95] dark:border-[#2D5B4E] cursor-pointer"
                               >
                                 <Play className="w-3 h-3" aria-hidden="true" />
                                 <span>Practice</span>
@@ -573,7 +573,7 @@ export function LearningSchoolDirectoryPanel({
                               <button
                                 type="button"
                                 onClick={() => onLaunchModelTest(matchedQs, paper.bcsBatchMatch)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-700 dark:text-[#B8C7CC] bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#3E4841] dark:text-[#AABAB3] bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer"
                               >
                                 <Timer className="w-3 h-3" aria-hidden="true" />
                                 <span>Exam</span>
@@ -586,7 +586,7 @@ export function LearningSchoolDirectoryPanel({
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-between pt-1 text-xs text-slate-600 dark:text-[#8899A0]">
+                    <div className="flex items-center justify-between pt-1 text-xs text-[#525D56] dark:text-[#83948E]">
                       <span className="font-mono-tabular">
                         {safePage * pageSize + 1}–
                         {Math.min((safePage + 1) * pageSize, filteredPapers.length)} of{' '}
@@ -597,7 +597,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage === 0}
                           onClick={() => setPaperPage((p) => Math.max(0, p - 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] disabled:opacity-40 cursor-pointer"
                           aria-label="Previous exam papers page"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -609,7 +609,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage >= totalPages - 1}
                           onClick={() => setPaperPage((p) => Math.min(totalPages - 1, p + 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] disabled:opacity-40 cursor-pointer"
+                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] disabled:opacity-40 cursor-pointer"
                           aria-label="Next exam papers page"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -625,8 +625,8 @@ export function LearningSchoolDirectoryPanel({
           {activeTab === 'taxonomy' && (
             <div className="space-y-4">
               {selectedCollection && (
-                <div className="rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430]/75 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="text-xs sm:text-sm text-emerald-950 dark:text-[#E3FCF7]">
+                <div className="rounded-xl border border-emerald-300 dark:border-[#2D5B4E] bg-emerald-50/70 dark:bg-[#1B3731]/75 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-xs sm:text-sm text-emerald-950 dark:text-[#CBE0D7]">
                     <span className="font-semibold">
                       {selectedCollection.kind === 'subject' ? 'Subject' : 'Chapter'}:{' '}
                       {selectedCollection.label}
@@ -645,7 +645,7 @@ export function LearningSchoolDirectoryPanel({
                             selectedCollection.label
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#00ED64] dark:text-[#001E2B] dark:hover:bg-[#19F576] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2C684C] text-white hover:bg-[#23543D] dark:bg-[#4FA67F] dark:text-[#0F191C] dark:hover:bg-[#5EB58E] cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Practice</span>
@@ -660,7 +660,7 @@ export function LearningSchoolDirectoryPanel({
                             selectedCollection.label
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400 dark:border-[#00684A] bg-[#EFF3EE] dark:bg-[#0B2230] text-emerald-900 dark:text-[#E8EDEB] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400 dark:border-[#2D5B4E] bg-[#F2F3ED] dark:bg-[#18252B] text-emerald-900 dark:text-[#D5DFDA] cursor-pointer"
                       >
                         <Timer className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Model Test</span>
@@ -672,7 +672,7 @@ export function LearningSchoolDirectoryPanel({
                         setSelectedCollection(null);
                         onClearCustomFilter?.();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#3E4841] dark:text-[#AABAB3] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Clear</span>
@@ -683,8 +683,8 @@ export function LearningSchoolDirectoryPanel({
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#8899A0] flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-[#525D56] dark:text-[#83948E] flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" aria-hidden="true" />
                     <span>Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -698,8 +698,8 @@ export function LearningSchoolDirectoryPanel({
                           onClick={() => handleSelectSubject(sub)}
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                              : 'border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] hover:bg-emerald-50 dark:hover:bg-[#023430] text-slate-800 dark:text-[#E8EDEB]'
+                              ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95] font-semibold'
+                              : 'border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#18252B] hover:bg-emerald-50 dark:hover:bg-[#1B3731] text-[#2F3832] dark:text-[#D5DFDA]'
                           }`}
                         >
                           <span>{sub.name}</span>{' '}
@@ -713,7 +713,7 @@ export function LearningSchoolDirectoryPanel({
                 </div>
 
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#8899A0]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-[#525D56] dark:text-[#83948E]">
                     Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
                   </h4>
                   <div className="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto scrollbar-subtle pr-1">
@@ -727,8 +727,8 @@ export function LearningSchoolDirectoryPanel({
                           onClick={() => handleSelectChapter(ch)}
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-[#00ED64] dark:text-[#001E2B] dark:border-[#00ED64] font-semibold'
-                              : 'border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#0B2230] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] text-slate-700 dark:text-[#B8C7CC]'
+                              ? 'bg-[#2C684C] text-white border-emerald-700 dark:bg-[#4FA67F] dark:text-[#0F191C] dark:border-[#68BC95] font-semibold'
+                              : 'border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#18252B] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] text-[#3E4841] dark:text-[#AABAB3]'
                           }`}
                         >
                           <span className="font-medium">{ch.name}</span>{' '}

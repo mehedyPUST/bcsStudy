@@ -883,17 +883,17 @@ export function PracticeView({
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
         <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-[#E8EDEB]">
+          <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
             BCS MCQ Practice &amp; Rapid Flashcards
           </h2>
-          <p className="text-sm text-slate-700 dark:text-[#B8C7CC] mt-1">
+          <p className="text-sm text-[#3E4841] dark:text-[#AABAB3] mt-1">
             Practice subject-wise questions, flip rapid recall flashcards, and save key explanations
             to your revision notes.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto min-w-0">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-[#112733] border border-slate-300/70 dark:border-[#1C3442] rounded-xl sm:rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/85 dark:bg-[#1E2E36] border border-slate-300/70 dark:border-[#2A3E48] rounded-xl sm:rounded-lg">
             <button
               type="button"
               onClick={() => {
@@ -902,8 +902,8 @@ export function PracticeView({
               }}
               className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
-                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
-                  : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
+                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
+                  : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
               }`}
             >
               MCQ
@@ -916,8 +916,8 @@ export function PracticeView({
               }}
               className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
-                  ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
-                  : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
+                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
+                  : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -933,14 +933,14 @@ export function PracticeView({
                 aria-expanded={mobileFiltersOpen}
                 className={`lg:hidden relative inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mobileFiltersOpen || activeFilterCount > 0
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#023430] dark:border-[#00684A] dark:text-[#00ED64]'
-                    : 'bg-[#EFF3EE] border-slate-300 text-slate-800 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB]'
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
+                    : 'bg-[#F2F3ED] border-slate-300 text-[#2F3832] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Filter</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-emerald-700 text-white dark:bg-[#00ED64] dark:text-[#001E2B] text-[10px] font-mono-tabular font-bold">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[#2C684C] text-white dark:bg-[#4FA67F] dark:text-[#0F191C] text-[10px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -956,7 +956,7 @@ export function PracticeView({
               }}
               aria-label="Shuffle questions"
               title="Shuffle questions"
-              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:dark:bg-[#18384A] rounded-xl active:scale-95 transition-all shrink-0 cursor-pointer"
+              className="lg:hidden min-h-[40px] w-10 inline-flex items-center justify-center text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:dark:bg-[#273C46] rounded-xl active:scale-95 transition-all shrink-0 cursor-pointer"
             >
               <Shuffle className="w-4 h-4" />
             </button>
@@ -967,7 +967,7 @@ export function PracticeView({
                 setFormError(null);
                 setShowAddForm(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span className="sm:hidden">Add</span>
@@ -979,9 +979,9 @@ export function PracticeView({
 
       {/* Launched Filtered Banner */}
       {launchQuestions && launchQuestions.length > 0 && (
-        <div className="bg-emerald-50 dark:bg-[#023430]/75 border border-emerald-300 dark:border-[#00684A] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-emerald-950 dark:text-[#E3FCF7]">
-            <span className="font-semibold text-emerald-900 dark:text-[#00ED64]">Focused Question Set:</span>{' '}
+        <div className="bg-emerald-50 dark:bg-[#1B3731]/75 border border-emerald-300 dark:border-[#2D5B4E] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-emerald-950 dark:text-[#CBE0D7]">
+            <span className="font-semibold text-emerald-900 dark:text-[#68BC95]">Focused Question Set:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Bank'}</span>
             <span className="mx-2" aria-hidden="true">·</span>
             <span className="font-mono-tabular">{launchQuestions.length} questions loaded</span>
@@ -990,7 +990,7 @@ export function PracticeView({
             <button
               type="button"
               onClick={onClearLaunch}
-              className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64] hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95] hover:underline whitespace-nowrap cursor-pointer"
             >
               Return to Full Bank
             </button>
@@ -1003,7 +1003,7 @@ export function PracticeView({
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
-          } bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-3.5 sm:p-4 space-y-3`}
+          } bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-3.5 sm:p-4 space-y-3`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 min-w-0 w-full lg:w-auto">
@@ -1015,7 +1015,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ subject: next });
                 }}
                 aria-label="Filter questions by subject"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1033,7 +1033,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ batchGroup: next });
                 }}
                 aria-label="Filter questions by BCS cycle"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -1044,7 +1044,7 @@ export function PracticeView({
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>
 
-              <div className="bcs-slide-bar w-full lg:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#112733] border border-slate-300/70 dark:border-[#1C3442] rounded-lg">
+              <div className="bcs-slide-bar w-full lg:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#1E2E36] border border-slate-300/70 dark:border-[#2A3E48] rounded-lg">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -1064,8 +1064,8 @@ export function PracticeView({
                     }}
                     className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
-                        ? 'bg-[#EFF3EE] text-slate-950 font-semibold shadow-sm dark:bg-[#023430] dark:border dark:border-[#00684A] dark:text-[#00ED64] dark:shadow-none'
-                        : 'text-slate-700 font-medium dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#E8EDEB]'
+                        ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
+                        : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
                     }`}
                   >
                     {tab.label}
@@ -1083,7 +1083,7 @@ export function PracticeView({
                   setCurrentIndex(0);
                 }}
                 aria-label="Queue priority order"
-                className="px-2.5 py-2 text-xs border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="px-2.5 py-2 text-xs border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#2F3832] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               >
                 <option value="unattempted">Unattempted First</option>
                 <option value="weakest">Weakest First</option>
@@ -1091,7 +1091,7 @@ export function PracticeView({
               </select>
 
               <div className="relative flex-1 sm:w-48">
-                <Search className="w-4 h-4 text-slate-500 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#68736C] dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -1102,7 +1102,7 @@ export function PracticeView({
                   }}
                   placeholder="Search question..."
                   aria-label="Search practice questions"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </div>
 
@@ -1114,7 +1114,7 @@ export function PracticeView({
                   setFlashcardRevealed(false);
                 }}
                 title="Shuffle question order"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Shuffle</span>
@@ -1128,7 +1128,7 @@ export function PracticeView({
       {filteredQuestions.length > 0 && (
         <div className="space-y-2 px-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular text-slate-600 dark:text-[#B8C7CC] font-medium">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] font-medium">
               <span>
                 Question {safeIndex + 1} of {filteredQuestions.length}
               </span>
@@ -1140,15 +1140,15 @@ export function PracticeView({
                   .filter((q): q is McqQuestion => Boolean(q));
                 return (
                   <>
-                    <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                    <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                    <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                    <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
                       Session: {sessionStats.correct}/{sessionStats.answered} (
                       {Math.round((sessionStats.correct / sessionStats.answered) * 100)}%) · Net{' '}
                       {netScore >= 0 ? `+${netScore}` : netScore}
                     </span>
                     {onLaunchModelTest && wrongPool.length > 0 && (
                       <>
-                        <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                        <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
                         <button
                           type="button"
                           onClick={() =>
@@ -1157,7 +1157,7 @@ export function PracticeView({
                               `Practice Session Mistakes (${wrongPool.length} Qs)`
                             )
                           }
-                          className="text-amber-800 dark:text-[#FFC010] font-semibold hover:underline cursor-pointer"
+                          className="text-amber-800 dark:text-[#D6AA5E] font-semibold hover:underline cursor-pointer"
                         >
                           Retest {wrongPool.length} Wrong
                         </button>
@@ -1168,11 +1168,11 @@ export function PracticeView({
               })()}
               {staleRetainedCount > 0 && (
                 <>
-                  <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                  <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
                   <button
                     type="button"
                     onClick={handleRefreshQueue}
-                    className="inline-flex items-center gap-1 text-emerald-800 dark:text-[#00ED64] font-semibold hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-emerald-800 dark:text-[#68BC95] font-semibold hover:underline cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Refresh queue ({staleRetainedCount} updated)</span>
@@ -1185,7 +1185,7 @@ export function PracticeView({
                   <button
                     type="button"
                     onClick={() => setShuffledSeed(0)}
-                    className="text-emerald-800 dark:text-[#00ED64] font-semibold hover:underline cursor-pointer"
+                    className="text-emerald-800 dark:text-[#68BC95] font-semibold hover:underline cursor-pointer"
                   >
                     Restore ordered list
                   </button>
@@ -1193,19 +1193,19 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
+            <div className="flex items-center gap-3 text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
               {studyStyle === 'mcq' && (
                 <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={autoAdvance}
                     onChange={(e) => setAutoAdvance(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-[#244252] text-emerald-700 focus:ring-emerald-700"
+                    className="rounded border-slate-300 dark:border-[#324753] text-emerald-700 focus:ring-emerald-700"
                   />
                   <span>Auto-next</span>
                 </label>
               )}
-              <span className="hidden xl:inline text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+              <span className="hidden xl:inline text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
                 1–4 Answer · ←/→ Next/Prev · S Save · R Read
               </span>
               <div className="flex items-center gap-2">
@@ -1223,14 +1223,14 @@ export function PracticeView({
                     }
                   }}
                   aria-label="Jump to question number"
-                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#244252] rounded-md bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-slate-300 dark:border-[#324753] rounded-md bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </div>
             </div>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#112733] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#1E2E36] overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-700 dark:bg-[#00ED64] transition-all duration-300"
+              className="h-full rounded-full bg-[#2C684C] dark:bg-[#4FA67F] transition-all duration-300"
               style={{ width: `${Math.round(((safeIndex + 1) / filteredQuestions.length) * 100)}%` }}
             />
           </div>
@@ -1240,22 +1240,22 @@ export function PracticeView({
       {/* Question Card */}
       {!activeQuestion ? (
         isLoadingData ? (
-          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center">
-            <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
+          <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#2A3E48] rounded-xl p-10 text-center">
+            <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
               Loading your question bank &amp; progress...
             </p>
-            <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-1.5">
+            <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-1.5">
               Syncing archived MCQs and your mistake history.
             </p>
           </div>
         ) : (
-          <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300/90 dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
-            <p className="text-sm font-semibold text-slate-950 dark:text-[#E8EDEB]">
+          <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#2A3E48] rounded-xl p-10 text-center space-y-3">
+            <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
               {bankFilter === 'mistakes'
                 ? 'No missed questions in this filter'
                 : 'No questions found in this filter'}
             </p>
-            <p className="text-xs text-slate-600 dark:text-[#8899A0] max-w-md mx-auto">
+            <p className="text-xs text-[#525D56] dark:text-[#83948E] max-w-md mx-auto">
               {bankFilter === 'mistakes'
                 ? 'Great job—every question you missed in this view has been cleared, or try switching subject/stream to All.'
                 : 'Switch to All Questions, clear your search, or add your own custom MCQ above.'}
@@ -1275,7 +1275,7 @@ export function PracticeView({
                     query: '',
                   });
                 }}
-                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] text-slate-800 dark:text-[#00ED64] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36] text-[#2F3832] dark:text-[#68BC95] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] transition-colors cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -1305,25 +1305,25 @@ export function PracticeView({
               }
             }
           }}
-          className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
+          className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
           {/* Metadata & Action Bar (top-right on sm+, actions move below question on mobile) */}
           <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
-            <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
-              <span className="text-emerald-800 dark:text-[#00ED64] font-semibold">
+            <div className="order-1 sm:order-none text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
+              <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
                 {SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}
               </span>
               {activeQuestion.bcsBatch && (
                 <>
-                  <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-slate-800 dark:text-[#E8EDEB]">{activeQuestion.bcsBatch}</span>
+                  <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                  <span className="font-semibold text-[#2F3832] dark:text-[#D5DFDA]">{activeQuestion.bcsBatch}</span>
                 </>
               )}
-              <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+              <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
               <RichTextWithLinks text={activeQuestion.source} kind="source" />
               {activeProgress && activeProgress.attempts > 0 && (
                 <>
-                  <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                  <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
                   <span className="font-mono-tabular">
                     {activeProgress.correctCount}/{activeProgress.attempts} right
                   </span>
@@ -1331,14 +1331,14 @@ export function PracticeView({
               )}
               {activeProgress?.isRead && (
                 <>
-                  <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">Read</span>
+                  <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">Read</span>
                 </>
               )}
               {bankFilter === 'mistakes' && activeProgress && !activeProgress.lastWrong && (
                 <>
-                  <span className="mx-2 text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+                  <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                  <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
                     Cleared from Mistakes
                   </span>
                 </>
@@ -1378,7 +1378,7 @@ export function PracticeView({
                 title="Generate job-exam short note and related topics"
                 className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
               >
-                <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
                 <span>
                   {verifyLoading[activeQuestion.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                 </span>
@@ -1441,21 +1441,21 @@ export function PracticeView({
           </div>
 
           {noteStatus && (
-            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:text-[#E3FCF7] bg-emerald-50 dark:bg-[#023430] border border-emerald-300 dark:border-[#00684A] rounded-lg flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#00ED64]" />
+            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:text-[#CBE0D7] bg-emerald-50 dark:bg-[#1B3731] border border-emerald-300 dark:border-[#2D5B4E] rounded-lg flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
               <span>{noteStatus}</span>
             </div>
           )}
 
           {noteError && (
-            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 rounded-lg flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#FB7185]" />
+            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 rounded-lg flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
               <span>{noteError}</span>
             </div>
           )}
 
           {/* Prompt */}
-          <h3 className="order-3 sm:order-none text-[18px] sm:text-[21px] font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.65]">
+          <h3 className="order-3 sm:order-none text-[18px] sm:text-[21px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
             <ShonarBanglaText text={activeQuestion.question} />
           </h3>
 
@@ -1465,25 +1465,25 @@ export function PracticeView({
                 <button
                   type="button"
                   onClick={() => setFlashcardRevealed(true)}
-                  className="w-full py-10 px-6 border border-dashed border-slate-400 dark:border-[#244252] rounded-xl bg-[#DFE6E0]/70 dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#132E3D] hover:dark:border-[#00ED64]/60 text-center transition-colors cursor-pointer"
+                  className="w-full py-10 px-6 border border-dashed border-slate-400 dark:border-[#324753] rounded-xl bg-[#E2E5DC]/70 dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#22343D] hover:dark:border-[#68BC95]/60 text-center transition-colors cursor-pointer"
                 >
-                  <span className="block text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+                  <span className="block text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
                     Recall answer mentally, then click or press Space to reveal
                   </span>
-                  <span className="block text-xs text-slate-600 dark:text-[#8899A0] mt-1">
+                  <span className="block text-xs text-[#525D56] dark:text-[#83948E] mt-1">
                     Active recall strengthens retention for BCS factual MCQs
                   </span>
                 </button>
               ) : (
-                <div className="p-5 bg-emerald-50/75 dark:bg-[#023430]/75 border border-emerald-300 dark:border-[#00684A] rounded-xl space-y-4">
+                <div className="p-5 bg-emerald-50/75 dark:bg-[#1B3731]/75 border border-emerald-300 dark:border-[#2D5B4E] rounded-xl space-y-4">
                   <div>
-                    <div className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]">Correct Answer</div>
-                    <div className="font-shonar-bangla text-xl sm:text-2xl font-semibold text-slate-950 dark:text-[#E8EDEB] leading-[1.6] mt-1.5">
+                    <div className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95]">Correct Answer</div>
+                    <div className="font-shonar-bangla text-xl sm:text-2xl font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.6] mt-1.5">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
                   </div>
-                  <div className="text-[14px] sm:text-[15px] text-slate-800 dark:text-[#B8C7CC] leading-[1.7] border-t border-emerald-200/90 dark:border-[#1C3442] pt-3 whitespace-pre-line">
+                  <div className="text-[14px] sm:text-[15px] text-[#2F3832] dark:text-[#AABAB3] leading-[1.7] border-t border-emerald-200/90 dark:border-[#2A3E48] pt-3 whitespace-pre-line">
                     {activeQuestion.explanation ? (
                       <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
                     ) : (
@@ -1491,8 +1491,8 @@ export function PracticeView({
                     )}
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="text-xs text-emerald-950 dark:text-[#E3FCF7] border-t border-emerald-200/90 dark:border-[#1C3442] pt-3">
-                      <span className="font-semibold dark:text-[#00ED64]">Updated Answer Note: </span>
+                    <div className="text-xs text-emerald-950 dark:text-[#CBE0D7] border-t border-emerald-200/90 dark:border-[#2A3E48] pt-3">
+                      <span className="font-semibold dark:text-[#68BC95]">Updated Answer Note: </span>
                       <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                     </div>
                   )}
@@ -1501,7 +1501,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-[#FFE4E6] bg-[#EFF3EE] dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 hover:bg-rose-50 dark:hover:bg-[#3F1921] rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-[#FFE4E6] bg-[#F2F3ED] dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 hover:bg-rose-50 dark:hover:bg-[#352429] rounded-lg cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1510,7 +1510,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Got It (+1)
@@ -1529,17 +1529,17 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-[#EFF3EE] border-slate-300 text-slate-900 hover:border-emerald-600 hover:bg-emerald-50/50 dark:bg-[#112733] dark:border-[#244252] dark:text-[#E8EDEB] dark:hover:border-[#00ED64]/70 dark:hover:bg-[#132E3D]';
+                    'bg-[#F2F3ED] border-slate-300 text-[#242B26] hover:border-emerald-600 hover:bg-emerald-50/50 dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:border-[#68BC95]/70 dark:hover:bg-[#22343D]';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
-                        'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7]';
+                        'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7]';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
-                        'bg-rose-50 border-rose-500 text-rose-950 font-medium dark:bg-[#2D1419] dark:border-2 dark:border-[#FB7185] dark:text-[#FFE4E6]';
+                        'bg-rose-50 border-rose-500 text-rose-950 font-medium dark:bg-[#2E2024] dark:border-2 dark:border-[#D2838E] dark:text-[#FFE4E6]';
                     } else {
                       styleClass =
-                        'bg-[#DFE6E0]/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
+                        'bg-[#E2E5DC]/80 border-slate-300/80 text-[#3E4841] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E]';
                     }
                   }
 
@@ -1555,10 +1555,10 @@ export function PracticeView({
                         <span
                           className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                             revealed && isCorrect
-                              ? 'text-emerald-800 dark:text-[#00ED64]'
+                              ? 'text-emerald-800 dark:text-[#68BC95]'
                               : revealed && isSelected && !isCorrect
-                                ? 'text-rose-700 dark:text-[#FB7185]'
-                                : 'text-slate-600 dark:text-[#8899A0]'
+                                ? 'text-rose-700 dark:text-[#D2838E]'
+                                : 'text-[#525D56] dark:text-[#83948E]'
                           }`}
                         >
                           ({OPTION_LABELS[idx]})
@@ -1568,13 +1568,13 @@ export function PracticeView({
                         </span>
                       </div>
                       {revealed && isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
                           <CheckCircle2 className="w-4 h-4" />
                           Correct (+1)
                         </span>
                       )}
                       {revealed && isSelected && !isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#FB7185] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
                           <XCircle className="w-4 h-4" />
                           Wrong (-0.50)
                         </span>
@@ -1586,12 +1586,12 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="order-6 sm:order-none p-4 sm:p-5 bg-emerald-50/55 dark:bg-[#023430]/60 border border-emerald-200/90 dark:border-[#00684A] rounded-xl space-y-2.5">
+                <div className="order-6 sm:order-none p-4 sm:p-5 bg-emerald-50/55 dark:bg-[#1B3731]/60 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl space-y-2.5">
                   <div>
-                    <div className="text-xs font-semibold text-emerald-950 dark:text-[#00ED64] mb-1">
+                    <div className="text-xs font-semibold text-emerald-950 dark:text-[#68BC95] mb-1">
                       Explanation &amp; Context
                     </div>
-                    <p className="text-[14px] sm:text-[15px] text-slate-800 dark:text-[#E8EDEB] leading-[1.7] whitespace-pre-line">
+                    <p className="text-[14px] sm:text-[15px] text-[#2F3832] dark:text-[#D5DFDA] leading-[1.7] whitespace-pre-line">
                       {activeQuestion.explanation ? (
                         <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
                       ) : (
@@ -1600,11 +1600,11 @@ export function PracticeView({
                     </p>
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="pt-2.5 border-t border-emerald-200/80 dark:border-[#00684A]/60">
-                      <div className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64] mb-0.5">
+                    <div className="pt-2.5 border-t border-emerald-200/80 dark:border-[#2D5B4E]/60">
+                      <div className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95] mb-0.5">
                         Updated Answer Note
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-800 dark:text-[#B8C7CC] leading-relaxed whitespace-pre-line">
+                      <p className="text-xs sm:text-sm text-[#2F3832] dark:text-[#AABAB3] leading-relaxed whitespace-pre-line">
                         <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                       </p>
                     </div>
@@ -1642,18 +1642,18 @@ export function PracticeView({
           </div>
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}
-          <div className="order-8 sm:order-none pt-4 border-t border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="order-8 sm:order-none pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handlePrev}
               disabled={safeIndex === 0}
-              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
             </button>
 
-            <span className="hidden md:inline text-xs text-slate-600 dark:text-[#8899A0] font-medium">
+            <span className="hidden md:inline text-xs text-[#525D56] dark:text-[#83948E] font-medium">
               {studyStyle === 'mcq'
                 ? 'Shortcuts: 1–4 Answer · ←/→ Navigate · S Save · R Read'
                 : 'Shortcuts: Space Reveal · ←/→ Navigate · S Save · R Read'}
@@ -1663,13 +1663,13 @@ export function PracticeView({
               type="button"
               onClick={handleNext}
               disabled={safeIndex >= filteredQuestions.length - 1}
-              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               Next Question
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-          <p className="order-9 sm:hidden text-center text-[11px] text-slate-600 dark:text-[#8899A0]">
+          <p className="order-9 sm:hidden text-center text-[11px] text-[#525D56] dark:text-[#83948E]">
             Tip: Swipe left or right to switch questions
           </p>
         </div>
@@ -1678,7 +1678,7 @@ export function PracticeView({
       {/* Add Custom MCQ Modal */}
       {showAddForm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
           onClick={() => !formBusy && setShowAddForm(false)}
         >
           <div
@@ -1686,13 +1686,13 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-add-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#2A3E48] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleCreateQuestion} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
                 <h3
                   id="practice-add-title"
-                  className="text-base sm:text-lg font-bold text-slate-950 dark:text-[#E8EDEB]"
+                  className="text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]"
                 >
                   Save Personal MCQ to Your Bank
                 </h3>
@@ -1701,7 +1701,7 @@ export function PracticeView({
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
                   aria-label="Close modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1709,11 +1709,11 @@ export function PracticeView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Subject</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Subject</span>
                   <select
                     value={cSubject}
                     onChange={(e) => setCSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1724,26 +1724,26 @@ export function PracticeView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Source Reference</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Source Reference</span>
                   <input
                     type="text"
                     value={cSource}
                     onChange={(e) => setCSource(e.target.value)}
                     placeholder="e.g. 44th BCS / MP3 Digest"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Question Text</span>
+                <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Question Text</span>
                 <textarea
                   required
                   rows={2}
                   value={cQuestion}
                   onChange={(e) => setCQuestion(e.target.value)}
                   placeholder="Write the MCQ question in Bangla or English..."
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </label>
 
@@ -1755,13 +1755,13 @@ export function PracticeView({
                   { val: cOpt3, set: setCOpt3, label: 'Option ঘ (D)' },
                 ].map((opt, idx) => (
                   <label key={opt.label} className="block">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">{opt.label}</span>
+                    <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">{opt.label}</span>
                     <input
                       type="text"
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                     />
                     <span className="sr-only">Index {idx}</span>
                   </label>
@@ -1770,11 +1770,11 @@ export function PracticeView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Correct Answer</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Correct Answer</span>
                   <select
                     value={cCorrect}
                     onChange={(e) => setCCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1784,7 +1784,7 @@ export function PracticeView({
                 </label>
 
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
                     Explanation / Short Note
                   </span>
                   <input
@@ -1792,31 +1792,31 @@ export function PracticeView({
                     value={cExplanation}
                     onChange={(e) => setCExplanation(e.target.value)}
                     placeholder="Key fact or mnemonic to remember..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </label>
               </div>
 
               {formError && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#FB7185]" />
+                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
                   <span>{formError}</span>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
                 <button
                   type="button"
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#3E4841] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={formBusy}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {formBusy ? 'Saving...' : 'Save Question'}
                 </button>
@@ -1829,7 +1829,7 @@ export function PracticeView({
       {/* Edit Question Modal */}
       {editingQuestion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
           onClick={() => !editBusy && setEditingQuestion(null)}
         >
           <div
@@ -1837,18 +1837,18 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-edit-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#2A3E48] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleSaveEditQuestion} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CBD4CC] dark:border-[#1C3442]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
                 <div>
                   <h3
                     id="practice-edit-title"
-                    className="text-base sm:text-lg font-bold text-slate-950 dark:text-[#E8EDEB]"
+                    className="text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]"
                   >
                     Edit Question &amp; Answer
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-[#8899A0] mt-0.5">
+                  <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5">
                     Update the question text, answer key, or explanation note in your bank.
                   </p>
                 </div>
@@ -1857,7 +1857,7 @@ export function PracticeView({
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
                   aria-label="Close edit modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1865,11 +1865,11 @@ export function PracticeView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Subject</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Subject</span>
                   <select
                     value={editSubject}
                     onChange={(e) => setEditSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1880,36 +1880,36 @@ export function PracticeView({
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Cycle / Exam</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Cycle / Exam</span>
                   <input
                     type="text"
                     value={editBatch}
                     onChange={(e) => setEditBatch(e.target.value)}
                     placeholder="e.g. 46th BCS"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Source</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Source</span>
                   <input
                     type="text"
                     value={editSource}
                     onChange={(e) => setEditSource(e.target.value)}
                     placeholder="e.g. PSC Official / Digest"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Question Text</span>
+                <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Question Text</span>
                 <textarea
                   required
                   rows={2}
                   value={editQuestionText}
                   onChange={(e) => setEditQuestionText(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </label>
 
@@ -1921,13 +1921,13 @@ export function PracticeView({
                   { val: editOpt3, set: setEditOpt3, label: 'Option ঘ (D)' },
                 ].map((opt) => (
                   <label key={opt.label} className="block">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">{opt.label}</span>
+                    <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">{opt.label}</span>
                     <input
                       type="text"
                       required
                       value={opt.val}
                       onChange={(e) => opt.set(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                      className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                     />
                   </label>
                 ))}
@@ -1935,11 +1935,11 @@ export function PracticeView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">Correct Answer</span>
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Correct Answer</span>
                   <select
                     value={editCorrect}
                     onChange={(e) => setEditCorrect(Number(e.target.value))}
-                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#244252] rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm font-shonar-bangla border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   >
                     <option value={0}>Option (ক) A</option>
                     <option value={1}>Option (খ) B</option>
@@ -1949,7 +1949,7 @@ export function PracticeView({
                 </label>
 
                 <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
                     Updated Fact / Amendment Note
                   </span>
                   <input
@@ -1957,43 +1957,43 @@ export function PracticeView({
                     value={editUpdatedNote}
                     onChange={(e) => setEditUpdatedNote(e.target.value)}
                     placeholder="Optional statutory or current-affairs update..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700 dark:text-[#B8C7CC]">
+                <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
                   Explanation &amp; Memory Hook
                 </span>
                 <textarea
                   rows={2}
                   value={editExplanation}
                   onChange={(e) => setEditExplanation(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </label>
 
               {editError && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2D1419] border border-rose-300 dark:border-[#FB7185]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#FB7185]" />
+                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
                   <span>{editError}</span>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
                 <button
                   type="button"
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[#3E4841] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editBusy}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {editBusy ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -2006,7 +2006,7 @@ export function PracticeView({
       {/* Delete Confirmation Alert Modal */}
       {pendingTrashQuestion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-[#001E2B]/80 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
           onClick={() => !trashBusy && setPendingTrashQuestion(null)}
         >
           <div
@@ -2015,23 +2015,23 @@ export function PracticeView({
             aria-labelledby="practice-delete-title"
             aria-describedby="practice-delete-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#1C3442] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#2A3E48] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-xl border border-rose-300 dark:border-[#FB7185]/60 bg-rose-50 dark:bg-[#2D1419] text-rose-700 dark:text-[#FB7185] flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-xl border border-rose-300 dark:border-[#D2838E]/60 bg-rose-50 dark:bg-[#2E2024] text-rose-700 dark:text-[#D2838E] flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="space-y-1">
                   <h3
                     id="practice-delete-title"
-                    className="text-base font-bold text-slate-950 dark:text-[#E8EDEB]"
+                    className="text-base font-bold text-[#242B26] dark:text-[#D5DFDA]"
                   >
                     Move Question to Trash?
                   </h3>
                   <p
                     id="practice-delete-desc"
-                    className="text-xs sm:text-sm text-slate-700 dark:text-[#B8C7CC] leading-relaxed"
+                    className="text-xs sm:text-sm text-[#3E4841] dark:text-[#AABAB3] leading-relaxed"
                   >
                     This removes the question from active Practice, Model Tests, and Question Bank.
                     You can restore it anytime from Question Bank → Trash.
@@ -2043,13 +2043,13 @@ export function PracticeView({
                 disabled={trashBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setPendingTrashQuestion(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#112733] cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#DFE6E0]/80 dark:bg-[#112733] border border-slate-300 dark:border-[#244252] text-xs sm:text-sm text-slate-900 dark:text-[#E8EDEB] line-clamp-3">
+            <div className="p-3 rounded-xl bg-[#E2E5DC]/80 dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] text-xs sm:text-sm text-[#242B26] dark:text-[#D5DFDA] line-clamp-3">
               <ShonarBanglaText text={pendingTrashQuestion.question} />
             </div>
 
@@ -2058,7 +2058,7 @@ export function PracticeView({
                 type="button"
                 disabled={trashBusy}
                 onClick={() => setPendingTrashQuestion(null)}
-                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#E8EDEB] bg-[#EFF3EE] dark:bg-[#112733] border border-slate-300 dark:border-[#244252] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] rounded-xl cursor-pointer transition-colors"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-[#3E4841] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-xl cursor-pointer transition-colors"
               >
                 Cancel
               </button>

@@ -10,7 +10,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#059669',
+  themeColor: '#2C684C',
 };
 
 export const metadata: Metadata = {
@@ -56,7 +56,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#DAE2DC] text-slate-900 dark:bg-[#001E2B] dark:text-[#E8EDEB] antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-[#00ED64] dark:selection:text-[#001E2B]">
+      <body className="bg-[#E1E3DA] text-[#242B26] dark:bg-[#121C20] dark:text-[#D5DFDA] antialiased selection:bg-[#D5E4D8] selection:text-[#1E2B23] dark:selection:bg-[#2A5344] dark:selection:text-[#E2ECE7]">
         <ThemeProvider>
           <AiProviderProvider>
             <PWARegister />

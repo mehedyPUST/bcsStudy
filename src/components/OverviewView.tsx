@@ -414,10 +414,10 @@ export function OverviewView({
       subtitle: 'Preliminary archives',
       countLabel: bcsBankCount > 0 ? `${bcsBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass:
-        'bcs-card-sky border-blue-200/90 hover:border-blue-400/80 dark:border-[#1C3442] dark:hover:border-sky-400/50',
+        'bcs-card-sky border-[#C6D2D8] hover:border-[#A8BCC6] dark:border-[#2A414E] dark:hover:border-[#74AFCB]/50',
       icon: Database,
-      accentText: 'text-sky-700 dark:text-[#38BDF8]',
-      iconWrap: 'bg-sky-100/90 border-sky-200 dark:bg-[#0A273B] dark:border-[#1E40AF]/60',
+      accentText: 'text-[#2D5A73] dark:text-[#74AFCB]',
+      iconWrap: 'bg-[#DAE5EB] border-[#C1D2DC] dark:bg-[#192F3B] dark:border-[#2A4A5B]',
     },
     {
       id: 'psc-question-bank',
@@ -425,10 +425,10 @@ export function OverviewView({
       subtitle: 'ATEO, Teacher, SAE',
       countLabel: pscBankCount > 0 ? `${pscBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass:
-        'bcs-card-teal border-teal-200/90 hover:border-teal-400/80 dark:border-[#1C3442] dark:hover:border-teal-400/50',
+        'bcs-card-teal border-[#C4D3CF] hover:border-[#A6BEB8] dark:border-[#2A3E48] dark:hover:border-[#67B8AE]/50',
       icon: Briefcase,
-      accentText: 'text-teal-700 dark:text-[#2DD4BF]',
-      iconWrap: 'bg-teal-100/90 border-teal-200 dark:bg-[#072D32] dark:border-[#134E4A]',
+      accentText: 'text-[#2A625B] dark:text-[#67B8AE]',
+      iconWrap: 'bg-[#D8E7E3] border-[#BCD3CD] dark:bg-[#193032] dark:border-[#294D4D]',
     },
     {
       id: 'other-question-bank',
@@ -436,10 +436,10 @@ export function OverviewView({
       subtitle: 'Bank, Bar, NTRCA',
       countLabel: otherBankCount > 0 ? `${otherBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass:
-        'bcs-card-violet border-purple-200/90 hover:border-purple-400/80 dark:border-[#1C3442] dark:hover:border-violet-400/50',
+        'bcs-card-violet border-[#CFCAD8] hover:border-[#B6AEC6] dark:border-[#323B4B] dark:hover:border-[#AA94C8]/50',
       icon: Landmark,
-      accentText: 'text-violet-700 dark:text-[#C084FC]',
-      iconWrap: 'bg-violet-100/90 border-violet-200 dark:bg-[#22193B] dark:border-[#5B21B6]/60',
+      accentText: 'text-[#574578] dark:text-[#AA94C8]',
+      iconWrap: 'bg-[#E3DFEC] border-[#C9C2D8] dark:bg-[#242336] dark:border-[#3D3959]',
     },
     {
       id: 'live-mcq-bank',
@@ -447,10 +447,10 @@ export function OverviewView({
       subtitle: 'Topical & weekly sets',
       countLabel: liveMcqBankCount > 0 ? `${liveMcqBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass:
-        'bcs-card-amber border-amber-200/90 hover:border-amber-400/80 dark:border-[#1C3442] dark:hover:border-amber-400/50',
+        'bcs-card-amber border-[#D7D0BE] hover:border-[#C0B49A] dark:border-[#383B33] dark:hover:border-[#D6AA5E]/50',
       icon: Layers,
-      accentText: 'text-amber-700 dark:text-[#FFC010]',
-      iconWrap: 'bg-amber-100/90 border-amber-200 dark:bg-[#29200A] dark:border-[#78350F]',
+      accentText: 'text-[#7F5620] dark:text-[#D6AA5E]',
+      iconWrap: 'bg-[#EAE3D1] border-[#D3C7AC] dark:bg-[#2F2A1D] dark:border-[#4D422A]',
     },
     {
       id: 'topic-bank',
@@ -458,10 +458,10 @@ export function OverviewView({
       subtitle: '12 structured modules',
       countLabel: `${TOPIC_TOTAL_COUNT.toLocaleString()} MCQs`,
       tileClass:
-        'bcs-card-emerald border-emerald-200/90 hover:border-emerald-400/80 dark:border-[#0D4B3E] dark:hover:border-[#00ED64]/60',
+        'bcs-card-emerald border-[#C5D4C8] hover:border-[#A5BFAB] dark:border-[#294A41] dark:hover:border-[#68BC95]/55',
       icon: BookMarked,
-      accentText: 'text-emerald-700 dark:text-[#00ED64]',
-      iconWrap: 'bg-emerald-100/90 border-emerald-200 dark:bg-[#023430] dark:border-[#00684A]',
+      accentText: 'text-[#285E43] dark:text-[#68BC95]',
+      iconWrap: 'bg-[#D8E7DC] border-[#BCD2C2] dark:bg-[#1B3731] dark:border-[#2D5B4E]',
     },
   ];
 
@@ -477,58 +477,58 @@ export function OverviewView({
       title: 'Subject Blogs',
       detail: `${BLOG_TOTAL_COUNT.toLocaleString()} study notes`,
       icon: Newspaper,
-      iconColor: 'text-teal-700 dark:text-[#2DD4BF]',
+      iconColor: 'text-[#2A625B] dark:text-[#67B8AE]',
     },
     {
       id: 'recent',
       title: 'Recent Affairs',
       detail: 'Daily current GK & quiz',
       icon: Globe,
-      iconColor: 'text-amber-700 dark:text-[#FFC010]',
+      iconColor: 'text-[#7F5620] dark:text-[#D6AA5E]',
     },
     {
       id: 'misc-info',
       title: 'Miscellaneous Info',
       detail: `${MISC_CATEGORIES.length} sections · ${MISC_INFO_TOPICS.length} topics`,
       icon: Sparkles,
-      iconColor: 'text-violet-700 dark:text-[#C084FC]',
+      iconColor: 'text-[#574578] dark:text-[#AA94C8]',
     },
     {
       id: 'notes',
       title: 'Notes & Mistakes',
       detail: `${stats.bookmarkedCount} saved · ${stats.mistakeCount} missed`,
       icon: FileText,
-      iconColor: 'text-rose-700 dark:text-[#FB7185]',
+      iconColor: 'text-[#87434D] dark:text-[#D2838E]',
     },
     {
       id: 'study-log',
       title: 'Focus & Study Log',
       detail: `${stats.todayMinutes}m today · ${stats.activeWeekDays}/7d`,
       icon: Clock,
-      iconColor: 'text-sky-700 dark:text-[#38BDF8]',
+      iconColor: 'text-[#2D5A73] dark:text-[#74AFCB]',
     },
   ];
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      {/* ROW 1: Full-Width Emerald-Tinted 2-Line Command Hero */}
+      {/* ROW 1: Full-Width Sage-Tinted 2-Line Command Hero */}
       <SurfaceCard
         as="section"
         hue="emerald"
         className="no-print border rounded-2xl px-5 py-4"
       >
         <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC]">
-            <span className="font-semibold text-emerald-700 dark:text-[#00ED64]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525D56] dark:text-[#AABAB3]">
+            <span className="font-semibold text-[#285E43] dark:text-[#68BC95]">
               {profile?.targetBcs ?? '47th BCS'} · {greeting}, {profile?.displayName ?? 'Aspirant'}
             </span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
+            <span aria-hidden="true" className="text-[#BAC2B7] dark:text-[#364B56]">
               ·
             </span>
             <span className="font-mono-tabular">
               Archive: {allQuestions.length.toLocaleString()} MCQs
             </span>
-            <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-[#244252]">
+            <span aria-hidden="true" className="hidden sm:inline text-[#BAC2B7] dark:text-[#364B56]">
               ·
             </span>
             <span className="hidden sm:inline font-mono-tabular">
@@ -536,10 +536,10 @@ export function OverviewView({
             </span>
             {stats.daysRemaining !== null && (
               <>
-                <span aria-hidden="true" className="text-slate-300 dark:text-[#244252]">
+                <span aria-hidden="true" className="text-[#BAC2B7] dark:text-[#364B56]">
                   ·
                 </span>
-                <span className="font-mono-tabular font-semibold text-amber-700 dark:text-[#FFC010]">
+                <span className="font-mono-tabular font-semibold text-[#7F5620] dark:text-[#D6AA5E]">
                   {stats.daysRemaining >= 0
                     ? `${stats.daysRemaining} days remaining`
                     : 'Target date passed'}
@@ -547,13 +547,13 @@ export function OverviewView({
               </>
             )}
           </div>
-          <h2 className="font-display text-lg sm:text-[19px] font-bold text-slate-900 dark:text-[#E8EDEB] tracking-tight text-balance">
+          <h2 className="font-display text-lg sm:text-[19px] font-bold text-[#242B26] dark:text-[#D5DFDA] tracking-tight text-balance">
             BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
           </h2>
         </div>
       </SurfaceCard>
 
-      {/* ROW 2: 4-Column Pastel KPI Stat Cards */}
+      {/* ROW 2: 4-Column Soft Tonal KPI Stat Cards */}
       <section
         aria-label="Primary Preparation KPIs"
         className="no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"
@@ -563,20 +563,20 @@ export function OverviewView({
           className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+            <span className="text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
               Projected 200-Mark Readiness
             </span>
-            <span className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-[#00ED64] text-white dark:text-[#001E2B] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[#D6E5DA] border border-[#BED3C4] text-[#285E43] dark:bg-[#1E3A33] dark:border-[#2E584C] dark:text-[#68BC95] flex items-center justify-center shrink-0">
               <Award className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-emerald-700 dark:text-[#00ED64] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#285E43] dark:text-[#68BC95] leading-none">
             {stats.projectedScore200}
-            <span className="text-xs font-semibold text-slate-500 dark:text-[#8899A0] ml-1">
+            <span className="text-xs font-semibold text-[#68736C] dark:text-[#83948E] ml-1">
               / 200
             </span>
           </div>
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
+          <div className="text-xs font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {stats.projectedScore200 >= 120
               ? `In 120+ pass zone · ${stats.syllabusPct}% syllabus`
               : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 pass zone · ${stats.syllabusPct}% syllabus`}
@@ -588,17 +588,17 @@ export function OverviewView({
           className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+            <span className="text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
               MCQ Practice Accuracy
             </span>
-            <span className="w-8 h-8 rounded-lg bg-blue-600 dark:bg-[#0284C7] text-white flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[#D9E4EA] border border-[#C0D1DA] text-[#2D5A73] dark:bg-[#1B323E] dark:border-[#2C4B5C] dark:text-[#74AFCB] flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-blue-600 dark:text-[#38BDF8] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#2D5A73] dark:text-[#74AFCB] leading-none">
             {stats.accuracyPct}%
           </div>
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
+          <div className="text-xs font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {stats.totalAttempts.toLocaleString()} answered
             {stats.avgMockPct !== null
               ? ` · ${stats.avgMockPct}% mock avg`
@@ -611,17 +611,17 @@ export function OverviewView({
           className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+            <span className="text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
               Mistake &amp; Gap Queue
             </span>
-            <span className="w-8 h-8 rounded-lg bg-orange-500 dark:bg-[#D97706] text-white flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[#EAE2CF] border border-[#D4C7AA] text-[#7F5620] dark:bg-[#2F2A1D] dark:border-[#4D422A] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
               <AlertCircle className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-orange-600 dark:text-[#FFC010] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#7F5620] dark:text-[#D6AA5E] leading-none">
             {stats.mistakeCount}
           </div>
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
+          <div className="text-xs font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {stats.lowConfidenceCount} weak units · Focus: {stats.prioritySubject.nameEn}
           </div>
         </SurfaceCard>
@@ -631,17 +631,17 @@ export function OverviewView({
           className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+            <span className="text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
               Total Question Library
             </span>
-            <span className="w-8 h-8 rounded-lg bg-violet-600 dark:bg-[#7C3AED] text-white flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[#E2DFEB] border border-[#CBC5DB] text-[#574578] dark:bg-[#252336] dark:border-[#3D3857] dark:text-[#AA94C8] flex items-center justify-center shrink-0">
               <Database className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-[#C084FC] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#574578] dark:text-[#AA94C8] leading-none">
             {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
-          <div className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0] truncate">
+          <div className="text-xs font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {allQuestions.length.toLocaleString()} archive · {TOPIC_TOTAL_COUNT.toLocaleString()} topical
           </div>
         </SurfaceCard>
@@ -650,65 +650,65 @@ export function OverviewView({
       {/* ROW 3: Full-Width 4-Cell Divided Progress Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[#CBD4CC] dark:border-[#1C3442] bg-[#EEF2EC] dark:bg-[#0B2230] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DBD3] dark:divide-[#1C3442] overflow-hidden"
+        className="no-print rounded-2xl border border-[#CFD4C9] dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#18252B] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D6DBD0] dark:divide-[#2A3E48] overflow-hidden"
       >
         <div className="p-4 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
             <span>Today&apos;s Study Focus</span>
-            <Clock className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#285E43] dark:text-[#68BC95] shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-slate-900 dark:text-[#E8EDEB]">
+          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
             {stats.todayMinutes}m{' '}
-            <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+            <span className="text-xs font-medium text-[#68736C] dark:text-[#83948E]">
               / {dailyGoal}m ({dailyProgressPct}%)
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[#D8E0D9] dark:bg-[#132E3D] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#DCE1D6] dark:bg-[#22343D] overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-600 dark:bg-[#00ED64] transition-all duration-300"
+              className="h-full rounded-full bg-[#2C684C] dark:bg-[#5BB88F] transition-all duration-300"
               style={{ width: `${dailyProgressPct}%` }}
             />
           </div>
         </div>
 
         <div className="p-4 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
             <span>Syllabus Units Mastered</span>
             <button
               type="button"
               onClick={() => onNavigate('syllabus')}
-              className="text-[11px] font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#285E43] dark:text-[#68BC95] hover:underline cursor-pointer"
             >
               Tracker →
             </button>
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-slate-900 dark:text-[#E8EDEB]">
-            <span className="text-orange-700 dark:text-[#FFC010]">{stats.masteredTopics}</span>{' '}
-            <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
+            <span className="text-[#7F5620] dark:text-[#D6AA5E]">{stats.masteredTopics}</span>{' '}
+            <span className="text-xs font-medium text-[#68736C] dark:text-[#83948E]">
               / {stats.totalTopics} units
             </span>
           </div>
-          <div className="text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0] truncate">
+          <div className="text-[11px] font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {stats.syllabusPct}% completed · {stats.lowConfidenceCount} low confidence
           </div>
         </div>
 
         <div className="p-4 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
             <span>Model Test Best Score</span>
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="text-[11px] font-semibold text-sky-700 dark:text-[#38BDF8] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#2D5A73] dark:text-[#74AFCB] hover:underline cursor-pointer"
             >
               Mocks →
             </button>
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-slate-900 dark:text-[#E8EDEB]">
+          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
             {stats.bestScore !== null ? stats.bestScore : '—'}{' '}
-            <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">/ 200</span>
+            <span className="text-xs font-medium text-[#68736C] dark:text-[#83948E]">/ 200</span>
           </div>
-          <div className="text-[11px] font-mono-tabular text-slate-600 dark:text-[#8899A0] truncate">
+          <div className="text-[11px] font-mono-tabular text-[#5C6860] dark:text-[#83948E] truncate">
             {modelTests.length > 0
               ? `${modelTests.length} mock tests · ${stats.avgMockPct ?? 0}% avg`
               : 'No timed 200-mark mocks taken yet'}
@@ -716,19 +716,19 @@ export function OverviewView({
         </div>
 
         <div className="p-4 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-[#B8C7CC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#525D56] dark:text-[#AABAB3]">
             <span>Weekly Streak &amp; Saved</span>
-            <BookMarked className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
+            <BookMarked className="w-4 h-4 text-[#285E43] dark:text-[#68BC95] shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-slate-900 dark:text-[#E8EDEB]">
+          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[#242B26] dark:text-[#D5DFDA]">
             {stats.activeWeekDays}{' '}
-            <span className="text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+            <span className="text-xs font-medium text-[#68736C] dark:text-[#83948E]">
               / 7 active days · {stats.bookmarkedCount} saved · {stats.updatedAnswerCount} keys
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[#D8E0D9] dark:bg-[#132E3D] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#DCE1D6] dark:bg-[#22343D] overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-600 dark:bg-[#00ED64] transition-all duration-300"
+              className="h-full rounded-full bg-[#2C684C] dark:bg-[#5BB88F] transition-all duration-300"
               style={{ width: `${weeklyStreakPct}%` }}
             />
           </div>
@@ -737,24 +737,24 @@ export function OverviewView({
 
       {/* ROW 4: 2-Column Split (Amber Left: Daily Study Checklist | Emerald Right: Subject Readiness) */}
       <section className="no-print grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Warm-Bordered Card: Daily Study Checklist */}
+        {/* Left Warm-Paper Card: Daily Study Checklist */}
         <SurfaceCard
           hue="amber"
           className="lg:col-span-6 rounded-2xl border p-5 flex flex-col gap-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+            <h3 className="font-display text-sm sm:text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
               Daily Study Checklist
             </h3>
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="font-mono-tabular text-xs font-medium text-slate-500 dark:text-[#8899A0]">
+              <span className="font-mono-tabular text-xs font-medium text-[#68736C] dark:text-[#83948E]">
                 {pendingTasksCount} active
               </span>
               {tasks.length > 0 && (
                 <div
                   role="tablist"
                   aria-label="Filter study tasks"
-                  className="inline-flex items-center p-0.5 rounded-lg border border-amber-300/70 dark:border-[#244252] bg-[#F5F1E3] dark:bg-[#112733]"
+                  className="inline-flex items-center p-0.5 rounded-lg border border-[#D4C7AA] dark:border-[#324753] bg-[#F4F2EA] dark:bg-[#1E2E36]"
                 >
                   <button
                     type="button"
@@ -763,8 +763,8 @@ export function OverviewView({
                     onClick={() => setTaskFilter('pending')}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'pending'
-                        ? 'bg-[#E6DCBF] dark:bg-[#023430] text-amber-950 dark:text-[#00ED64]'
-                        : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
+                        ? 'bg-[#E5DDC5] dark:bg-[#1B3731] text-[#5B3E17] dark:text-[#68BC95]'
+                        : 'text-[#5C6860] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
                     }`}
                   >
                     Pending
@@ -776,8 +776,8 @@ export function OverviewView({
                     onClick={() => setTaskFilter('all')}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'all'
-                        ? 'bg-[#E6DCBF] dark:bg-[#023430] text-amber-950 dark:text-[#00ED64]'
-                        : 'text-slate-600 dark:text-[#8899A0] hover:text-slate-900 dark:hover:text-[#E8EDEB]'
+                        ? 'bg-[#E5DDC5] dark:bg-[#1B3731] text-[#5B3E17] dark:text-[#68BC95]'
+                        : 'text-[#5C6860] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
                     }`}
                   >
                     All
@@ -787,7 +787,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => setShowTaskComposer((prev) => !prev)}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-amber-400/60 dark:border-[#78350F] bg-[#F5F1E3] dark:bg-[#112733] text-[11px] font-semibold text-amber-900 dark:text-[#FFC010] hover:bg-[#E7DEC4] dark:hover:bg-[#18384A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#CBBFA3] dark:border-[#4D422A] bg-[#F4F2EA] dark:bg-[#1E2E36] text-[11px] font-semibold text-[#6E4B1D] dark:text-[#D6AA5E] hover:bg-[#EAE3D1] dark:hover:bg-[#273C46] transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" aria-hidden="true" />
                 <span>{showTaskComposer ? 'Close' : 'Add'}</span>
@@ -802,13 +802,13 @@ export function OverviewView({
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 placeholder="e.g. Revise Articles 26–47 of Constitution"
-                className="w-full h-9 px-3 py-1.5 text-sm border border-amber-400/55 dark:border-[#244252] bg-[#F5F4EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full h-9 px-3 py-1.5 text-sm border border-[#CBBFA3] dark:border-[#324753] bg-[#F6F5EF] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#6C7770] dark:placeholder:text-[#83948E] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2C684C]/45 dark:focus:ring-[#68BC95]/45"
               />
               <div className="flex items-center gap-2 min-w-0">
                 <select
                   value={newTaskSubject}
                   onChange={(e) => setNewTaskSubject(e.target.value as SubjectId)}
-                  className="flex-1 min-w-0 max-w-full h-9 px-2.5 py-1.5 text-xs border border-amber-400/55 dark:border-[#244252] rounded-xl bg-[#F5F4EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="flex-1 min-w-0 max-w-full h-9 px-2.5 py-1.5 text-xs border border-[#CBBFA3] dark:border-[#324753] rounded-xl bg-[#F6F5EF] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-[#2C684C]/45 dark:focus:ring-[#68BC95]/45"
                 >
                   {BCS_SUBJECTS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -819,26 +819,26 @@ export function OverviewView({
                 <button
                   type="submit"
                   disabled={taskBusy || !newTaskTitle.trim()}
-                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-white dark:text-[#001E2B] bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-[#F6F7F3] dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Save</span>
                 </button>
               </div>
-              {taskError && <p className="text-xs text-rose-700 dark:text-[#FB7185]">{taskError}</p>}
+              {taskError && <p className="text-xs text-[#87434D] dark:text-[#D2838E]">{taskError}</p>}
             </form>
           )}
 
-          <div className="flex-1 rounded-xl border border-amber-400/45 dark:border-[#1C3442] bg-[#F4F0E3]/80 dark:bg-[#081C28]/60 divide-y divide-amber-300/45 dark:divide-[#1C3442] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
+          <div className="flex-1 rounded-xl border border-[#D4CBB6] dark:border-[#2A3E48] bg-[#F4F1E8]/85 dark:bg-[#142026]/65 divide-y divide-[#DFD7C4] dark:divide-[#2A3E48] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
             {tasks.length === 0 ? (
               <div className="p-6 sm:p-8 text-center space-y-3">
-                <p className="text-xs text-slate-600 dark:text-[#8899A0]">
+                <p className="text-xs text-[#57625B] dark:text-[#83948E]">
                   No active study tasks are currently scheduled.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowTaskComposer(true)}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-amber-400/65 dark:border-[#78350F] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-semibold text-amber-900 dark:text-[#FFC010] hover:bg-[#E7DEC4] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#CBBFA3] dark:border-[#4D422A] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-semibold text-[#6E4B1D] dark:text-[#D6AA5E] hover:bg-[#EAE3D1] dark:hover:bg-[#273C46] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Add Task</span>
@@ -847,7 +847,7 @@ export function OverviewView({
                     type="button"
                     disabled={planSyncBusy}
                     onClick={() => void handlePopulatePlanTasks()}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-emerald-400/60 dark:border-[#00684A] bg-[#D7EAE0] dark:bg-[#023430] text-xs font-semibold text-emerald-900 dark:text-[#00ED64] hover:bg-[#C9E2D4] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#A5C4AD] dark:border-[#2D5B4E] bg-[#DCE9DF] dark:bg-[#1B3731] text-xs font-semibold text-[#22503A] dark:text-[#68BC95] hover:bg-[#CEE0D2] dark:hover:bg-[#22463E] transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{planSyncBusy ? 'Loading...' : 'Load Daily Mix'}</span>
@@ -856,13 +856,13 @@ export function OverviewView({
               </div>
             ) : visibleTasks.length === 0 ? (
               <div className="p-6 text-center space-y-2">
-                <p className="text-xs font-medium text-emerald-700 dark:text-[#00ED64]">
+                <p className="text-xs font-medium text-[#285E43] dark:text-[#68BC95]">
                   All scheduled study tasks are completed.
                 </p>
                 <button
                   type="button"
                   onClick={() => setTaskFilter('all')}
-                  className="text-xs font-semibold text-slate-600 dark:text-[#B8C7CC] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#525D56] dark:text-[#AABAB3] hover:underline cursor-pointer"
                 >
                   Show completed tasks ({completedTasksCount})
                 </button>
@@ -873,7 +873,7 @@ export function OverviewView({
                 return (
                   <div
                     key={task.id}
-                    className="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-amber-50/50 dark:hover:bg-[#112733]/75 transition-colors"
+                    className="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-[#EAE4D4]/60 dark:hover:bg-[#1E2E36]/75 transition-colors"
                   >
                     <button
                       type="button"
@@ -881,21 +881,21 @@ export function OverviewView({
                       className="min-h-[38px] py-1 flex items-start gap-2.5 text-left flex-1 cursor-pointer"
                     >
                       {task.completed ? (
-                        <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] mt-0.5 shrink-0" />
+                        <CheckSquare className="w-4 h-4 text-[#285E43] dark:text-[#68BC95] mt-0.5 shrink-0" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-400 dark:text-[#8899A0] mt-0.5 shrink-0" />
+                        <Square className="w-4 h-4 text-[#87918A] dark:text-[#83948E] mt-0.5 shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p
                           className={`text-sm leading-snug ${
                             task.completed
-                              ? 'line-through text-slate-500 dark:text-[#8899A0]'
-                              : 'text-slate-900 dark:text-[#E8EDEB]'
+                              ? 'line-through text-[#6C7770] dark:text-[#83948E]'
+                              : 'text-[#242B26] dark:text-[#D5DFDA]'
                           }`}
                         >
                           {task.title}
                         </p>
-                        <p className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] mt-0.5">
+                        <p className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E] mt-0.5">
                           {subject?.shortCode ?? task.subjectId}
                           {task.dueDate ? ` · ${task.dueDate}` : ''}
                         </p>
@@ -905,7 +905,7 @@ export function OverviewView({
                       type="button"
                       aria-label="Delete task"
                       onClick={() => void handleDeleteTask(task.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] hover:bg-rose-50 dark:hover:bg-[#2D1419] transition-colors shrink-0 cursor-pointer"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#78827B] dark:text-[#83948E] hover:text-[#87434D] dark:hover:text-[#D2838E] hover:bg-[#EFE2E3] dark:hover:bg-[#352429] transition-colors shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -916,21 +916,21 @@ export function OverviewView({
           </div>
         </SurfaceCard>
 
-        {/* Right Mint-Bordered Card: Subject Readiness Breakdown */}
+        {/* Right Sage-Bordered Card: Subject Readiness Breakdown */}
         <SurfaceCard
           hue="emerald"
           className="lg:col-span-6 rounded-2xl border p-5 flex flex-col gap-3"
         >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+            <h3 className="font-display text-sm sm:text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
               Subject Readiness ({profile?.targetBcs ?? '47th BCS'})
             </h3>
-            <span className="font-mono-tabular text-xs font-bold text-emerald-700 dark:text-[#00ED64] shrink-0">
+            <span className="font-mono-tabular text-xs font-bold text-[#285E43] dark:text-[#68BC95] shrink-0">
               {studiedSubjectsCount}/{BCS_SUBJECTS.length}
             </span>
           </div>
 
-          <div className="divide-y divide-emerald-200/55 dark:divide-[#1C3442] flex-1 max-h-[300px] overflow-y-auto scrollbar-subtle pr-1">
+          <div className="divide-y divide-[#CEDAD0] dark:divide-[#2A3E48] flex-1 max-h-[300px] overflow-y-auto scrollbar-subtle pr-1">
             {BCS_SUBJECTS.map((sub) => {
               const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
               const subDone = subTopics.filter((t) => {
@@ -955,27 +955,27 @@ export function OverviewView({
               const statusTone =
                 accNum !== null
                   ? accNum >= 75
-                    ? 'text-emerald-700 dark:text-[#00ED64]'
+                    ? 'text-[#285E43] dark:text-[#68BC95]'
                     : accNum >= 50
-                      ? 'text-amber-700 dark:text-[#FFC010]'
-                      : 'text-rose-600 dark:text-[#FB7185]'
-                  : 'text-rose-600 dark:text-[#FB7185]';
+                      ? 'text-[#7F5620] dark:text-[#D6AA5E]'
+                      : 'text-[#87434D] dark:text-[#D2838E]'
+                  : 'text-[#87434D] dark:text-[#D2838E]';
 
               return (
                 <button
                   key={sub.id}
                   type="button"
                   onClick={() => onNavigate('practice', sub.id)}
-                  className="w-full py-2.5 text-left flex items-center justify-between gap-3 hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2.5 text-left flex items-center justify-between gap-3 hover:bg-[#DCE7DE]/65 dark:hover:bg-[#1E3631]/60 rounded-lg px-1.5 -mx-1.5 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                    <div className="text-sm font-medium text-[#242B26] dark:text-[#D5DFDA] truncate">
                       {sub.nameBn}{' '}
-                      <span className="font-mono-tabular text-xs text-slate-400 dark:text-[#8899A0]">
+                      <span className="font-mono-tabular text-xs text-[#6C7770] dark:text-[#83948E]">
                         ({sub.shortCode})
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0] mt-0.5">
+                    <div className="text-[11px] font-mono-tabular text-[#5C6860] dark:text-[#83948E] mt-0.5">
                       {(subjectBankCounts[sub.id] ?? 0).toLocaleString()} Qs / {sub.marks} marks ·{' '}
                       {subDone}/{subTopics.length} units
                     </div>
@@ -999,25 +999,25 @@ export function OverviewView({
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#285E43] dark:text-[#68BC95]">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{profile?.targetBcs ?? '47th BCS'} · Smart Daily Sprint</span>
               </div>
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB] mt-1">
+              <h3 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA] mt-1">
                 Today&apos;s Guided Study Mix
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('job-prep')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#00ED64] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#285E43] dark:text-[#68BC95] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Target className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Job Prep Hub</span>
             </button>
           </div>
 
-          <div className="divide-y divide-emerald-200/60 dark:divide-[#1C3442]">
+          <div className="divide-y divide-[#CEDAD0] dark:divide-[#2A3E48]">
             <button
               type="button"
               onClick={() => {
@@ -1030,17 +1030,17 @@ export function OverviewView({
                   onNavigate('practice', stats.prioritySubject.id, 'all');
                 }
               }}
-              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-[#DCE7DE]/65 dark:hover:bg-[#1E3631]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                <div className="text-sm font-medium text-[#242B26] dark:text-[#D5DFDA] truncate">
                   Priority Gap Sprint · {stats.prioritySubject.nameBn}
                 </div>
-                <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                <div className="text-[11px] font-mono-tabular text-[#5C6860] dark:text-[#83948E]">
                   {stats.prioritySubject.marks} marks weight
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-emerald-700 dark:text-[#00ED64] shrink-0">
+              <span className="font-mono-tabular text-xs font-semibold text-[#285E43] dark:text-[#68BC95] shrink-0">
                 {prioritySprintPool.length > 0 ? `${prioritySprintPool.length} Qs →` : 'Start →'}
               </span>
             </button>
@@ -1056,19 +1056,19 @@ export function OverviewView({
                   onNavigate('syllabus', stats.prioritySubject.id);
                 }
               }}
-              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-[#DCE7DE]/65 dark:hover:bg-[#1E3631]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                <div className="text-sm font-medium text-[#242B26] dark:text-[#D5DFDA] truncate">
                   {stats.mistakeCount > 0 ? 'Mistake Recovery Quiz' : 'Syllabus Tracker'}
                 </div>
-                <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                <div className="text-[11px] font-mono-tabular text-[#5C6860] dark:text-[#83948E]">
                   {stats.mistakeCount > 0
                     ? `${stats.mistakeCount} missed MCQs in vault`
                     : `${stats.masteredTopics}/${stats.totalTopics} units mastered`}
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-amber-700 dark:text-[#FFC010] shrink-0">
+              <span className="font-mono-tabular text-xs font-semibold text-[#7F5620] dark:text-[#D6AA5E] shrink-0">
                 {mistakePool.length >= 5 ? 'Quiz →' : 'Review →'}
               </span>
             </button>
@@ -1076,33 +1076,33 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('recent')}
-              className="w-full py-2.5 text-left hover:bg-emerald-50/50 dark:hover:bg-[#0D2E35]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full py-2.5 text-left hover:bg-[#DCE7DE]/65 dark:hover:bg-[#1E3631]/60 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-sm font-medium text-slate-900 dark:text-[#E8EDEB] truncate">
+                <div className="text-sm font-medium text-[#242B26] dark:text-[#D5DFDA] truncate">
                   Today&apos;s Recent Affairs &amp; Daily Quiz
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+                <div className="text-[11px] text-[#5C6860] dark:text-[#83948E]">
                   Daily Bangladesh &amp; international GK digest
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-sky-700 dark:text-[#38BDF8] shrink-0">
+              <span className="font-mono-tabular text-xs font-semibold text-[#2D5A73] dark:text-[#74AFCB] shrink-0">
                 Read →
               </span>
             </button>
           </div>
         </SurfaceCard>
 
-        {/* Right Neutral Card: 3 Spacious Pastel Archive Tiles + Study Tools */}
+        {/* Right Neutral Card: 3 Spacious Soft Archive Tiles + Study Tools */}
         <SurfaceCard
           hue="neutral"
           className="lg:col-span-6 rounded-2xl border p-5 flex flex-col justify-between gap-3.5"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E8EDEB]">
+            <h3 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
               Exam Archives &amp; Study Queues
             </h3>
-            <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+            <span className="text-xs font-mono-tabular text-[#5C6860] dark:text-[#83948E]">
               {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()} total MCQs
             </span>
           </div>
@@ -1127,10 +1127,10 @@ export function OverviewView({
                       <Icon className={`w-3.5 h-3.5 ${stream.accentText}`} aria-hidden="true" />
                     </span>
                   </div>
-                  <div className="text-lg font-bold font-mono-tabular text-slate-900 dark:text-[#E8EDEB] truncate">
+                  <div className="text-lg font-bold font-mono-tabular text-[#242B26] dark:text-[#D5DFDA] truncate">
                     {stream.countLabel}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-[#8899A0] truncate">
+                  <div className="text-[11px] text-[#5C6860] dark:text-[#83948E] truncate">
                     {stream.subtitle} →
                   </div>
                 </button>
@@ -1138,7 +1138,7 @@ export function OverviewView({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#CFD8D0] dark:border-[#1C3442] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48] text-xs">
             {[archiveStreams[1], archiveStreams[3], ...studyWorkspaceTools].map((item) => {
               const Icon = item.icon;
               const colorClass = 'accentText' in item ? item.accentText : item.iconColor;
@@ -1147,7 +1147,7 @@ export function OverviewView({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[#DFE6E0] dark:hover:bg-[#112733] text-slate-700 dark:text-[#B8C7CC] font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36] text-[#3E4841] dark:text-[#AABAB3] font-medium transition-colors cursor-pointer"
                 >
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${colorClass}`} aria-hidden="true" />
                   <span>{item.title}</span>

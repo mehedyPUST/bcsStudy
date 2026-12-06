@@ -889,11 +889,11 @@ export function RecentView({
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-6 space-y-4">
+      <section className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-[#B8C7CC] font-medium">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-[#FFC010]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-[#D6AA5E]">
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>সাম্প্রতিক তথ্য ও বিশ্লেষণ (বাংলা)</span>
               </span>
@@ -904,7 +904,7 @@ export function RecentView({
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">{items.length}টি বিসিএস MCQ</span>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-[#00ED64]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-[#68BC95]">
                     <Database className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
                       {isFirestoreSynced
@@ -915,8 +915,8 @@ export function RecentView({
                   {digest?.modelUsed && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1 text-slate-600 dark:text-[#B8C7CC]">
-                        <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 text-[#525D56] dark:text-[#AABAB3]">
+                        <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" aria-hidden="true" />
                         <span>{digest.modelUsed}</span>
                       </span>
                     </>
@@ -925,11 +925,11 @@ export function RecentView({
               )}
             </div>
 
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#E8EDEB] [text-wrap:balance]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA] [text-wrap:balance]">
               {digest?.title || `বিসিএস সাম্প্রতিক বিষয়াবলি (${selectedDate})`}
             </h2>
 
-            <div className="space-y-1 text-sm text-slate-700 dark:text-[#B8C7CC] leading-relaxed max-w-3xl">
+            <div className="space-y-1 text-sm text-[#3E4841] dark:text-[#AABAB3] leading-relaxed max-w-3xl">
               {summaryLines.map((line, idx) => (
                 <p key={idx}>
                   <ShonarBanglaText text={line} />
@@ -947,9 +947,9 @@ export function RecentView({
                     onClick={() =>
                       onLaunchPracticeSet(mcqPool, `সাম্প্রতিক বিষয়াবলি (${selectedDate})`)
                     }
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                    <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
                     <span>প্র্যাকটিস সেট</span>
                   </button>
                   <button
@@ -957,7 +957,7 @@ export function RecentView({
                     onClick={() =>
                       onLaunchModelTest(mcqPool, `সাম্প্রতিক মক টেস্ট (${selectedDate})`)
                     }
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-xs font-semibold text-white dark:text-[#001E2B] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-xs font-semibold text-white dark:text-[#0F191C] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Timer className="w-3.5 h-3.5" />
                     <span>মক টেস্ট</span>
@@ -966,18 +966,18 @@ export function RecentView({
                     type="button"
                     disabled={savingDateDigest}
                     onClick={() => void handleSaveCurrentDateDigest()}
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-emerald-300 dark:border-[#00684A] bg-emerald-50/70 dark:bg-[#023430] hover:bg-emerald-100 dark:hover:bg-[#034640] disabled:opacity-50 text-xs font-semibold text-emerald-900 dark:text-[#E3FCF7] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-emerald-300 dark:border-[#2D5B4E] bg-emerald-50/70 dark:bg-[#1B3731] hover:bg-emerald-100 dark:hover:bg-[#034640] disabled:opacity-50 text-xs font-semibold text-emerald-900 dark:text-[#CBE0D7] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Save className="w-3.5 h-3.5 dark:text-[#00ED64]" />
+                    <Save className="w-3.5 h-3.5 dark:text-[#68BC95]" />
                     <span>{savingDateDigest ? 'সেভ হচ্ছে…' : 'এই তারিখে সেভ'}</span>
                   </button>
                   <button
                     type="button"
                     disabled={bulkSavingBank}
                     onClick={() => void handleSaveAllToBank()}
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] disabled:opacity-50 text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-50 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <BookmarkPlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                    <BookmarkPlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
                     <span>{bulkSavingBank ? 'সেভ হচ্ছে…' : 'সব ব্যাংকে সেভ'}</span>
                   </button>
                 </>
@@ -993,7 +993,7 @@ export function RecentView({
                   setFocusArea(nextFocus);
                 }}
                 aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
-                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
               >
                 {FOCUS_AREA_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -1006,9 +1006,9 @@ export function RecentView({
                 type="button"
                 disabled={collecting}
                 onClick={() => void loadForDate(selectedDate, true, focusArea)}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-[#FFC010]/60 bg-amber-50 dark:bg-[#29200A] hover:bg-amber-100 dark:hover:bg-[#3A2D0E] disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-[#D6AA5E]/60 bg-amber-50 dark:bg-[#2F2A1D] hover:bg-amber-100 dark:hover:bg-[#3A2D0E] disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <RefreshCw className={`w-3.5 h-3.5 dark:text-[#FFC010] ${collecting ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 dark:text-[#D6AA5E] ${collecting ? 'animate-spin' : ''}`} />
                 <span>
                   {collecting
                     ? 'সংগ্রহ হচ্ছে…'
@@ -1022,9 +1022,9 @@ export function RecentView({
         </div>
 
         {/* Date Selector & Quick Score */}
-        <div className="pt-3 border-t border-[#CBD4CC] dark:border-[#1C3442] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="bcs-slide-bar gap-1.5 pb-0.5 min-w-0">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-[#8899A0] mr-1 shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#525D56] dark:text-[#83948E] mr-1 shrink-0">
               <Calendar className="w-3.5 h-3.5" />
               <span>তারিখ আর্কাইভ:</span>
             </span>
@@ -1034,7 +1034,7 @@ export function RecentView({
               value={selectedDate}
               onChange={(e) => handleSelectDate(e.target.value)}
               aria-label="তারিখ নির্বাচন করুন"
-              className="h-10 sm:h-8 px-2 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-mono-tabular text-slate-800 dark:text-[#E8EDEB] shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+              className="h-10 sm:h-8 px-2 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-mono-tabular text-[#2F3832] dark:text-[#D5DFDA] shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
             />
             {dateChoices.map((dateKey) => {
               const active = selectedDate === dateKey;
@@ -1045,8 +1045,8 @@ export function RecentView({
                   onClick={() => handleSelectDate(dateKey)}
                   className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-emerald-800 border-emerald-800 dark:bg-[#00ED64] dark:border-[#00ED64] text-white dark:text-[#001E2B] font-semibold'
-                      : 'bg-[#DFE6E0] border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/75 dark:hover:bg-[#18384A]'
+                      ? 'bg-[#2C684C] border-emerald-800 dark:bg-[#4FA67F] dark:border-[#68BC95] text-white dark:text-[#0F191C] font-semibold'
+                      : 'bg-[#E2E5DC] border-slate-300/80 dark:bg-[#1E2E36] dark:border-[#324753] text-[#3E4841] dark:text-[#AABAB3] hover:bg-slate-200/75 dark:hover:bg-[#273C46]'
                   }`}
                 >
                   {dateKey === todayKey ? `আজ (${dateKey})` : dateKey}
@@ -1057,15 +1057,15 @@ export function RecentView({
 
           {items.length > 0 && (
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <span className="text-xs font-mono-tabular text-slate-700 dark:text-[#B8C7CC]">
-                উত্তর দিয়েছেন: <strong className="dark:text-[#E8EDEB]">{answeredCount}/{items.length}</strong> · সঠিক:{' '}
-                <strong className="text-emerald-800 dark:text-[#00ED64]">{correctCount}</strong>
+              <span className="text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3]">
+                উত্তর দিয়েছেন: <strong className="dark:text-[#D5DFDA]">{answeredCount}/{items.length}</strong> · সঠিক:{' '}
+                <strong className="text-emerald-800 dark:text-[#68BC95]">{correctCount}</strong>
               </span>
               {(answeredCount > 0 || Object.keys(revealedIds).length > 0) && (
                 <button
                   type="button"
                   onClick={handleResetQuiz}
-                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-medium text-slate-700 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-medium text-[#3E4841] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>উত্তর রিসেট</span>
@@ -1077,16 +1077,16 @@ export function RecentView({
                   setShowAllAnswers((v) => !v);
                   setRevealedIds({});
                 }}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-medium text-slate-800 dark:text-[#E8EDEB] hover:bg-[#DFE6E0] dark:hover:bg-[#18384A] cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer whitespace-nowrap"
               >
                 {showAllAnswers ? (
                   <>
-                    <EyeOff className="w-3.5 h-3.5 dark:text-[#B8C7CC]" aria-hidden="true" />
+                    <EyeOff className="w-3.5 h-3.5 dark:text-[#AABAB3]" aria-hidden="true" />
                     <span>কুইজ মোড</span>
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                    <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" aria-hidden="true" />
                     <span>সব উত্তর দেখুন</span>
                   </>
                 )}
@@ -1097,11 +1097,11 @@ export function RecentView({
 
         {/* Search, Subject Filter & Topic Filter */}
         {items.length > 0 && (
-          <div className="space-y-2.5 pt-2 border-t border-[#CBD4CC] dark:border-[#1C3442]">
+          <div className="space-y-2.5 pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search
-                  className="w-4 h-4 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-slate-400 dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1110,7 +1110,7 @@ export function RecentView({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="প্রশ্ন, টপিক বা ব্যাখ্যা খুঁজুন…"
                   aria-label="Search recent affairs MCQs"
-                  className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#244252] bg-[#E2E8E3]/70 dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-500 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#324753] bg-[#E2E5DC]/70 dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 />
               </div>
 
@@ -1119,7 +1119,7 @@ export function RecentView({
                   value={topicFilter}
                   onChange={(e) => setTopicFilter(e.target.value)}
                   aria-label="Filter by topic tag"
-                  className="w-full sm:w-auto max-w-full min-w-0 h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#00ED64]"
+                  className="w-full sm:w-auto max-w-full min-w-0 h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
                 >
                   <option value="all">সব টপিক ({items.length})</option>
                   {availableTopics.map((tag) => (
@@ -1144,8 +1144,8 @@ export function RecentView({
                   }}
                   className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                     subjectFilter === 'all'
-                      ? 'bg-slate-900 border-slate-900 dark:bg-[#023430] dark:border-[#00684A] text-white dark:text-[#00ED64] font-semibold'
-                      : 'bg-[#DFE6E0] border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
+                      ? 'bg-slate-900 border-slate-900 dark:bg-[#1B3731] dark:border-[#2D5B4E] text-white dark:text-[#68BC95] font-semibold'
+                      : 'bg-[#E2E5DC] border-slate-300/80 dark:bg-[#1E2E36] dark:border-[#324753] text-[#3E4841] dark:text-[#AABAB3] hover:bg-slate-200/70 dark:hover:bg-[#273C46]'
                   }`}
                 >
                   সব বিষয় ({items.length})
@@ -1165,8 +1165,8 @@ export function RecentView({
                       }}
                       className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
                         subjectFilter === subId
-                          ? 'bg-slate-900 border-slate-900 dark:bg-[#023430] dark:border-[#00684A] text-white dark:text-[#00ED64] font-semibold'
-                          : 'bg-[#DFE6E0] border-slate-300/80 dark:bg-[#112733] dark:border-[#244252] text-slate-700 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
+                          ? 'bg-slate-900 border-slate-900 dark:bg-[#1B3731] dark:border-[#2D5B4E] text-white dark:text-[#68BC95] font-semibold'
+                          : 'bg-[#E2E5DC] border-slate-300/80 dark:bg-[#1E2E36] dark:border-[#324753] text-[#3E4841] dark:text-[#AABAB3] hover:bg-slate-200/70 dark:hover:bg-[#273C46]'
                       }`}
                     >
                       {SUBJECT_MAP[subId]?.nameBn ?? subId} ({count})
@@ -1181,7 +1181,7 @@ export function RecentView({
 
       {/* Notices & Errors */}
       {rulesNotice && (
-        <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-[#29200A] border border-amber-200 dark:border-[#FFC010]/60 text-xs text-amber-950 dark:text-[#FEF3C7] space-y-1">
+        <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-[#2F2A1D] border border-amber-200 dark:border-[#D6AA5E]/60 text-xs text-amber-950 dark:text-[#FEF3C7] space-y-1">
           <div className="font-semibold">
             তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট MongoDB Atlas-এ সংরক্ষিত হয়েছে
           </div>
@@ -1192,14 +1192,14 @@ export function RecentView({
       )}
 
       {statusNotice && (
-        <div className="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-[#023430] border border-emerald-200 dark:border-[#00684A] text-xs text-emerald-900 dark:text-[#E3FCF7] flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" />
+        <div className="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-[#1B3731] border border-emerald-200 dark:border-[#2D5B4E] text-xs text-emerald-900 dark:text-[#CBE0D7] flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0" />
           <span>{statusNotice}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-[#2D1419] border border-rose-200 dark:border-[#FB7185]/60 text-xs text-rose-900 dark:text-[#FFE4E6] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 text-xs text-rose-900 dark:text-[#FFE4E6] flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1 min-w-0 flex-1">
             <p className="font-semibold">সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
             <p className="text-rose-800 dark:text-[#FDA4AF] leading-relaxed">{error}</p>
@@ -1211,7 +1211,7 @@ export function RecentView({
                 setAiProvider(alternateAiProvider);
                 void loadForDate(selectedDate, false, focusArea, false, alternateAiProvider);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-white dark:text-[#0F191C] font-semibold cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {alternateAiProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
@@ -1219,7 +1219,7 @@ export function RecentView({
             <button
               type="button"
               onClick={() => void loadForDate(selectedDate, false, focusArea)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#112733] text-rose-800 dark:text-[#FFE4E6] border border-rose-200 dark:border-[#FB7185]/60 font-semibold hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-rose-800 dark:text-[#FFE4E6] border border-rose-200 dark:border-[#D2838E]/60 font-semibold hover:bg-rose-100/60 dark:hover:bg-[#352429] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               আবার চেষ্টা করুন
@@ -1230,27 +1230,27 @@ export function RecentView({
 
       {/* Loading / Collecting State */}
       {loading ? (
-        <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
-          <Loader2 className="w-7 h-7 animate-spin text-emerald-700 dark:text-[#00ED64] mx-auto" />
-          <div className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+        <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-10 text-center space-y-3">
+          <Loader2 className="w-7 h-7 animate-spin text-emerald-700 dark:text-[#68BC95] mx-auto" />
+          <div className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
             {collecting
               ? `${selectedDate} তারিখের সাম্প্রতিক সংবাদ বিশ্লেষণ করে বাংলায় বিসিএস প্রশ্ন তৈরি হচ্ছে…`
               : 'সাম্প্রতিক বাংলা প্রশ্ন লোড হচ্ছে…'}
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#8899A0] max-w-md mx-auto">
+          <p className="text-xs text-[#68736C] dark:text-[#83948E] max-w-md mx-auto">
             {collecting
               ? 'বাংলাদেশ, অর্থনীতি, আন্তর্জাতিক, বিজ্ঞান ও সূচক থেকে ১৫টি সমৃদ্ধ বাংলা MCQ প্রস্তুত করে তারিখ অনুযায়ী সেভ করা হচ্ছে।'
               : 'সংরক্ষিত ডাইজেস্ট আনা হচ্ছে।'}
           </p>
         </div>
       ) : filteredItems.length === 0 && !error ? (
-        <div className="bg-[#EFF3EE] dark:bg-[#0B2230] border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-10 text-center space-y-3">
+        <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-10 text-center space-y-3">
           {items.length > 0 && hasActiveFilter ? (
             <>
-              <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+              <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
                 {selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি
               </p>
-              <p className="text-xs text-slate-500 dark:text-[#8899A0]">
+              <p className="text-xs text-[#68736C] dark:text-[#83948E]">
                 সার্চ বা ফিল্টার রিসেট করে এই তারিখের সব প্রশ্ন দেখুন।
               </p>
               <button
@@ -1260,24 +1260,24 @@ export function RecentView({
                   setSubjectFilter('all');
                   setTopicFilter('all');
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs font-semibold text-slate-800 dark:text-[#E8EDEB] hover:bg-[#E2E8E3] dark:hover:bg-[#18384A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer"
               >
                 ফিল্টার রিসেট করুন
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+              <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
                 {selectedDate} তারিখের ({FOCUS_AREA_OPTIONS.find((f) => f.id === focusArea)?.label}) কোনো সেভ করা প্রশ্ন এখনো নেই
               </p>
-              <p className="text-xs text-slate-500 dark:text-[#8899A0]">
+              <p className="text-xs text-[#68736C] dark:text-[#83948E]">
                 নিচের বাটনে ক্লিক করে এই তারিখের জন্য বাংলা বিসিএস প্রশ্ন তৈরি ও সেভ করতে পারেন।
               </p>
               <button
                 type="button"
                 disabled={collecting}
                 onClick={() => void loadForDate(selectedDate, true, focusArea)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-xs font-semibold text-white dark:text-[#001E2B] cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-xs font-semibold text-white dark:text-[#0F191C] cursor-pointer disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{selectedDate} তারিখের বাংলা প্রশ্ন তৈরি ও সেভ করুন</span>
@@ -1302,22 +1302,22 @@ export function RecentView({
                 key={item.id}
                 className={`${
                   idx % 2 === 0
-                    ? 'bg-[#EFF3EE] dark:bg-[#0B2230]'
-                    : 'bg-[#E2E8E3]/75 dark:bg-[#112733]/70'
-                } border border-[#CBD4CC] dark:border-[#1C3442] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
+                    ? 'bg-[#F2F3ED] dark:bg-[#18252B]'
+                    : 'bg-[#E2E5DC]/75 dark:bg-[#1E2E36]/70'
+                } border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
               >
                 {/* Metadata (top on mobile, top-left on desktop) & Actions (below options on mobile, top-right on desktop) */}
                 <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
-                  <div className="order-1 sm:order-none text-xs text-slate-600 dark:text-[#8899A0] flex flex-wrap items-center gap-y-1">
-                    <span className="font-mono-tabular font-semibold text-slate-800 dark:text-[#E8EDEB]">
+                  <div className="order-1 sm:order-none text-xs text-[#525D56] dark:text-[#83948E] flex flex-wrap items-center gap-y-1">
+                    <span className="font-mono-tabular font-semibold text-[#2F3832] dark:text-[#D5DFDA]">
                       #{String(idx + 1).padStart(2, '0')}
                     </span>
                     <span className="mx-2" aria-hidden="true">·</span>
-                    <span className="font-medium text-emerald-800 dark:text-[#00ED64]">
+                    <span className="font-medium text-emerald-800 dark:text-[#68BC95]">
                       {subject?.nameBn ?? item.subjectId}
                     </span>
                     <span className="mx-2" aria-hidden="true">·</span>
-                    <span className="font-medium text-slate-700 dark:text-[#B8C7CC]">
+                    <span className="font-medium text-[#3E4841] dark:text-[#AABAB3]">
                       {item.topicTag}
                     </span>
                     {safeUrl ? (
@@ -1381,7 +1381,7 @@ export function RecentView({
                       title="Generate job-exam short note and related topics"
                       className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                     >
-                      <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" />
+                      <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" />
                       <span>
                         {verifyLoading[item.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                       </span>
@@ -1444,7 +1444,7 @@ export function RecentView({
                 </div>
 
                 {/* Question */}
-                <h3 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-slate-900 dark:text-[#E8EDEB] leading-[1.65]">
+                <h3 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
                   <ShonarBanglaText text={item.question} />
                 </h3>
 
@@ -1455,17 +1455,17 @@ export function RecentView({
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-[#EFF3EE] dark:bg-[#112733] border-slate-300/90 dark:border-[#244252] text-slate-900 dark:text-[#E8EDEB] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/40 dark:hover:bg-[#18384A]';
+                      'bg-[#F2F3ED] dark:bg-[#1E2E36] border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/40 dark:hover:bg-[#273C46]';
                     if (isRevealed) {
                       if (isCorrect) {
                         optClass =
-                          'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#023430] dark:border-[#00ED64] dark:text-[#E3FCF7] font-medium';
+                          'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] font-medium';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2D1419] dark:border-[#FB7185] dark:text-[#FFE4E6]';
+                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]';
                       } else {
                         optClass =
-                          'bg-[#DFE6E0]/80 border-slate-300/80 text-slate-700 dark:bg-[#0B2230] dark:border-[#1C3442] dark:text-[#8899A0]';
+                          'bg-[#E2E5DC]/80 border-slate-300/80 text-[#3E4841] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E]';
                       }
                     }
 
@@ -1483,10 +1483,10 @@ export function RecentView({
                           <span
                             className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
-                                ? 'text-emerald-800 dark:text-[#00ED64]'
+                                ? 'text-emerald-800 dark:text-[#68BC95]'
                                 : isRevealed && isPicked && !isCorrect
-                                  ? 'text-rose-700 dark:text-[#FB7185]'
-                                  : 'text-slate-600 dark:text-[#8899A0]'
+                                  ? 'text-rose-700 dark:text-[#D2838E]'
+                                  : 'text-[#525D56] dark:text-[#83948E]'
                             }`}
                           >
                             ({OPTION_LABELS[optIdx]})
@@ -1496,13 +1496,13 @@ export function RecentView({
                           </span>
                         </div>
                         {isRevealed && isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#00ED64] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
                             <CheckCircle2 className="w-4 h-4" />
                             <span>সঠিক</span>
                           </span>
                         )}
                         {isRevealed && isPicked && !isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#FB7185] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
                             <XCircle className="w-4 h-4" />
                             <span>ভুল</span>
                           </span>
@@ -1515,8 +1515,8 @@ export function RecentView({
                 {/* Explanation & Freshness */}
                 <div className="order-5 sm:order-none space-y-4 empty:hidden">
                   {isRevealed && item.explanation && (
-                    <div className="p-4 bg-emerald-50/55 dark:bg-[#023430]/70 border border-emerald-200/90 dark:border-[#00684A] rounded-xl text-[13.5px] sm:text-sm text-slate-800 dark:text-[#E3FCF7] leading-[1.72]">
-                      <span className="font-semibold text-slate-950 dark:text-[#00ED64]">
+                    <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.72]">
+                      <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
                         বিসিএস প্রেক্ষাপট ও ব্যাখ্যা:{' '}
                       </span>
                       <RichTextWithLinks text={item.explanation} kind="link" />

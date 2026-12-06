@@ -27,7 +27,7 @@ function applyThemeToDocument(mode: ThemeMode) {
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', mode === 'dark' ? '#001E2B' : '#059669');
+    metaTheme.setAttribute('content', mode === 'dark' ? '#121C20' : '#2C684C');
   }
 }
 

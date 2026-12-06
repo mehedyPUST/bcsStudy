@@ -220,14 +220,14 @@ export function AdminPanelView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-[#68BC95]">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Administrator Console · {adminEmail}</span>
           </div>
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-[#E8EDEB] mt-1">
+          <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA] mt-1">
             Sign-Up Requests &amp; Access Control
           </h2>
-          <p className="text-sm text-slate-600 dark:text-[#B8C7CC] mt-0.5">
+          <p className="text-sm text-[#525D56] dark:text-[#AABAB3] mt-0.5">
             Approve or decline Gmail sign-up requests. Approved users can immediately sign in with
             their Google account.
           </p>
@@ -237,47 +237,47 @@ export function AdminPanelView({
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <SurfaceCard hue="amber" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-[#FFC010]">
+          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-[#D6AA5E]">
             <span>Pending Review</span>
             <Clock className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+          <div className="font-display font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
             {counts.pending}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Awaiting your decision</p>
+          <p className="text-[11px] text-[#68736C] dark:text-[#83948E]">Awaiting your decision</p>
         </SurfaceCard>
 
         <SurfaceCard hue="emerald" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-[#00ED64]">
+          <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-[#68BC95]">
             <span>Approved Users</span>
             <UserCheck className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+          <div className="font-display font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
             {counts.approved}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Active Google login whitelist</p>
+          <p className="text-[11px] text-[#68736C] dark:text-[#83948E]">Active Google login whitelist</p>
         </SurfaceCard>
 
         <SurfaceCard hue="rose" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-[#FB7185]">
+          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-[#D2838E]">
             <span>Declined</span>
             <UserX className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+          <div className="font-display font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
             {counts.declined}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">Blocked from workspace</p>
+          <p className="text-[11px] text-[#68736C] dark:text-[#83948E]">Blocked from workspace</p>
         </SurfaceCard>
 
         <SurfaceCard hue="sky" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-[#38BDF8]">
+          <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-[#74AFCB]">
             <span>Total Requests</span>
             <Mail className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-slate-900 dark:text-[#E8EDEB]">
+          <div className="font-display font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
             {counts.total}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-[#8899A0]">All Gmail onboarding logs</p>
+          <p className="text-[11px] text-[#68736C] dark:text-[#83948E]">All Gmail onboarding logs</p>
         </SurfaceCard>
       </div>
 
@@ -286,8 +286,8 @@ export function AdminPanelView({
           role="status"
           className={`rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium ${
             actionFeedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#00684A] dark:bg-[#023430] dark:text-[#E3FCF7]'
-              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-[#FB7185]/60 dark:bg-[#2D1419] dark:text-[#FFE4E6]'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#2D5B4E] dark:bg-[#1B3731] dark:text-[#CBE0D7]'
+              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
           }`}
         >
           {actionFeedback.text}
@@ -297,8 +297,8 @@ export function AdminPanelView({
       {/* Pre-Approve Gmail Form */}
       <SurfaceCard hue="teal" className="rounded-xl border p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-teal-700 dark:text-[#00ED64]" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+          <UserPlus className="w-4 h-4 text-teal-700 dark:text-[#68BC95]" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
             Pre-Approve a Gmail Address Directly
           </h3>
         </div>
@@ -313,14 +313,14 @@ export function AdminPanelView({
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="aspirant@gmail.com"
-              className={`w-full h-10 px-3 rounded-xl border bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 ${
+              className={`w-full h-10 px-3 rounded-xl border bg-[#F2F3ED] dark:bg-[#1E2E36] text-sm text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 ${
                 preApproveInvalid
-                  ? 'border-rose-300 dark:border-[#FB7185] focus:ring-rose-500/25 dark:focus:ring-[#FB7185]/40'
-                  : 'border-[#CBD4CC] dark:border-[#244252] focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]'
+                  ? 'border-rose-300 dark:border-[#D2838E] focus:ring-rose-500/25 dark:focus:ring-[#D2838E]/40'
+                  : 'border-[#CFD4C9] dark:border-[#324753] focus:ring-emerald-500/30 dark:focus:ring-[#68BC95]/40 dark:focus:border-[#68BC95]'
               }`}
             />
             {preApproveInvalid && (
-              <p className="text-[11px] text-rose-600 dark:text-[#FB7185] mt-1">Only @gmail.com emails allowed.</p>
+              <p className="text-[11px] text-rose-600 dark:text-[#D2838E] mt-1">Only @gmail.com emails allowed.</p>
             )}
           </div>
           <div className="sm:col-span-3">
@@ -329,14 +329,14 @@ export function AdminPanelView({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Full name"
-              className="w-full h-10 px-3 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
+              className="w-full h-10 px-3 rounded-xl border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-sm text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#68BC95]/40 dark:focus:border-[#68BC95]"
             />
           </div>
           <div className="sm:col-span-2">
             <select
               value={newTargetBcs}
               onChange={(e) => setNewTargetBcs(e.target.value)}
-              className="w-full h-10 px-2.5 rounded-xl border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-sm text-slate-900 dark:text-[#E8EDEB] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 dark:focus:border-[#00ED64]"
+              className="w-full h-10 px-2.5 rounded-xl border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-sm text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#68BC95]/40 dark:focus:border-[#68BC95]"
             >
               <option value="47th BCS">47th BCS</option>
               <option value="48th BCS">48th BCS</option>
@@ -348,7 +348,7 @@ export function AdminPanelView({
             <button
               type="submit"
               disabled={preApproving || preApproveInvalid}
-              className="w-full h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full h-10 px-3.5 rounded-xl bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               {preApproving ? 'Adding...' : 'Approve Gmail'}
             </button>
@@ -357,8 +357,8 @@ export function AdminPanelView({
       </SurfaceCard>
 
       {/* Sign-Up Requests Moderation Queue */}
-      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-[#CBD4CC] dark:border-[#1C3442] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <section className="bg-[#F2F3ED] dark:bg-[#18252B] rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#CFD4C9] dark:border-[#2A3E48] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="bcs-slide-bar md:flex-wrap gap-1.5 w-full md:w-auto">
             {(
               [
@@ -376,8 +376,8 @@ export function AdminPanelView({
                   onClick={() => setFilterTab(tab.id)}
                   className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-emerald-700 dark:bg-[#00ED64] text-white dark:text-[#001E2B]'
-                      : 'bg-[#DFE6E0] dark:bg-[#112733] dark:border dark:border-[#244252] text-slate-600 dark:text-[#B8C7CC] hover:bg-slate-200/70 dark:hover:bg-[#18384A]'
+                      ? 'bg-[#2C684C] dark:bg-[#4FA67F] text-white dark:text-[#0F191C]'
+                      : 'bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border dark:border-[#324753] text-[#525D56] dark:text-[#AABAB3] hover:bg-slate-200/70 dark:hover:bg-[#273C46]'
                   }`}
                 >
                   {tab.label}
@@ -388,7 +388,7 @@ export function AdminPanelView({
 
           <div className="relative w-full md:w-64">
             <Search
-              className="w-3.5 h-3.5 text-slate-400 dark:text-[#8899A0] absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-3.5 h-3.5 text-slate-400 dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -396,14 +396,14 @@ export function AdminPanelView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search email or name..."
-              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#E2E8E3]/70 dark:bg-[#112733] text-xs text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#00ED64]/40 focus:bg-[#EFF3EE] dark:focus:bg-[#112733]"
+              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#E2E5DC]/70 dark:bg-[#1E2E36] text-xs text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:focus:ring-[#68BC95]/40 focus:bg-[#F2F3ED] dark:focus:bg-[#1E2E36]"
             />
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200/75 dark:divide-[#1C3442]">
+        <div className="divide-y divide-slate-200/75 dark:divide-[#2A3E48]">
           {filteredRequests.length === 0 ? (
-            <div className="px-5 py-10 text-center text-sm text-slate-500 dark:text-[#8899A0]">
+            <div className="px-5 py-10 text-center text-sm text-[#68736C] dark:text-[#83948E]">
               No {filterTab === 'all' ? '' : filterTab} sign-up requests match your filter.
             </div>
           ) : (
@@ -411,42 +411,42 @@ export function AdminPanelView({
               const isBusy = busyId === req.id;
               const statusTone =
                 req.status === 'approved'
-                  ? 'text-emerald-800 dark:text-[#00ED64]'
+                  ? 'text-emerald-800 dark:text-[#68BC95]'
                   : req.status === 'declined'
-                    ? 'text-rose-700 dark:text-[#FB7185]'
-                    : 'text-amber-700 dark:text-[#FFC010]';
+                    ? 'text-rose-700 dark:text-[#D2838E]'
+                    : 'text-amber-700 dark:text-[#D6AA5E]';
 
               return (
                 <div
                   key={req.id}
-                  className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#E2E8E3]/60 dark:hover:bg-[#112733]/70 transition-colors"
+                  className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#E2E5DC]/60 dark:hover:bg-[#1E2E36]/70 transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+                      <span className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
                         {req.displayName}
                       </span>
-                      <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
+                      <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
                       <span className={`text-xs font-semibold capitalize ${statusTone}`}>
                         {req.status}
                       </span>
-                      <span className="text-slate-400 dark:text-[#8899A0]" aria-hidden="true">·</span>
-                      <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                      <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                      <span className="text-xs font-mono-tabular text-[#68736C] dark:text-[#83948E]">
                         {req.targetBcs}
                       </span>
                     </div>
 
-                    <div className="text-xs sm:text-sm font-mono-tabular text-emerald-800 dark:text-[#00ED64] break-all">
+                    <div className="text-xs sm:text-sm font-mono-tabular text-emerald-800 dark:text-[#68BC95] break-all">
                       {req.email}
                     </div>
 
                     {req.note && (
-                      <p className="text-xs text-slate-600 dark:text-[#B8C7CC] bg-[#E2E8E3] dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] rounded-lg px-2.5 py-1.5">
+                      <p className="text-xs text-[#525D56] dark:text-[#AABAB3] bg-[#E2E5DC] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] rounded-lg px-2.5 py-1.5">
                         {req.note}
                       </p>
                     )}
 
-                    <div className="text-[11px] text-slate-400 dark:text-[#8899A0]">
+                    <div className="text-[11px] text-slate-400 dark:text-[#83948E]">
                       Submitted {formatTimestamp(req.createdAt)}
                       {req.reviewedBy ? ` · Reviewed by ${req.reviewedBy}` : ''}
                       {req.reviewNote ? ` · "${req.reviewNote}"` : ''}
@@ -465,7 +465,7 @@ export function AdminPanelView({
                         }))
                       }
                       placeholder="Optional review note..."
-                      className="h-10 sm:h-9 px-3 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] text-xs text-slate-800 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#8899A0] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#00ED64]/40 sm:w-44"
+                      className="h-10 sm:h-9 px-3 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs text-[#2F3832] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:focus:ring-[#68BC95]/40 sm:w-44"
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -474,7 +474,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleApprove(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-60 text-white dark:text-[#001E2B] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 text-white dark:text-[#0F191C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Approve</span>
@@ -486,7 +486,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleDecline(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-rose-50 dark:bg-[#2D1419] hover:bg-rose-100 dark:hover:bg-[#E11D48] disabled:opacity-60 text-rose-800 dark:text-[#FFE4E6] dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-[#D2838E]/55 bg-rose-50 dark:bg-[#2E2024] hover:bg-rose-100 dark:hover:bg-[#7A3542] disabled:opacity-60 text-rose-800 dark:text-[#FFE4E6] dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Decline</span>
@@ -499,7 +499,7 @@ export function AdminPanelView({
                         title="Delete request log"
                         aria-label={`Delete request for ${req.email}`}
                         onClick={() => handleDeleteRequest(req)}
-                        className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[#CBD4CC] dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#112733] hover:bg-[#DFE6E0] dark:hover:bg-[#2D1419] text-slate-500 dark:text-[#8899A0] hover:text-rose-700 dark:hover:text-[#FB7185] dark:hover:border-[#FB7185]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#2E2024] text-[#68736C] dark:text-[#83948E] hover:text-rose-700 dark:hover:text-[#D2838E] dark:hover:border-[#D2838E]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -513,52 +513,52 @@ export function AdminPanelView({
       </section>
 
       {/* Approved Users Whitelist */}
-      <section className="bg-[#EFF3EE] dark:bg-[#0B2230] rounded-xl border border-[#CBD4CC] dark:border-[#1C3442] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[#CBD4CC] dark:border-[#1C3442] flex items-center justify-between">
+      <section className="bg-[#F2F3ED] dark:bg-[#18252B] rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+            <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
               Approved Google Login Allowlist ({filteredApproved.length})
             </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8899A0]">
+            <p className="text-xs text-[#68736C] dark:text-[#83948E]">
               These Gmail accounts can connect with Google Sign-In and use the BCS workspace.
             </p>
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200/75 dark:divide-[#1C3442]">
+        <div className="divide-y divide-slate-200/75 dark:divide-[#2A3E48]">
           {filteredApproved.length === 0 ? (
-            <div className="px-5 py-8 text-center text-sm text-slate-500 dark:text-[#8899A0]">
+            <div className="px-5 py-8 text-center text-sm text-[#68736C] dark:text-[#83948E]">
               No approved Gmail users yet. Approve a sign-up request or pre-approve a Gmail above.
             </div>
           ) : (
             filteredApproved.map((entry) => (
               <div
                 key={entry.id}
-                className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#E2E8E3]/60 dark:hover:bg-[#112733]/70"
+                className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#E2E5DC]/60 dark:hover:bg-[#1E2E36]/70"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-[#E8EDEB]">
+                    <span className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
                       {entry.displayName}
                     </span>
-                    <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#8899A0]">
+                    <span className="text-xs font-mono-tabular text-[#68736C] dark:text-[#83948E]">
                       {entry.targetBcs}
                     </span>
                   </div>
-                  <div className="text-xs font-mono-tabular text-emerald-800 dark:text-[#00ED64] truncate">
+                  <div className="text-xs font-mono-tabular text-emerald-800 dark:text-[#68BC95] truncate">
                     {entry.email}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-[11px] text-slate-400 dark:text-[#8899A0]">
+                  <span className="text-[11px] text-slate-400 dark:text-[#83948E]">
                     Approved {formatTimestamp(entry.updatedAt)}
                   </span>
                   <button
                     type="button"
                     disabled={busyId === entry.id}
                     onClick={() => handleRevoke(entry)}
-                    className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#FB7185]/60 bg-[#EFF3EE] dark:bg-[#2D1419] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
+                    className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#D2838E]/60 bg-[#F2F3ED] dark:bg-[#2E2024] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
                   >
                     Revoke Access
                   </button>

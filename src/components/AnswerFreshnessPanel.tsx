@@ -164,8 +164,8 @@ export function AnswerFreshnessPanel({
 
   if (loading && !activeResult) {
     return (
-      <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-[#00684A] bg-emerald-50/50 dark:bg-[#023430]/75 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-[#E3FCF7]">
-        <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
+      <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-[#2D5B4E] bg-emerald-50/50 dark:bg-[#1B3731]/75 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-[#CBE0D7]">
+        <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-[#68BC95] shrink-0" />
         <span>{loadingMessage}</span>
       </div>
     );
@@ -173,9 +173,9 @@ export function AnswerFreshnessPanel({
 
   if (error && !activeResult) {
     return (
-      <div className="p-3.5 rounded-xl border border-rose-200 dark:border-[#FB7185]/70 bg-rose-50/75 dark:bg-[#2D1419] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
+      <div className="p-3.5 rounded-xl border border-rose-200 dark:border-[#D2838E]/70 bg-rose-50/75 dark:bg-[#2E2024] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
         <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-[#FB7185] shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-[#D2838E] shrink-0" />
           <span className="leading-relaxed">{error}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -185,7 +185,7 @@ export function AnswerFreshnessPanel({
               setProvider(alternateProvider);
               onRetry();
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#00ED64] dark:hover:bg-[#19F576] text-white dark:text-[#001E2B] font-semibold cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-white dark:text-[#0F191C] font-semibold cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
@@ -193,7 +193,7 @@ export function AnswerFreshnessPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF3EE] dark:bg-[#112733] border border-rose-200 dark:border-[#FB7185]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] border border-rose-200 dark:border-[#D2838E]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#352429] cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3 h-3" />
             আবার চেষ্টা করুন
@@ -219,12 +219,12 @@ export function AnswerFreshnessPanel({
   const isOutdated = activeResult.status === 'outdated';
 
   const containerStyle = !showVerifySection
-    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/70 dark:text-[#E3FCF7]'
+    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731]/70 dark:text-[#CBE0D7]'
     : isUpToDate
-      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/80 dark:text-[#E3FCF7]'
+      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731]/80 dark:text-[#CBE0D7]'
       : isOutdated
-        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-[#FFC010]/70 dark:bg-[#29200A] dark:text-[#FEF3C7]'
-        : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-[#244252] dark:bg-[#112733] dark:text-[#E8EDEB]';
+        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-[#D6AA5E]/70 dark:bg-[#2F2A1D] dark:text-[#FEF3C7]'
+        : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-[#324753] dark:bg-[#1E2E36] dark:text-[#D5DFDA]';
 
   const badgeText = !showVerifySection
     ? 'শর্ট স্টাডি নোট ও সংশ্লিষ্ট টপিক'
@@ -350,14 +350,14 @@ export function AnswerFreshnessPanel({
   return (
     <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
       {loading && (
-        <div className="px-3 py-2 rounded-lg bg-[#EFF3EE]/80 dark:bg-[#0B2230]/80 border border-emerald-300/80 dark:border-[#00684A] flex items-center gap-2 text-xs text-emerald-900 dark:text-[#E3FCF7]">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
+        <div className="px-3 py-2 rounded-lg bg-[#F2F3ED]/80 dark:bg-[#18252B]/80 border border-emerald-300/80 dark:border-[#2D5B4E] flex items-center gap-2 text-xs text-emerald-900 dark:text-[#CBE0D7]">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 dark:text-[#68BC95] shrink-0" />
           <span>{loadingMessage}</span>
         </div>
       )}
 
       {error && (
-        <div className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-[#2D1419] border border-rose-200 dark:border-[#FB7185]/60 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
+        <div className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
           <span>{error}</span>
           <button
             type="button"
@@ -373,27 +373,27 @@ export function AnswerFreshnessPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-semibold">
           {!showVerifySection ? (
-            <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" />
+            <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0" />
           ) : isUpToDate ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0" />
           ) : isOutdated ? (
-            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-[#FFC010] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-[#D6AA5E] shrink-0" />
           ) : (
-            <Info className="w-4 h-4 text-sky-700 dark:text-[#38BDF8] shrink-0" />
+            <Info className="w-4 h-4 text-sky-700 dark:text-[#74AFCB] shrink-0" />
           )}
           <span>{badgeText}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-[#B8C7CC]">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#525D56] dark:text-[#AABAB3]">
           <span className="inline-flex items-center gap-1">
-            <Sparkles className="w-3 h-3 dark:text-[#00ED64]" />
+            <Sparkles className="w-3 h-3 dark:text-[#68BC95]" />
             {activeResult.modelUsed}
           </span>
           <AiProviderSwitcher variant="inline" disabled={loading || submittingFeedback} />
           <button
             type="button"
             onClick={onRetry}
-            className="underline hover:text-slate-950 dark:hover:text-[#00ED64] cursor-pointer"
+            className="underline hover:text-[#242B26] dark:hover:text-[#68BC95] cursor-pointer"
           >
             {showVerifySection ? 'পুনরায় যাচাই' : 'রিজেনারেট'}
           </button>
@@ -409,7 +409,7 @@ export function AnswerFreshnessPanel({
             </p>
           )}
           {activeResult.latestFacts && (
-            <p className="text-[13.5px] sm:text-sm leading-[1.72] text-slate-800 dark:text-[#C9D6DA]">
+            <p className="text-[13.5px] sm:text-sm leading-[1.72] text-[#2F3832] dark:text-[#C9D6DA]">
               <RichTextWithLinks text={activeResult.latestFacts} kind="link" />
             </p>
           )}
@@ -417,8 +417,8 @@ export function AnswerFreshnessPanel({
       )}
 
       {suggestedChanged && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-[#EFF3EE]/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
-          <span className="font-semibold text-amber-900 dark:text-[#FFC010]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
+        <div className="px-3.5 py-2.5 rounded-lg bg-[#F2F3ED]/95 dark:bg-[#18252B] border border-amber-300 dark:border-[#D6AA5E]/70 text-[#242B26] dark:text-[#D5DFDA]">
+          <span className="font-semibold text-amber-900 dark:text-[#D6AA5E]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
             ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
             {question.options[activeResult.suggestedCorrectIndex]}
@@ -428,38 +428,38 @@ export function AnswerFreshnessPanel({
 
       {/* Exam-Oriented Short Note & Related Topics Block */}
       {showShortNoteSection && (
-        <div className="p-3.5 sm:p-4 rounded-xl bg-[#EFF3EE]/90 dark:bg-[#0B2230]/95 border border-[#CBD4CC] dark:border-[#1C3442] space-y-3 text-slate-900 dark:text-[#E8EDEB]">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#CBD4CC] dark:border-[#1C3442]">
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#F2F3ED]/90 dark:bg-[#18252B]/95 border border-[#CFD4C9] dark:border-[#2A3E48] space-y-3 text-[#242B26] dark:text-[#D5DFDA]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
             <div className="flex items-center gap-2 min-w-0">
-              <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
-              <span className="font-display text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
+              <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0" aria-hidden="true" />
+              <span className="font-display text-xs sm:text-[13.5px] font-bold text-[#242B26] dark:text-[#D5DFDA] truncate">
                 {activeResult.topicTitle || 'টপিক স্টাডি শর্ট নোট'}
               </span>
             </div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] border border-emerald-200/80 dark:border-[#00684A]">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#1B3731] text-emerald-800 dark:text-[#68BC95] border border-emerald-200/80 dark:border-[#2D5B4E]">
               Job Exam Short Note
             </span>
           </div>
 
           {activeResult.shortNote && (
-            <p className="text-[13.5px] sm:text-sm leading-[1.78] text-slate-800 dark:text-[#D9E3E6] whitespace-pre-line">
+            <p className="text-[13.5px] sm:text-sm leading-[1.78] text-[#2F3832] dark:text-[#D9E3E6] whitespace-pre-line">
               <RichTextWithLinks text={activeResult.shortNote} kind="link" />
             </p>
           )}
 
           {activeResult.keyFacts && activeResult.keyFacts.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-[11.5px] font-semibold text-emerald-900 dark:text-[#00ED64]">
+              <div className="text-[11.5px] font-semibold text-emerald-900 dark:text-[#68BC95]">
                 পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্য:
               </div>
               <ul className="space-y-1.5 pl-1">
                 {activeResult.keyFacts.map((fact, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2 text-[13px] sm:text-[13.5px] leading-[1.65] text-slate-800 dark:text-[#C9D6DA]"
+                    className="flex items-start gap-2 text-[13px] sm:text-[13.5px] leading-[1.65] text-[#2F3832] dark:text-[#C9D6DA]"
                   >
                     <span
-                      className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-[#00ED64] shrink-0"
+                      className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2C684C] dark:bg-[#4FA67F] shrink-0"
                       aria-hidden="true"
                     />
                     <span>
@@ -473,20 +473,20 @@ export function AnswerFreshnessPanel({
 
           {activeResult.relatedTopics && activeResult.relatedTopics.length > 0 && (
             <div className="space-y-2 pt-1">
-              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-800 dark:text-[#E8EDEB]">
-                <Compass className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#2F3832] dark:text-[#D5DFDA]">
+                <Compass className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" aria-hidden="true" />
                 <span>সংশ্লিষ্ট ও সম্ভাব্য পরীক্ষার টপিক:</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {activeResult.relatedTopics.map((topic, idx) => (
                   <div
                     key={idx}
-                    className="p-2.5 sm:p-3 rounded-lg bg-[#E2E8E3]/90 dark:bg-[#112733] border border-[#CBD4CC] dark:border-[#244252] space-y-1"
+                    className="p-2.5 sm:p-3 rounded-lg bg-[#E2E5DC]/90 dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] space-y-1"
                   >
-                    <div className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]">
+                    <div className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95]">
                       {topic.title}
                     </div>
-                    <p className="text-[12.5px] leading-[1.6] text-slate-700 dark:text-[#B8C7CC]">
+                    <p className="text-[12.5px] leading-[1.6] text-[#3E4841] dark:text-[#AABAB3]">
                       <RichTextWithLinks text={topic.detail} kind="link" />
                     </p>
                   </div>
@@ -496,8 +496,8 @@ export function AnswerFreshnessPanel({
           )}
 
           {activeResult.examTip && (
-            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/75 dark:bg-[#29200A]/75 border border-amber-200/90 dark:border-[#FFC010]/40 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-[#FEF3C7]">
-              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-[#FFC010] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/75 dark:bg-[#2F2A1D]/75 border border-amber-200/90 dark:border-[#D6AA5E]/40 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-[#FEF3C7]">
+              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-[#D6AA5E] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <span className="font-semibold">পরীক্ষার টিপস: </span>
                 <RichTextWithLinks text={activeResult.examTip} kind="link" />
@@ -510,7 +510,7 @@ export function AnswerFreshnessPanel({
       {/* Sources */}
       {activeResult.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="font-semibold text-slate-700 dark:text-[#B8C7CC]">তথ্যসূত্র:</span>
+          <span className="font-semibold text-[#3E4841] dark:text-[#AABAB3]">তথ্যসূত্র:</span>
           {activeResult.sources.map((src) => {
             const cleanLabel =
               src.title && !/^https?:\/\//i.test(src.title.trim())
@@ -523,7 +523,7 @@ export function AnswerFreshnessPanel({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={src.url}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] text-[11px] font-medium text-slate-800 dark:text-[#E8EDEB] hover:text-emerald-800 dark:hover:border-[#00ED64] dark:hover:text-[#00ED64] hover:border-emerald-400 transition-colors max-w-[220px] truncate"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] text-[11px] font-medium text-[#2F3832] dark:text-[#D5DFDA] hover:text-emerald-800 dark:hover:border-[#68BC95] dark:hover:text-[#68BC95] hover:border-emerald-400 transition-colors max-w-[220px] truncate"
               >
                 <span className="truncate">{cleanLabel}</span>
                 <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -534,10 +534,10 @@ export function AnswerFreshnessPanel({
       )}
 
       {(activeResult.userFeedback || feedbackUpdatedAt === activeResult.checkedAt) && (
-        <div className="px-3 py-2 rounded-lg bg-emerald-50/75 dark:bg-[#023430]/80 border border-emerald-200/80 dark:border-[#00684A] text-[12px] leading-relaxed text-emerald-950 dark:text-[#E3FCF7] flex items-start gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0 mt-0.5" />
+        <div className="px-3 py-2 rounded-lg bg-emerald-50/75 dark:bg-[#1B3731]/80 border border-emerald-200/80 dark:border-[#2D5B4E] text-[12px] leading-relaxed text-emerald-950 dark:text-[#CBE0D7] flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+            <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
               আপনার মন্তব্য অনুযায়ী তথ্য আপডেট করা হয়েছে:
             </span>{' '}
             <span>{activeResult.userFeedback ?? 'অনুরোধকৃত পরিবর্তন যুক্ত হয়েছে।'}</span>
@@ -548,12 +548,12 @@ export function AnswerFreshnessPanel({
       {feedbackOpen && (
         <form
           onSubmit={(e) => void handleSubmitFeedback(e)}
-          className="p-3 sm:p-3.5 rounded-xl bg-[#EFF3EE]/95 dark:bg-[#0B2230] border border-emerald-300/80 dark:border-[#00684A] space-y-2.5 text-slate-900 dark:text-[#E8EDEB]"
+          className="p-3 sm:p-3.5 rounded-xl bg-[#F2F3ED]/95 dark:bg-[#18252B] border border-emerald-300/80 dark:border-[#2D5B4E] space-y-2.5 text-[#242B26] dark:text-[#D5DFDA]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={`ai-feedback-${question.id}`}
-              className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]"
+              className="text-xs font-semibold text-emerald-900 dark:text-[#68BC95]"
             >
               AI-এর তথ্যে ভুল সংশোধন বা নতুন তথ্য অনুরোধ করুন
             </label>
@@ -564,7 +564,7 @@ export function AnswerFreshnessPanel({
                 setFeedbackError(null);
               }}
               disabled={submittingFeedback}
-              className="text-[11px] font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#00ED64] cursor-pointer"
+              className="text-[11px] font-medium text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#68BC95] cursor-pointer"
             >
               বন্ধ করুন
             </button>
@@ -577,7 +577,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={submittingFeedback}
                 onClick={() => handleSelectQuickPrompt(preset.prompt)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-[#E2E8E3] dark:bg-[#112733] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] text-[11.5px] font-medium text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer disabled:opacity-50"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/70 dark:hover:bg-[#273C46] text-[11.5px] font-medium text-[#2F3832] dark:text-[#D5DFDA] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {preset.label}
               </button>
@@ -592,23 +592,23 @@ export function AnswerFreshnessPanel({
             disabled={submittingFeedback}
             maxLength={600}
             placeholder="কোন তথ্যটি ভুল মনে হচ্ছে তা লিখুন অথবা কী নতুন তথ্য (যেমন: ছন্দ, ধারা, সাম্প্রতিক আপডেট, উদাহরণ) যোগ করতে চান লিখুন..."
-            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-[#EFF3EE] dark:bg-[#081A24] px-3 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#7D9199] focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-[#00ED64] resize-y"
+            className="w-full rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#081A24] px-3 py-2 text-[13px] leading-relaxed text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#7D9199] focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-[#68BC95] resize-y"
           />
 
           {feedbackError && (
-            <p className="text-[11.5px] text-rose-700 dark:text-[#FB7185] font-medium">
+            <p className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
               {feedbackError}
             </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+            <span className="text-[11px] text-[#68736C] dark:text-[#83948E]">
               ওয়েব সার্চ ও তথ্যসূত্র যাচাই করে নোট আপডেট করা হবে
             </span>
             <button
               type="submit"
               disabled={submittingFeedback || feedbackText.trim().length < 3}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-50 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {submittingFeedback ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -622,7 +622,7 @@ export function AnswerFreshnessPanel({
       )}
 
       {noteSaveError && (
-        <p className="text-[11.5px] text-rose-700 dark:text-[#FB7185] font-medium">
+        <p className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
           {noteSaveError}
         </p>
       )}
@@ -636,16 +636,16 @@ export function AnswerFreshnessPanel({
             setFeedbackError(null);
             setFeedbackOpen((prev) => !prev);
           }}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/70 dark:hover:bg-[#273C46] disabled:opacity-50 text-[#2F3832] dark:text-[#D5DFDA] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
-          <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+          <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
           <span>{feedbackOpen ? 'মন্তব্য বক্স বন্ধ করুন' : 'ভুল সংশোধন / AI-কে মন্তব্য করুন'}</span>
         </button>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           {showShortNoteSection && user && (
             isNoteSavedForThisResult ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#68BC95]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Revision Notes-এ সেভ হয়েছে
               </span>
@@ -654,12 +654,12 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={savingNote}
                 onClick={() => void handleSaveShortNote()}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/70 dark:hover:bg-[#273C46] disabled:opacity-50 text-[#2F3832] dark:text-[#D5DFDA] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {savingNote ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <BookMarked className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+                  <BookMarked className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
                 )}
                 <span>{savingNote ? 'সেভ হচ্ছে...' : 'শর্ট নোট সেভ করুন'}</span>
               </button>
@@ -668,7 +668,7 @@ export function AnswerFreshnessPanel({
 
           {(Boolean(onAddToExplanation) || addedToExplanation) &&
             (addedToExplanation ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#68BC95]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 ব্যাখ্যায় যুক্ত হয়েছে
               </span>
@@ -677,7 +677,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={addingToExplanation}
                 onClick={onAddToExplanation}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF3EE] dark:bg-[#0B2230] border border-emerald-700 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-emerald-900 dark:text-[#00ED64] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3ED] dark:bg-[#18252B] border border-emerald-700 dark:border-[#2D5B4E] hover:bg-emerald-50 dark:hover:bg-[#273C46] disabled:opacity-50 text-emerald-900 dark:text-[#68BC95] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {addingToExplanation ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -690,7 +690,7 @@ export function AnswerFreshnessPanel({
 
           {(showApply || applied) &&
             (applied ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#68BC95]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 হালনাগাদ উত্তর ও নোট আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে
               </span>
@@ -699,7 +699,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={applying}
                 onClick={onApplyUpdate}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-50 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {applying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
