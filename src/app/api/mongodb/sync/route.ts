@@ -4,7 +4,6 @@ import {
   asPlainRecord,
   getMongoDb,
   isMongoConfigured,
-  requireBatchGroup,
   requireDocId,
   requireFocusArea,
   requireModelTestMode,
