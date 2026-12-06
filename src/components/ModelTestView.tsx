@@ -2320,7 +2320,7 @@ export function ModelTestView({
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                <option value="live-mcq">Live MCQ Bank (07 Oct &amp; 18 Nov 2022)</option>
+                <option value="live-mcq">Live MCQ Bank (Weekly, Topical &amp; Uttoron Demo)</option>
                 <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>
