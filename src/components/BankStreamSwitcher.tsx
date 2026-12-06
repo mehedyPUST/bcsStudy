@@ -81,7 +81,7 @@ export function BankStreamSwitcher({
   return (
     <nav
       aria-label="Question library streams"
-      className="no-print bcs-slide-bar w-fit max-w-full md:flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]"
+      className="no-print bcs-slide-bar w-full md:flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]"
     >
       {STREAM_TABS.map((tab) => {
         const Icon = tab.icon;
@@ -93,7 +93,7 @@ export function BankStreamSwitcher({
             type="button"
             onClick={() => onNavigate(tab.id)}
             aria-current={active ? 'page' : undefined}
-            className={`min-h-[38px] md:min-h-[34px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[38px] md:min-h-[34px] flex-1 sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               active
                 ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-2xs dark:shadow-none'
                 : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent hover:bg-[var(--bg-surface)]/70'

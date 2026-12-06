@@ -3763,7 +3763,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:p-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
         >
           <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             {workspaceDbError && (

@@ -1540,7 +1540,7 @@ export function QuestionBankPanel({
           className="no-print border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
         >
           {/* Primary Toolbar Row */}
-          <div className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-2.5">
+          <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2.5">
             {/* Mobile Drawer Trigger */}
             <button
               type="button"
@@ -1559,8 +1559,8 @@ export function QuestionBankPanel({
             </button>
 
             {/* Desktop Inline Search, Subject & Paper Selectors */}
-            <div className="hidden md:flex items-center gap-2 flex-1 min-w-0">
-              <div className="relative flex-1 min-w-[180px] max-w-xl">
+            <div className="hidden md:flex items-center gap-2.5 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-[200px]">
                 <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
                   type="search"
@@ -1600,7 +1600,7 @@ export function QuestionBankPanel({
                   emitBankUrlSync({ subject: next });
                 }}
                 aria-label="Filter by subject"
-                className="h-9 max-w-[165px] px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                className="h-9 w-[155px] lg:w-[170px] shrink-0 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1619,7 +1619,7 @@ export function QuestionBankPanel({
                   emitBankUrlSync({ batch: next });
                 }}
                 aria-label="Filter by exam cycle or paper"
-                className="hidden xl:block h-9 max-w-[220px] px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                className="hidden xl:block h-9 w-[195px] shrink-0 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
               >
                 <option value="all">{inlineBatchAllLabel}</option>
                 {uniqueBatches.map((batch) => (
@@ -1719,8 +1719,8 @@ export function QuestionBankPanel({
           </div>
 
           {/* Track Tabs & Read Filter Row */}
-          <div className="px-3.5 py-2.5 sm:px-6 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/75 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-            <div className="bcs-slide-bar lg:flex-wrap gap-1 min-w-0">
+          <div className="px-3.5 py-2.5 sm:px-6 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/75 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div className="bcs-slide-bar md:flex-wrap gap-1.5 min-w-0">
               {bankTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -1733,7 +1733,7 @@ export function QuestionBankPanel({
                       setPage(0);
                       emitBankUrlSync({ tab: tab.id, batch: 'all' });
                     }}
-                    className={`min-h-[34px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] sm:text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[34px] md:h-8 inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] sm:text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                         : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
@@ -1746,7 +1746,7 @@ export function QuestionBankPanel({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3 min-w-0 shrink-0">
+            <div className="flex flex-wrap items-center justify-between xl:justify-end gap-2.5 min-w-0 shrink-0">
               {activeTab !== 'trash' && (
                 <div
                   role="group"
@@ -1770,7 +1770,7 @@ export function QuestionBankPanel({
                           setPage(0);
                           emitBankUrlSync({ readFilter: status });
                         }}
-                        className={`px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`min-h-[30px] md:min-h-0 px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] font-semibold'
                             : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -1783,7 +1783,7 @@ export function QuestionBankPanel({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs font-mono-tabular text-[var(--ink-muted)] whitespace-nowrap ml-auto">
+              <div className="flex items-center gap-2 text-xs font-mono-tabular text-[var(--ink-muted)] whitespace-nowrap ml-auto xl:ml-0">
                 <span className="hidden md:inline">
                   {isLoadingArchives && scopedQuestions.length === 0
                     ? 'Loading…'
@@ -2619,14 +2619,14 @@ export function QuestionBankPanel({
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="p-5 sm:p-8 space-y-4 animate-pulse bg-[var(--bg-surface)]"
+                className="px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 animate-pulse bg-[var(--bg-surface)]"
               >
                 <div className="flex items-center gap-2">
                   <div className="h-3.5 w-8 rounded bg-[var(--bg-surface-soft)]" />
                   <div className="h-3.5 w-44 rounded bg-[var(--bg-surface-soft)]" />
                   <div className="h-3.5 w-24 rounded bg-[var(--bg-surface-soft)]" />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 reading-measure">
                   <div className="h-5 w-11/12 rounded bg-[var(--bg-surface-soft)]" />
                   <div className="h-5 w-2/3 rounded bg-[var(--bg-surface-soft)]" />
                 </div>
@@ -2707,10 +2707,10 @@ export function QuestionBankPanel({
             return (
               <article
                 key={q.id}
-                className="group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]/40 transition-colors"
+                className="group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]/40 transition-colors"
               >
                 {/* Unboxed Metadata Line */}
-                <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1 min-w-0">
+                <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1 min-w-0 w-full">
                   <span className="font-mono-tabular font-semibold text-[var(--ink-secondary)]">
                     #{String(globalNumber).padStart(2, '0')}
                   </span>
@@ -2744,12 +2744,12 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Question Prompt */}
-                <h4 className="reading-question reading-measure font-semibold text-[var(--ink-primary)]">
+                <h4 className="reading-question reading-measure font-semibold text-[var(--ink-primary)] break-words">
                   <ShonarBanglaText text={q.question} />
                 </h4>
 
                 {/* 4 Options Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full reading-measure">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 w-full">
                   {q.options.map((opt, optIdx) => {
                     const isCorrect = q.correctIndex === optIdx;
                     const isPicked = picked === optIdx;
@@ -2774,9 +2774,9 @@ export function QuestionBankPanel({
                         key={optIdx}
                         type="button"
                         onClick={() => handleSelectOption(q, optIdx)}
-                        className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        className={`h-full min-h-[52px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
-                        <div className="flex items-baseline gap-3 min-w-0">
+                        <div className="flex items-baseline gap-2.5 min-w-0 flex-1">
                           <span
                             className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                               isRevealed && isCorrect
@@ -2788,7 +2788,7 @@ export function QuestionBankPanel({
                           >
                             ({OPTION_LABELS[optIdx]})
                           </span>
-                          <span className="reading-option">
+                          <span className="reading-option min-w-0 break-words">
                             <ShonarBanglaText text={opt} />
                           </span>
                         </div>
@@ -2809,14 +2809,14 @@ export function QuestionBankPanel({
                   })}
                 </div>
 
-                {/* Calm Quiet Action Controls Row (Below MCQ, aligned with options panel) */}
-                <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-between gap-1.5 w-full reading-measure pt-2.5 border-t border-[var(--border-hairline)]/80">
+                {/* Calm Quiet Action Controls Row (Below MCQ, uniformly aligned) */}
+                <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-start gap-1.5 sm:gap-2 w-full pt-3 border-t border-[var(--border-hairline)]/80">
                   {activeTab === 'trash' ? (
                     <div className="flex items-center gap-2 ml-auto">
                       <button
                         type="button"
                         onClick={() => void handleRestoreQuestion(q)}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Restore</span>
@@ -2825,7 +2825,7 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                        className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-[var(--bg-surface-elevated)] dark:bg-[#2E2024] border border-rose-300 dark:border-[#C97884]/60 hover:bg-rose-50 dark:hover:bg-[#352429] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-[var(--bg-surface-elevated)] dark:bg-[#2E2024] border border-rose-300 dark:border-[#C97884]/60 hover:bg-rose-50 dark:hover:bg-[#352429] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete Forever</span>
@@ -2838,14 +2838,14 @@ export function QuestionBankPanel({
                         onClick={() => void handleToggleRead(q)}
                         aria-pressed={isRead}
                         aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                           isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                         }`}
                       >
                         {isRead ? (
-                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         ) : (
-                          <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                          <BookOpenCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span>{isRead ? 'Read' : 'Mark as Read'}</span>
                       </button>
@@ -2863,7 +2863,7 @@ export function QuestionBankPanel({
                             });
                           }
                         }}
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                           isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                         }`}
                       >
@@ -2875,9 +2875,9 @@ export function QuestionBankPanel({
                         onClick={() => void handleCheckLatest(q, 'verify')}
                         disabled={Boolean(verifyLoading[q.id])}
                         title="Verify latest accuracy against web sources"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
                       >
-                        <Sparkles className="w-3 h-3" />
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
                       </button>
 
@@ -2886,9 +2886,9 @@ export function QuestionBankPanel({
                         onClick={() => void handleCheckLatest(q, 'short_note')}
                         disabled={Boolean(verifyLoading[q.id])}
                         title="Generate job-exam short note and related topics"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
                       >
-                        <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
+                        <BookOpen className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
                         <span>
                           {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                         </span>
@@ -2899,16 +2899,16 @@ export function QuestionBankPanel({
                         onClick={() => void handleSaveToNotes(q)}
                         disabled={savingNoteId === q.id}
                         aria-label="Save question to Revision Notes"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                           savedNoteIds[q.id]
                             ? MCQ_ACTION_THEME.activeEmerald
                             : MCQ_ACTION_THEME.emeraldHover
                         }`}
                       >
                         {savedNoteIds[q.id] ? (
-                          <CheckCircle2 className="w-3 h-3" />
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         ) : (
-                          <FilePlus2 className="w-3 h-3" />
+                          <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span>
                           {savingNoteId === q.id
@@ -2923,9 +2923,9 @@ export function QuestionBankPanel({
                         type="button"
                         onClick={() => openEditForm(q)}
                         aria-label="Edit question in database"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
                       >
-                        <Edit3 className="w-3 h-3" />
+                        <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Edit</span>
                       </button>
 
@@ -2933,13 +2933,13 @@ export function QuestionBankPanel({
                         type="button"
                         onClick={() => handleBookmark(q)}
                         aria-label="Bookmark question"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                           progress?.bookmarked
                             ? MCQ_ACTION_THEME.activeAmber
                             : MCQ_ACTION_THEME.neutral
                         }`}
                       >
-                        <Bookmark className="w-3 h-3" />
+                        <Bookmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
                       </button>
 
@@ -2948,9 +2948,9 @@ export function QuestionBankPanel({
                         onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
                         aria-label="Delete question and move to Trash"
                         title="Move to Trash"
-                        className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Delete</span>
                       </button>
                     </>
@@ -2958,7 +2958,7 @@ export function QuestionBankPanel({
                 </div>
 
                 {/* Explanation & Updated Note + Freshness */}
-                <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full reading-measure">
+                <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full">
                   {isRevealed && (
                     <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                       <div>
@@ -3011,7 +3011,7 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-t border-[var(--border-hairline)] flex items-center justify-between gap-3 sm:gap-4">
+        <div className="no-print px-3.5 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
