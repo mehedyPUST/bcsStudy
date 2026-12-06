@@ -92,6 +92,93 @@ interface RichTextWithLinksProps {
   className?: string;
 }
 
+function renderInlineRichText(
+  text: string,
+  kind: 'source' | 'link',
+  keyPrefix = ''
+): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  const regex = new RegExp(URL_REGEX.source, 'gi');
+
+  while ((match = regex.exec(text)) !== null) {
+    const matchIndex = match.index;
+    const rawToken = match[0];
+
+    if (matchIndex > lastIndex) {
+      parts.push(
+        <ShonarBanglaText
+          key={`${keyPrefix}txt-${lastIndex}`}
+          text={text.slice(lastIndex, matchIndex)}
+        />
+      );
+    }
+
+    const parsed = parseSafeHttpUrl(rawToken);
+    if (parsed) {
+      parts.push(
+        <LinkButton
+          key={`${keyPrefix}${matchIndex}-${parsed.cleanUrl}`}
+          href={parsed.cleanUrl}
+          title={parsed.decodedTooltip}
+          kind={kind}
+        />
+      );
+      if (parsed.trailing) {
+        parts.push(
+          <ShonarBanglaText key={`${keyPrefix}tr-${matchIndex}`} text={parsed.trailing} />
+        );
+      }
+    } else {
+      parts.push(<ShonarBanglaText key={`${keyPrefix}raw-${matchIndex}`} text={rawToken} />);
+    }
+
+    lastIndex = matchIndex + rawToken.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(
+      <ShonarBanglaText key={`${keyPrefix}end-${lastIndex}`} text={text.slice(lastIndex)} />
+    );
+  }
+
+  return parts;
+}
+
+const SOURCE_SECTION_REGEX = /(?:^|\n)(Live MCQ|উত্তরণ):[ \t]*(?:\n|$)/g;
+
+function splitExplanationSourceSections(
+  text: string
+): Array<{ label: string | null; body: string }> | null {
+  const regex = new RegExp(SOURCE_SECTION_REGEX.source, 'g');
+  const matches = [...text.matchAll(regex)];
+  if (matches.length === 0) return null;
+
+  const sections: Array<{ label: string | null; body: string }> = [];
+  let cursor = 0;
+
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const matchStart = m.index ?? 0;
+    const matchEnd = matchStart + m[0].length;
+
+    if (matchStart > cursor) {
+      const lead = text.slice(cursor, matchStart).trim();
+      if (lead) {
+        sections.push({ label: null, body: lead });
+      }
+    }
+
+    const nextStart = i + 1 < matches.length ? (matches[i + 1].index ?? text.length) : text.length;
+    const body = text.slice(matchEnd, nextStart).trim();
+    sections.push({ label: m[1], body });
+    cursor = nextStart;
+  }
+
+  return sections.length > 0 ? sections : null;
+}
+
 export function RichTextWithLinks({
   text,
   kind = 'link',
@@ -113,44 +200,28 @@ export function RichTextWithLinks({
     );
   }
 
-  const parts: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  const regex = new RegExp(URL_REGEX.source, 'gi');
-
-  while ((match = regex.exec(text)) !== null) {
-    const matchIndex = match.index;
-    const rawToken = match[0];
-
-    if (matchIndex > lastIndex) {
-      parts.push(
-        <ShonarBanglaText key={`txt-${lastIndex}`} text={text.slice(lastIndex, matchIndex)} />
+  if (kind !== 'source') {
+    const sections = splitExplanationSourceSections(text);
+    if (sections) {
+      return (
+        <span className={className}>
+          {sections.map((sec, idx) => (
+            <span key={`sec-${idx}`} className="block mt-2.5 first:mt-1.5">
+              {sec.label && (
+                <>
+                  <span className="inline-flex items-center px-2 py-0.5 mb-1 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)]/75 text-[11.5px] font-bold tracking-wide text-[var(--accent-ink)]">
+                    {sec.label}
+                  </span>
+                  <br />
+                </>
+              )}
+              {renderInlineRichText(sec.body, kind, `s${idx}-`)}
+            </span>
+          ))}
+        </span>
       );
     }
-
-    const parsed = parseSafeHttpUrl(rawToken);
-    if (parsed) {
-      parts.push(
-        <LinkButton
-          key={`${matchIndex}-${parsed.cleanUrl}`}
-          href={parsed.cleanUrl}
-          title={parsed.decodedTooltip}
-          kind={kind}
-        />
-      );
-      if (parsed.trailing) {
-        parts.push(<ShonarBanglaText key={`tr-${matchIndex}`} text={parsed.trailing} />);
-      }
-    } else {
-      parts.push(<ShonarBanglaText key={`raw-${matchIndex}`} text={rawToken} />);
-    }
-
-    lastIndex = matchIndex + rawToken.length;
   }
 
-  if (lastIndex < text.length) {
-    parts.push(<ShonarBanglaText key={`end-${lastIndex}`} text={text.slice(lastIndex)} />);
-  }
-
-  return <span className={className}>{parts}</span>;
+  return <span className={className}>{renderInlineRichText(text, kind)}</span>;
 }
