@@ -2394,7 +2394,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       className={`h-dvh overflow-hidden w-full bg-[#F4F7F9] dark:bg-[#001E2B] text-slate-900 dark:text-[#E8EDEB] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
         sidebarCollapsed
           ? 'lg:grid-cols-[74px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[244px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[272px_minmax(0,1fr)]'
       } lg:grid-rows-[58px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
       {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
@@ -3003,7 +3003,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchCancel={handleMainTouchEnd}
           className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-2.5 py-2.5 sm:px-3.5 sm:py-3.5 lg:p-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
         >
-          <div ref={pullContentRef} className="w-full max-w-[1440px] mx-auto min-h-full flex flex-col">
+          <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             <motion.div
               key={activeView}
               initial={{ opacity: 0, y: 6 }}
