@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Edit3,
   Eye,
@@ -12,6 +14,7 @@ import {
   FilePlus2,
   Flag,
   LayoutGrid,
+  Lock,
   Play,
   RotateCcw,
   Sparkles,
@@ -171,6 +174,7 @@ export function ModelTestView({
     text: string;
   } | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [examPage, setExamPage] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -195,7 +199,7 @@ export function ModelTestView({
   const [trashBusy, setTrashBusy] = useState(false);
 
   const submitRef = useRef<() => Promise<void>>(async () => {});
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const EXAM_PAGE_SIZE = 25;
 
   const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
   const snapshotStorageKey = user ? `bcs_active_exam_v1_${user.uid}` : null;
@@ -381,12 +385,14 @@ export function ModelTestView({
       });
       return;
     }
+    const resumedIdx = Math.max(0, Math.min(savedSnapshot.activeIdx ?? 0, restored.length - 1));
     setExamQuestions(restored);
     setExamTitleHint(savedSnapshot.titleHint || `Resumed Mock (${restored.length} Qs)`);
     setAnswers(savedSnapshot.answers ?? {});
     setFlaggedIds(savedSnapshot.flaggedIds ?? {});
     setTimeSpentById(savedSnapshot.timeSpentById ?? {});
-    setActiveIdx(Math.min(savedSnapshot.activeIdx ?? 0, restored.length - 1));
+    setActiveIdx(resumedIdx);
+    setExamPage(Math.floor(resumedIdx / EXAM_PAGE_SIZE));
     setSecondsLeft(Math.max(10, savedSnapshot.secondsLeft));
     setElapsedSeconds(Math.max(0, savedSnapshot.elapsedSeconds ?? 0));
     setSavedNoteIds({});
@@ -404,6 +410,7 @@ export function ModelTestView({
     setSavedNoteIds({});
     setReviewFilter('all');
     setActiveIdx(0);
+    setExamPage(0);
     const totalSecs = Math.max(60, mins * 60);
     setSecondsLeft(totalSecs);
     setElapsedSeconds(0);
@@ -562,6 +569,30 @@ export function ModelTestView({
     return () => window.clearTimeout(timer);
   }, [actionNotice]);
 
+  const jumpToExamQuestion = (idx: number) => {
+    const clamped = Math.max(0, Math.min(examQuestions.length - 1, idx));
+    const targetPage = Math.floor(clamped / EXAM_PAGE_SIZE);
+    setActiveIdx(clamped);
+    setExamPage((prev) => (prev === targetPage ? prev : targetPage));
+    window.setTimeout(() => {
+      document
+        .getElementById(`exam-q-${clamped}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 45);
+  };
+
+  const goToExamPage = (nextPage: number) => {
+    const totalPages = Math.max(1, Math.ceil(examQuestions.length / EXAM_PAGE_SIZE));
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    setExamPage(clamped);
+    setActiveIdx(clamped * EXAM_PAGE_SIZE);
+    window.setTimeout(() => {
+      document
+        .getElementById('exam-stage-top')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
+
   useEffect(() => {
     if (phase !== 'running' || examQuestions.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -581,19 +612,31 @@ export function ModelTestView({
       if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
         const idx = Number(e.key) - 1;
         if (idx >= 0 && idx < currentQ.options.length) {
-          setAnswers((prev) => ({ ...prev, [currentQ.id]: idx }));
+          setAnswers((prev) => {
+            if (prev[currentQ.id] !== undefined) return prev;
+            return { ...prev, [currentQ.id]: idx };
+          });
         }
-      } else if (e.key === 'c' || e.key === 'C') {
-        setAnswers((prev) => {
-          if (prev[currentQ.id] === undefined) return prev;
-          const next = { ...prev };
-          delete next[currentQ.id];
-          return next;
-        });
       } else if (e.key === 'ArrowRight') {
-        setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1));
+        const nextIdx = Math.min(examQuestions.length - 1, activeIdx + 1);
+        const targetPage = Math.floor(nextIdx / EXAM_PAGE_SIZE);
+        setActiveIdx(nextIdx);
+        setExamPage((prev) => (prev === targetPage ? prev : targetPage));
+        window.setTimeout(() => {
+          document
+            .getElementById(`exam-q-${nextIdx}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
       } else if (e.key === 'ArrowLeft') {
-        setActiveIdx((i) => Math.max(0, i - 1));
+        const prevIdx = Math.max(0, activeIdx - 1);
+        const targetPage = Math.floor(prevIdx / EXAM_PAGE_SIZE);
+        setActiveIdx(prevIdx);
+        setExamPage((prev) => (prev === targetPage ? prev : targetPage));
+        window.setTimeout(() => {
+          document
+            .getElementById(`exam-q-${prevIdx}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
       } else if (e.key === 'f' || e.key === 'F') {
         setFlaggedIds((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
       }
@@ -861,27 +904,99 @@ export function ModelTestView({
   };
 
   if (phase === 'running' && examQuestions.length > 0) {
-    const activeQ = examQuestions[activeIdx];
     const answeredTotal = Object.keys(answers).length;
     const flaggedTotal = Object.values(flaggedIds).filter(Boolean).length;
-    const isFlagged = Boolean(flaggedIds[activeQ.id]);
     const completionPct = Math.round((answeredTotal / examQuestions.length) * 100);
+    const totalExamPages = Math.max(1, Math.ceil(examQuestions.length / EXAM_PAGE_SIZE));
+    const safeExamPage = Math.min(examPage, totalExamPages - 1);
+    const pageStartIdx = safeExamPage * EXAM_PAGE_SIZE;
+    const pageItems = examQuestions.slice(pageStartIdx, pageStartIdx + EXAM_PAGE_SIZE);
+    const pageEndIdx = pageStartIdx + pageItems.length;
+
+    const renderExamPagination = (position: 'top' | 'bottom') => {
+      if (totalExamPages <= 1) return null;
+      return (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2.5 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl px-3.5 py-2.5 sm:px-5 ${
+            position === 'top' ? '' : 'mt-1'
+          }`}
+        >
+          <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
+            Questions {pageStartIdx + 1}–{pageEndIdx} of {examQuestions.length}
+          </span>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safeExamPage === 0}
+              onClick={() => goToExamPage(safeExamPage - 1)}
+              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#EAECE4] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#DDE1D7] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Prev</span>
+            </button>
+
+            {totalExamPages <= 10 ? (
+              <div className="hidden sm:flex items-center gap-1">
+                {Array.from({ length: totalExamPages }, (_, pIdx) => (
+                  <button
+                    key={pIdx}
+                    type="button"
+                    onClick={() => goToExamPage(pIdx)}
+                    aria-current={pIdx === safeExamPage ? 'page' : undefined}
+                    className={`min-w-[32px] h-[34px] px-2 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
+                      pIdx === safeExamPage
+                        ? 'bg-[#2C684C] border-[#2C684C] text-white dark:bg-[#4FA67F] dark:border-[#68BC95] dark:text-[#0F191C]'
+                        : 'bg-[#F2F3ED] border-[#CFD4C9] text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                    }`}
+                  >
+                    {pIdx + 1}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3] px-1.5">
+                Page {safeExamPage + 1} / {totalExamPages}
+              </span>
+            )}
+
+            <span className="sm:hidden text-xs font-mono-tabular text-[#3E4841] dark:text-[#AABAB3] px-1">
+              {safeExamPage + 1} / {totalExamPages}
+            </span>
+
+            <button
+              type="button"
+              disabled={safeExamPage >= totalExamPages - 1}
+              onClick={() => goToExamPage(safeExamPage + 1)}
+              className="min-h-[38px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#EAECE4] dark:bg-[#1E2E36] border border-[#CFD4C9] dark:border-[#324753] hover:bg-[#DDE1D7] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      );
+    };
 
     return (
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4 sm:space-y-5">
         {/* Live Exam Header */}
         <div className="sticky top-0 z-20 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
               <div className="hidden sm:block text-xs text-[#525D56] dark:text-[#83948E] font-medium">
-                BCS Negative Marking: +1.00 right · -0.50 wrong
+                BCS Negative Marking: +1.00 right · -0.50 wrong · Chosen answers lock immediately
               </div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA] leading-tight">
-                Q{activeIdx + 1}{' '}
-                <span className="text-[#68736C] dark:text-[#83948E] font-normal">/ {examQuestions.length}</span>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA] leading-tight truncate">
+                {totalExamPages > 1
+                  ? `Questions ${pageStartIdx + 1}–${pageEndIdx}`
+                  : `Exam Paper (${examQuestions.length} Qs)`}{' '}
+                <span className="text-[#68736C] dark:text-[#83948E] font-normal">
+                  / {examQuestions.length}
+                </span>
               </h2>
               <div className="sm:hidden text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
-                +1 / -0.50 · {answeredTotal} done
+                +1 / -0.50 · {answeredTotal} locked
               </div>
             </div>
 
@@ -973,7 +1088,7 @@ export function ModelTestView({
                 Jump to Question (OMR Palette)
               </h4>
               <span className="text-[11px] font-mono-tabular text-[#525D56] dark:text-[#AABAB3]">
-                {answeredTotal} answered · {flaggedTotal} flagged
+                {answeredTotal} locked · {flaggedTotal} flagged
               </span>
             </div>
             <div className="grid grid-cols-6 gap-2 max-h-[240px] overflow-y-auto pr-1">
@@ -986,7 +1101,7 @@ export function ModelTestView({
                     key={q.id}
                     type="button"
                     onClick={() => {
-                      setActiveIdx(idx);
+                      jumpToExamQuestion(idx);
                       setMobileOmrOpen(false);
                     }}
                     className={`h-10 text-xs font-mono-tabular font-semibold rounded-xl border transition-colors cursor-pointer ${
@@ -1007,184 +1122,150 @@ export function ModelTestView({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-          {/* Question Stage */}
-          <div
-            onTouchStart={(e) => {
-              if (e.touches.length !== 1) {
-                touchStartRef.current = null;
-                return;
-              }
-              const rawTarget = e.target as Node | null;
-              const targetEl =
-                rawTarget instanceof HTMLElement ? rawTarget : rawTarget?.parentElement ?? null;
-              if (
-                targetEl?.closest(
-                  '[data-no-question-swipe="true"], .bcs-slide-bar, .overflow-x-auto, input, textarea, select, [role="dialog"], [role="alertdialog"]'
-                )
-              ) {
-                touchStartRef.current = null;
-                return;
-              }
-              let node: HTMLElement | null = targetEl;
-              while (node && node !== e.currentTarget) {
-                const style = window.getComputedStyle(node);
-                if (
-                  (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
-                  node.scrollWidth > node.clientWidth + 2
-                ) {
-                  touchStartRef.current = null;
-                  return;
-                }
-                node = node.parentElement;
-              }
-              const touch = e.changedTouches[0];
-              if (touch) {
-                touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-              }
-            }}
-            onTouchEnd={(e) => {
-              const start = touchStartRef.current;
-              touchStartRef.current = null;
-              const touch = e.changedTouches[0];
-              if (!start || !touch) return;
-              const dx = touch.clientX - start.x;
-              const dy = touch.clientY - start.y;
-              if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                if (dx < 0) {
-                  setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1));
-                } else {
-                  setActiveIdx((i) => Math.max(0, i - 1));
-                }
-              }
-            }}
-            onTouchCancel={() => {
-              touchStartRef.current = null;
-            }}
-            className="lg:col-span-8 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-8 space-y-5 sm:space-y-6"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
-                <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
-                  {SUBJECT_MAP[activeQ.subjectId]?.nameBn}
-                </span>
-                {activeQ.bcsBatch && (
-                  <>
-                    <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                    <span className="dark:text-[#D5DFDA]">{activeQ.bcsBatch}</span>
-                  </>
-                )}
-                <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                <span>{activeQ.source}</span>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+          {/* Continuous Paginated Question Stage */}
+          <div className="lg:col-span-8 space-y-4">
+            <div id="exam-stage-top" className="scroll-mt-28" />
+            {renderExamPagination('top')}
 
-              <button
-                type="button"
-                onClick={() =>
-                  setFlaggedIds((prev) => ({ ...prev, [activeQ.id]: !prev[activeQ.id] }))
-                }
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  isFlagged
-                    ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-[#2F2A1D] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
-                    : 'bg-[#F2F3ED] border-slate-300 text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
-                }`}
-              >
-                <Flag className="w-3.5 h-3.5" />
-                <span>{isFlagged ? 'Flagged' : 'Flag for Review'}</span>
-              </button>
-            </div>
+            <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl divide-y divide-[#CFD4C9] dark:divide-[#2A3E48] overflow-hidden">
+              {pageItems.map((q, localIdx) => {
+                const globalIdx = pageStartIdx + localIdx;
+                const chosenIdx = answers[q.id];
+                const hasAnswered = chosenIdx !== undefined;
+                const isQFlagged = Boolean(flaggedIds[q.id]);
+                const rowSurfaceClass =
+                  localIdx % 2 === 1
+                    ? 'bg-[#E2E5DC]/65 dark:bg-[#1E2E36]/65'
+                    : 'bg-[#F2F3ED] dark:bg-[#18252B]';
 
-            <h3 className="text-[18px] sm:text-[21px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
-              <ShonarBanglaText text={activeQ.question} />
-            </h3>
-
-            <div className="space-y-3">
-              {activeQ.options.map((opt, idx) => {
-                const selected = answers[activeQ.id] === idx;
                 return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() =>
-                      setAnswers((prev) => ({
-                        ...prev,
-                        [activeQ.id]: idx,
-                      }))
-                    }
-                    className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-baseline gap-3.5 cursor-pointer ${
-                      selected
-                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-semibold dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7]'
-                        : 'bg-[#F2F3ED] border-slate-300 text-[#242B26] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:border-[#2D5B4E] dark:hover:bg-[#22343D]'
-                    }`}
+                  <article
+                    key={q.id}
+                    id={`exam-q-${globalIdx}`}
+                    onFocus={() => setActiveIdx(globalIdx)}
+                    className={`scroll-mt-28 p-4 sm:p-6 space-y-4 transition-colors ${rowSurfaceClass}`}
                   >
-                    <span
-                      className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
-                        selected
-                          ? 'text-emerald-800 dark:text-[#68BC95]'
-                          : 'text-[#525D56] dark:text-[#83948E]'
-                      }`}
-                    >
-                      ({OPTION_LABELS[idx]})
-                    </span>
-                    <span className="font-shonar-bangla text-[17px] sm:text-[19px] leading-[1.65]">
-                      {opt}
-                    </span>
-                  </button>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium flex flex-wrap items-center gap-y-1">
+                        <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                          #{String(globalIdx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                        <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
+                          {SUBJECT_MAP[q.subjectId]?.nameBn}
+                        </span>
+                        {q.bcsBatch && (
+                          <>
+                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                            <span className="dark:text-[#D5DFDA]">{q.bcsBatch}</span>
+                          </>
+                        )}
+                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                        <span>{q.source}</span>
+                        {hasAnswered && (
+                          <>
+                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-[#68BC95]">
+                              <Lock className="w-3 h-3" aria-hidden="true" />
+                              <span>Locked</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveIdx(globalIdx);
+                          setFlaggedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isQFlagged
+                            ? 'bg-amber-50 border-amber-400 text-amber-950 font-semibold dark:bg-[#2F2A1D] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
+                            : 'bg-[#F2F3ED] border-slate-300 text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                        }`}
+                      >
+                        <Flag className="w-3.5 h-3.5" />
+                        <span>{isQFlagged ? 'Flagged' : 'Flag'}</span>
+                      </button>
+                    </div>
+
+                    <h3 className="text-[17px] sm:text-[19px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
+                      <ShonarBanglaText text={q.question} />
+                    </h3>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+                      {q.options.map((opt, idx) => {
+                        const selected = chosenIdx === idx;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={hasAnswered}
+                            onClick={() => {
+                              setActiveIdx(globalIdx);
+                              setAnswers((prev) => {
+                                if (prev[q.id] !== undefined) return prev;
+                                return { ...prev, [q.id]: idx };
+                              });
+                            }}
+                            className={`min-h-[54px] w-full px-4 py-3 text-left border rounded-xl transition-all flex items-center justify-between gap-3 ${
+                              selected
+                                ? 'bg-emerald-50 border-emerald-700 text-emerald-950 font-semibold dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] cursor-default'
+                                : hasAnswered
+                                ? 'bg-[#E2E5DC]/75 border-slate-300/75 text-[#68736C] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E] cursor-default'
+                                : 'bg-[#F2F3ED] border-slate-300 text-[#242B26] hover:border-emerald-600 hover:bg-emerald-50/45 dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#D5DFDA] dark:hover:border-[#68BC95] dark:hover:bg-[#22343D] active:scale-[0.99] cursor-pointer'
+                            }`}
+                          >
+                            <div className="flex items-baseline gap-3 min-w-0">
+                              <span
+                                className={`font-shonar-bangla text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                  selected
+                                    ? 'text-emerald-800 dark:text-[#68BC95]'
+                                    : 'text-[#525D56] dark:text-[#83948E]'
+                                }`}
+                              >
+                                ({OPTION_LABELS[idx]})
+                              </span>
+                              <span className="font-shonar-bangla text-[17px] sm:text-[18px] leading-[1.65]">
+                                {opt}
+                              </span>
+                            </div>
+                            {selected && (
+                              <Lock
+                                className="w-3.5 h-3.5 text-emerald-800 dark:text-[#68BC95] shrink-0"
+                                aria-label="Answer locked"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </article>
                 );
               })}
             </div>
 
-            <div
-              data-no-question-swipe="true"
-              className="pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between gap-2.5 sm:gap-3"
-            >
+            {renderExamPagination('bottom')}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+                {answeredTotal} / {examQuestions.length} locked · {examQuestions.length - answeredTotal} remaining
+              </span>
               <button
                 type="button"
-                disabled={activeIdx === 0}
-                onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+                disabled={submitting}
+                onClick={handleSubmitExam}
+                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
-                Previous
-              </button>
-
-              {answers[activeQ.id] !== undefined ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAnswers((prev) => {
-                      const next = { ...prev };
-                      delete next[activeQ.id];
-                      return next;
-                    })
-                  }
-                  className="min-h-[48px] sm:min-h-[44px] px-3 py-2 text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] cursor-pointer shrink-0"
-                >
-                  Clear
-                </button>
-              ) : (
-                <span className="hidden md:inline text-xs text-[#68736C] dark:text-[#83948E] font-medium">
-                  Shortcuts: 1–4 Answer · C Clear · ←/→ Navigate · F Flag
-                </span>
-              )}
-
-              <button
-                type="button"
-                disabled={activeIdx >= examQuestions.length - 1}
-                onClick={() =>
-                  setActiveIdx((i) => Math.min(examQuestions.length - 1, i + 1))
-                }
-                className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
-              >
-                Next
+                {submitting ? 'Submitting...' : `Submit Exam (${answeredTotal}/${examQuestions.length})`}
               </button>
             </div>
-            <p className="sm:hidden text-center text-[11px] text-[#525D56] dark:text-[#83948E]">
-              Tip: Swipe left or right to switch questions
-            </p>
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 self-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 self-start">
             <h4 className="text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] mb-3">
               OMR Question Palette
             </h4>
@@ -1197,7 +1278,7 @@ export function ModelTestView({
                   <button
                     key={q.id}
                     type="button"
-                    onClick={() => setActiveIdx(idx)}
+                    onClick={() => jumpToExamQuestion(idx)}
                     className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
                         ? 'border-slate-900 bg-slate-900 text-white dark:border-[#68BC95] dark:bg-[#4FA67F] dark:text-[#0F191C]'
@@ -1214,7 +1295,7 @@ export function ModelTestView({
               })}
             </div>
             <div className="mt-4 pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between text-xs text-[#525D56] dark:text-[#AABAB3] font-mono-tabular">
-              <span>Answered: {answeredTotal}</span>
+              <span>Locked: {answeredTotal}</span>
               <span className="dark:text-[#D6AA5E]">Flagged: {flaggedTotal}</span>
               <span>Skipped: {examQuestions.length - answeredTotal}</span>
             </div>
