@@ -55,6 +55,7 @@ import {
   type TopicSubtopic,
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import {
   mergeVerificationIntoExplanation,
   mergeVerificationResult,
@@ -721,6 +722,7 @@ export function TopicBankView({
         },
         body: JSON.stringify({
           mode,
+          provider: getStoredAiProvider(),
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import React from 'react';
 import { OfflineIndicator } from '@/src/components/OfflineIndicator';
 import { PWARegister } from '@/src/components/PWARegister';
+import { AiProviderProvider } from '@/src/contexts/AiProviderContext';
 import { ThemeProvider } from '@/src/contexts/ThemeContext';
 import './globals.css';
 
@@ -57,9 +58,11 @@ export default function RootLayout({
       </head>
       <body className="bg-[#F8FAFC] text-slate-900 dark:bg-[#001E2B] dark:text-[#E8EDEB] antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-[#00ED64] dark:selection:text-[#001E2B]">
         <ThemeProvider>
-          <PWARegister />
-          {children}
-          <OfflineIndicator />
+          <AiProviderProvider>
+            <PWARegister />
+            {children}
+            <OfflineIndicator />
+          </AiProviderProvider>
         </ThemeProvider>
       </body>
     </html>

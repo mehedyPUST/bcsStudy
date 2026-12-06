@@ -41,6 +41,7 @@ import {
   OFFICIAL_BCS_WEIGHTS,
   sampleQuestionsByWeights,
 } from '@/src/lib/examBlueprints';
+import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
@@ -667,6 +668,7 @@ export function ModelTestView({
         },
         body: JSON.stringify({
           mode,
+          provider: getStoredAiProvider(),
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,

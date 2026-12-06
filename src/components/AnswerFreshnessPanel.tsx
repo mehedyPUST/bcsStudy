@@ -18,10 +18,12 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
+import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import {
   formatShortUrlLabel,
   RichTextWithLinks,
 } from '@/src/components/RichTextWithLinks';
+import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { saveStudyNote } from '@/src/lib/bcsStore';
 import { getDhakaDateKey } from '@/src/lib/validation';
@@ -130,6 +132,7 @@ export function AnswerFreshnessPanel({
   onResultUpdated,
 }: AnswerFreshnessPanelProps) {
   const { user } = useAuth();
+  const { provider } = useAiProvider();
   const [savingNote, setSavingNote] = useState(false);
   const [savedNoteCheckedAt, setSavedNoteCheckedAt] = useState<string | null>(null);
   const [noteSaveError, setNoteSaveError] = useState<string | null>(null);
@@ -174,14 +177,17 @@ export function AnswerFreshnessPanel({
           <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-[#FB7185] shrink-0" />
           <span className="leading-relaxed">{error}</span>
         </div>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#112733] border border-rose-200 dark:border-[#FB7185]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer shrink-0"
-        >
-          <RefreshCw className="w-3 h-3" />
-          আবার চেষ্টা করুন
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <AiProviderSwitcher variant="inline" />
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#112733] border border-rose-200 dark:border-[#FB7185]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#3F1921] cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" />
+            আবার চেষ্টা করুন
+          </button>
+        </div>
       </div>
     );
   }
@@ -287,6 +293,7 @@ export function AnswerFreshnessPanel({
         },
         body: JSON.stringify({
           mode: activeMode,
+          provider,
           question: question.question,
           options: question.options,
           currentCorrectIndex: question.correctIndex,
@@ -366,11 +373,12 @@ export function AnswerFreshnessPanel({
           <span>{badgeText}</span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-[#B8C7CC]">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-[#B8C7CC]">
           <span className="inline-flex items-center gap-1">
             <Sparkles className="w-3 h-3 dark:text-[#00ED64]" />
             {activeResult.modelUsed}
           </span>
+          <AiProviderSwitcher variant="inline" disabled={loading || submittingFeedback} />
           <button
             type="button"
             onClick={onRetry}

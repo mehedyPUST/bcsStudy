@@ -15,6 +15,7 @@ import {
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
+import { getStoredAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import { db } from '@/src/lib/firebase';
 import { isoToFirestoreLikeTimestamp, syncMongoAction } from '@/src/lib/mongoSync';
 import { getDhakaDateKey, isValidDateKey, truncateUtf8 } from '@/src/lib/validation';
@@ -561,6 +562,7 @@ export async function ensureDailyDigestForDate(
     isAdmin?: boolean;
     focusArea?: RecentFocusArea;
     generateIfMissing?: boolean;
+    provider?: AiProvider;
   } = {}
 ): Promise<DailyDigestPayload> {
   const todayKey = getDhakaDateKey();
@@ -569,7 +571,8 @@ export async function ensureDailyDigestForDate(
   const focusArea: RecentFocusArea = options.focusArea ?? 'mixed';
   const forceReload = Boolean(options.forceReload);
   const generateIfMissing = options.generateIfMissing ?? dateKey === todayKey;
-  const lockKey = `${dateKey}:${focusArea}:${forceReload ? 'manual' : 'auto'}:${generateIfMissing ? 'gen' : 'read'}`;
+  const provider: AiProvider = options.provider ?? getStoredAiProvider();
+  const lockKey = `${dateKey}:${focusArea}:${provider}:${forceReload ? 'manual' : 'auto'}:${generateIfMissing ? 'gen' : 'read'}`;
 
   if (!forceReload) {
     const syncCached = getCachedDailyDigestSync(dateKey, focusArea);
@@ -735,6 +738,7 @@ export async function ensureDailyDigestForDate(
         dateKey,
         forceRefresh: forceReload,
         focusArea,
+        provider,
       }),
     });
 
@@ -811,6 +815,7 @@ export async function ensureDailyDigestForToday(
     forceReload?: boolean;
     isAdmin?: boolean;
     focusArea?: RecentFocusArea;
+    provider?: AiProvider;
   } = {}
 ): Promise<DailyDigestPayload> {
   return ensureDailyDigestForDate(userId, getIdToken, {
@@ -819,5 +824,6 @@ export async function ensureDailyDigestForToday(
     isAdmin: options.isAdmin,
     focusArea: options.focusArea,
     generateIfMissing: true,
+    provider: options.provider,
   });
 }

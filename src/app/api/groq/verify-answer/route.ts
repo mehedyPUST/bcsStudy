@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { isValidAiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { researchQuestionContext } from '@/src/lib/server/newsFeeds';
@@ -36,6 +37,7 @@ interface VerifyAnswerBody {
   mode?: unknown;
   followUpComment?: unknown;
   previousResult?: unknown;
+  provider?: unknown;
 }
 
 interface RawVerdictResponse {
@@ -394,8 +396,23 @@ export async function POST(req: NextRequest) {
       .filter(Boolean)
       .join('\n\n');
 
+    const requestedProvider = isValidAiProvider(body.provider) ? body.provider : null;
     const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
     const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+
+    if (requestedProvider === 'gemini' && !hasGemini) {
+      return NextResponse.json(
+        { error: 'GEMINI_API_KEY is not configured on the server yet.' },
+        { status: 503 }
+      );
+    }
+
+    if (requestedProvider === 'groq' && !hasGroq) {
+      return NextResponse.json(
+        { error: 'GROQ_API_KEY is not configured on the server yet.' },
+        { status: 503 }
+      );
+    }
 
     if (!hasGemini && !hasGroq) {
       return NextResponse.json(
@@ -409,38 +426,52 @@ export async function POST(req: NextRequest) {
     let engineSources: Array<{ title: string; url: string }> = [];
     let lastError: unknown = null;
 
-    if (hasGemini) {
-      try {
-        const geminiRes = await runGeminiVerification({
-          systemPrompt,
-          userPrompt,
-          deepReasoning: includeShortNote || Boolean(followUpComment),
-        });
-        rawContent = geminiRes.content;
-        modelUsed = geminiRes.modelUsed;
-        engineSources = geminiRes.toolSources;
-      } catch (err) {
-        lastError = err;
-      }
-    }
+    const runGemini = async () => {
+      const geminiRes = await runGeminiVerification({
+        systemPrompt,
+        userPrompt,
+        deepReasoning: includeShortNote || Boolean(followUpComment),
+      });
+      rawContent = geminiRes.content;
+      modelUsed = geminiRes.modelUsed;
+      engineSources = geminiRes.toolSources;
+    };
 
-    if (!rawContent && hasGroq) {
-      try {
-        const groqRes = await callGroqChat({
-          preferWebSearch: true,
-          jsonMode: true,
-          temperature: 0.1,
-          maxTokens: includeShortNote || followUpComment ? 2800 : 1400,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-        });
-        rawContent = groqRes.content;
-        modelUsed = groqRes.modelUsed;
-        engineSources = groqRes.toolSources;
-      } catch (err) {
-        lastError = err;
+    const runGroq = async () => {
+      const groqRes = await callGroqChat({
+        preferWebSearch: true,
+        jsonMode: true,
+        temperature: 0.1,
+        maxTokens: includeShortNote || followUpComment ? 2800 : 1400,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      });
+      rawContent = groqRes.content;
+      modelUsed = groqRes.modelUsed;
+      engineSources = groqRes.toolSources;
+    };
+
+    if (requestedProvider === 'gemini') {
+      await runGemini();
+    } else if (requestedProvider === 'groq') {
+      await runGroq();
+    } else {
+      if (hasGemini) {
+        try {
+          await runGemini();
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      if (!rawContent && hasGroq) {
+        try {
+          await runGroq();
+        } catch (err) {
+          lastError = err;
+        }
       }
     }
 

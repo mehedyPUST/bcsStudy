@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { isValidAiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGroqChat, extractJsonObject } from '@/src/lib/server/groqClient';
 import { FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
 interface OrganizeMiscBody {
   rawText?: unknown;
   categoryHint?: unknown;
+  provider?: unknown;
 }
 
 interface RawAiFact {
@@ -219,8 +221,21 @@ export async function POST(req: NextRequest) {
         ? (body.categoryHint as MiscCategoryId)
         : 'auto';
 
+    const requestedProvider = isValidAiProvider(body.provider) ? body.provider : null;
     const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
     const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+    if (requestedProvider === 'gemini' && !hasGemini) {
+      return NextResponse.json(
+        { error: 'GEMINI_API_KEY is not configured on the server yet.' },
+        { status: 503 }
+      );
+    }
+    if (requestedProvider === 'groq' && !hasGroq) {
+      return NextResponse.json(
+        { error: 'GROQ_API_KEY is not configured on the server yet.' },
+        { status: 503 }
+      );
+    }
     if (!hasGemini && !hasGroq) {
       return NextResponse.json(
         { error: 'Server AI key (GEMINI_API_KEY or GROQ_API_KEY) is not configured yet.' },
@@ -273,32 +288,46 @@ export async function POST(req: NextRequest) {
     let modelUsed = '';
     let lastError: unknown = null;
 
-    if (hasGemini) {
-      try {
-        const res = await runGeminiOrganize({ systemPrompt, userPrompt });
-        rawContent = res.content;
-        modelUsed = res.modelUsed;
-      } catch (err) {
-        lastError = err;
-      }
-    }
+    const runGemini = async () => {
+      const res = await runGeminiOrganize({ systemPrompt, userPrompt });
+      rawContent = res.content;
+      modelUsed = res.modelUsed;
+    };
 
-    if (!rawContent && hasGroq) {
-      try {
-        const groqRes = await callGroqChat({
-          preferWebSearch: false,
-          jsonMode: true,
-          temperature: 0.2,
-          maxTokens: 3200,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-        });
-        rawContent = groqRes.content;
-        modelUsed = groqRes.modelUsed;
-      } catch (err) {
-        lastError = err;
+    const runGroq = async () => {
+      const groqRes = await callGroqChat({
+        preferWebSearch: false,
+        jsonMode: true,
+        temperature: 0.2,
+        maxTokens: 3200,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      });
+      rawContent = groqRes.content;
+      modelUsed = groqRes.modelUsed;
+    };
+
+    if (requestedProvider === 'gemini') {
+      await runGemini();
+    } else if (requestedProvider === 'groq') {
+      await runGroq();
+    } else {
+      if (hasGemini) {
+        try {
+          await runGemini();
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      if (!rawContent && hasGroq) {
+        try {
+          await runGroq();
+        } catch (err) {
+          lastError = err;
+        }
       }
     }
 

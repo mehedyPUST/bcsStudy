@@ -29,8 +29,10 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
+import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
@@ -175,6 +177,7 @@ export function MiscInfoView({
   onNavigatePractice,
 }: MiscInfoViewProps) {
   const { user } = useAuth();
+  const { provider: aiProvider } = useAiProvider();
   const [selectedCategory, setSelectedCategory] = useState<MiscCategoryId | 'all'>(initialCategory);
   const [query, setQuery] = useState(initialQuery);
   const [recallMode, setRecallMode] = useState(false);
@@ -396,6 +399,7 @@ export function MiscInfoView({
         body: JSON.stringify({
           rawText: trimmed,
           categoryHint,
+          provider: aiProvider,
         }),
       });
 
@@ -913,7 +917,8 @@ export function MiscInfoView({
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <AiProviderSwitcher variant="segmented" disabled={organizingAi} />
                 {rawInputText && (
                   <button
                     type="button"

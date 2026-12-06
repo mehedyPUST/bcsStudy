@@ -23,6 +23,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
+import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import {
   McqEditorModal,
@@ -39,6 +40,7 @@ import {
   ShonarBanglaText,
 } from '@/src/components/ShonarBanglaText';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
+import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
   listRecentDailyDigests,
@@ -112,6 +114,9 @@ export function RecentView({
   onLaunchModelTest,
 }: RecentViewProps) {
   const { user, isAdmin } = useAuth();
+  const { provider: aiProvider } = useAiProvider();
+  const aiProviderRef = useRef(aiProvider);
+  aiProviderRef.current = aiProvider;
   const todayKey = getDhakaDateKey();
   const resolvedInitialDate =
     initialDate && isValidDateKey(initialDate) ? initialDate : todayKey;
@@ -325,6 +330,7 @@ export function RecentView({
           isAdmin,
           focusArea: targetFocus,
           generateIfMissing: willGenerate,
+          provider: aiProviderRef.current,
         });
 
         // When opening an archived date and the active focus mode wasn't saved for that date, fall back to mixed
@@ -589,7 +595,10 @@ export function RecentView({
         'বাংলাদেশ ও আন্তর্জাতিক অঙ্গনের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলি বিসিএস প্রিলিমিনারি উপযোগী বাংলা MCQ ও ব্যাখ্যাসহ সংকলিত হয়েছে।',
       itemCount: nextItems.length,
       collectedByUid: user.uid,
-      modelUsed: 'groq/compound',
+      modelUsed:
+        aiProviderRef.current === 'gemini'
+          ? 'gemini-4-hydrogen + Google Search'
+          : 'groq/compound',
       createdAt: null,
       updatedAt: null,
     };
@@ -636,6 +645,7 @@ export function RecentView({
         },
         body: JSON.stringify({
           mode,
+          provider: aiProviderRef.current,
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,
@@ -900,6 +910,15 @@ export function RecentView({
                         : 'তারিখ অনুযায়ী সেভড (ডাটাবেস সিঙ্ক)'}
                     </span>
                   </span>
+                  {digest?.modelUsed && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 text-slate-600 dark:text-[#B8C7CC]">
+                        <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
+                        <span>{digest.modelUsed}</span>
+                      </span>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -964,6 +983,7 @@ export function RecentView({
             </div>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
+              <AiProviderSwitcher variant="segmented" disabled={collecting} />
               <select
                 value={focusArea}
                 onChange={(e) => {

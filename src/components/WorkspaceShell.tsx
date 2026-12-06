@@ -37,6 +37,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AccessStatusGate } from '@/src/components/AccessStatusGate';
 import { AdminPanelView } from '@/src/components/AdminPanelView';
+import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { AuthGate } from '@/src/components/AuthGate';
 import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
@@ -54,6 +55,7 @@ import { SubjectBlogsView } from '@/src/components/SubjectBlogsView';
 import { SyllabusView } from '@/src/components/SyllabusView';
 import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { TopicBankView } from '@/src/components/TopicBankView';
+import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK } from '@/src/data/bcsData';
@@ -304,6 +306,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     updateProfileSettings,
   } = useAuth();
   const { theme, toggleTheme, hydrateThemeFromDb } = useTheme();
+  const { provider: aiProvider, toggleProvider: toggleAiProvider } = useAiProvider();
   const initialResolvedRoute = initialRoute ?? createDefaultWorkspaceRoute('overview');
   const [routeState, setRouteState] = useState<ParsedWorkspaceRoute>(initialResolvedRoute);
   const routeStateRef = useRef<ParsedWorkspaceRoute>(routeState);
@@ -2237,6 +2240,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         badge: 'Theme',
         run: () => toggleTheme(),
       },
+      {
+        id: 'action-ai-provider',
+        title:
+          aiProvider === 'gemini'
+            ? 'Switch AI Engine to Groq'
+            : 'Switch AI Engine to Gemini',
+        subtitle: 'Toggle Groq ↔ Gemini across answer checks, short notes, recent digest & note organizer',
+        badge: aiProvider === 'gemini' ? 'Gemini' : 'Groq',
+        run: () => toggleAiProvider(),
+      },
       ...NAV_ITEMS.filter((n) => n.group !== 'admin' || isAdmin).map((item) => ({
         id: `nav-${item.id}`,
         title: item.label,
@@ -2465,6 +2478,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </button>
 
           <div className="hidden lg:flex items-center gap-2">
+            <AiProviderSwitcher variant="compact" />
             <ThemeToggle variant="compact" />
             <button
               type="button"
@@ -2775,7 +2789,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              {/* Quick Preferences: Goal Settings & Theme Toggle */}
+              {/* Quick Preferences: Goal Settings, Theme Toggle & AI Engine */}
               <div className="px-3 py-2.5 border-b border-slate-200 dark:border-[#1C3442] bg-white dark:bg-[#0B2230] grid grid-cols-2 gap-2 shrink-0">
                 <button
                   type="button"
@@ -2786,6 +2800,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   <span className="truncate">Goal Settings</span>
                 </button>
                 <ThemeToggle variant="sidebar" />
+                <div className="col-span-2 flex items-center justify-between gap-2 pt-0.5">
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-[#8899A0]">
+                    AI Engine
+                  </span>
+                  <AiProviderSwitcher variant="inline" />
+                </div>
               </div>
 
               {/* Scrollable Navigation + Useful Links */}

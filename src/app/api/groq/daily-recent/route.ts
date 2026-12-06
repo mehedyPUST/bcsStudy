@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { isValidAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { fetchDailyBcsHeadlines } from '@/src/lib/server/newsFeeds';
@@ -84,20 +86,25 @@ const serverInFlight =
   globalForDigest.__bcsDailyDigestInFlight ?? new Map<string, Promise<DailyRecentCacheEntry>>();
 globalForDigest.__bcsDailyDigestInFlight = serverInFlight;
 
-function getCacheFilePath(dateKey: string, focusArea: RecentFocusArea): string | null {
+function getCacheFilePath(
+  dateKey: string,
+  focusArea: RecentFocusArea,
+  provider: AiProvider
+): string | null {
   if (!isValidDateKey(dateKey)) return null;
-  return path.join('/tmp', `bcs-daily-digest-bn-v2-${dateKey}-${focusArea}.json`);
+  return path.join('/tmp', `bcs-daily-digest-bn-v2-${dateKey}-${focusArea}-${provider}.json`);
 }
 
 async function readPersistentServerCache(
   dateKey: string,
-  focusArea: RecentFocusArea
+  focusArea: RecentFocusArea,
+  provider: AiProvider
 ): Promise<DailyRecentCacheEntry | null> {
-  const memKey = `${dateKey}:${focusArea}`;
+  const memKey = `${dateKey}:${focusArea}:${provider}`;
   const mem = serverDigestCache.get(memKey);
   if (mem) return mem;
 
-  const filePath = getCacheFilePath(dateKey, focusArea);
+  const filePath = getCacheFilePath(dateKey, focusArea, provider);
   if (!filePath) return null;
 
   try {
@@ -120,21 +127,82 @@ async function readPersistentServerCache(
 
 async function writePersistentServerCache(
   entry: DailyRecentCacheEntry,
-  focusArea: RecentFocusArea
+  focusArea: RecentFocusArea,
+  provider: AiProvider
 ): Promise<void> {
-  const memKey = `${entry.dateKey}:${focusArea}`;
+  const memKey = `${entry.dateKey}:${focusArea}:${provider}`;
   serverDigestCache.set(memKey, entry);
-  if (serverDigestCache.size > 40) {
+  if (serverDigestCache.size > 60) {
     const oldestKey = serverDigestCache.keys().next().value;
     if (oldestKey) serverDigestCache.delete(oldestKey);
   }
-  const filePath = getCacheFilePath(entry.dateKey, focusArea);
+  const filePath = getCacheFilePath(entry.dateKey, focusArea, provider);
   if (!filePath) return;
   try {
     await fs.writeFile(filePath, JSON.stringify(entry), 'utf8');
   } catch {
     // Non-fatal if /tmp is read-only
   }
+}
+
+async function runGeminiDailyDigest(params: {
+  systemPrompt: string;
+  userPrompt: string;
+}): Promise<{
+  content: string;
+  modelUsed: string;
+  toolSources: Array<{ title: string; url: string }>;
+}> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_MISSING_KEY');
+  }
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+
+  const model = 'gemini-4-hydrogen';
+  const response = await ai.models.generateContent({
+    model,
+    contents: params.userPrompt,
+    config: {
+      systemInstruction: params.systemPrompt,
+      tools: [{ googleSearch: {} }],
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    },
+  });
+
+  const content = (response.text ?? '').trim();
+  if (!content) {
+    throw new Error('Gemini returned an empty digest response.');
+  }
+
+  const toolSources: Array<{ title: string; url: string }> = [];
+  const seenUrls = new Set<string>();
+  const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+  for (const chunk of chunks) {
+    const uri = chunk?.web?.uri?.trim();
+    const title = chunk?.web?.title?.trim();
+    if (uri && isSafeHttpUrl(uri) && !seenUrls.has(uri)) {
+      seenUrls.add(uri);
+      toolSources.push({
+        title: (title || uri).slice(0, 140),
+        url: uri,
+      });
+    }
+  }
+
+  return {
+    content,
+    modelUsed: `${model} + Google Search`,
+    toolSources: toolSources.slice(0, 8),
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -150,12 +218,14 @@ export async function POST(req: NextRequest) {
   let focusArea: RecentFocusArea = 'mixed';
   const todayKey = getDhakaDateKey();
   let targetDateKey = todayKey;
+  let requestedProvider: AiProvider | null = null;
 
   try {
     const body = (await req.json()) as {
       dateKey?: unknown;
       forceRefresh?: unknown;
       focusArea?: unknown;
+      provider?: unknown;
     };
     forceRefresh = Boolean(body?.forceRefresh);
     if (
@@ -172,18 +242,45 @@ export async function POST(req: NextRequest) {
     ) {
       targetDateKey = body.dateKey;
     }
+    if (isValidAiProvider(body?.provider)) {
+      requestedProvider = body.provider;
+    }
   } catch {
     forceRefresh = false;
   }
 
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+
+  if (requestedProvider === 'gemini' && !hasGemini) {
+    return NextResponse.json(
+      { error: 'GEMINI_API_KEY is not configured on the server yet.' },
+      { status: 503 }
+    );
+  }
+  if (requestedProvider === 'groq' && !hasGroq) {
+    return NextResponse.json(
+      { error: 'GROQ_API_KEY is not configured on the server yet.' },
+      { status: 503 }
+    );
+  }
+  if (!hasGemini && !hasGroq) {
+    return NextResponse.json(
+      { error: 'Server AI key (GEMINI_API_KEY or GROQ_API_KEY) is not configured yet.' },
+      { status: 503 }
+    );
+  }
+
+  const selectedProvider: AiProvider = requestedProvider ?? (hasGemini ? 'gemini' : 'groq');
+
   if (!forceRefresh) {
-    const cached = await readPersistentServerCache(targetDateKey, focusArea);
+    const cached = await readPersistentServerCache(targetDateKey, focusArea, selectedProvider);
     if (cached) {
       return NextResponse.json(cached);
     }
   }
 
-  const flightKey = `${targetDateKey}:${focusArea}:${forceRefresh ? 'manual' : 'auto'}`;
+  const flightKey = `${targetDateKey}:${focusArea}:${selectedProvider}:${forceRefresh ? 'manual' : 'auto'}`;
   const existingFlight = serverInFlight.get(flightKey);
   if (existingFlight) {
     try {
@@ -191,14 +288,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Daily collection failed.';
+      const isMissingKey = message === 'GROQ_MISSING_KEY' || message === 'GEMINI_MISSING_KEY';
       return NextResponse.json(
         {
           error:
             message === 'GROQ_MISSING_KEY'
               ? 'GROQ_API_KEY is not configured on the server yet.'
-              : message,
+              : message === 'GEMINI_MISSING_KEY'
+                ? 'GEMINI_API_KEY is not configured on the server yet.'
+                : message,
         },
-        { status: message === 'GROQ_MISSING_KEY' ? 503 : 502 }
+        { status: isMissingKey ? 503 : 502 }
       );
     }
   }
@@ -216,34 +316,35 @@ export async function POST(req: NextRequest) {
             .join('\n')
         : 'No RSS headlines available; generate verified current affairs MCQs for today.';
 
-    const { content, modelUsed, toolSources } = await callGroqChat({
-      preferWebSearch: true,
-      jsonMode: true,
-      temperature: forceRefresh ? 0.45 : 0.2,
-      maxTokens: 2900,
-      messages: [
-        {
-          role: 'system',
-          content:
-            `You are a senior BCS Preliminary Current Affairs question setter. Date: ${targetDateKey} (Asia/Dhaka). ${FOCUS_INSTRUCTIONS[focusArea]}\n` +
-            'Rules:\n' +
-            '1) CRITICAL: Write title, summary, topicTag, question, all 4 options, explanation, and sourceTitle strictly in clear, standard Bengali (প্রমিত বাংলা; keep English acronyms in parentheses only when helpful).\n' +
-            '2) summary: 3–4 short Bengali bullets (prefix each line with "• ", max 600 chars total).\n' +
-            '3) explanation: 2 concise exam-focused Bengali sentences (key current fact + relevant BCS background).\n' +
-            '4) Use plausible BCS-grade distractors. Set sourceIndex (1–14) to the matching headline number when grounded in the list.\n' +
-            `Allowed subjectId: ${ALLOWED_SUBJECTS.join(', ')}.\n` +
-            'Return ONLY valid JSON matching:\n' +
-            '{"title":"বাংলা শিরোনাম","summary":"• পয়েন্ট ১\\n• পয়েন্ট ২\\n• পয়েন্ট ৩","items":[{"subjectId":"bangladesh","topicTag":"টপিক","question":"প্রশ্ন?","options":["ক","খ","গ","ঘ"],"correctIndex":0,"explanation":"ব্যাখ্যা","sourceTitle":"সূত্র","sourceIndex":1}]}',
-        },
-        {
-          role: 'user',
-          content: [
-            `Create the Bengali BCS Recent Affairs MCQ digest for ${targetDateKey} from these headlines:`,
-            headlineContext,
-          ].join('\n'),
-        },
-      ],
-    });
+    const systemPrompt =
+      `You are a senior BCS Preliminary Current Affairs question setter. Date: ${targetDateKey} (Asia/Dhaka). ${FOCUS_INSTRUCTIONS[focusArea]}\n` +
+      'Rules:\n' +
+      '1) CRITICAL: Write title, summary, topicTag, question, all 4 options, explanation, and sourceTitle strictly in clear, standard Bengali (প্রমিত বাংলা; keep English acronyms in parentheses only when helpful).\n' +
+      '2) summary: 3–4 short Bengali bullets (prefix each line with "• ", max 600 chars total).\n' +
+      '3) explanation: 2 concise exam-focused Bengali sentences (key current fact + relevant BCS background).\n' +
+      '4) Use plausible BCS-grade distractors. Set sourceIndex (1–14) to the matching headline number when grounded in the list.\n' +
+      `Allowed subjectId: ${ALLOWED_SUBJECTS.join(', ')}.\n` +
+      'Return ONLY valid JSON matching:\n' +
+      '{"title":"বাংলা শিরোনাম","summary":"• পয়েন্ট ১\\n• পয়েন্ট ২\\n• পয়েন্ট ৩","items":[{"subjectId":"bangladesh","topicTag":"টপিক","question":"প্রশ্ন?","options":["ক","খ","গ","ঘ"],"correctIndex":0,"explanation":"ব্যাখ্যা","sourceTitle":"সূত্র","sourceIndex":1}]}';
+
+    const userPrompt = [
+      `Create the Bengali BCS Recent Affairs MCQ digest for ${targetDateKey} from these headlines:`,
+      headlineContext,
+    ].join('\n');
+
+    const { content, modelUsed, toolSources } =
+      selectedProvider === 'gemini'
+        ? await runGeminiDailyDigest({ systemPrompt, userPrompt })
+        : await callGroqChat({
+            preferWebSearch: true,
+            jsonMode: true,
+            temperature: forceRefresh ? 0.45 : 0.2,
+            maxTokens: 2900,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
+          });
 
     const parsed = extractJsonObject<RawDigestResponse>(content);
     const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
@@ -334,7 +435,7 @@ export async function POST(req: NextRequest) {
       items,
     };
 
-    await writePersistentServerCache(payload, focusArea);
+    await writePersistentServerCache(payload, focusArea, selectedProvider);
     return payload;
   })();
 
@@ -348,6 +449,12 @@ export async function POST(req: NextRequest) {
     if (message === 'GROQ_MISSING_KEY') {
       return NextResponse.json(
         { error: 'GROQ_API_KEY is not configured on the server yet.' },
+        { status: 503 }
+      );
+    }
+    if (message === 'GEMINI_MISSING_KEY') {
+      return NextResponse.json(
+        { error: 'GEMINI_API_KEY is not configured on the server yet.' },
         { status: 503 }
       );
     }

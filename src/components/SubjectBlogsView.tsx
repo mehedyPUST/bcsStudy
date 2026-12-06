@@ -52,6 +52,7 @@ import {
   stripMcqOptionPrefix,
 } from '@/src/components/ShonarBanglaText';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import {
   BLOG_META_MAP,
   BLOG_POSTS_META,
@@ -271,6 +272,7 @@ function BlogInlineQuiz({
         },
         body: JSON.stringify({
           mode,
+          provider: getStoredAiProvider(),
           question: mcqQuestion.question,
           options: mcqQuestion.options,
           currentCorrectIndex: mcqQuestion.correctIndex,

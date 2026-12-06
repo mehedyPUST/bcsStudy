@@ -39,6 +39,7 @@ import {
   saveBankQuestion,
   saveStudyNote,
 } from '@/src/lib/bcsStore';
+import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
@@ -116,6 +117,7 @@ export function StudyInfographicPanel({
         },
         body: JSON.stringify({
           mode,
+          provider: getStoredAiProvider(),
           question: q.question,
           options: q.options,
           currentCorrectIndex: q.correctIndex,
