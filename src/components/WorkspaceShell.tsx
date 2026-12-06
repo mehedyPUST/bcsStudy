@@ -2803,48 +2803,51 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
-        className={`relative group w-full rounded-xl flex items-center justify-between gap-2.5 overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap text-left ${
-          isMobile ? 'px-2.5 min-h-[44px] py-2 text-[14px]' : 'px-2.5 py-[7px] text-[13.5px]'
+        className={`relative group w-full rounded-xl flex items-center overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+          collapsed
+            ? 'h-10 px-0 justify-center'
+            : isMobile
+              ? 'px-2.5 min-h-[44px] py-2 text-[14px] justify-between gap-2.5 text-left'
+              : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
         } ${
           isActive
             ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold'
             : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
         }`}
       >
-        <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+        {collapsed ? (
           <Icon
             className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
               isActive ? 'text-[var(--accent-ink)]' : chip.icon
             }`}
             aria-hidden="true"
           />
-
-          {isMobile ? (
-            <span className="truncate">{item.label}</span>
-          ) : (
-            <span
-              aria-hidden={collapsed || undefined}
-              className={`truncate transition-[opacity,transform] duration-200 ${
-                collapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-              }`}
-            >
-              {item.label}
+        ) : (
+          <>
+            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+              <Icon
+                className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
+                  isActive ? 'text-[var(--accent-ink)]' : chip.icon
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{item.label}</span>
             </span>
-          )}
-        </span>
 
-        {badge !== null && !collapsed && (
-          <span
-            className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
-              item.id === 'notes'
-                ? 'text-amber-800 dark:text-[#D6AA5E]'
-                : isActive
-                  ? 'text-[var(--accent-ink)]'
-                  : 'text-[var(--ink-muted)]'
-            }`}
-          >
-            {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
-          </span>
+            {badge !== null && (
+              <span
+                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
+                  item.id === 'notes'
+                    ? 'text-amber-800 dark:text-[#D6AA5E]'
+                    : isActive
+                      ? 'text-[var(--accent-ink)]'
+                      : 'text-[var(--ink-muted)]'
+                }`}
+              >
+                {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
+              </span>
+            )}
+          </>
         )}
       </button>
     );
@@ -3153,7 +3156,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </button>
           <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)]">
             <nav
-              className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden scrollbar-subtle"
+              className={`flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden ${
+                sidebarCollapsed ? 'no-scrollbar' : 'scrollbar-subtle'
+              }`}
               aria-label="Primary Workspace Navigation"
             >
               {renderGroupedNav(false)}
@@ -3169,32 +3174,29 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Goal Settings)`
                     : 'Edit BCS Goal Settings'
                 }
-                className={`w-full text-left min-w-0 rounded-xl border px-2.5 py-2 flex items-center gap-2.5 overflow-hidden transition-colors cursor-pointer ${
+                className={`w-full min-w-0 rounded-xl border flex items-center overflow-hidden transition-colors cursor-pointer ${
                   sidebarCollapsed
-                    ? 'border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
+                    ? 'h-10 px-0 justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
+                    : 'px-2.5 py-2 justify-start gap-2.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
                 <span className="w-8 h-8 rounded-full bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-white dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
                   {initials}
                 </span>
-                <div
-                  aria-hidden={sidebarCollapsed || undefined}
-                  className={`min-w-0 flex-1 transition-[opacity,transform] duration-200 ${
-                    sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                  }`}
-                >
-                  <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap flex items-center gap-1">
-                    <span className="truncate">{displayName}</span>
-                    <BadgeCheck
-                      className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
-                      aria-hidden="true"
-                    />
+                {!sidebarCollapsed && (
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap flex items-center gap-1">
+                      <span className="truncate">{displayName}</span>
+                      <BadgeCheck
+                        className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)] truncate whitespace-nowrap font-mono-tabular">
+                      {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate whitespace-nowrap font-mono-tabular">
-                    {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
-                  </div>
-                </div>
+                )}
               </button>
 
               <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
@@ -3204,17 +3206,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onClick={signOutUser}
                 title={sidebarCollapsed ? 'Sign Out' : undefined}
                 aria-label={sidebarCollapsed ? 'Sign Out' : undefined}
-                className="w-full h-10 px-3 rounded-xl border border-rose-300/80 dark:border-[#6A2B38] bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-[#2E2024] hover:border-rose-400 dark:hover:border-rose-500/60 text-xs font-semibold text-rose-700 dark:text-[#E09BA4] flex items-center justify-start gap-2.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+                className={`w-full h-10 rounded-xl border border-rose-300/80 dark:border-[#6A2B38] bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-[#2E2024] hover:border-rose-400 dark:hover:border-rose-500/60 text-xs font-semibold text-rose-700 dark:text-[#E09BA4] flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
+                  sidebarCollapsed ? 'px-0 justify-center' : 'px-3 justify-start gap-2.5'
+                }`}
               >
                 <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span
-                  aria-hidden={sidebarCollapsed || undefined}
-                  className={`truncate transition-[opacity,transform] duration-200 ${
-                    sidebarCollapsed ? 'opacity-0 -translate-x-2 pointer-events-none' : 'opacity-100 translate-x-0'
-                  }`}
-                >
-                  Sign Out
-                </span>
+                {!sidebarCollapsed && <span className="truncate">Sign Out</span>}
               </button>
             </div>
           </aside>
