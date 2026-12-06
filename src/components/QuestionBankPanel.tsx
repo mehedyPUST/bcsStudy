@@ -58,6 +58,11 @@ import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import {
+  isBcsQuestion,
+  isRecentAffairsQuestion,
+  resolveBatchGroup,
+} from '@/src/lib/questionClassification';
 import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -613,12 +618,7 @@ export function QuestionBankPanel({
 
   const scopedQuestions = useMemo(() => {
     if (bankScope === 'bcs') {
-      return allQuestions.filter(
-        (q) =>
-          q.batchGroup !== 'psc-non-cadre' &&
-          q.batchGroup !== 'other-exams' &&
-          q.batchGroup !== 'live-mcq'
-      );
+      return allQuestions.filter(isBcsQuestion);
     }
     if (bankScope === 'psc') {
       return allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre');
@@ -629,17 +629,12 @@ export function QuestionBankPanel({
     if (bankScope === 'live-mcq') {
       return allQuestions.filter((q) => q.batchGroup === 'live-mcq');
     }
-    return allQuestions;
+    return allQuestions.filter((q) => !isRecentAffairsQuestion(q));
   }, [allQuestions, bankScope]);
 
   const scopedTrashedQuestions = useMemo(() => {
     if (bankScope === 'bcs') {
-      return trashedQuestions.filter(
-        (q) =>
-          q.batchGroup !== 'psc-non-cadre' &&
-          q.batchGroup !== 'other-exams' &&
-          q.batchGroup !== 'live-mcq'
-      );
+      return trashedQuestions.filter(isBcsQuestion);
     }
     if (bankScope === 'psc') {
       return trashedQuestions.filter((q) => q.batchGroup === 'psc-non-cadre');
@@ -650,7 +645,7 @@ export function QuestionBankPanel({
     if (bankScope === 'live-mcq') {
       return trashedQuestions.filter((q) => q.batchGroup === 'live-mcq');
     }
-    return trashedQuestions;
+    return trashedQuestions.filter((q) => !isRecentAffairsQuestion(q));
   }, [trashedQuestions, bankScope]);
 
   const {
@@ -1030,7 +1025,7 @@ export function QuestionBankPanel({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: q.batchGroup ?? '45th-50th',
+        batchGroup: resolveBatchGroup(q, '45th-50th'),
         question: q.question,
         options: q.options,
         correctIndex: verdict.suggestedCorrectIndex,
@@ -1064,7 +1059,7 @@ export function QuestionBankPanel({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: q.batchGroup ?? '45th-50th',
+        batchGroup: resolveBatchGroup(q, '45th-50th'),
         question: q.question,
         options: q.options,
         correctIndex: q.correctIndex,

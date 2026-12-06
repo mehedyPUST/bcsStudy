@@ -78,6 +78,11 @@ import {
   type TopicMcqItem,
 } from '@/src/data/topicQuestions';
 import {
+  isBcsQuestion,
+  isRecentAffairsQuestion,
+  normalizeQuestionGroup,
+} from '@/src/lib/questionClassification';
+import {
   seedQuestionBankToFirestore,
   subscribeApprovedUsers,
   subscribeSignupRequests,
@@ -1895,7 +1900,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const questionOverrides: Record<string, McqQuestion> = useMemo(() => {
     const map: Record<string, McqQuestion> = {};
     mergedBankQuestions.forEach((bq) => {
-      map[bq.id] = {
+      map[bq.id] = normalizeQuestionGroup({
         id: bq.id,
         subjectId: bq.subjectId,
         question: bq.question,
@@ -1908,7 +1913,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         updatedNote: bq.updatedNote || undefined,
         isCustom: bq.isCustom,
         inDatabase: true,
-      };
+      });
     });
     return map;
   }, [mergedBankQuestions]);
@@ -2210,7 +2215,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const { allQuestions, trashedQuestions } = useMemo(() => {
     const active: McqQuestion[] = [];
     const trashed: McqQuestion[] = [];
-    mergedQuestions.forEach((q) => {
+    mergedQuestions.forEach((raw) => {
+      const q = normalizeQuestionGroup(raw);
       if (purgedSet.has(q.id)) return;
       if (trashedSet.has(q.id)) {
         trashed.push(q);
@@ -2221,6 +2227,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     return { allQuestions: active, trashedQuestions: trashed };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mergedQuestions, trashedSignature]);
+
+  const savedRecentQuestions = useMemo(
+    () => allQuestions.filter(isRecentAffairsQuestion),
+    [allQuestions]
+  );
+
+  const trashedRecentQuestions = useMemo(
+    () => trashedQuestions.filter(isRecentAffairsQuestion),
+    [trashedQuestions]
+  );
 
   useEffect(() => {
     const activeIds = Object.values(questionProgressMap)
@@ -2757,12 +2773,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .map((p) => p[0]?.toUpperCase() || '')
       .join('') || 'BP';
 
-  const bcsQuestionCount = allQuestions.filter(
-    (q) =>
-      q.batchGroup !== 'psc-non-cadre' &&
-      q.batchGroup !== 'other-exams' &&
-      q.batchGroup !== 'live-mcq'
-  ).length;
+  const bcsQuestionCount = allQuestions.filter(isBcsQuestion).length;
   const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
   const otherQuestionCount = allQuestions.filter((q) => q.batchGroup === 'other-exams').length;
   const liveMcqQuestionCount = allQuestions.filter((q) => q.batchGroup === 'live-mcq').length;
@@ -2775,6 +2786,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
+    if (id === 'recent' && savedRecentQuestions.length > 0) return savedRecentQuestions.length;
     if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;
@@ -3831,6 +3843,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <RecentView
                 initialDate={routeState.recent.date}
                 initialSubject={routeState.recent.subject}
+                savedRecentQuestions={savedRecentQuestions}
+                trashedRecentQuestions={trashedRecentQuestions}
+                questionProgress={questionProgressMap}
                 onUrlSync={syncRecentRoute}
                 onLaunchPracticeSet={handleLaunchPracticeSet}
                 onLaunchModelTest={handleLaunchModelTest}
@@ -4090,7 +4105,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 initialStatus={routeState.syllabus.status}
                 initialQuery={routeState.syllabus.query}
                 onUrlSync={syncSyllabusRoute}
-                allQuestions={allQuestions}
+                allQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q))}
                 onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
                 onPracticeTopic={(subId, query) => {
                   setPracticeLaunch(null);
@@ -4181,7 +4196,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               variant="workspace"
               activeView={activeView}
               targetBcs={profile?.targetBcs ?? '47th BCS'}
-              totalQuestions={allQuestions.length}
+              totalQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q)).length}
               onNavigate={(view) => handleNavigate(view)}
               onScrollTop={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
             />

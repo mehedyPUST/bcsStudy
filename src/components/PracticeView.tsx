@@ -40,6 +40,10 @@ import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import {
+  isRecentAffairsQuestion,
+  resolveBatchGroup,
+} from '@/src/lib/questionClassification';
 import type { PracticeFilterMode, PracticeRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -206,7 +210,19 @@ export function PracticeView({
     const needle = searchQuery.trim().toLowerCase();
     return allQuestions.filter((q) => {
       if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
-      if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return false;
+      if (batchFilter === 'recent-affairs') {
+        if (!isRecentAffairsQuestion(q)) return false;
+      } else if (batchFilter === 'all') {
+        if (
+          bankFilter !== 'mistakes' &&
+          bankFilter !== 'bookmarked' &&
+          isRecentAffairsQuestion(q)
+        ) {
+          return false;
+        }
+      } else if (q.batchGroup !== batchFilter) {
+        return false;
+      }
       const prog = questionProgress[q.id];
       const isRetained = Boolean(sessionRetainedIds[q.id]);
       if (!isRetained) {
@@ -575,7 +591,7 @@ export function PracticeView({
     setEditingQuestion(q);
     setEditSubject(q.subjectId);
     setEditBatch(q.bcsBatch ?? (q.isCustom ? 'My Bank' : 'BCS Archive'));
-    setEditBatchGroup(q.batchGroup ?? 'custom');
+    setEditBatchGroup(resolveBatchGroup(q, 'custom'));
     setEditQuestionText(q.question);
     setEditOpt0(q.options[0] ?? '');
     setEditOpt1(q.options[1] ?? '');
@@ -598,7 +614,10 @@ export function PracticeView({
         id: editingQuestion.id,
         subjectId: editSubject,
         bcsBatch: editBatch,
-        batchGroup: editBatchGroup,
+        batchGroup: resolveBatchGroup(
+          { id: editingQuestion.id, bcsBatch: editBatch, batchGroup: editBatchGroup },
+          'custom'
+        ),
         question: editQuestionText,
         options: [editOpt0, editOpt1, editOpt2, editOpt3],
         correctIndex: editCorrect,
@@ -812,7 +831,7 @@ export function PracticeView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: q.batchGroup ?? '45th-50th',
+        batchGroup: resolveBatchGroup(q, '45th-50th'),
         question: q.question,
         options: q.options,
         correctIndex: verdict.suggestedCorrectIndex,
@@ -848,7 +867,7 @@ export function PracticeView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: q.batchGroup ?? '45th-50th',
+        batchGroup: resolveBatchGroup(q, '45th-50th'),
         question: q.question,
         options: q.options,
         correctIndex: q.correctIndex,
@@ -1039,6 +1058,7 @@ export function PracticeView({
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
                 <option value="live-mcq">Live MCQ Bank (07 Oct &amp; 18 Nov 2022)</option>
+                <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS (New Syllabus)</option>
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>

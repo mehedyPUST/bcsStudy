@@ -47,6 +47,7 @@ export type BcsBatchGroup =
   | 'psc-non-cadre'
   | 'other-exams'
   | 'live-mcq'
+  | 'recent-affairs'
   | 'custom';
 
 export interface McqQuestion {

@@ -675,7 +675,11 @@ export async function seedQuestionBankToFirestore(
         ];
         const cleanBatch =
           truncateUtf8(q.bcsBatch || 'BCS Archive', FIELD_LIMITS.bcsBatchMaxBytes) || 'BCS Archive';
-        const cleanBatchGroup = q.batchGroup ?? '45th-50th';
+        const cleanBatchGroup =
+          q.batchGroup ??
+          (q.id.startsWith('recent_') || /^Recent\s*\(/i.test(cleanBatch)
+            ? 'recent-affairs'
+            : '45th-50th');
         const cleanCorrect = clampInt(q.correctIndex, 0, 3);
         const cleanExplanation = truncateUtf8(q.explanation || '', FIELD_LIMITS.explanationMaxBytes);
         const cleanSource = truncateUtf8(q.source || 'BCS Archive', FIELD_LIMITS.sourceMaxBytes);
@@ -996,7 +1000,9 @@ export async function importQuestionsToFirestore(
         const cleanBatch =
           truncateUtf8(item.bcsBatch || 'Imported Bank', FIELD_LIMITS.bcsBatchMaxBytes) ||
           'Imported Bank';
-        const cleanBatchGroup = item.batchGroup ?? 'custom';
+        const cleanBatchGroup =
+          item.batchGroup ??
+          (/^Recent\s*\(/i.test(cleanBatch) ? 'recent-affairs' : 'custom');
         const cleanQuestion = truncateUtf8(item.question, FIELD_LIMITS.questionMaxBytes);
         const cleanOptions: [string, string, string, string] = [
           truncateUtf8(item.options[0], FIELD_LIMITS.optionMaxBytes),

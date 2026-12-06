@@ -134,6 +134,7 @@ const VALID_BATCH_GROUPS = new Set<string>([
   'psc-non-cadre',
   'other-exams',
   'live-mcq',
+  'recent-affairs',
 ]);
 const VALID_SYLLABUS_STATUSES = new Set<string>([
   'not_started',

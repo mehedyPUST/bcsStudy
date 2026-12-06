@@ -24,6 +24,7 @@ import {
   type ExamBlueprint,
 } from '@/src/lib/examBlueprints';
 import { getDhakaDateKey } from '@/src/lib/validation';
+import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import type { JobPrepRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
@@ -281,10 +282,11 @@ export function JobPrepView({
     onUrlSync?.({ track: trackId }, { replace: false });
   };
 
-  // Active (non-trashed, non-purged) questions & progress lookup
+  // Active (non-trashed, non-purged, non-recent) questions & progress lookup
   const activeQuestions = useMemo(
     () =>
       allQuestions.filter((q) => {
+        if (isRecentAffairsQuestion(q)) return false;
         const qp = questionProgress[q.id];
         return !qp?.trashed && !qp?.purged;
       }),

@@ -46,6 +46,7 @@ import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { resolveBatchGroup } from '@/src/lib/questionClassification';
 import type { NotesRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -363,7 +364,7 @@ export function NotesView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
+        batchGroup: resolveBatchGroup(q, 'custom'),
         question: q.question,
         options: q.options,
         correctIndex: verdict.suggestedCorrectIndex,
@@ -402,7 +403,7 @@ export function NotesView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
+        batchGroup: resolveBatchGroup(q, 'custom'),
         question: q.question,
         options: q.options,
         correctIndex: q.correctIndex,
@@ -437,7 +438,10 @@ export function NotesView({
         id: editingMistake.id,
         subjectId: payload.subjectId,
         bcsBatch: payload.bcsBatch,
-        batchGroup: payload.batchGroup,
+        batchGroup: resolveBatchGroup(
+          { id: editingMistake.id, bcsBatch: payload.bcsBatch, batchGroup: payload.batchGroup },
+          'custom'
+        ),
         question: payload.question,
         options: payload.options,
         correctIndex: payload.correctIndex,

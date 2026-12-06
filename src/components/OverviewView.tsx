@@ -31,6 +31,7 @@ import { MISC_CATEGORIES, MISC_INFO_TOPICS } from '@/src/data/miscInfoData';
 import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import { TOPIC_TOTAL_COUNT } from '@/src/data/topicQuestions';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
+import { isBcsQuestion, isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type {
   AppView,
@@ -186,7 +187,9 @@ export function OverviewView({
           )
         : null;
 
-    const updatedAnswerCount = allQuestions.filter((q) => Boolean(q.updatedNote)).length;
+    const updatedAnswerCount = allQuestions.filter(
+      (q) => !isRecentAffairsQuestion(q) && Boolean(q.updatedNote)
+    ).length;
 
     let daysRemaining: number | null = null;
     if (profile?.examDate) {
@@ -220,19 +223,14 @@ export function OverviewView({
   const subjectBankCounts = useMemo(() => {
     const counts: Partial<Record<SubjectId, number>> = {};
     allQuestions.forEach((q) => {
+      if (isRecentAffairsQuestion(q)) return;
       counts[q.subjectId] = (counts[q.subjectId] ?? 0) + 1;
     });
     return counts;
   }, [allQuestions]);
 
   const bcsBankCount = useMemo(
-    () =>
-      allQuestions.filter(
-        (q) =>
-          q.batchGroup !== 'psc-non-cadre' &&
-          q.batchGroup !== 'other-exams' &&
-          q.batchGroup !== 'live-mcq'
-      ).length,
+    () => allQuestions.filter(isBcsQuestion).length,
     [allQuestions]
   );
   const pscBankCount = useMemo(
@@ -245,6 +243,10 @@ export function OverviewView({
   );
   const liveMcqBankCount = useMemo(
     () => allQuestions.filter((q) => q.batchGroup === 'live-mcq').length,
+    [allQuestions]
+  );
+  const recentBankCount = useMemo(
+    () => allQuestions.filter(isRecentAffairsQuestion).length,
     [allQuestions]
   );
 
@@ -327,11 +329,14 @@ export function OverviewView({
 
   const prioritySprintPool = useMemo(() => {
     const unseen = allQuestions.filter((q) => {
+      if (isRecentAffairsQuestion(q)) return false;
       if (q.subjectId !== stats.prioritySubject.id) return false;
       const prog = questionProgress[q.id];
       return !prog || prog.attempts === 0;
     });
-    const fallback = allQuestions.filter((q) => q.subjectId === stats.prioritySubject.id);
+    const fallback = allQuestions.filter(
+      (q) => !isRecentAffairsQuestion(q) && q.subjectId === stats.prioritySubject.id
+    );
     return (unseen.length >= 20 ? unseen : fallback).slice(0, 25);
   }, [allQuestions, stats.prioritySubject.id, questionProgress]);
 
@@ -484,7 +489,7 @@ export function OverviewView({
     {
       id: 'recent',
       title: 'Recent Affairs',
-      detail: 'Daily current GK & quiz',
+      detail: recentBankCount > 0 ? `Daily GK & ${recentBankCount} saved` : 'Daily current GK & quiz',
       icon: Globe,
       iconColor: 'text-[#7F5620] dark:text-[#D6AA5E]',
     },

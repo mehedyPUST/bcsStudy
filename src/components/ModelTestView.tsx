@@ -49,6 +49,10 @@ import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import {
+  isRecentAffairsQuestion,
+  resolveBatchGroup,
+} from '@/src/lib/questionClassification';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -295,7 +299,13 @@ export function ModelTestView({
   const uniqueBatches = useMemo(() => {
     const counts: Record<string, number> = {};
     allQuestions.forEach((q) => {
-      if (batchFilter !== 'all' && q.batchGroup !== batchFilter) return;
+      if (batchFilter === 'recent-affairs') {
+        if (!isRecentAffairsQuestion(q)) return;
+      } else if (batchFilter === 'all') {
+        if (isRecentAffairsQuestion(q)) return;
+      } else if (q.batchGroup !== batchFilter) {
+        return;
+      }
       if (q.bcsBatch) counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
     });
     return Object.keys(counts)
@@ -312,9 +322,13 @@ export function ModelTestView({
       return launchQuestions;
     }
     let base =
-      batchFilter === 'all'
-        ? allQuestions
-        : allQuestions.filter((q) => q.batchGroup === batchFilter);
+      batchFilter === 'recent-affairs'
+        ? allQuestions.filter(isRecentAffairsQuestion)
+        : batchFilter === 'all'
+          ? mode === 'mistake_drill'
+            ? allQuestions
+            : allQuestions.filter((q) => !isRecentAffairsQuestion(q))
+          : allQuestions.filter((q) => q.batchGroup === batchFilter);
 
     if (specificBatch !== 'all') {
       base = base.filter((q) => q.bcsBatch === specificBatch);
@@ -818,7 +832,7 @@ export function ModelTestView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
+        batchGroup: resolveBatchGroup(q, 'custom'),
         question: q.question,
         options: q.options,
         correctIndex: verdict.suggestedCorrectIndex,
@@ -864,7 +878,7 @@ export function ModelTestView({
         id: q.id,
         subjectId: q.subjectId,
         bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
+        batchGroup: resolveBatchGroup(q, 'custom'),
         question: q.question,
         options: q.options,
         correctIndex: q.correctIndex,
@@ -2307,6 +2321,7 @@ export function ModelTestView({
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
                 <option value="live-mcq">Live MCQ Bank (07 Oct &amp; 18 Nov 2022)</option>
+                <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
                 <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>
                 <option value="10th-34th">10th–34th BCS</option>

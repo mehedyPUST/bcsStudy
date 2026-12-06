@@ -48,6 +48,7 @@ export const VALID_BATCH_GROUPS = new Set<BcsBatchGroup>([
   'psc-non-cadre',
   'other-exams',
   'live-mcq',
+  'recent-affairs',
   'custom',
 ]);
 
@@ -260,14 +261,19 @@ export function sanitizeBankQuestionFields(
     throw new Error('INVALID_PAYLOAD: Question text is too short.');
   }
   const options = sanitizeOptionsTuple(raw.options);
+  const cleanBatch =
+    truncateUtf8(requireSafeString(raw.bcsBatch, 'BCS Archive'), FIELD_LIMITS.bcsBatchMaxBytes) ||
+    'BCS Archive';
+  const normalizedBatchGroup =
+    questionId.startsWith('recent_') || /^Recent\s*\(/i.test(cleanBatch)
+      ? 'recent-affairs'
+      : requireBatchGroup(raw.batchGroup, 'custom');
   return {
     userId,
     questionId,
     subjectId: requireSubjectId(raw.subjectId),
-    bcsBatch:
-      truncateUtf8(requireSafeString(raw.bcsBatch, 'BCS Archive'), FIELD_LIMITS.bcsBatchMaxBytes) ||
-      'BCS Archive',
-    batchGroup: requireBatchGroup(raw.batchGroup, 'custom'),
+    bcsBatch: cleanBatch,
+    batchGroup: normalizedBatchGroup,
     question: cleanQuestion,
     options,
     correctIndex: clampInt(Number(raw.correctIndex ?? 0), 0, 3),

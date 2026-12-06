@@ -6,6 +6,7 @@ import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsDa
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
 import { getSyllabusDrillTarget } from '@/src/lib/examBlueprints';
+import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import { useAuth } from '@/src/contexts/AuthContext';
 import type { SyllabusRouteState } from '@/src/lib/workspaceRoutes';
 import type {
@@ -89,6 +90,7 @@ export function SyllabusView({
   const bankCountsBySubject = useMemo(() => {
     const map: Partial<Record<SubjectId, number>> = {};
     allQuestions.forEach((q) => {
+      if (isRecentAffairsQuestion(q)) return;
       map[q.subjectId] = (map[q.subjectId] ?? 0) + 1;
     });
     return map;

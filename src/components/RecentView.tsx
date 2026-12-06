@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArchiveRestore,
+  Bookmark,
   BookmarkPlus,
   BookOpen,
   Calendar,
@@ -11,6 +13,7 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
+  FolderArchive,
   Globe,
   Loader2,
   Play,
@@ -48,8 +51,12 @@ import {
   mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
+  permanentlyDeleteTrashedQuestion,
+  recordQuestionAttempt,
+  restoreQuestionFromTrash,
   saveBankQuestion,
   saveStudyNote,
+  toggleQuestionBookmark,
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
@@ -71,6 +78,7 @@ import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
   McqQuestion,
+  QuestionProgressRecord,
   SubjectId,
   VerificationMode,
 } from '@/src/types/bcs';
@@ -78,6 +86,9 @@ import type {
 interface RecentViewProps {
   initialDate?: string | null;
   initialSubject?: SubjectId | 'all';
+  savedRecentQuestions?: McqQuestion[];
+  trashedRecentQuestions?: McqQuestion[];
+  questionProgress?: Record<string, QuestionProgressRecord>;
   onUrlSync?: (next: RecentRouteState, options?: { replace?: boolean }) => void;
   onLaunchPracticeSet: (questions: McqQuestion[], label: string) => void;
   onLaunchModelTest: (questions: McqQuestion[], label: string) => void;
@@ -100,16 +111,22 @@ function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
     explanation: item.explanation,
     source: item.sourceTitle || 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
     bcsBatch: `Recent (${item.digestDate})`,
-    batchGroup: '45th-50th',
+    batchGroup: 'recent-affairs',
     updatedNote: item.topicTag ? `টপিক: ${item.topicTag}` : undefined,
     isCustom: false,
     inDatabase: false,
   };
 }
 
+type RecentSubTab = 'digest' | 'saved';
+type SavedRecentFilterMode = 'active' | 'bookmarked' | 'mistakes' | 'trash';
+
 export function RecentView({
   initialDate = null,
   initialSubject = 'all',
+  savedRecentQuestions = [],
+  trashedRecentQuestions = [],
+  questionProgress = {},
   onUrlSync,
   onLaunchPracticeSet,
   onLaunchModelTest,
@@ -191,6 +208,37 @@ export function RecentView({
   const [editError, setEditError] = useState<string | null>(null);
   const [deletingItem, setDeletingItem] = useState<DailyDigestItemRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+
+  // Separate Saved Recent Affairs Bank state (isolated from BCS Question Bank)
+  const [activeTab, setActiveTab] = useState<RecentSubTab>('digest');
+  const [savedFilterMode, setSavedFilterMode] = useState<SavedRecentFilterMode>('active');
+  const [savedSubjectFilter, setSavedSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [savedBatchFilter, setSavedBatchFilter] = useState<string>('all');
+  const [savedSearchQuery, setSavedSearchQuery] = useState<string>('');
+  const [savedShowAnswers, setSavedShowAnswers] = useState<boolean>(false);
+  const [savedPickedOptions, setSavedPickedOptions] = useState<Record<string, number>>({});
+  const [savedRevealedIds, setSavedRevealedIds] = useState<Record<string, boolean>>({});
+  const [editingSavedQuestion, setEditingSavedQuestion] = useState<McqQuestion | null>(null);
+  const [savedEditBusy, setSavedEditBusy] = useState(false);
+  const [savedEditError, setSavedEditError] = useState<string | null>(null);
+  const [trashTargetSaved, setTrashTargetSaved] = useState<{
+    question: McqQuestion;
+    mode: 'trash' | 'purge';
+  } | null>(null);
+  const [savedTrashBusy, setSavedTrashBusy] = useState(false);
+
+  const persistedSavedIdSet = useMemo(
+    () => new Set(savedRecentQuestions.map((q) => q.id)),
+    [savedRecentQuestions]
+  );
+
+  const isDigestItemSaved = useCallback(
+    (item: DailyDigestItemRecord) => {
+      const bankId = `recent_${item.digestDate}_${item.id}`;
+      return Boolean(savedBankIds[item.id] || persistedSavedIdSet.has(bankId));
+    },
+    [savedBankIds, persistedSavedIdSet]
+  );
 
   const hydratedQuizKeyRef = useRef<string>('');
   const lastSavedQuizSigRef = useRef<string>('');
@@ -496,7 +544,7 @@ export function RecentView({
           id: bankId,
           subjectId: item.subjectId,
           bcsBatch: `Recent (${item.digestDate})`,
-          batchGroup: '45th-50th',
+          batchGroup: 'recent-affairs',
           question: item.question,
           options: item.options,
           correctIndex: item.correctIndex,
@@ -504,18 +552,18 @@ export function RecentView({
           source: item.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
           updatedNote: `সংগ্রহ তারিখ ${item.digestDate} · ${item.topicTag}`,
           isCustom: true,
-          existsInDb: Boolean(savedBankIds[item.id]),
+          existsInDb: isDigestItemSaved(item),
         });
         nextSavedMap[item.id] = true;
         savedCount++;
       }
       setSavedBankIds((prev) => ({ ...prev, ...nextSavedMap }));
       setStatusNotice(
-        `${selectedDate} তারিখের ${savedCount}টি প্রশ্ন আপনার ব্যক্তিগত প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।`
+        `${selectedDate} তারিখের ${savedCount}টি প্রশ্ন আলাদাভাবে "সংরক্ষিত সাম্প্রতিক ভান্ডার"-এ সেভ হয়েছে (বিসিএস থেকে আলাদা)।`
       );
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'সব প্রশ্ন ব্যাংকে সংরক্ষণ করা যায়নি।'
+        err instanceof Error ? err.message : 'সব সাম্প্রতিক প্রশ্ন সংরক্ষণ করা যায়নি।'
       );
     } finally {
       setBulkSavingBank(false);
@@ -530,7 +578,7 @@ export function RecentView({
         id: bankId,
         subjectId: item.subjectId,
         bcsBatch: `Recent (${item.digestDate})`,
-        batchGroup: '45th-50th',
+        batchGroup: 'recent-affairs',
         question: item.question,
         options: item.options,
         correctIndex: item.correctIndex,
@@ -538,12 +586,12 @@ export function RecentView({
         source: item.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
         updatedNote: `সংগ্রহ তারিখ ${item.digestDate} · ${item.topicTag}`,
         isCustom: true,
-        existsInDb: Boolean(savedBankIds[item.id]),
+        existsInDb: isDigestItemSaved(item),
       });
       setSavedBankIds((prev) => ({ ...prev, [item.id]: true }));
-      setStatusNotice('প্রশ্নটি আপনার ব্যক্তিগত প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
+      setStatusNotice('প্রশ্নটি আলাদা "সংরক্ষিত সাম্প্রতিক ভান্ডার"-এ সেভ হয়েছে (বিসিএস ব্যাংকে যুক্ত হয়নি)।');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'প্রশ্ন ব্যাংকে সংরক্ষণ করা যায়নি।');
+      setError(err instanceof Error ? err.message : 'সাম্প্রতিক প্রশ্ন সংরক্ষণ করা যায়নি।');
     }
   };
 
@@ -697,12 +745,12 @@ export function RecentView({
         nextItems,
         'সর্বশেষ যাচাইকৃত উত্তর ও ব্যাখ্যা এই তারিখের প্রশ্নে সংরক্ষিত হয়েছে।'
       );
-      if (savedBankIds[item.id]) {
+      if (isDigestItemSaved(item)) {
         await saveBankQuestion(user.uid, {
           id: `recent_${item.digestDate}_${item.id}`,
           subjectId: nextItem.subjectId,
           bcsBatch: `Recent (${nextItem.digestDate})`,
-          batchGroup: '45th-50th',
+          batchGroup: 'recent-affairs',
           question: nextItem.question,
           options: nextItem.options,
           correctIndex: nextItem.correctIndex,
@@ -739,12 +787,12 @@ export function RecentView({
       };
       const nextItems = items.map((entry) => (entry.id === item.id ? nextItem : entry));
       await persistUpdatedItems(nextItems, 'যাচাইকৃত তথ্য প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।');
-      if (savedBankIds[item.id]) {
+      if (isDigestItemSaved(item)) {
         await saveBankQuestion(user.uid, {
           id: `recent_${item.digestDate}_${item.id}`,
           subjectId: nextItem.subjectId,
           bcsBatch: `Recent (${nextItem.digestDate})`,
-          batchGroup: '45th-50th',
+          batchGroup: 'recent-affairs',
           question: nextItem.question,
           options: nextItem.options,
           correctIndex: nextItem.correctIndex,
@@ -786,12 +834,12 @@ export function RecentView({
       };
       const nextItems = items.map((entry) => (entry.id === editingItem.id ? nextItem : entry));
       await persistUpdatedItems(nextItems, 'সাম্প্রতিক প্রশ্নটি আপডেট ও সেভ করা হয়েছে।');
-      if (savedBankIds[editingItem.id]) {
+      if (isDigestItemSaved(editingItem)) {
         await saveBankQuestion(user.uid, {
           id: `recent_${nextItem.digestDate}_${nextItem.id}`,
           subjectId: nextItem.subjectId,
           bcsBatch: `Recent (${nextItem.digestDate})`,
-          batchGroup: '45th-50th',
+          batchGroup: 'recent-affairs',
           question: nextItem.question,
           options: nextItem.options,
           correctIndex: nextItem.correctIndex,
@@ -823,7 +871,7 @@ export function RecentView({
           ? 'এই তারিখের সব প্রশ্ন সরানো হয়েছে। প্রয়োজনে নতুন প্রশ্ন তৈরি করতে পারেন।'
           : 'প্রশ্নটি এই তারিখের তালিকা থেকে ডিলিট করা হয়েছে।'
       );
-      if (savedBankIds[target.id]) {
+      if (isDigestItemSaved(target)) {
         await moveQuestionToTrash(
           user.uid,
           `recent_${target.digestDate}_${target.id}`,
@@ -886,8 +934,806 @@ export function RecentView({
   const hasActiveFilter =
     Boolean(searchQuery.trim()) || subjectFilter !== 'all' || topicFilter !== 'all';
 
+  // Saved Recent Affairs Bank helpers & handlers
+  const savedAvailableSubjects = useMemo(() => {
+    const source = savedFilterMode === 'trash' ? trashedRecentQuestions : savedRecentQuestions;
+    const ids = new Set<SubjectId>();
+    source.forEach((q) => ids.add(q.subjectId));
+    return Array.from(ids);
+  }, [savedRecentQuestions, trashedRecentQuestions, savedFilterMode]);
+
+  const savedAvailableBatches = useMemo(() => {
+    const source = savedFilterMode === 'trash' ? trashedRecentQuestions : savedRecentQuestions;
+    const batches = new Set<string>();
+    source.forEach((q) => {
+      if (q.bcsBatch?.trim()) batches.add(q.bcsBatch.trim());
+    });
+    return Array.from(batches).sort((a, b) => b.localeCompare(a));
+  }, [savedRecentQuestions, trashedRecentQuestions, savedFilterMode]);
+
+  const savedBookmarkedCount = useMemo(
+    () =>
+      savedRecentQuestions.filter((q) => Boolean(questionProgress[q.id]?.bookmarked)).length,
+    [savedRecentQuestions, questionProgress]
+  );
+
+  const savedMistakeCount = useMemo(
+    () => savedRecentQuestions.filter((q) => Boolean(questionProgress[q.id]?.lastWrong)).length,
+    [savedRecentQuestions, questionProgress]
+  );
+
+  const filteredSavedQuestions = useMemo(() => {
+    const pool = savedFilterMode === 'trash' ? trashedRecentQuestions : savedRecentQuestions;
+    const needle = savedSearchQuery.trim().toLowerCase();
+    return pool.filter((q) => {
+      if (savedFilterMode === 'bookmarked' && !questionProgress[q.id]?.bookmarked) return false;
+      if (savedFilterMode === 'mistakes' && !questionProgress[q.id]?.lastWrong) return false;
+      if (savedSubjectFilter !== 'all' && q.subjectId !== savedSubjectFilter) return false;
+      if (savedBatchFilter !== 'all' && (q.bcsBatch ?? '') !== savedBatchFilter) return false;
+      if (needle) {
+        const subj = SUBJECT_MAP[q.subjectId]?.nameBn ?? '';
+        const hay = [
+          q.question,
+          q.explanation,
+          q.bcsBatch ?? '',
+          q.source,
+          q.updatedNote ?? '',
+          subj,
+          ...q.options,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [
+    savedRecentQuestions,
+    trashedRecentQuestions,
+    savedFilterMode,
+    questionProgress,
+    savedSubjectFilter,
+    savedBatchFilter,
+    savedSearchQuery,
+  ]);
+
+  const handleSavedVerify = async (q: McqQuestion, mode: VerificationMode = 'verify') => {
+    if (!user || verifyLoading[q.id]) return;
+    setVerifyLoading((prev) => ({ ...prev, [q.id]: mode }));
+    setVerifyLastMode((prev) => ({ ...prev, [q.id]: mode }));
+    setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
+    if (mode !== 'short_note') {
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+    }
+    setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          mode,
+          provider: getStoredAiProvider(),
+          question: q.question,
+          options: q.options,
+          currentCorrectIndex: q.correctIndex,
+          explanation: q.explanation,
+          bcsBatch: q.bcsBatch,
+          source: q.source,
+          updatedNote: q.updatedNote,
+          subjectId: q.subjectId,
+        }),
+      });
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `যাচাই ব্যর্থ হয়েছে (HTTP ${res.status}).`);
+      }
+      setVerifyResults((prev) => ({
+        ...prev,
+        [q.id]: mergeVerificationResult(prev[q.id], data),
+      }));
+    } catch (err) {
+      setVerifyErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : 'উত্তর যাচাই করা যায়নি।',
+      }));
+    } finally {
+      setVerifyLoading((prev) => ({ ...prev, [q.id]: undefined }));
+    }
+  };
+
+  const handleApplySavedVerification = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setApplyingVerifyId(q.id);
+    setError(null);
+    try {
+      const dateKey = getDhakaDateKey();
+      const mergedExplanation = mergeVerificationIntoExplanation(q.explanation, verdict, dateKey);
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'Recent Affairs',
+        batchGroup: 'recent-affairs',
+        question: q.question,
+        options: q.options,
+        correctIndex: verdict.suggestedCorrectIndex,
+        explanation: mergedExplanation,
+        source: q.source || 'সাম্প্রতিক বিষয়াবলি',
+        updatedNote: `[সর্বশেষ যাচাইকৃত ${dateKey}] ${verdict.latestFacts}`,
+        isCustom: true,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
+      setSavedRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+      setStatusNotice('সংরক্ষিত সাম্প্রতিক প্রশ্নে সর্বশেষ যাচাইকৃত উত্তর আপডেট হয়েছে।');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'হালনাগাদ সংরক্ষণ করা যায়নি।');
+    } finally {
+      setApplyingVerifyId(null);
+    }
+  };
+
+  const handleAddSavedVerificationToExplanation = async (q: McqQuestion) => {
+    const verdict = verifyResults[q.id];
+    if (!user || !verdict) return;
+    setAddingExplanationId(q.id);
+    setError(null);
+    try {
+      const dateKey = getDhakaDateKey();
+      const mergedExplanation = mergeVerificationIntoExplanation(q.explanation, verdict, dateKey);
+      await saveBankQuestion(user.uid, {
+        id: q.id,
+        subjectId: q.subjectId,
+        bcsBatch: q.bcsBatch || 'Recent Affairs',
+        batchGroup: 'recent-affairs',
+        question: q.question,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        explanation: mergedExplanation,
+        source: q.source || 'সাম্প্রতিক বিষয়াবলি',
+        updatedNote: q.updatedNote || '',
+        isCustom: true,
+        existsInDb: Boolean(q.inDatabase),
+      });
+      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
+      setSavedRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+      setStatusNotice('যাচাইকৃত তথ্য সংরক্ষিত সাম্প্রতিক প্রশ্নের ব্যাখ্যায় যুক্ত হয়েছে।');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ব্যাখ্যায় যুক্ত করা যায়নি।');
+    } finally {
+      setAddingExplanationId(null);
+    }
+  };
+
+  const handleSaveSavedQuestionToNote = async (q: McqQuestion) => {
+    if (!user || savingNoteId === q.id) return;
+    setSavingNoteId(q.id);
+    setError(null);
+    try {
+      await saveStudyNote(user.uid, {
+        subjectId: q.subjectId,
+        title: `[সাম্প্রতিক ভান্ডার] ${q.question.slice(0, 75)}`,
+        content: [
+          `প্রশ্ন: ${q.question}`,
+          `সঠিক উত্তর: (${OPTION_LABELS[q.correctIndex]}) ${q.options[q.correctIndex]}`,
+          `ব্যাখ্যা: ${q.explanation || 'প্রযোজ্য নয়'}`,
+          `সূত্র: ${q.source || q.bcsBatch || 'সাম্প্রতিক বিষয়াবলি'}`,
+        ].join('\n\n'),
+        pinned: true,
+      });
+      setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
+      setStatusNotice('প্রশ্ন ও ব্যাখ্যা Revision Notes-এ সংরক্ষিত হয়েছে।');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Revision Notes-এ সংরক্ষণ করা যায়নি।');
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
+  const handleSaveEditedSavedQuestion = async (payload: McqEditorSavePayload) => {
+    if (!user || !editingSavedQuestion) return;
+    setSavedEditBusy(true);
+    setSavedEditError(null);
+    try {
+      await saveBankQuestion(user.uid, {
+        id: editingSavedQuestion.id,
+        subjectId: payload.subjectId,
+        bcsBatch: payload.bcsBatch || editingSavedQuestion.bcsBatch || 'Recent Affairs',
+        batchGroup: 'recent-affairs',
+        question: payload.question,
+        options: payload.options,
+        correctIndex: payload.correctIndex,
+        explanation: payload.explanation,
+        source: payload.source || 'সাম্প্রতিক বিষয়াবলি',
+        updatedNote: payload.updatedNote,
+        isCustom: true,
+        existsInDb: Boolean(editingSavedQuestion.inDatabase),
+      });
+      setEditingSavedQuestion(null);
+      setStatusNotice('সংরক্ষিত সাম্প্রতিক প্রশ্ন আপডেট হয়েছে।');
+    } catch (err) {
+      setSavedEditError(err instanceof Error ? err.message : 'প্রশ্ন আপডেট করা যায়নি।');
+    } finally {
+      setSavedEditBusy(false);
+    }
+  };
+
+  const handleConfirmSavedTrash = async () => {
+    if (!user || !trashTargetSaved) return;
+    setSavedTrashBusy(true);
+    setError(null);
+    try {
+      const { question: target, mode } = trashTargetSaved;
+      if (mode === 'trash') {
+        await moveQuestionToTrash(user.uid, target.id, target.subjectId, questionProgress[target.id]);
+        setStatusNotice('সাম্প্রতিক প্রশ্নটি ট্র্যাশে পাঠানো হয়েছে।');
+      } else {
+        await permanentlyDeleteTrashedQuestion(user.uid, target, questionProgress[target.id]);
+        setStatusNotice('সাম্প্রতিক প্রশ্নটি স্থায়ীভাবে মুছে ফেলা হয়েছে।');
+      }
+      setTrashTargetSaved(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'অ্যাকশন সম্পন্ন করা যায়নি।');
+    } finally {
+      setSavedTrashBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
+      {/* Separate Recent Affairs Navigation Bar (Daily Digest vs Saved Recent Archive) */}
+      <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('digest')}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'digest'
+                ? 'bg-[#2C684C] text-white dark:bg-[#4FA67F] dark:text-[#0F191C]'
+                : 'bg-[#E2E5DC]/80 text-[#3E4841] hover:bg-[#D7DCD0] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+            }`}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>দৈনিক সাম্প্রতিক ডাইজেস্ট</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('saved')}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'saved'
+                ? 'bg-[#2C684C] text-white dark:bg-[#4FA67F] dark:text-[#0F191C]'
+                : 'bg-[#E2E5DC]/80 text-[#3E4841] hover:bg-[#D7DCD0] dark:bg-[#1E2E36] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+            }`}
+          >
+            <FolderArchive className="w-3.5 h-3.5" />
+            <span>সংরক্ষিত সাম্প্রতিক ভান্ডার ({savedRecentQuestions.length})</span>
+          </button>
+        </div>
+        <span className="text-[11px] font-medium text-[#525D56] dark:text-[#83948E] px-2">
+          বিসিএস প্রশ্ন ব্যাংক থেকে সম্পূর্ণ আলাদা সংরক্ষণাগার
+        </span>
+      </div>
+
+      {activeTab === 'saved' ? (
+        <div className="space-y-5">
+          <section className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-[#D6AA5E]">
+                  <FolderArchive className="w-3.5 h-3.5" />
+                  <span>আলাদা সাম্প্রতিক আর্কাইভ (BCS-এর সাথে মার্জ করা নয়)</span>
+                </div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                  সংরক্ষিত সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
+                </h2>
+                <p className="text-xs sm:text-sm text-[#3E4841] dark:text-[#AABAB3] leading-relaxed max-w-3xl">
+                  দৈনিক সাম্প্রতিক ডাইজেস্ট থেকে সেভ করা সব প্রশ্ন এখানে তারিখ ও বিষয় অনুযায়ী আলাদাভাবে সংরক্ষিত থাকে, যাতে বিসিএস প্রিলিমিনারি ব্যাংকের সাথে মিশে না যায়।
+                </p>
+              </div>
+
+              {filteredSavedQuestions.length > 0 && savedFilterMode !== 'trash' && (
+                <div className="bcs-slide-bar sm:flex-wrap gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLaunchPracticeSet(
+                        filteredSavedQuestions,
+                        `সংরক্ষিত সাম্প্রতিক প্র্যাকটিস (${filteredSavedQuestions.length})`
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
+                    <span>প্র্যাকটিস সেট</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onLaunchModelTest(
+                        filteredSavedQuestions,
+                        `সংরক্ষিত সাম্প্রতিক মক টেস্ট (${filteredSavedQuestions.length})`
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-xs font-semibold text-white dark:text-[#0F191C] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Timer className="w-3.5 h-3.5" />
+                    <span>মক টেস্ট</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Sub-filter & Search */}
+            <div className="pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="bcs-slide-bar gap-1.5">
+                  {(
+                    [
+                      { id: 'active', label: `সংরক্ষিত (${savedRecentQuestions.length})` },
+                      { id: 'bookmarked', label: `বুকমার্ক (${savedBookmarkedCount})` },
+                      { id: 'mistakes', label: `ভুল উত্তর (${savedMistakeCount})` },
+                      { id: 'trash', label: `ট্র্যাশ (${trashedRecentQuestions.length})` },
+                    ] as Array<{ id: SavedRecentFilterMode; label: string }>
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => {
+                        setSavedFilterMode(pill.id);
+                        setSavedSubjectFilter('all');
+                        setSavedBatchFilter('all');
+                      }}
+                      className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                        savedFilterMode === pill.id
+                          ? 'bg-slate-900 border-slate-900 dark:bg-[#1B3731] dark:border-[#2D5B4E] text-white dark:text-[#68BC95] font-semibold'
+                          : 'bg-[#E2E5DC] border-slate-300/80 dark:bg-[#1E2E36] dark:border-[#324753] text-[#3E4841] dark:text-[#AABAB3] hover:bg-slate-200/70 dark:hover:bg-[#273C46]'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+
+                {filteredSavedQuestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSavedShowAnswers((v) => !v);
+                      setSavedRevealedIds({});
+                    }}
+                    className="min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer whitespace-nowrap"
+                  >
+                    {savedShowAnswers ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5 dark:text-[#AABAB3]" />
+                        <span>কুইজ মোড</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
+                        <span>সব উত্তর দেখুন</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-slate-400 dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={savedSearchQuery}
+                    onChange={(e) => setSavedSearchQuery(e.target.value)}
+                    placeholder="সংরক্ষিত সাম্প্রতিক প্রশ্ন খুঁজুন…"
+                    aria-label="Search saved recent affairs questions"
+                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#324753] bg-[#E2E5DC]/70 dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  />
+                </div>
+
+                {savedAvailableSubjects.length > 0 && (
+                  <select
+                    value={savedSubjectFilter}
+                    onChange={(e) => setSavedSubjectFilter(e.target.value as SubjectId | 'all')}
+                    aria-label="Filter saved recent questions by subject"
+                    className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA]"
+                  >
+                    <option value="all">সব বিষয়</option>
+                    {savedAvailableSubjects.map((subId) => (
+                      <option key={subId} value={subId}>
+                        {SUBJECT_MAP[subId]?.nameBn ?? subId}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                {savedAvailableBatches.length > 1 && (
+                  <select
+                    value={savedBatchFilter}
+                    onChange={(e) => setSavedBatchFilter(e.target.value)}
+                    aria-label="Filter saved recent questions by date"
+                    className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-slate-300/90 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA]"
+                  >
+                    <option value="all">সব তারিখ</option>
+                    {savedAvailableBatches.map((batch) => (
+                      <option key={batch} value={batch}>
+                        {batch}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {statusNotice && (
+            <div className="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-[#1B3731] border border-emerald-200 dark:border-[#2D5B4E] text-xs text-emerald-900 dark:text-[#CBE0D7] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] shrink-0" />
+              <span>{statusNotice}</span>
+            </div>
+          )}
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 text-xs text-rose-900 dark:text-[#FFE4E6]">
+              {error}
+            </div>
+          )}
+
+          {filteredSavedQuestions.length === 0 ? (
+            <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-10 text-center space-y-3">
+              <FolderArchive className="w-8 h-8 mx-auto text-[#68736C] dark:text-[#83948E]" />
+              <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
+                  ? 'এখনো কোনো সাম্প্রতিক প্রশ্ন আলাদাভাবে সংরক্ষণ করা হয়নি'
+                  : 'এই ফিল্টারে কোনো সংরক্ষিত সাম্প্রতিক প্রশ্ন পাওয়া যায়নি'}
+              </p>
+              <p className="text-xs text-[#68736C] dark:text-[#83948E] max-w-md mx-auto">
+                দৈনিক সাম্প্রতিক ডাইজেস্ট ট্যাব থেকে যেকোনো প্রশ্নে "আলাদা সেভ" অথবা "সব আলাদা সেভ" চাপলে তা এখানে যুক্ত হবে।
+              </p>
+              {savedRecentQuestions.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('digest')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] text-xs font-semibold text-white dark:text-[#0F191C] cursor-pointer"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>দৈনিক ডাইজেস্টে যান</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredSavedQuestions.map((q, idx) => {
+                const picked = savedPickedOptions[q.id];
+                const isRevealed =
+                  savedRevealedIds[q.id] !== undefined
+                    ? savedRevealedIds[q.id]
+                    : savedShowAnswers || picked !== undefined;
+                const subject = SUBJECT_MAP[q.subjectId];
+                const prog = questionProgress[q.id];
+                const isBookmarked = Boolean(prog?.bookmarked);
+
+                return (
+                  <article
+                    key={q.id}
+                    className={`${
+                      idx % 2 === 0
+                        ? 'bg-[#F2F3ED] dark:bg-[#18252B]'
+                        : 'bg-[#E2E5DC]/75 dark:bg-[#1E2E36]/70'
+                    } border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
+                  >
+                    <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
+                      <div className="order-1 sm:order-none text-xs text-[#525D56] dark:text-[#83948E] flex flex-wrap items-center gap-y-1">
+                        <span className="font-mono-tabular font-semibold text-[#2F3832] dark:text-[#D5DFDA]">
+                          #{String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="mx-2" aria-hidden="true">·</span>
+                        <span className="font-medium text-emerald-800 dark:text-[#68BC95]">
+                          {subject?.nameBn ?? q.subjectId}
+                        </span>
+                        {q.bcsBatch && (
+                          <>
+                            <span className="mx-2" aria-hidden="true">·</span>
+                            <span className="font-mono-tabular font-medium text-amber-800 dark:text-[#D6AA5E]">
+                              {q.bcsBatch}
+                            </span>
+                          </>
+                        )}
+                        {q.updatedNote && (
+                          <>
+                            <span className="mx-2" aria-hidden="true">·</span>
+                            <span className="text-[#3E4841] dark:text-[#AABAB3]">
+                              {q.updatedNote}
+                            </span>
+                          </>
+                        )}
+                        {q.source && (
+                          <>
+                            <span className="mx-2" aria-hidden="true">·</span>
+                            <RichTextWithLinks text={q.source} kind="source" />
+                          </>
+                        )}
+                      </div>
+
+                      <div className="order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextRevealed = !isRevealed;
+                            setSavedRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                            if (!nextRevealed && picked !== undefined) {
+                              setSavedPickedOptions((prev) => {
+                                const next = { ...prev };
+                                delete next[q.id];
+                                return next;
+                              });
+                            }
+                          }}
+                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
+                        >
+                          {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                          <span>{isRevealed ? 'লুকান' : 'উত্তর ও ব্যাখ্যা'}</span>
+                        </button>
+
+                        {savedFilterMode === 'trash' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                user &&
+                                void restoreQuestionFromTrash(user.uid, q.id, q.subjectId).then(() =>
+                                  setStatusNotice('প্রশ্নটি সংরক্ষিত সাম্প্রতিক ভান্ডারে ফিরিয়ে আনা হয়েছে।')
+                                )
+                              }
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
+                            >
+                              <ArchiveRestore className="w-3 h-3" />
+                              <span>Restore</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setTrashTargetSaved({ question: q, mode: 'purge' })}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete Forever</span>
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={Boolean(verifyLoading[q.id])}
+                              onClick={() => void handleSavedVerify(q, 'verify')}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(verifyLoading[q.id])}
+                              onClick={() => void handleSavedVerify(q, 'short_note')}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
+                            >
+                              <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" />
+                              <span>
+                                {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                user &&
+                                void toggleQuestionBookmark(user.uid, q.id, q.subjectId, !isBookmarked)
+                              }
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                                isBookmarked
+                                  ? MCQ_ACTION_THEME.activeAmber
+                                  : MCQ_ACTION_THEME.neutral
+                              }`}
+                            >
+                              <Bookmark className="w-3 h-3" />
+                              <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSavedEditError(null);
+                                setEditingSavedQuestion(q);
+                              }}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={savingNoteId === q.id}
+                              onClick={() => void handleSaveSavedQuestionToNote(q)}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                                savedNoteIds[q.id]
+                                  ? MCQ_ACTION_THEME.activeEmerald
+                                  : MCQ_ACTION_THEME.emeraldHover
+                              }`}
+                            >
+                              <FilePlus2 className="w-3 h-3" />
+                              <span>{savedNoteIds[q.id] ? 'নোট হয়েছে' : 'নোট'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setTrashTargetSaved({ question: q, mode: 'trash' })}
+                              className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Trash</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="order-2 sm:order-none text-[17px] sm:text-[18.5px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
+                      <ShonarBanglaText text={q.question} />
+                    </h3>
+
+                    <div className="order-3 sm:order-none grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {q.options.map((opt, optIdx) => {
+                        const isCorrect = q.correctIndex === optIdx;
+                        const isPicked = picked === optIdx;
+
+                        let optClass =
+                          'bg-[#F2F3ED] dark:bg-[#1E2E36] border-slate-300/90 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] hover:border-emerald-600 dark:hover:border-[#68BC95] hover:bg-emerald-50/40 dark:hover:bg-[#273C46]';
+                        if (isRevealed) {
+                          if (isCorrect) {
+                            optClass =
+                              'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] font-medium';
+                          } else if (isPicked && !isCorrect) {
+                            optClass =
+                              'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]';
+                          } else {
+                            optClass =
+                              'bg-[#E2E5DC]/80 border-slate-300/80 text-[#3E4841] dark:bg-[#18252B] dark:border-[#2A3E48] dark:text-[#83948E]';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            onClick={() => {
+                              setSavedPickedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
+                              setSavedRevealedIds((prev) => ({ ...prev, [q.id]: true }));
+                              if (user) {
+                                void recordQuestionAttempt(
+                                  user.uid,
+                                  q.id,
+                                  q.subjectId,
+                                  optIdx === q.correctIndex
+                                );
+                              }
+                            }}
+                            className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                          >
+                            <div className="flex items-baseline gap-3 min-w-0">
+                              <span
+                                className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                  isRevealed && isCorrect
+                                    ? 'text-emerald-800 dark:text-[#68BC95]'
+                                    : isRevealed && isPicked && !isCorrect
+                                      ? 'text-rose-700 dark:text-[#D2838E]'
+                                      : 'text-[#525D56] dark:text-[#83948E]'
+                                }`}
+                              >
+                                ({OPTION_LABELS[optIdx]})
+                              </span>
+                              <span className="reading-option text-[17px] sm:text-[18px] leading-[1.6]">
+                                <ShonarBanglaText text={opt} />
+                              </span>
+                            </div>
+                            {isRevealed && isCorrect && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-[#68BC95] shrink-0">
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>সঠিক</span>
+                              </span>
+                            )}
+                            {isRevealed && isPicked && !isCorrect && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
+                                <XCircle className="w-4 h-4" />
+                                <span>ভুল</span>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="order-5 sm:order-none space-y-4 empty:hidden">
+                      {isRevealed && q.explanation && (
+                        <div className="p-4 bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/90 dark:border-[#2D5B4E] rounded-xl reading-explanation text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.72]">
+                          <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
+                            ব্যাখ্যা:{' '}
+                          </span>
+                          <RichTextWithLinks text={q.explanation} kind="link" />
+                        </div>
+                      )}
+
+                      <AnswerFreshnessPanel
+                        question={q}
+                        result={verifyResults[q.id]}
+                        loading={Boolean(verifyLoading[q.id])}
+                        loadingMode={verifyLoading[q.id] ?? null}
+                        error={verifyErrors[q.id] ?? null}
+                        applying={applyingVerifyId === q.id}
+                        applied={Boolean(appliedVerifyIds[q.id])}
+                        addingToExplanation={addingExplanationId === q.id}
+                        addedToExplanation={Boolean(addedExplanationIds[q.id])}
+                        onRetry={() =>
+                          void handleSavedVerify(q, verifyLastMode[q.id] ?? 'verify')
+                        }
+                        onApplyUpdate={() => void handleApplySavedVerification(q)}
+                        onAddToExplanation={() => void handleAddSavedVerificationToExplanation(q)}
+                        onResultUpdated={(updated) => {
+                          setVerifyResults((prev) => ({
+                            ...prev,
+                            [q.id]: mergeVerificationResult(prev[q.id], updated),
+                          }));
+                          setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+                          setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+                        }}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          <McqEditorModal
+            open={Boolean(editingSavedQuestion)}
+            title="সংরক্ষিত সাম্প্রতিক প্রশ্ন সম্পাদনা করুন"
+            initialValues={
+              editingSavedQuestion
+                ? {
+                    id: editingSavedQuestion.id,
+                    subjectId: editingSavedQuestion.subjectId,
+                    bcsBatch: editingSavedQuestion.bcsBatch,
+                    batchGroup: 'recent-affairs',
+                    question: editingSavedQuestion.question,
+                    options: editingSavedQuestion.options,
+                    correctIndex: editingSavedQuestion.correctIndex,
+                    explanation: editingSavedQuestion.explanation,
+                    source: editingSavedQuestion.source,
+                    updatedNote: editingSavedQuestion.updatedNote ?? '',
+                  }
+                : null
+            }
+            busy={savedEditBusy}
+            error={savedEditError}
+            onClose={() => !savedEditBusy && setEditingSavedQuestion(null)}
+            onSave={handleSaveEditedSavedQuestion}
+          />
+
+          <McqTrashConfirmModal
+            open={Boolean(trashTargetSaved)}
+            mode={trashTargetSaved?.mode ?? 'trash'}
+            questionText={trashTargetSaved?.question.question}
+            busy={savedTrashBusy}
+            onClose={() => !savedTrashBusy && setTrashTargetSaved(null)}
+            onConfirm={handleConfirmSavedTrash}
+          />
+        </div>
+      ) : (
+        <div className="space-y-5">
       {/* Header Banner */}
       <section className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -978,7 +1824,7 @@ export function RecentView({
                     className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-50 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <BookmarkPlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
-                    <span>{bulkSavingBank ? 'সেভ হচ্ছে…' : 'সব ব্যাংকে সেভ'}</span>
+                    <span>{bulkSavingBank ? 'সেভ হচ্ছে…' : 'সব আলাদা সেভ'}</span>
                   </button>
                 </>
               )}
@@ -1432,13 +2278,13 @@ export function RecentView({
                       type="button"
                       onClick={() => void handleSaveToBank(item)}
                       className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                        savedBankIds[item.id]
+                        isDigestItemSaved(item)
                           ? MCQ_ACTION_THEME.activeEmerald
                           : MCQ_ACTION_THEME.emeraldHover
                       }`}
                     >
                       <BookmarkPlus className="w-3 h-3" />
-                      <span>{savedBankIds[item.id] ? 'ব্যাংকে আছে' : 'ব্যাংকে সেভ'}</span>
+                      <span>{isDigestItemSaved(item) ? 'সংরক্ষিত আছে' : 'আলাদা সেভ'}</span>
                     </button>
                   </div>
                 </div>
@@ -1587,6 +2433,8 @@ export function RecentView({
         onClose={() => !deleteBusy && setDeletingItem(null)}
         onConfirm={handleConfirmDeleteItem}
       />
+        </div>
+      )}
     </div>
   );
 }
