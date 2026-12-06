@@ -274,21 +274,32 @@ export async function fetchWebSearchForQuestion(questionText: string): Promise<N
 
 export async function researchQuestionContext(
   questionText: string,
-  correctOptionText?: string
+  correctOptionText?: string,
+  extraContextText?: string
 ): Promise<QuestionResearchContext> {
+  const combinedSource = extraContextText
+    ? `${questionText} ${extraContextText}`
+    : questionText;
   const { topicQuery, entityQuery, hasEnglishTerms } = extractTopicSearchQuery(
-    questionText,
+    combinedSource,
     correctOptionText
   );
 
-  const englishWordMatch = `${questionText} ${correctOptionText ?? ''}`.match(/[A-Za-z][A-Za-z0-9\-']{2,}/g);
+  const englishWordMatch = `${combinedSource} ${correctOptionText ?? ''}`.match(/[A-Za-z][A-Za-z0-9\-']{2,}/g);
   const englishWikiQuery = englishWordMatch ? englishWordMatch.slice(0, 6).join(' ') : entityQuery;
 
-  const [bnNewsRes, enNewsRes, bnWikiRes, enWikiRes] = await Promise.allSettled([
+  const extraQuery = extraContextText
+    ? extractTopicSearchQuery(extraContextText).topicQuery
+    : '';
+
+  const [bnNewsRes, enNewsRes, bnWikiRes, enWikiRes, extraWikiRes] = await Promise.allSettled([
     fetchGoogleNewsRss(topicQuery, 'bn'),
     hasEnglishTerms ? fetchGoogleNewsRss(entityQuery, 'en') : Promise.resolve([] as NewsHeadlineItem[]),
     fetchWikipediaExtracts(topicQuery, 'bn'),
     fetchWikipediaExtracts(englishWikiQuery, 'en'),
+    extraQuery && extraQuery !== topicQuery
+      ? fetchWikipediaExtracts(extraQuery, /[A-Za-z]{3,}/.test(extraQuery) ? 'en' : 'bn')
+      : Promise.resolve([] as WikiResearchExtract[]),
   ]);
 
   const newsSnippets: NewsHeadlineItem[] = [];
@@ -306,7 +317,7 @@ export async function researchQuestionContext(
 
   const wikiExtracts: WikiResearchExtract[] = [];
   const seenWiki = new Set<string>();
-  for (const res of [bnWikiRes, enWikiRes]) {
+  for (const res of [bnWikiRes, enWikiRes, extraWikiRes]) {
     if (res.status === 'fulfilled') {
       for (const item of res.value) {
         if (!seenWiki.has(item.url)) {

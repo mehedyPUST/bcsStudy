@@ -564,6 +564,11 @@ function BlogInlineQuiz({
           onRetry={() => void handleCheckLatest(verifyLastMode)}
           onApplyUpdate={() => void handleApplyVerification()}
           onAddToExplanation={() => void handleAddToExplanation()}
+          onResultUpdated={(updated) => {
+            setVerifyResult((prev) => mergeVerificationResult(prev, updated));
+            setAppliedVerify(false);
+            setAddedExplanation(false);
+          }}
         />
       </div>
 

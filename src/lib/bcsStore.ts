@@ -743,6 +743,7 @@ export function mergeVerificationResult(
     checkedAt: incoming.checkedAt,
     modelUsed: incoming.modelUsed,
     sources: mergedSources.slice(0, 6),
+    userFeedback: incoming.userFeedback,
   };
 }
 

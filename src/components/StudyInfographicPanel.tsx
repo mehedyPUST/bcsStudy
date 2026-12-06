@@ -865,6 +865,14 @@ export function StudyInfographicPanel({
                             onAddToExplanation={() =>
                               void handleAddVerificationToExplanation(q)
                             }
+                            onResultUpdated={(updated) => {
+                              setVerifyResults((prev) => ({
+                                ...prev,
+                                [q.id]: mergeVerificationResult(prev[q.id], updated),
+                              }));
+                              setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+                              setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+                            }}
                           />
                         </div>
                       );

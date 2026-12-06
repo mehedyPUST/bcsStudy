@@ -10,6 +10,20 @@ import type {
   VerificationRelatedTopic,
 } from '@/src/types/bcs';
 
+interface PreviousResultInput {
+  status?: unknown;
+  suggestedCorrectIndex?: unknown;
+  summary?: unknown;
+  latestFacts?: unknown;
+  hasVerify?: unknown;
+  hasShortNote?: unknown;
+  topicTitle?: unknown;
+  shortNote?: unknown;
+  keyFacts?: unknown;
+  relatedTopics?: unknown;
+  examTip?: unknown;
+}
+
 interface VerifyAnswerBody {
   question?: unknown;
   options?: unknown;
@@ -20,6 +34,8 @@ interface VerifyAnswerBody {
   updatedNote?: unknown;
   subjectId?: unknown;
   mode?: unknown;
+  followUpComment?: unknown;
+  previousResult?: unknown;
 }
 
 interface RawVerdictResponse {
@@ -86,6 +102,7 @@ function sanitizeRelatedTopics(raw: unknown): VerificationRelatedTopic[] {
 async function runGeminiVerification(params: {
   systemPrompt: string;
   userPrompt: string;
+  deepReasoning?: boolean;
 }): Promise<{
   content: string;
   modelUsed: string;
@@ -112,7 +129,9 @@ async function runGeminiVerification(params: {
     config: {
       systemInstruction: params.systemPrompt,
       tools: [{ googleSearch: {} }],
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      thinkingConfig: {
+        thinkingLevel: params.deepReasoning ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW,
+      },
     },
   });
 
@@ -182,8 +201,42 @@ export async function POST(req: NextRequest) {
 
   const mode: VerificationMode =
     body.mode === 'verify' || body.mode === 'short_note' ? body.mode : 'both';
-  const includeVerify = mode === 'verify' || mode === 'both';
-  const includeShortNote = mode === 'short_note' || mode === 'both';
+
+  const followUpComment =
+    typeof body.followUpComment === 'string'
+      ? body.followUpComment.trim().slice(0, 1000)
+      : '';
+
+  const prevObj =
+    body.previousResult && typeof body.previousResult === 'object'
+      ? (body.previousResult as PreviousResultInput)
+      : null;
+
+  const prevHasVerify = prevObj ? prevObj.hasVerify !== false : false;
+  const prevHasShortNote = prevObj
+    ? Boolean(
+        prevObj.hasShortNote ||
+          (typeof prevObj.shortNote === 'string' && prevObj.shortNote.trim()) ||
+          (Array.isArray(prevObj.keyFacts) && prevObj.keyFacts.length > 0)
+      )
+    : false;
+
+  const commentAsksVerify =
+    Boolean(followUpComment) &&
+    /(ভুল উত্তর|সঠিক উত্তর|অপশন|যাচাই|verify|correct answer|right option|outdated)/i.test(
+      followUpComment
+    );
+
+  const includeVerify = followUpComment
+    ? mode === 'verify' || mode === 'both' || prevHasVerify || commentAsksVerify
+    : mode === 'verify' || mode === 'both';
+
+  const includeShortNote = followUpComment
+    ? mode === 'short_note' || mode === 'both' || prevHasShortNote || !includeVerify
+    : mode === 'short_note' || mode === 'both';
+
+  const effectiveMode: VerificationMode =
+    includeVerify && includeShortNote ? 'both' : includeVerify ? 'verify' : 'short_note';
 
   const explanation = typeof body.explanation === 'string' ? body.explanation.trim().slice(0, 1200) : '';
   const bcsBatch = typeof body.bcsBatch === 'string' ? body.bcsBatch.trim().slice(0, 80) : '';
@@ -194,7 +247,11 @@ export async function POST(req: NextRequest) {
   const todayKey = getDhakaDateKey();
 
   try {
-    const research = await researchQuestionContext(question, options[currentCorrectIndex]);
+    const research = await researchQuestionContext(
+      question,
+      options[currentCorrectIndex],
+      followUpComment || undefined
+    );
 
     const wikiContext =
       research.wikiExtracts.length > 0
@@ -217,26 +274,78 @@ export async function POST(req: NextRequest) {
           ].join('\n')
         : '';
 
+    const previousOutputBlock =
+      prevObj && followUpComment
+        ? [
+            'Previous AI Output (which the user is commenting on / asking to fix or expand):',
+            typeof prevObj.summary === 'string' && prevObj.summary.trim()
+              ? `Previous Summary: ${prevObj.summary.trim().slice(0, 400)}`
+              : '',
+            typeof prevObj.latestFacts === 'string' && prevObj.latestFacts.trim()
+              ? `Previous Latest Facts: ${prevObj.latestFacts.trim().slice(0, 800)}`
+              : '',
+            typeof prevObj.topicTitle === 'string' && prevObj.topicTitle.trim()
+              ? `Previous Topic Title: ${prevObj.topicTitle.trim().slice(0, 160)}`
+              : '',
+            typeof prevObj.shortNote === 'string' && prevObj.shortNote.trim()
+              ? `Previous Short Note: ${prevObj.shortNote.trim().slice(0, 1200)}`
+              : '',
+            Array.isArray(prevObj.keyFacts) && prevObj.keyFacts.length > 0
+              ? `Previous Key Facts:\n${prevObj.keyFacts
+                  .filter((f): f is string => typeof f === 'string')
+                  .slice(0, 5)
+                  .map((f) => `- ${f}`)
+                  .join('\n')}`
+              : '',
+            Array.isArray(prevObj.relatedTopics) && prevObj.relatedTopics.length > 0
+              ? `Previous Related Topics:\n${prevObj.relatedTopics
+                  .filter(
+                    (t): t is { title?: string; detail?: string } =>
+                      Boolean(t && typeof t === 'object')
+                  )
+                  .slice(0, 3)
+                  .map((t) => `- ${t.title ?? ''}: ${t.detail ?? ''}`)
+                  .join('\n')}`
+              : '',
+            typeof prevObj.examTip === 'string' && prevObj.examTip.trim()
+              ? `Previous Exam Tip: ${prevObj.examTip.trim().slice(0, 350)}`
+              : '',
+          ]
+            .filter(Boolean)
+            .join('\n')
+        : '';
+
+    const accuracyGuardrail =
+      'STRICT FACTUAL ACCURACY & ANTI-HALLUCINATION RULES:\n' +
+      '1. Verify EVERY year, date, constitutional article number, author/founder name, treaty detail, statistic, and current officeholder using Google Search and the provided Wikipedia/News extracts BEFORE stating it.\n' +
+      '2. NEVER guess, estimate, or fabricate uncertain dates, article numbers, scores, or names. If a specific sub-detail cannot be verified with high confidence, omit that uncertain detail rather than guessing.\n' +
+      '3. Also check whether the stored explanation or marked option contains an error—never repeat an unverified or wrong statement blindly.\n' +
+      (followUpComment
+        ? '4. FOLLOW-UP USER COMMENT HANDLING: Carefully read the user’s comment on the previous AI output. If the user points out a mistake, verify the true facts via search/context, explicitly correct ALL affected fields (shortNote, keyFacts, relatedTopics, examTip, summary, latestFacts), and ensure no stale error remains. If the user asks for additional info (e.g., mnemonics, article list, comparison, updated stats, examples), add it clearly in standard Bengali while keeping existing accurate facts intact.'
+        : '');
+
     const systemPrompt =
-      mode === 'verify'
+      effectiveMode === 'verify'
         ? 'You are a Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank MCQ fact-checker. ' +
           `Today's date is ${todayKey} (Asia/Dhaka). Many older BCS questions have answers that change over time (current officeholders, UN/bloc members, GDP/budget/population stats, constitutional amendments, capital/currency/geography updates, updated institutions), while historical/grammar/science facts stay constant. ` +
           'Use live search context and current factual knowledge as of today to verify whether the currently marked answer is still accurate. ' +
-          'CRITICAL LANGUAGE REQUIREMENT: Write BOTH "summary" and "latestFacts" strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). ' +
+          accuracyGuardrail +
+          '\nCRITICAL LANGUAGE REQUIREMENT: Write BOTH "summary" and "latestFacts" strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). ' +
           'Respond strictly with a single valid JSON object matching this schema:\n' +
           '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"প্রমিত বাংলায় ১-২ বাক্যে সংক্ষিপ্ত সিদ্ধান্ত","latestFacts":"প্রমিত বাংলায় ২-৪ বাক্যে বর্তমান তথ্য ও মূল উত্তরের তুলনামূলক ব্যাখ্যা","sources":[{"title":"source name","url":"https://..."}]}'
-        : mode === 'short_note'
+        : effectiveMode === 'short_note'
           ? 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bank job-exam mentor. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). ` +
-            'Your mission is to generate a concise, high-yield, exam-oriented Short Study Note for this MCQ that increases the candidate’s knowledge of both the core question topic and closely related job-exam topics (such as adjacent constitutional articles, sister organizations, same author works, related grammar/science rules, or current exam comparisons). ' +
-            'CRITICAL LANGUAGE REQUIREMENT: Write ALL fields ("topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Use English terms/acronyms in brackets only when useful for exams (e.g., IMF, Article 77). ' +
+            'Your mission is to generate a concise, 100% factually verified, exam-oriented Short Study Note for this MCQ that strengthens the candidate’s mastery of both the core question topic and closely related job-exam topics (such as adjacent constitutional articles, sister organizations, same author works, related grammar/science rules, or current exam comparisons). ' +
+            accuracyGuardrail +
+            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL fields ("topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Use English terms/acronyms in brackets only when useful for exams (e.g., IMF, Article 77). ' +
             'Respond strictly with a single valid JSON object matching this schema:\n' +
             '{\n' +
             '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত ও স্পষ্ট শিরোনাম (৩-৮ শব্দ)",\n' +
-            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের সমৃদ্ধ সংক্ষিপ্ত স্টাডি নোট — মূল ধারণা, পটভূমি ও কেন এই উত্তর সঠিক তা পরিষ্কারভাবে ব্যাখ্যা করবে",\n' +
-            '  "keyFacts": ["চাকরির পরীক্ষায় আসার মতো ৩-৫টি সুনির্দিষ্ট তথ্য (সাল, অনুচ্ছেদ, সংখ্যা, প্রতিষ্ঠাতা বা নিয়ম)"],\n' +
+            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের নির্ভুল ও সমৃদ্ধ সংক্ষিপ্ত স্টাডি নোট — মূল ধারণা, পটভূমি ও কেন এই উত্তর সঠিক তা পরিষ্কারভাবে ব্যাখ্যা করবে",\n' +
+            '  "keyFacts": ["চাকরির পরীক্ষায় আসার মতো ৩-৫টি যাচাইকৃত ও সুনির্দিষ্ট তথ্য (শুধুমাত্র নিশ্চিত সাল, অনুচ্ছেদ, সংখ্যা বা নিয়ম লিখুন)"],\n' +
             '  "relatedTopics": [\n' +
-            '    {"title": "সংশ্লিষ্ট টপিক ১", "detail": "চাকরির পরীক্ষার জন্য ১-২ বাক্যের গুরুত্বপূর্ণ তথ্য"},\n' +
+            '    {"title": "সংশ্লিষ্ট টপিক ১", "detail": "চাকরির পরীক্ষার জন্য ১-২ বাক্যের নির্ভুল ও গুরুত্বপূর্ণ তথ্য"},\n' +
             '    {"title": "সংশ্লিষ্ট টপিক ২", "detail": "১-২ বাক্যের হাই-ইয়েল্ড তথ্য"}\n' +
             '  ],\n' +
             '  "examTip": "১-২ বাক্যে মনে রাখার কৌশল বা পরীক্ষায় বিভ্রান্তি এড়ানোর সতর্কতা",\n' +
@@ -244,8 +353,9 @@ export async function POST(req: NextRequest) {
             '}'
           : 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank job-exam mentor and live fact-checker. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). ` +
-            'Verify whether the currently marked answer is still accurate as of today AND synthesize a concise, memorable, exam-ready Bengali Short Study Note with 3-5 high-yield facts and 2-3 closely related topics for BCS/PSC/Bank exams. ' +
-            'CRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields strictly in clear, standard Bengali (প্রমিত বাংলা ভাষা). ' +
+            'Verify whether the currently marked answer is still accurate as of today AND synthesize a concise, 100% factually verified, memorable, exam-ready Bengali Short Study Note with 3-5 high-yield facts and 2-3 closely related topics for BCS/PSC/Bank exams. ' +
+            accuracyGuardrail +
+            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields strictly in clear, standard Bengali (প্রমিত বাংলা ভাষা). ' +
             'Respond strictly with a single valid JSON object matching this schema:\n' +
             '{\n' +
             '  "status": "up_to_date" | "outdated" | "context_dependent",\n' +
@@ -254,9 +364,9 @@ export async function POST(req: NextRequest) {
             '  "summary": "প্রমিত বাংলায় ১-২ বাক্যে নির্ভুলতা যাচাইয়ের সিদ্ধান্ত",\n' +
             '  "latestFacts": "প্রমিত বাংলায় ২-৩ বাক্যে বর্তমান তথ্য ও মূল প্রশ্নের উত্তরের তুলনামূলক ব্যাখ্যা",\n' +
             '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত শিরোনাম (৩-৮ শব্দ)",\n' +
-            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের সংক্ষিপ্ত স্টাডি নোট",\n' +
-            '  "keyFacts": ["পরীক্ষায় আসার মতো ৩-৫টি তথ্য"],\n' +
-            '  "relatedTopics": [{"title": "সংশ্লিষ্ট টপিক", "detail": "১-২ বাক্যের তথ্য"}],\n' +
+            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের নির্ভুল সংক্ষিপ্ত স্টাডি নোট",\n' +
+            '  "keyFacts": ["পরীক্ষায় আসার মতো ৩-৫টি যাচাইকৃত তথ্য"],\n' +
+            '  "relatedTopics": [{"title": "সংশ্লিষ্ট টপিক", "detail": "১-২ বাক্যের নির্ভুল তথ্য"}],\n' +
             '  "examTip": "১-২ বাক্যে পরীক্ষার টিপস",\n' +
             '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
             '}';
@@ -272,11 +382,14 @@ export async function POST(req: NextRequest) {
       updatedNote ? `Existing Updated Note: ${updatedNote}` : '',
       wikiContext,
       newsContext,
-      mode === 'verify'
-        ? 'Check whether the currently marked answer is still accurate today, or if another option applies now. Respond in standard Bengali JSON.'
-        : mode === 'short_note'
-          ? 'Produce the structured Bengali Short Note, Key Exam Facts, Related Job-Exam Topics, and Exam Tip JSON for this question.'
-          : 'Verify accuracy as of today AND produce the structured Bengali Short Note, Key Exam Facts, and Related Job-Exam Topics JSON.',
+      previousOutputBlock,
+      followUpComment
+        ? `USER COMMENT / CORRECTION / NEW REQUEST ON PREVIOUS AI OUTPUT:\n"${followUpComment}"\n\nPlease verify the user's comment carefully, fix any factual error in the previous output, fulfill any newly requested details, and return the complete updated JSON.`
+        : effectiveMode === 'verify'
+          ? 'Check whether the currently marked answer is still accurate today, or if another option applies now. Respond in standard Bengali JSON.'
+          : effectiveMode === 'short_note'
+            ? 'Produce the strictly fact-checked, accurate Bengali Short Note, Key Exam Facts, Related Job-Exam Topics, and Exam Tip JSON for this question.'
+            : 'Verify accuracy as of today AND produce the strictly fact-checked Bengali Short Note, Key Exam Facts, and Related Job-Exam Topics JSON.',
     ]
       .filter(Boolean)
       .join('\n\n');
@@ -298,7 +411,11 @@ export async function POST(req: NextRequest) {
 
     if (hasGemini) {
       try {
-        const geminiRes = await runGeminiVerification({ systemPrompt, userPrompt });
+        const geminiRes = await runGeminiVerification({
+          systemPrompt,
+          userPrompt,
+          deepReasoning: includeShortNote || Boolean(followUpComment),
+        });
         rawContent = geminiRes.content;
         modelUsed = geminiRes.modelUsed;
         engineSources = geminiRes.toolSources;
@@ -312,8 +429,8 @@ export async function POST(req: NextRequest) {
         const groqRes = await callGroqChat({
           preferWebSearch: true,
           jsonMode: true,
-          temperature: 0.2,
-          maxTokens: mode === 'verify' ? 1400 : 2400,
+          temperature: 0.1,
+          maxTokens: includeShortNote || followUpComment ? 2800 : 1400,
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt },
@@ -429,6 +546,7 @@ export async function POST(req: NextRequest) {
       checkedAt: new Date().toISOString(),
       modelUsed,
       sources: mergedSources.slice(0, 6),
+      userFeedback: followUpComment || undefined,
     };
 
     return NextResponse.json(result);

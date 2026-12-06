@@ -12,8 +12,10 @@ import {
   Info,
   Lightbulb,
   Loader2,
+  MessageSquarePlus,
   RefreshCw,
   Save,
+  Send,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -31,6 +33,24 @@ import type {
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
+const QUICK_FEEDBACK_PROMPTS = [
+  {
+    label: 'ভুল তথ্য যাচাই ও সংশোধন করুন',
+    prompt:
+      'এখানে দেওয়া তথ্যগুলো পুনরায় যাচাই করুন এবং কোনো ভুল থাকলে সঠিক তথ্য ও তথ্যসূত্রসহ শর্ট নোট সংশোধন করুন।',
+  },
+  {
+    label: 'মনে রাখার ছন্দ (Mnemonic) দিন',
+    prompt:
+      'এই প্রশ্ন ও সংশ্লিষ্ট তথ্য সহজে মনে রাখার জন্য একটি কার্যকর বাংলা ছন্দ বা Mnemonic যোগ করুন।',
+  },
+  {
+    label: 'সংশ্লিষ্ট আরও তথ্য/অনুচ্ছেদ যোগ করুন',
+    prompt:
+      'এই টপিকের সাথে সম্পর্কিত আরও গুরুত্বপূর্ণ তথ্য, সাল, সংবিধানের অনুচ্ছেদ বা পরীক্ষার উপযোগী উদাহরণ যোগ করুন।',
+  },
+];
+
 interface AnswerFreshnessPanelProps {
   question: McqQuestion;
   result?: AnswerVerificationResult;
@@ -44,6 +64,7 @@ interface AnswerFreshnessPanelProps {
   onRetry: () => void;
   onApplyUpdate?: () => void;
   onAddToExplanation?: () => void;
+  onResultUpdated?: (updated: AnswerVerificationResult) => void;
 }
 
 function buildRevisionNotePayload(
@@ -106,13 +127,27 @@ export function AnswerFreshnessPanel({
   onRetry,
   onApplyUpdate,
   onAddToExplanation,
+  onResultUpdated,
 }: AnswerFreshnessPanelProps) {
   const { user } = useAuth();
   const [savingNote, setSavingNote] = useState(false);
   const [savedNoteCheckedAt, setSavedNoteCheckedAt] = useState<string | null>(null);
   const [noteSaveError, setNoteSaveError] = useState<string | null>(null);
+  const [localRefined, setLocalRefined] = useState<{
+    key: string;
+    result: AnswerVerificationResult;
+  } | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackText, setFeedbackText] = useState('');
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackUpdatedAt, setFeedbackUpdatedAt] = useState<string | null>(null);
 
-  if (!loading && !error && !result) {
+  const baseKey = `${question.id}:${result?.checkedAt ?? ''}`;
+  const activeResult =
+    localRefined && localRefined.key === baseKey ? localRefined.result : result;
+
+  if (!loading && !error && !activeResult) {
     return null;
   }
 
@@ -123,7 +158,7 @@ export function AnswerFreshnessPanel({
         ? 'সর্বশেষ তথ্য ওয়েবে যাচাই করা হচ্ছে...'
         : 'সর্বশেষ তথ্য ওয়েবে যাচাই ও পরীক্ষার সংক্ষিপ্ত নোট তৈরি করা হচ্ছে...';
 
-  if (loading && !result) {
+  if (loading && !activeResult) {
     return (
       <div className="p-3.5 rounded-xl border border-emerald-200/80 dark:border-[#00684A] bg-emerald-50/50 dark:bg-[#023430]/75 flex items-center gap-2.5 text-xs text-emerald-900 dark:text-[#E3FCF7]">
         <Loader2 className="w-4 h-4 animate-spin text-emerald-700 dark:text-[#00ED64] shrink-0" />
@@ -132,7 +167,7 @@ export function AnswerFreshnessPanel({
     );
   }
 
-  if (error && !result) {
+  if (error && !activeResult) {
     return (
       <div className="p-3.5 rounded-xl border border-rose-200 dark:border-[#FB7185]/70 bg-rose-50/75 dark:bg-[#2D1419] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
         <div className="flex items-center gap-2 min-w-0">
@@ -151,20 +186,20 @@ export function AnswerFreshnessPanel({
     );
   }
 
-  if (!result) return null;
+  if (!activeResult) return null;
 
   const showVerifySection =
-    result.hasVerify !== false && Boolean(result.summary || result.latestFacts);
+    activeResult.hasVerify !== false && Boolean(activeResult.summary || activeResult.latestFacts);
   const showShortNoteSection = Boolean(
-    result.hasShortNote ||
-      result.shortNote ||
-      (result.keyFacts && result.keyFacts.length > 0) ||
-      (result.relatedTopics && result.relatedTopics.length > 0) ||
-      result.examTip
+    activeResult.hasShortNote ||
+      activeResult.shortNote ||
+      (activeResult.keyFacts && activeResult.keyFacts.length > 0) ||
+      (activeResult.relatedTopics && activeResult.relatedTopics.length > 0) ||
+      activeResult.examTip
   );
 
-  const isUpToDate = result.status === 'up_to_date';
-  const isOutdated = result.status === 'outdated';
+  const isUpToDate = activeResult.status === 'up_to_date';
+  const isOutdated = activeResult.status === 'outdated';
 
   const containerStyle = !showVerifySection
     ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-[#00684A] dark:bg-[#023430]/70 dark:text-[#E3FCF7]'
@@ -183,34 +218,114 @@ export function AnswerFreshnessPanel({
         : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
 
   const suggestedChanged =
-    showVerifySection && result.suggestedCorrectIndex !== question.correctIndex;
+    showVerifySection && activeResult.suggestedCorrectIndex !== question.correctIndex;
   const showApply =
     showVerifySection &&
     Boolean(onApplyUpdate) &&
     (!isUpToDate || suggestedChanged) &&
     !applied;
 
-  const isNoteSavedForThisResult = savedNoteCheckedAt === result.checkedAt;
+  const isNoteSavedForThisResult = savedNoteCheckedAt === activeResult.checkedAt;
 
   const handleSaveShortNote = async () => {
     if (!user || savingNote || isNoteSavedForThisResult) return;
     setSavingNote(true);
     setNoteSaveError(null);
     try {
-      const { title, content } = buildRevisionNotePayload(question, result);
+      const { title, content } = buildRevisionNotePayload(question, activeResult);
       await saveStudyNote(user.uid, {
         subjectId: question.subjectId,
         title,
         content,
         pinned: false,
       });
-      setSavedNoteCheckedAt(result.checkedAt);
+      setSavedNoteCheckedAt(activeResult.checkedAt);
     } catch (err) {
       setNoteSaveError(
         err instanceof Error ? err.message : 'সংক্ষিপ্ত নোট সেভ করা যায়নি।'
       );
     } finally {
       setSavingNote(false);
+    }
+  };
+
+  const handleSelectQuickPrompt = (prompt: string) => {
+    setFeedbackError(null);
+    setFeedbackText((prev) => {
+      const cleanPrev = prev.trim();
+      if (!cleanPrev) return prompt;
+      if (cleanPrev.includes(prompt)) return prev;
+      return `${cleanPrev}\n${prompt}`;
+    });
+  };
+
+  const handleSubmitFeedback = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const trimmed = feedbackText.trim();
+    if (trimmed.length < 3 || submittingFeedback) return;
+    if (!user) {
+      setFeedbackError('AI-কে মন্তব্য পাঠাতে অনুগ্রহ করে আগে সাইন-ইন করুন।');
+      return;
+    }
+
+    setSubmittingFeedback(true);
+    setFeedbackError(null);
+    try {
+      const token = await user.getIdToken();
+      const activeMode: VerificationMode =
+        showVerifySection && showShortNoteSection
+          ? 'both'
+          : showVerifySection
+            ? 'verify'
+            : 'short_note';
+
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          mode: activeMode,
+          question: question.question,
+          options: question.options,
+          currentCorrectIndex: question.correctIndex,
+          explanation: question.explanation,
+          bcsBatch: question.bcsBatch,
+          source: question.source,
+          updatedNote: question.updatedNote,
+          subjectId: question.subjectId,
+          followUpComment: trimmed,
+          previousResult: {
+            status: activeResult.status,
+            suggestedCorrectIndex: activeResult.suggestedCorrectIndex,
+            summary: activeResult.summary,
+            latestFacts: activeResult.latestFacts,
+            topicTitle: activeResult.topicTitle,
+            shortNote: activeResult.shortNote,
+            keyFacts: activeResult.keyFacts,
+            relatedTopics: activeResult.relatedTopics,
+            examTip: activeResult.examTip,
+          },
+        }),
+      });
+
+      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `তথ্য আপডেট করা যায়নি (HTTP ${res.status}).`);
+      }
+
+      setLocalRefined({ key: baseKey, result: data });
+      onResultUpdated?.(data);
+      setFeedbackUpdatedAt(data.checkedAt);
+      setFeedbackText('');
+      setFeedbackOpen(false);
+    } catch (err) {
+      setFeedbackError(
+        err instanceof Error ? err.message : 'মন্তব্য অনুযায়ী তথ্য আপডেট করা যায়নি।'
+      );
+    } finally {
+      setSubmittingFeedback(false);
     }
   };
 
@@ -254,7 +369,7 @@ export function AnswerFreshnessPanel({
         <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-[#B8C7CC]">
           <span className="inline-flex items-center gap-1">
             <Sparkles className="w-3 h-3 dark:text-[#00ED64]" />
-            {result.modelUsed}
+            {activeResult.modelUsed}
           </span>
           <button
             type="button"
@@ -269,14 +384,14 @@ export function AnswerFreshnessPanel({
       {/* Verdict & Latest Fact Comparison */}
       {showVerifySection && (
         <div className="space-y-1.5">
-          {result.summary && (
+          {activeResult.summary && (
             <p className="text-[13.5px] sm:text-sm font-semibold leading-[1.7]">
-              <RichTextWithLinks text={result.summary} kind="link" />
+              <RichTextWithLinks text={activeResult.summary} kind="link" />
             </p>
           )}
-          {result.latestFacts && (
+          {activeResult.latestFacts && (
             <p className="text-[13.5px] sm:text-sm leading-[1.72] text-slate-800 dark:text-[#C9D6DA]">
-              <RichTextWithLinks text={result.latestFacts} kind="link" />
+              <RichTextWithLinks text={activeResult.latestFacts} kind="link" />
             </p>
           )}
         </div>
@@ -286,8 +401,8 @@ export function AnswerFreshnessPanel({
         <div className="px-3.5 py-2.5 rounded-lg bg-white/95 dark:bg-[#0B2230] border border-amber-300 dark:border-[#FFC010]/70 text-slate-900 dark:text-[#E8EDEB]">
           <span className="font-semibold text-amber-900 dark:text-[#FFC010]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
           <span className="font-shonar-bangla text-[16px] sm:text-[17px] font-medium">
-            ({OPTION_LABELS[result.suggestedCorrectIndex]}){' '}
-            {question.options[result.suggestedCorrectIndex]}
+            ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
+            {question.options[activeResult.suggestedCorrectIndex]}
           </span>
         </div>
       )}
@@ -299,7 +414,7 @@ export function AnswerFreshnessPanel({
             <div className="flex items-center gap-2 min-w-0">
               <BookOpen className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0" aria-hidden="true" />
               <span className="font-display text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-[#E8EDEB] truncate">
-                {result.topicTitle || 'টপিক স্টাডি শর্ট নোট'}
+                {activeResult.topicTitle || 'টপিক স্টাডি শর্ট নোট'}
               </span>
             </div>
             <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#023430] text-emerald-800 dark:text-[#00ED64] border border-emerald-200/80 dark:border-[#00684A]">
@@ -307,19 +422,19 @@ export function AnswerFreshnessPanel({
             </span>
           </div>
 
-          {result.shortNote && (
+          {activeResult.shortNote && (
             <p className="text-[13.5px] sm:text-sm leading-[1.78] text-slate-800 dark:text-[#D9E3E6] whitespace-pre-line">
-              <RichTextWithLinks text={result.shortNote} kind="link" />
+              <RichTextWithLinks text={activeResult.shortNote} kind="link" />
             </p>
           )}
 
-          {result.keyFacts && result.keyFacts.length > 0 && (
+          {activeResult.keyFacts && activeResult.keyFacts.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-[11.5px] font-semibold text-emerald-900 dark:text-[#00ED64]">
                 পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্য:
               </div>
               <ul className="space-y-1.5 pl-1">
-                {result.keyFacts.map((fact, idx) => (
+                {activeResult.keyFacts.map((fact, idx) => (
                   <li
                     key={idx}
                     className="flex items-start gap-2 text-[13px] sm:text-[13.5px] leading-[1.65] text-slate-800 dark:text-[#C9D6DA]"
@@ -337,14 +452,14 @@ export function AnswerFreshnessPanel({
             </div>
           )}
 
-          {result.relatedTopics && result.relatedTopics.length > 0 && (
+          {activeResult.relatedTopics && activeResult.relatedTopics.length > 0 && (
             <div className="space-y-2 pt-1">
               <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-800 dark:text-[#E8EDEB]">
                 <Compass className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" aria-hidden="true" />
                 <span>সংশ্লিষ্ট ও সম্ভাব্য পরীক্ষার টপিক:</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {result.relatedTopics.map((topic, idx) => (
+                {activeResult.relatedTopics.map((topic, idx) => (
                   <div
                     key={idx}
                     className="p-2.5 sm:p-3 rounded-lg bg-slate-50/90 dark:bg-[#112733] border border-slate-200/80 dark:border-[#244252] space-y-1"
@@ -361,12 +476,12 @@ export function AnswerFreshnessPanel({
             </div>
           )}
 
-          {result.examTip && (
+          {activeResult.examTip && (
             <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/75 dark:bg-[#29200A]/75 border border-amber-200/90 dark:border-[#FFC010]/40 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-[#FEF3C7]">
               <Lightbulb className="w-4 h-4 text-amber-700 dark:text-[#FFC010] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <span className="font-semibold">পরীক্ষার টিপস: </span>
-                <RichTextWithLinks text={result.examTip} kind="link" />
+                <RichTextWithLinks text={activeResult.examTip} kind="link" />
               </div>
             </div>
           )}
@@ -374,10 +489,10 @@ export function AnswerFreshnessPanel({
       )}
 
       {/* Sources */}
-      {result.sources.length > 0 && (
+      {activeResult.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           <span className="font-semibold text-slate-700 dark:text-[#B8C7CC]">তথ্যসূত্র:</span>
-          {result.sources.map((src) => {
+          {activeResult.sources.map((src) => {
             const cleanLabel =
               src.title && !/^https?:\/\//i.test(src.title.trim())
                 ? src.title.trim()
@@ -399,15 +514,116 @@ export function AnswerFreshnessPanel({
         </div>
       )}
 
+      {(activeResult.userFeedback || feedbackUpdatedAt === activeResult.checkedAt) && (
+        <div className="px-3 py-2 rounded-lg bg-emerald-50/75 dark:bg-[#023430]/80 border border-emerald-200/80 dark:border-[#00684A] text-[12px] leading-relaxed text-emerald-950 dark:text-[#E3FCF7] flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-[#00ED64] shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold text-emerald-800 dark:text-[#00ED64]">
+              আপনার মন্তব্য অনুযায়ী তথ্য আপডেট করা হয়েছে:
+            </span>{' '}
+            <span>{activeResult.userFeedback ?? 'অনুরোধকৃত পরিবর্তন যুক্ত হয়েছে।'}</span>
+          </div>
+        </div>
+      )}
+
+      {feedbackOpen && (
+        <form
+          onSubmit={(e) => void handleSubmitFeedback(e)}
+          className="p-3 sm:p-3.5 rounded-xl bg-white/95 dark:bg-[#0B2230] border border-emerald-300/80 dark:border-[#00684A] space-y-2.5 text-slate-900 dark:text-[#E8EDEB]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={`ai-feedback-${question.id}`}
+              className="text-xs font-semibold text-emerald-900 dark:text-[#00ED64]"
+            >
+              AI-এর তথ্যে ভুল সংশোধন বা নতুন তথ্য অনুরোধ করুন
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setFeedbackOpen(false);
+                setFeedbackError(null);
+              }}
+              disabled={submittingFeedback}
+              className="text-[11px] font-medium text-slate-600 dark:text-[#B8C7CC] hover:text-slate-950 dark:hover:text-[#00ED64] cursor-pointer"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_FEEDBACK_PROMPTS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                disabled={submittingFeedback}
+                onClick={() => handleSelectQuickPrompt(preset.prompt)}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-[#244252] bg-slate-50 dark:bg-[#112733] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] text-[11.5px] font-medium text-slate-800 dark:text-[#E8EDEB] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          <textarea
+            id={`ai-feedback-${question.id}`}
+            rows={2}
+            value={feedbackText}
+            onChange={(e) => setFeedbackText(e.target.value)}
+            disabled={submittingFeedback}
+            maxLength={600}
+            placeholder="কোন তথ্যটি ভুল মনে হচ্ছে তা লিখুন অথবা কী নতুন তথ্য (যেমন: ছন্দ, ধারা, সাম্প্রতিক আপডেট, উদাহরণ) যোগ করতে চান লিখুন..."
+            className="w-full rounded-lg border border-slate-300 dark:border-[#244252] bg-white dark:bg-[#081A24] px-3 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-[#E8EDEB] placeholder:text-slate-400 dark:placeholder:text-[#7D9199] focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:focus:ring-[#00ED64] resize-y"
+          />
+
+          {feedbackError && (
+            <p className="text-[11.5px] text-rose-700 dark:text-[#FB7185] font-medium">
+              {feedbackError}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-500 dark:text-[#8899A0]">
+              ওয়েব সার্চ ও তথ্যসূত্র যাচাই করে নোট আপডেট করা হবে
+            </span>
+            <button
+              type="submit"
+              disabled={submittingFeedback || feedbackText.trim().length < 3}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {submittingFeedback ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Send className="w-3.5 h-3.5" />
+              )}
+              <span>{submittingFeedback ? 'যাচাই ও আপডেট হচ্ছে...' : 'আপডেট অনুরোধ পাঠান'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
       {noteSaveError && (
         <p className="text-[11.5px] text-rose-700 dark:text-[#FB7185] font-medium">
           {noteSaveError}
         </p>
       )}
 
-      {/* Footer Persistence Actions */}
-      {(showShortNoteSection || showApply || applied || Boolean(onAddToExplanation) || addedToExplanation) && (
-        <div className="pt-1.5 flex flex-wrap items-center justify-end gap-2">
+      {/* Footer Persistence & Feedback Actions */}
+      <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          disabled={loading || submittingFeedback}
+          onClick={() => {
+            setFeedbackError(null);
+            setFeedbackOpen((prev) => !prev);
+          }}
+          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <MessageSquarePlus className="w-3.5 h-3.5 text-emerald-700 dark:text-[#00ED64]" />
+          <span>{feedbackOpen ? 'মন্তব্য বক্স বন্ধ করুন' : 'ভুল সংশোধন / AI-কে মন্তব্য করুন'}</span>
+        </button>
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {showShortNoteSection && user && (
             isNoteSavedForThisResult ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-[#00ED64]">
@@ -419,7 +635,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={savingNote}
                 onClick={() => void handleSaveShortNote()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-slate-300 dark:border-[#244252] hover:border-emerald-600 dark:hover:border-[#00ED64] hover:bg-emerald-50/70 dark:hover:bg-[#18384A] disabled:opacity-50 text-slate-800 dark:text-[#E8EDEB] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {savingNote ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -442,7 +658,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={addingToExplanation}
                 onClick={onAddToExplanation}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-emerald-700 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-emerald-900 dark:text-[#00ED64] text-xs font-semibold transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B2230] border border-emerald-700 dark:border-[#00684A] hover:bg-emerald-50 dark:hover:bg-[#18384A] disabled:opacity-50 text-emerald-900 dark:text-[#00ED64] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {addingToExplanation ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -464,7 +680,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={applying}
                 onClick={onApplyUpdate}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-[#00ED64] dark:hover:bg-[#19F576] disabled:opacity-50 text-white dark:text-[#001E2B] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {applying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -475,7 +691,7 @@ export function AnswerFreshnessPanel({
               </button>
             ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }

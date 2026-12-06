@@ -310,6 +310,7 @@ export interface AnswerVerificationResult {
   checkedAt: string;
   modelUsed: string;
   sources: Array<{ title: string; url: string }>;
+  userFeedback?: string;
 }
 
 export type AccessCheckStatus =

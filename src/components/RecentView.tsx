@@ -1503,6 +1503,14 @@ export function RecentView({
                     }
                     onApplyUpdate={() => void handleApplyVerification(item)}
                     onAddToExplanation={() => void handleAddVerificationToExplanation(item)}
+                    onResultUpdated={(updated) => {
+                      setVerifyResults((prev) => ({
+                        ...prev,
+                        [item.id]: mergeVerificationResult(prev[item.id], updated),
+                      }));
+                      setAppliedVerifyIds((prev) => ({ ...prev, [item.id]: false }));
+                      setAddedExplanationIds((prev) => ({ ...prev, [item.id]: false }));
+                    }}
                   />
                 </div>
               </article>

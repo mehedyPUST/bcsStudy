@@ -2998,6 +2998,14 @@ export function QuestionBankPanel({
                     onRetry={() => void handleCheckLatest(q, verifyLastMode[q.id] ?? 'verify')}
                     onApplyUpdate={() => void handleApplyVerification(q)}
                     onAddToExplanation={() => void handleAddVerificationToExplanation(q)}
+                    onResultUpdated={(updated) => {
+                      setVerifyResults((prev) => ({
+                        ...prev,
+                        [q.id]: mergeVerificationResult(prev[q.id], updated),
+                      }));
+                      setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: false }));
+                      setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
+                    }}
                   />
                 </div>
               </article>

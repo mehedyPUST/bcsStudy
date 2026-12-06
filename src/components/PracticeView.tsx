@@ -1628,6 +1628,14 @@ export function PracticeView({
               }
               onApplyUpdate={() => void handleApplyVerification(activeQuestion)}
               onAddToExplanation={() => void handleAddVerificationToExplanation(activeQuestion)}
+              onResultUpdated={(updated) => {
+                setVerifyResults((prev) => ({
+                  ...prev,
+                  [activeQuestion.id]: mergeVerificationResult(prev[activeQuestion.id], updated),
+                }));
+                setAppliedVerifyIds((prev) => ({ ...prev, [activeQuestion.id]: false }));
+                setAddedExplanationIds((prev) => ({ ...prev, [activeQuestion.id]: false }));
+              }}
             />
           </div>
 
