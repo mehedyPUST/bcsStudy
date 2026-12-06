@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 
 const URL_REGEX = /(https?:\/\/[^\s<>"{}|\\^`[\]]+)/gi;
@@ -176,7 +176,12 @@ function splitExplanationSourceSections(
     cursor = nextStart;
   }
 
-  return sections.length > 0 ? sections : null;
+  if (sections.length === 0) return null;
+
+  const uttoronSections = sections.filter((s) => s.label === 'উত্তরণ');
+  const liveMcqSections = sections.filter((s) => s.label === 'Live MCQ');
+  const otherSections = sections.filter((s) => s.label !== 'উত্তরণ' && s.label !== 'Live MCQ');
+  return [...otherSections, ...uttoronSections, ...liveMcqSections];
 }
 
 export function RichTextWithLinks({
@@ -184,6 +189,8 @@ export function RichTextWithLinks({
   kind = 'link',
   className,
 }: RichTextWithLinksProps) {
+  const [expandedTextKey, setExpandedTextKey] = useState<string | null>(null);
+
   if (!text) return null;
 
   const trimmed = text.trim();
@@ -203,6 +210,8 @@ export function RichTextWithLinks({
   if (kind !== 'source') {
     const sections = splitExplanationSourceSections(text);
     if (sections) {
+      const textFingerprint = `${text.length}:${text.slice(0, 48)}:${text.slice(-32)}`;
+
       return (
         <span className={className}>
           {sections.map((sec, idx) => {
@@ -214,22 +223,51 @@ export function RichTextWithLinks({
               );
             }
 
-            const isLiveMcq = sec.label === 'Live MCQ';
-            const cardFrameClass = isLiveMcq
-              ? 'border-[var(--accent-border)]/80 bg-[var(--bg-surface-elevated)]'
-              : 'border-sky-700/25 dark:border-sky-400/25 bg-[var(--bg-surface-elevated)]';
-            const headerStripClass = isLiveMcq
-              ? 'border-[var(--accent-border)]/50 bg-[var(--accent-soft)]/70 text-[var(--accent-ink)]'
-              : 'border-sky-700/20 dark:border-sky-400/20 bg-sky-600/10 dark:bg-sky-400/10 text-sky-900 dark:text-sky-200';
+            if (sec.label === 'Live MCQ') {
+              const sectionKey = `${textFingerprint}#${idx}`;
+              const isOpen = expandedTextKey === sectionKey;
+
+              return (
+                <span
+                  key={`sec-${idx}`}
+                  className="block mt-2.5 first:mt-2 rounded-lg border border-[var(--accent-border)]/80 bg-[var(--bg-surface-elevated)] overflow-hidden whitespace-normal"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpandedTextKey((prev) => (prev === sectionKey ? null : sectionKey));
+                    }}
+                    className={`w-full min-h-[38px] flex items-center justify-between gap-2 px-3 py-2 text-left text-[12px] font-bold tracking-wide transition-colors cursor-pointer bg-[var(--accent-soft)]/55 hover:bg-[var(--accent-soft)]/85 text-[var(--accent-ink)] ${
+                      isOpen ? 'border-b border-[var(--accent-border)]/50' : ''
+                    }`}
+                  >
+                    <span>Live MCQ</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium opacity-85 whitespace-nowrap shrink-0">
+                      <span>{isOpen ? 'লুকান' : 'ব্যাখ্যা দেখুন'}</span>
+                      {isOpen ? (
+                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <span className="block px-3 py-2.5 whitespace-pre-line leading-relaxed text-[var(--ink-secondary)]">
+                      {renderInlineRichText(sec.body, kind, `s${idx}-`)}
+                    </span>
+                  )}
+                </span>
+              );
+            }
 
             return (
               <span
                 key={`sec-${idx}`}
-                className={`block mt-2.5 first:mt-2 rounded-lg border overflow-hidden whitespace-normal ${cardFrameClass}`}
+                className="block mt-2.5 first:mt-2 rounded-lg border border-sky-700/25 dark:border-sky-400/25 bg-[var(--bg-surface-elevated)] overflow-hidden whitespace-normal"
               >
-                <span
-                  className={`flex items-center justify-between px-3 py-1.5 border-b text-[12px] font-bold tracking-wide ${headerStripClass}`}
-                >
+                <span className="flex items-center justify-between px-3 py-1.5 border-b border-sky-700/20 dark:border-sky-400/20 bg-sky-600/10 dark:bg-sky-400/10 text-sky-900 dark:text-sky-200 text-[12px] font-bold tracking-wide">
                   <span>{sec.label}</span>
                 </span>
                 <span className="block px-3 py-2.5 whitespace-pre-line leading-relaxed text-[var(--ink-secondary)]">

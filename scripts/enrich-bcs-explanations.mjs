@@ -4,32 +4,158 @@ import zlib from 'node:zlib';
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; BCSPrepBot/1.0)';
 
+const NAMED_ENTITIES = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  lsquo: "'",
+  rsquo: "'",
+  ldquo: '"',
+  rdquo: '"',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  bull: '•',
+  middot: '·',
+  times: '×',
+  divide: '÷',
+  minus: '−',
+  plusmn: '±',
+  le: '≤',
+  ge: '≥',
+  ne: '≠',
+  cong: '≅',
+  rArr: '⇒',
+  lArr: '⇐',
+  hArr: '⇔',
+  rarr: '→',
+  larr: '←',
+  uarr: '↑',
+  darr: '↓',
+  there4: '∴',
+  deg: '°',
+  sup2: '²',
+  sup3: '³',
+  frac12: '½',
+  frac14: '¼',
+  frac34: '¾',
+  radic: '√',
+  infin: '∞',
+  pi: 'π',
+  alpha: 'α',
+  Alpha: 'Α',
+  beta: 'β',
+  Beta: 'Β',
+  gamma: 'γ',
+  Delta: 'Δ',
+  lambda: 'λ',
+  rho: 'ρ',
+  theta: 'θ',
+  delta: 'δ',
+  Omega: 'Ω',
+  sum: '∑',
+  ang: '∠',
+  cap: '∩',
+  cup: '∪',
+  isin: '∈',
+  empty: '∅',
+  prop: '∝',
+  prime: '′',
+  permil: '‰',
+  not: '¬',
+  aacute: 'á',
+  euml: 'ë',
+  iacute: 'í',
+  Ocirc: 'Ô',
+  Otilde: 'Õ',
+  zwnj: '',
+  zwj: '',
+  shy: '',
+};
+
+function cleanBasicLatex(text) {
+  if (!text || (!text.includes('\\') && !text.includes('^'))) return text;
+  let out = text
+    .replace(/\\\(/g, '')
+    .replace(/\\\)/g, '')
+    .replace(/\\\[/g, '')
+    .replace(/\\\]/g, '')
+    .replace(/\\(?:left|right)([()[\]|{}])/g, '$1')
+    .replace(/\\(?:left|right)\./g, '')
+    .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1)/($2)')
+    .replace(/\{([^{}]+)\}\s*\\over\s*\{([^{}]+)\}/g, '($1)/($2)')
+    .replace(/([A-Za-z0-9০-৯]+)\s*\\over\s*([A-Za-z0-9০-৯]+)/g, '$1/$2')
+    .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√($1)')
+    .replace(/\\Rightarrow/g, '⇒')
+    .replace(/\\Leftarrow/g, '⇐')
+    .replace(/\\Leftrightarrow/g, '⇔')
+    .replace(/\\rightarrow|\\to\b/g, '→')
+    .replace(/\\leftarrow/g, '←')
+    .replace(/\\therefore/g, '∴')
+    .replace(/\\because/g, '∵')
+    .replace(/\\times/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\pm/g, '±')
+    .replace(/\\le\b|\\leq\b/g, '≤')
+    .replace(/\\ge\b|\\geq\b/g, '≥')
+    .replace(/\\ne\b|\\neq\b/g, '≠')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\infty/g, '∞')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\alpha\b/g, 'α')
+    .replace(/\\beta\b/g, 'β')
+    .replace(/\\Delta\b/g, 'Δ')
+    .replace(/\\degree|\\circ\b/g, '°')
+    .replace(/\\angle\b/g, '∠')
+    .replace(/\\in\b/g, '∈')
+    .replace(/\\cup\b/g, '∪')
+    .replace(/\\cap\b/g, '∩')
+    .replace(/\\emptyset/g, '∅')
+    .replace(/\\,/g, ' ')
+    .replace(/\\;/g, ' ')
+    .replace(/\\!/g, '');
+  // Multi-pass unwrap nested \mathrm{...} and trivial exponents/braces
+  for (let pass = 0; pass < 4; pass++) {
+    out = out
+      .replace(/\{([^{}]+)\}\s*\^\s*\{?2\}?/g, '$1²')
+      .replace(/\{([^{}]+)\}\s*\^\s*\{?3\}?/g, '$1³')
+      .replace(/([A-Za-z0-9০-৯)\]])\^\{?2\}?(?![0-9])/g, '$1²')
+      .replace(/([A-Za-z0-9০-৯)\]])\^\{?3\}?(?![0-9])/g, '$1³')
+      .replace(/\\(?:mathrm|text|mathbf|mathit|boldsymbol|operatorname)\s*\{([^{}]*)\}/g, '$1')
+      .replace(/\{([A-Za-z0-9০-৯+\-*/.=, ]{1,40})\}/g, '$1');
+  }
+  return out;
+}
+
 function decodeHtml(str) {
   if (!str) return '';
-  return str
+  const decoded = str
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>/gi, '\n')
     .replace(/<\/li>/gi, '\n')
     .replace(/<\/div>/gi, '\n')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lsquo;|&rsquo;/gi, "'")
-    .replace(/&ldquo;|&rdquo;/gi, '"')
-    .replace(/&ndash;/gi, '–')
-    .replace(/&mdash;/gi, '—')
-    .replace(/&times;/gi, '×')
-    .replace(/&divide;/gi, '÷')
-    .replace(/&le;/gi, '≤')
-    .replace(/&ge;/gi, '≥')
-    .replace(/&ne;/gi, '≠')
+    .replace(/&([a-zA-Z0-9]+);/g, (full, name) =>
+      Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, name)
+        ? NAMED_ENTITIES[name]
+        : Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, name.toLowerCase())
+          ? NAMED_ENTITIES[name.toLowerCase()]
+          : full
+    )
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/gi, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
     .replace(/\u00a0/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return cleanBasicLatex(decoded)
+    .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -73,6 +199,7 @@ function normalizeText(s) {
       .replace(/য়/g, 'য়')
       .replace(/ড়/g, 'ড়')
       .replace(/ঢ়/g, 'ঢ়')
+      .replace(/ন্ড/g, 'ণ্ড')
       .replace(/[“”"'‘’`]/g, '')
       .replace(/[।.,?!:;()[\]{}\-–—_/\\]/g, ' ')
       .replace(/\s+/g, ' ')
@@ -89,6 +216,7 @@ function normalizeAnswerCompare(s) {
       .replace(/য়/g, 'য়')
       .replace(/ড়/g, 'ড়')
       .replace(/ঢ়/g, 'ঢ়')
+      .replace(/ন্ড/g, 'ণ্ড')
       .replace(/[“”"'‘’`।.,:;!?()[\]{}\s]+/g, '')
       .trim()
       .toLowerCase()
@@ -286,9 +414,14 @@ function parseUttoronHtml(html) {
       explanation = cleanUttoronExplanation(decodeHtml(rawNote));
     }
 
-    if (question) {
-      items.push({ question, options, correctIndex, explanation });
-    }
+    items.push({
+      question,
+      options,
+      correctIndex,
+      explanation,
+      _normQ: normalizeText(question),
+      _normOpts: options.map(normalizeAnswerCompare),
+    });
   }
   return items;
 }
@@ -342,24 +475,46 @@ function findBestLiveMcqMatch(q, pool, fallbackPool = []) {
   const qNorm = normalizeText(q.question);
   if (!qNorm) return null;
 
-  const optSet = new Set((q.options || []).map(normalizeAnswerCompare).filter(Boolean));
+  const optNorms = (q.options || []).map(normalizeAnswerCompare).filter(Boolean);
+  const optSet = new Set(optNorms);
 
-  const searchInPool = (candidates, minDice) => {
-    const exact = candidates.find((c) => c._normQ === qNorm);
-    if (exact) return exact;
+  const countOptionOverlap = (cOpts) => {
+    if (!cOpts || cOpts.length === 0 || optNorms.length === 0) return 0;
+    let overlap = 0;
+    for (const co of cOpts) {
+      if (!co) continue;
+      if (optSet.has(co)) {
+        overlap++;
+        continue;
+      }
+      if (optNorms.some((uo) => diceSimilarity(co, uo) >= 0.78)) {
+        overlap++;
+      }
+    }
+    return overlap;
+  };
 
+  const searchInPool = (candidates, minDice, requireOverlapWhenOptionsPresent = true) => {
     let best = null;
-    let bestScore = 0;
+    let bestScore = -1;
     for (const c of candidates) {
       const sim = diceSimilarity(qNorm, c._normQ);
-      let overlap = 0;
-      if (c._normOpts && optSet.size > 0) {
-        for (const o of c._normOpts) {
-          if (optSet.has(o)) overlap++;
-        }
+      const overlap = countOptionOverlap(c._normOpts);
+      const bothHaveOptions = optNorms.length >= 3 && (c._normOpts?.length ?? 0) >= 3;
+      if (requireOverlapWhenOptionsPresent && bothHaveOptions && overlap === 0 && sim < 0.99) {
+        continue;
       }
-      const score = sim + overlap * 0.08;
-      if ((sim >= minDice || (overlap >= 3 && sim >= 0.34)) && score > bestScore) {
+      if (bothHaveOptions && overlap === 0 && candidates.some((other) => other._normQ === qNorm && countOptionOverlap(other._normOpts) > 0)) {
+        continue;
+      }
+      const isStrongMatch = sim >= minDice || (overlap >= 3 && sim >= 0.34);
+      if (!isStrongMatch) continue;
+      if (bothHaveOptions && overlap === 0 && optNorms.length >= 4 && c._normOpts.length >= 4 && sim >= 0.95) {
+        // Guard against identical question stems with completely unrelated options (e.g. "Choose the correct sentence.")
+        continue;
+      }
+      const score = sim + overlap * 0.25;
+      if (score > bestScore) {
         bestScore = score;
         best = c;
       }
@@ -367,63 +522,162 @@ function findBestLiveMcqMatch(q, pool, fallbackPool = []) {
     return best;
   };
 
-  const primary = searchInPool(pool, 0.7);
+  const primary = searchInPool(pool, 0.7, true);
   if (primary) return primary;
 
   if (fallbackPool.length > 0) {
-    const exactGlobal = fallbackPool.find((c) => c._normQ === qNorm);
-    if (exactGlobal) return exactGlobal;
+    let bestFallback = null;
+    let bestFallbackScore = -1;
     for (const c of fallbackPool) {
       const sim = diceSimilarity(qNorm, c._normQ);
-      let overlap = 0;
-      if (c._normOpts && optSet.size > 0) {
-        for (const o of c._normOpts) {
-          if (optSet.has(o)) overlap++;
+      const overlap = countOptionOverlap(c._normOpts);
+      const bothHaveOptions = optNorms.length >= 3 && (c._normOpts?.length ?? 0) >= 3;
+      if (bothHaveOptions && overlap < 2) continue;
+      if (sim >= 0.88 || (overlap >= 3 && sim >= 0.65)) {
+        const score = sim + overlap * 0.25;
+        if (score > bestFallbackScore) {
+          bestFallbackScore = score;
+          bestFallback = c;
         }
       }
-      if (sim >= 0.88 || (overlap >= 3 && sim >= 0.65)) {
-        return c;
-      }
     }
+    return bestFallback;
   }
   return null;
 }
 
-function buildCombinedExplanation({ lmHit, utExp, q }) {
+function findBestUttoronMatch(q, utPool, idx) {
+  if (!Array.isArray(utPool) || utPool.length === 0) return null;
+
+  const qNorm = normalizeText(q.question);
+  const optNorms = (q.options || []).map(normalizeAnswerCompare).filter(Boolean);
+  const optSet = new Set(optNorms);
+
+  const scoreCandidate = (u) => {
+    if (!u) return { sim: 0, overlap: 0 };
+    const sim = qNorm && u._normQ ? diceSimilarity(qNorm, u._normQ) : 0;
+    let overlap = 0;
+    for (const uo of u._normOpts || []) {
+      if (!uo) continue;
+      if (optSet.has(uo) || optNorms.some((qo) => diceSimilarity(uo, qo) >= 0.78)) {
+        overlap++;
+      }
+    }
+    return { sim, overlap };
+  };
+
+  // Prefer the positional item when it aligns by question text OR option overlap
+  const atIdx = utPool[idx];
+  if (atIdx) {
+    const { sim, overlap } = scoreCandidate(atIdx);
+    if (sim >= 0.55 || overlap >= 2 || (optNorms.length < 2 && sim >= 0.35)) {
+      return atIdx;
+    }
+  }
+
+  let best = null;
+  let bestScore = -1;
+  for (const u of utPool) {
+    const { sim, overlap } = scoreCandidate(u);
+    if (sim >= 0.65 || (overlap >= 3 && sim >= 0.25) || (overlap >= 4 && !qNorm)) {
+      const score = sim + overlap * 0.3;
+      if (score > bestScore) {
+        bestScore = score;
+        best = u;
+      }
+    }
+  }
+  return best;
+}
+
+function normalizePreserveBrackets(s) {
+  return normalizeDigits(
+    normalizeMathChars(s)
+      .normalize('NFC')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/য়/g, 'য়')
+      .replace(/ড়/g, 'ড়')
+      .replace(/ঢ়/g, 'ঢ়')
+      .replace(/ন্ড/g, 'ণ্ড')
+      .replace(/[“”"'‘’`।.,:;!?\s]+/g, '')
+      .trim()
+      .toLowerCase()
+  );
+}
+
+function findMatchingOptionIndex(ansRaw, options) {
+  if (!ansRaw || !Array.isArray(options) || options.length === 0) return -1;
+  if (/বাতিল|n\/a/i.test(ansRaw)) return -1;
+
+  const exactTrim = (s) =>
+    normalizeDigits(s || '')
+      .normalize('NFC')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+
+  const targetExact = exactTrim(ansRaw);
+  for (let i = 0; i < options.length; i++) {
+    if (exactTrim(options[i]) === targetExact) return i;
+  }
+
+  const targetBrackets = normalizePreserveBrackets(ansRaw);
+  if (targetBrackets) {
+    for (let i = 0; i < options.length; i++) {
+      if (normalizePreserveBrackets(options[i]) === targetBrackets) return i;
+    }
+    if (ansRaw.trim().endsWith('(')) {
+      const prefixHits = options
+        .map((opt, i) => ({ i, norm: normalizePreserveBrackets(opt) }))
+        .filter((x) => x.norm.startsWith(targetBrackets) && x.norm.length > targetBrackets.length);
+      if (prefixHits.length === 1) return prefixHits[0].i;
+    }
+  }
+
+  const target = normalizeAnswerCompare(ansRaw);
+  if (!target) return -1;
+
+  for (let i = 0; i < options.length; i++) {
+    if (normalizeAnswerCompare(options[i]) === target) {
+      return i;
+    }
+  }
+
+  let bestIdx = -1;
+  let bestScore = 0;
+  for (let i = 0; i < options.length; i++) {
+    const score = diceSimilarity(target, normalizeAnswerCompare(options[i]));
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
+  }
+  return bestScore >= 0.72 ? bestIdx : -1;
+}
+
+function buildCombinedExplanation({ lmHit, utExp, utAnsRaw, utCorrectIndex, lmAnsIndex }) {
   const lmExp = lmHit?.explanation ? lmHit.explanation.trim() : '';
   const lmAnsRaw =
     lmHit && lmHit.correctIndex >= 0 && lmHit.options?.[lmHit.correctIndex]
       ? lmHit.options[lmHit.correctIndex].trim()
       : '';
   const utText = (utExp || '').trim();
-  const utAnsRaw =
-    typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.options?.[q.correctIndex]
-      ? q.options[q.correctIndex].trim()
-      : '';
 
   let answersDiffer = false;
   if (lmAnsRaw && utAnsRaw) {
-    const lmNorm = normalizeAnswerCompare(lmAnsRaw);
-    const utNorm = normalizeAnswerCompare(utAnsRaw);
-    if (lmNorm && utNorm && lmNorm !== utNorm && diceSimilarity(lmNorm, utNorm) < 0.72) {
-      answersDiffer = true;
+    if (lmAnsIndex >= 0 && utCorrectIndex >= 0) {
+      answersDiffer = lmAnsIndex !== utCorrectIndex;
+    } else {
+      const lmNorm = normalizeAnswerCompare(lmAnsRaw);
+      const utNorm = normalizeAnswerCompare(utAnsRaw);
+      if (lmNorm && utNorm && lmNorm !== utNorm && diceSimilarity(lmNorm, utNorm) < 0.72) {
+        answersDiffer = true;
+      }
     }
   }
 
   const sections = [];
-
-  if (lmHit && (lmExp || lmAnsRaw)) {
-    if (lmExp) {
-      const lines = [];
-      if (answersDiffer) {
-        lines.push(`সঠিক উত্তর: ${lmAnsRaw}`);
-      }
-      lines.push(lmExp);
-      sections.push(`Live MCQ:\n${lines.join('\n')}`);
-    } else if (lmAnsRaw) {
-      sections.push(`Live MCQ:\nসঠিক উত্তর: ${lmAnsRaw}`);
-    }
-  }
 
   if (utText) {
     const lines = [];
@@ -434,6 +688,19 @@ function buildCombinedExplanation({ lmHit, utExp, q }) {
     sections.push(`উত্তরণ:\n${lines.join('\n')}`);
   } else if (utAnsRaw) {
     sections.push(`উত্তরণ:\nসঠিক উত্তর: ${utAnsRaw}`);
+  }
+
+  if (lmHit && (lmExp || lmAnsRaw)) {
+    if (lmExp) {
+      const lines = [];
+      if (answersDiffer && lmAnsRaw) {
+        lines.push(`সঠিক উত্তর: ${lmAnsRaw}`);
+      }
+      lines.push(lmExp);
+      sections.push(`Live MCQ:\n${lines.join('\n')}`);
+    } else if (lmAnsRaw) {
+      sections.push(`Live MCQ:\nসঠিক উত্তর: ${lmAnsRaw}`);
+    }
   }
 
   return sections.join('\n\n').trim();
@@ -510,6 +777,7 @@ async function main() {
     empty: 0,
     lmMatched: 0,
     genuineAnsDiffs: 0,
+    overriddenToLiveMcq: 0,
   };
 
   const enriched = archive.map((q) => {
@@ -518,11 +786,9 @@ async function main() {
     batchCursor.set(batch, idx + 1);
 
     const utPool = utByBatch.get(batch) || [];
-    const utItem = utPool[idx] || null;
+    const utItem = findBestUttoronMatch(q, utPool, idx);
 
-    const existingUt = extractExistingUttoron(q.explanation);
-    const freshUt = utItem?.explanation || '';
-    const utExp = existingUt || freshUt;
+    const utExp = utItem?.explanation || '';
 
     const numM = batch.match(/(\d+)/);
     const num = numM ? parseInt(numM[1], 10) : 0;
@@ -532,18 +798,42 @@ async function main() {
 
     if (lmHit) stats.lmMatched++;
 
-    let nextCorrectIndex = q.correctIndex;
-    if (
-      (typeof nextCorrectIndex !== 'number' || nextCorrectIndex < 0 || nextCorrectIndex > 3) &&
-      utItem?.correctIndex >= 0
-    ) {
-      nextCorrectIndex = utItem.correctIndex;
+    // Base answer from Uttoron (aligned to q.options text)
+    let utCorrectIndex =
+      utItem && typeof utItem.correctIndex === 'number' && utItem.correctIndex >= 0 && utItem.correctIndex <= 3
+        ? utItem.correctIndex
+        : typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex <= 3
+          ? q.correctIndex
+          : -1;
+
+    if (utItem && utCorrectIndex >= 0 && utItem.options?.[utCorrectIndex]) {
+      const alignedUt = findMatchingOptionIndex(utItem.options[utCorrectIndex], q.options);
+      if (alignedUt >= 0) utCorrectIndex = alignedUt;
     }
+
+    const lmAnsRaw =
+      lmHit && lmHit.correctIndex >= 0 && lmHit.options?.[lmHit.correctIndex]
+        ? lmHit.options[lmHit.correctIndex].trim()
+        : '';
+    const lmAnsIndex = findMatchingOptionIndex(lmAnsRaw, q.options);
+
+    let nextCorrectIndex = utCorrectIndex;
+    if (lmAnsIndex >= 0) {
+      if (utCorrectIndex >= 0 && lmAnsIndex !== utCorrectIndex) {
+        stats.overriddenToLiveMcq++;
+      }
+      nextCorrectIndex = lmAnsIndex;
+    }
+
+    const utAnsRaw =
+      utCorrectIndex >= 0 && q.options?.[utCorrectIndex] ? q.options[utCorrectIndex].trim() : '';
 
     const nextExplanation = buildCombinedExplanation({
       lmHit,
       utExp,
-      q: { ...q, correctIndex: nextCorrectIndex },
+      utAnsRaw,
+      utCorrectIndex,
+      lmAnsIndex,
     });
 
     const hasLm = nextExplanation.includes('Live MCQ:\n');
@@ -554,23 +844,13 @@ async function main() {
     else stats.empty++;
 
     if (lmHit?.explanation && utExp) stats.bothFullExplain++;
-    if (
-      lmHit &&
-      lmHit.correctIndex >= 0 &&
-      nextCorrectIndex >= 0 &&
-      normalizeAnswerCompare(lmHit.options?.[lmHit.correctIndex]) !==
-        normalizeAnswerCompare(q.options?.[nextCorrectIndex]) &&
-      diceSimilarity(
-        normalizeAnswerCompare(lmHit.options?.[lmHit.correctIndex]),
-        normalizeAnswerCompare(q.options?.[nextCorrectIndex])
-      ) < 0.72
-    ) {
+    if (lmAnsRaw && utAnsRaw && lmAnsIndex >= 0 && utCorrectIndex >= 0 && lmAnsIndex !== utCorrectIndex) {
       stats.genuineAnsDiffs++;
     }
 
     return {
       ...q,
-      correctIndex: nextCorrectIndex,
+      correctIndex: nextCorrectIndex >= 0 ? nextCorrectIndex : q.correctIndex,
       explanation: nextExplanation,
     };
   });
