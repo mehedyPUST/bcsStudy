@@ -384,6 +384,37 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidMiscFactRow(row) {
+      return row is map
+        && row.keys().hasAll(['label', 'value'])
+        && row.keys().hasOnly(['label', 'value', 'recallHighlight'])
+        && row.label is string && row.label.size() >= 1 && row.label.size() <= 200
+        && row.value is string && row.value.size() >= 1 && row.value.size() <= 1000
+        && (!('recallHighlight' in row) || (row.recallHighlight is string && row.recallHighlight.size() <= 200));
+    }
+
+    function isValidMiscInfoEntry(data, userId) {
+      return data.keys().hasAll(['userId', 'categoryId', 'subjectId', 'title', 'subtitle', 'summary', 'facts', 'extraPoints', 'examTip', 'keywords', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'categoryId', 'subjectId', 'title', 'subtitle', 'summary', 'facts', 'extraPoints', 'examTip', 'keywords', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.categoryId in ['international-orgs', 'bangladesh-heritage', 'gk-science', 'bangla-grammar-lit', 'english-grammar-lit']
+        && isValidId(data.subjectId) && data.subjectId.size() <= 40
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 300
+        && data.subtitle is string && data.subtitle.size() <= 240
+        && data.summary is string && data.summary.size() <= 1200
+        && data.facts is list && data.facts.size() >= 1 && data.facts.size() <= 20
+        && isValidMiscFactRow(data.facts[0])
+        && data.extraPoints is list && data.extraPoints.size() <= 10
+        && (data.extraPoints.size() == 0 || (data.extraPoints[0] is string && data.extraPoints[0].size() <= 600))
+        && data.examTip is string && data.examTip.size() <= 800
+        && data.keywords is list && data.keywords.size() <= 20
+        && (data.keywords.size() == 0 || (data.keywords[0] is string && data.keywords[0].size() <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
       allow get: if isValidId(requestId)
@@ -691,6 +722,26 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['selectedEntries', 'revealedIds', 'updatedAt']);
         allow delete: if isVerifiedOwner(userId) && isValidId(quizId);
+      }
+
+      // Subcollection: Per-user custom Miscellaneous Info cards
+      match /miscInfo/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId) && isAuthorizedUser();
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(entryId)
+          && isValidMiscInfoEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(entryId)
+          && isValidMiscInfoEntry(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'subjectId', 'title', 'subtitle', 'summary', 'facts', 'extraPoints', 'examTip', 'keywords', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(entryId);
       }
     }
 

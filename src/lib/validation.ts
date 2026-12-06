@@ -79,6 +79,21 @@ export const FIELD_LIMITS = {
   digestSummaryMaxBytes: 2000,
   digestTopicTagMaxBytes: 100,
   digestSourceUrlMaxBytes: 600,
+  miscTitleMinBytes: 2,
+  miscTitleMaxBytes: 300,
+  miscSubtitleMaxBytes: 240,
+  miscSummaryMaxBytes: 1200,
+  miscFactLabelMinBytes: 1,
+  miscFactLabelMaxBytes: 200,
+  miscFactValueMinBytes: 1,
+  miscFactValueMaxBytes: 1000,
+  miscRecallMaxBytes: 200,
+  miscExtraPointMaxBytes: 600,
+  miscExamTipMaxBytes: 800,
+  miscKeywordMaxBytes: 100,
+  miscMaxFacts: 20,
+  miscMaxExtraPoints: 10,
+  miscMaxKeywords: 20,
 } as const;
 
 export const VALID_DATE_KEY_REGEX = /^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;

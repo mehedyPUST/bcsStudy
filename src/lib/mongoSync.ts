@@ -3,6 +3,7 @@ import { auth } from '@/src/lib/firebase';
 import type {
   BankQuestionRecord,
   CustomQuestionRecord,
+  MiscInfoEntryRecord,
   ModelTestResultRecord,
   QuestionProgressRecord,
   RecentFocusArea,
@@ -97,6 +98,14 @@ export interface MongoWorkspacePayload {
     createdAt?: string | null;
     updatedAt?: string | null;
   }>;
+  miscInfo?: Array<
+    Omit<MiscInfoEntryRecord, 'id' | 'createdAt' | 'updatedAt'> & {
+      id?: string;
+      entryId: string;
+      createdAt?: string | null;
+      updatedAt?: string | null;
+    }
+  >;
 }
 
 export function isoToFirestoreLikeTimestamp(iso?: string | null): Timestamp | null {

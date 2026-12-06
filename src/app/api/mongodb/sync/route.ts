@@ -13,6 +13,7 @@ import {
   requireSyllabusStatus,
   sanitizeBankQuestionFields,
   sanitizeDailyDigestFields,
+  sanitizeMiscInfoFields,
   sanitizeOptionsTuple,
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
@@ -827,6 +828,31 @@ export async function POST(req: Request) {
           configured: true,
           quizProgress: doc ?? null,
         });
+      }
+
+      case 'saveMiscInfoEntry': {
+        const entryId = requireDocId(body.entryId, 128);
+        const fields = sanitizeMiscInfoFields(userId, entryId, body);
+        await db.collection('misc_info').updateOne(
+          { userId, entryId },
+          {
+            $set: {
+              ...fields,
+              updatedAt: nowIso,
+            },
+            $setOnInsert: {
+              createdAt: nowIso,
+            },
+          },
+          { upsert: true }
+        );
+        return NextResponse.json({ ok: true, configured: true });
+      }
+
+      case 'deleteMiscInfoEntry': {
+        const entryId = requireDocId(body.entryId, 128);
+        await db.collection('misc_info').deleteOne({ userId, entryId });
+        return NextResponse.json({ ok: true, configured: true });
       }
 
       default:

@@ -37,6 +37,9 @@ import type {
   DailyDigestItemRecord,
   DailyDigestRecord,
   McqQuestion,
+  MiscCategoryId,
+  MiscInfoEntryRecord,
+  MiscInfoFactRow,
   ModelTestMode,
   ModelTestResultRecord,
   QuestionProgressRecord,
@@ -2140,12 +2143,131 @@ export async function saveDailyDigestToFirestore(
   }
 }
 
+export interface MiscInfoInput {
+  id?: string;
+  categoryId: MiscCategoryId;
+  subjectId: SubjectId;
+  title: string;
+  subtitle?: string;
+  summary?: string;
+  facts: MiscInfoFactRow[];
+  extraPoints?: string[];
+  examTip?: string;
+  keywords?: string[];
+}
+
+export async function saveMiscInfoEntry(
+  userId: string,
+  input: MiscInfoInput
+): Promise<string> {
+  const cleanTitle = assertValidString(
+    input.title,
+    'Topic title',
+    FIELD_LIMITS.miscTitleMinBytes,
+    FIELD_LIMITS.miscTitleMaxBytes
+  );
+  const cleanSubtitle = truncateUtf8(input.subtitle ?? '', FIELD_LIMITS.miscSubtitleMaxBytes);
+  const cleanSummary =
+    truncateUtf8(input.summary ?? '', FIELD_LIMITS.miscSummaryMaxBytes) || cleanTitle;
+
+  const cleanFacts: MiscInfoFactRow[] = [];
+  for (const row of (input.facts ?? []).slice(0, FIELD_LIMITS.miscMaxFacts)) {
+    const label = truncateUtf8(row.label ?? '', FIELD_LIMITS.miscFactLabelMaxBytes);
+    const value = truncateUtf8(row.value ?? '', FIELD_LIMITS.miscFactValueMaxBytes);
+    if (!label || !value) continue;
+    const recall = truncateUtf8(row.recallHighlight ?? '', FIELD_LIMITS.miscRecallMaxBytes);
+    cleanFacts.push(recall ? { label, value, recallHighlight: recall } : { label, value });
+  }
+  if (cleanFacts.length === 0) {
+    throw new Error('At least one key fact row (label and value) is required.');
+  }
+
+  const cleanExtraPoints = (input.extraPoints ?? [])
+    .map((p) => truncateUtf8(p, FIELD_LIMITS.miscExtraPointMaxBytes))
+    .filter(Boolean)
+    .slice(0, FIELD_LIMITS.miscMaxExtraPoints);
+
+  const cleanExamTip = truncateUtf8(input.examTip ?? '', FIELD_LIMITS.miscExamTipMaxBytes);
+
+  const cleanKeywords = (input.keywords ?? [])
+    .map((k) => truncateUtf8(k, FIELD_LIMITS.miscKeywordMaxBytes))
+    .filter(Boolean)
+    .slice(0, FIELD_LIMITS.miscMaxKeywords);
+
+  const targetId =
+    input.id && isValidDocumentId(input.id, 128) ? input.id : generateSafeId('misc');
+  const path = `users/${userId}/miscInfo/${targetId}`;
+  const ref = doc(db, 'users', userId, 'miscInfo', targetId);
+
+  try {
+    const snap = input.id ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, {
+        categoryId: input.categoryId,
+        subjectId: input.subjectId,
+        title: cleanTitle,
+        subtitle: cleanSubtitle,
+        summary: cleanSummary,
+        facts: cleanFacts,
+        extraPoints: cleanExtraPoints,
+        examTip: cleanExamTip,
+        keywords: cleanKeywords,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        userId,
+        categoryId: input.categoryId,
+        subjectId: input.subjectId,
+        title: cleanTitle,
+        subtitle: cleanSubtitle,
+        summary: cleanSummary,
+        facts: cleanFacts,
+        extraPoints: cleanExtraPoints,
+        examTip: cleanExamTip,
+        keywords: cleanKeywords,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await syncMongoAction('saveMiscInfoEntry', {
+      entryId: targetId,
+      categoryId: input.categoryId,
+      subjectId: input.subjectId,
+      title: cleanTitle,
+      subtitle: cleanSubtitle,
+      summary: cleanSummary,
+      facts: cleanFacts,
+      extraPoints: cleanExtraPoints,
+      examTip: cleanExamTip,
+      keywords: cleanKeywords,
+    });
+    return targetId;
+  } catch (error) {
+    handleFirestoreError(error, input.id ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function deleteMiscInfoEntry(
+  userId: string,
+  entryId: string
+): Promise<void> {
+  const path = `users/${userId}/miscInfo/${entryId}`;
+  try {
+    await deleteDoc(doc(db, 'users', userId, 'miscInfo', entryId));
+    await syncMongoAction('deleteMiscInfoEntry', { entryId });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 export type {
   ApprovedUserRecord,
   BankQuestionRecord,
   CustomQuestionRecord,
   DailyDigestItemRecord,
   DailyDigestRecord,
+  MiscInfoEntryRecord,
   ModelTestResultRecord,
   SignupRequestRecord,
   StudyNoteRecord,

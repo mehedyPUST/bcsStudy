@@ -258,6 +258,35 @@ export interface UserDailyDigestItemRecord {
   createdAt?: Timestamp | null;
 }
 
+export type MiscCategoryId =
+  | 'international-orgs'
+  | 'bangladesh-heritage'
+  | 'gk-science'
+  | 'bangla-grammar-lit'
+  | 'english-grammar-lit';
+
+export interface MiscInfoFactRow {
+  label: string;
+  value: string;
+  recallHighlight?: string;
+}
+
+export interface MiscInfoEntryRecord {
+  id: string;
+  userId: string;
+  categoryId: MiscCategoryId;
+  subjectId: SubjectId;
+  title: string;
+  subtitle: string;
+  summary: string;
+  facts: MiscInfoFactRow[];
+  extraPoints: string[];
+  examTip: string;
+  keywords: string[];
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
 export type VerificationMode = 'verify' | 'short_note' | 'both';
 
 export interface VerificationRelatedTopic {

@@ -197,4 +197,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isValidRecentQuizProgress enforces list size <= 30 and composite dateKey__focusArea ID',
   },
+  {
+    id: 24,
+    name: 'Invalid categoryId or empty/malformed facts array on miscInfo',
+    targetPath: '/users/my_uid/miscInfo/misc_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidMiscInfoEntry enforces categoryId enum, 1..20 valid fact maps, and bounded strings',
+  },
 ];

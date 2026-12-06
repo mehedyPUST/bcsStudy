@@ -1,18 +1,7 @@
-import type { SubjectId } from '@/src/types/bcs';
+import type { MiscCategoryId, MiscInfoFactRow, SubjectId } from '@/src/types/bcs';
 
-export type MiscCategoryId =
-  | 'international-orgs'
-  | 'bangladesh-heritage'
-  | 'gk-science'
-  | 'bangla-grammar-lit'
-  | 'english-grammar-lit';
-
-export interface MiscFactRow {
-  label: string;
-  value: string;
-  /** Optional short recall cue highlighted in Quick Recall Mode */
-  recallHighlight?: string;
-}
+export type { MiscCategoryId };
+export type MiscFactRow = MiscInfoFactRow;
 
 export interface MiscInfoTopic {
   id: string;

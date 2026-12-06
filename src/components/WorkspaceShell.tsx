@@ -76,6 +76,7 @@ import {
   type ApprovedUserRecord,
   type BankQuestionRecord,
   type CustomQuestionRecord,
+  type MiscInfoEntryRecord,
   type ModelTestResultRecord,
   type SignupRequestRecord,
   type StudyNoteRecord,
@@ -405,6 +406,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [notes, setNotes] = useState<StudyNoteRecord[]>([]);
   const [tasks, setTasks] = useState<StudyTaskRecord[]>([]);
   const [sessions, setSessions] = useState<StudySessionRecord[]>([]);
+  const [miscInfoEntries, setMiscInfoEntries] = useState<MiscInfoEntryRecord[]>([]);
   const [signupRequests, setSignupRequests] = useState<SignupRequestRecord[]>([]);
   const [approvedUsers, setApprovedUsers] = useState<ApprovedUserRecord[]>([]);
   const [mongoWorkspace, setMongoWorkspace] = useState<MongoWorkspacePayload | null>(null);
@@ -832,6 +834,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       setNotes([]);
       setTasks([]);
       setSessions([]);
+      setMiscInfoEntries([]);
       setMongoWorkspace(null);
       seededForUidRef.current = null;
       mongoBackfilledForUidRef.current = null;
@@ -917,6 +920,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             questionProgress: nextProg,
           };
         }
+        if (action === 'deleteMiscInfoEntry' && typeof payload.entryId === 'string') {
+          return {
+            ...prev,
+            miscInfo: (prev.miscInfo ?? []).filter(
+              (m) => (m.entryId ?? m.id) !== payload.entryId
+            ),
+          };
+        }
         return prev;
       });
     });
@@ -986,6 +997,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         'studySessions',
         setSessions,
         'createdAt'
+      ),
+      subscribeUserCollection<MiscInfoEntryRecord>(
+        user.uid,
+        'miscInfo',
+        setMiscInfoEntries,
+        'updatedAt'
       ),
     ];
 
@@ -1145,6 +1162,20 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         note: s.note,
         createdAt: timestampToIsoString(s.createdAt),
       })),
+      miscInfo: miscInfoEntries.map((m) => ({
+        entryId: m.id,
+        categoryId: m.categoryId,
+        subjectId: m.subjectId,
+        title: m.title,
+        subtitle: m.subtitle,
+        summary: m.summary,
+        facts: m.facts,
+        extraPoints: m.extraPoints,
+        examTip: m.examTip,
+        keywords: m.keywords,
+        createdAt: timestampToIsoString(m.createdAt),
+        updatedAt: timestampToIsoString(m.updatedAt),
+      })),
     });
   }, [
     user,
@@ -1162,6 +1193,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     notes,
     tasks,
     sessions,
+    miscInfoEntries,
   ]);
 
   const syllabusMap = useMemo(() => {
@@ -1376,6 +1408,33 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     });
     return Array.from(byId.values());
   }, [sessions, mongoWorkspace?.studySessions]);
+
+  const mergedMiscInfo: MiscInfoEntryRecord[] = useMemo(() => {
+    const byId = new Map<string, MiscInfoEntryRecord>();
+    (mongoWorkspace?.miscInfo ?? []).forEach((m) => {
+      const id = m.entryId || m.id || '';
+      if (!id) return;
+      byId.set(id, {
+        id,
+        userId: m.userId,
+        categoryId: m.categoryId,
+        subjectId: m.subjectId,
+        title: m.title,
+        subtitle: m.subtitle ?? '',
+        summary: m.summary ?? '',
+        facts: Array.isArray(m.facts) ? m.facts : [],
+        extraPoints: Array.isArray(m.extraPoints) ? m.extraPoints : [],
+        examTip: m.examTip ?? '',
+        keywords: Array.isArray(m.keywords) ? m.keywords : [],
+        createdAt: isoToFirestoreLikeTimestamp(m.createdAt),
+        updatedAt: isoToFirestoreLikeTimestamp(m.updatedAt),
+      });
+    });
+    miscInfoEntries.forEach((m) => {
+      byId.set(m.id, m);
+    });
+    return Array.from(byId.values());
+  }, [miscInfoEntries, mongoWorkspace?.miscInfo]);
 
   const mergedModelTests: ModelTestResultRecord[] = useMemo(() => {
     const byId = new Map<string, ModelTestResultRecord>();
@@ -2004,7 +2063,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     if (id === 'live-mcq-bank' && liveMcqQuestionCount > 0) return liveMcqQuestionCount;
     if (id === 'topic-bank' && TOPIC_TOTAL_COUNT > 0) return TOPIC_TOTAL_COUNT;
     if (id === 'subject-blogs' && BLOG_TOTAL_COUNT > 0) return BLOG_TOTAL_COUNT;
-    if (id === 'misc-info' && MISC_INFO_TOPICS.length > 0) return MISC_INFO_TOPICS.length;
+    if (id === 'misc-info' && MISC_INFO_TOPICS.length + mergedMiscInfo.length > 0) {
+      return MISC_INFO_TOPICS.length + mergedMiscInfo.length;
+    }
     if (id === 'admin' && pendingRequestCount > 0) return pendingRequestCount;
     return null;
   };
@@ -2913,6 +2974,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 initialCategory={routeState.miscInfo.category}
                 initialQuery={routeState.miscInfo.query}
                 savedNoteTitles={mergedNotes.map((n) => n.title)}
+                customEntries={mergedMiscInfo}
                 onUrlSync={syncMiscInfoRoute}
                 onNavigatePractice={(subId) => handleNavigate('practice', subId, 'all')}
               />

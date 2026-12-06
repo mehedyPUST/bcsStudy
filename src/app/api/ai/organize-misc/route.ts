@@ -1,0 +1,379 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
+import { callGroqChat, extractJsonObject } from '@/src/lib/server/groqClient';
+import { FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
+import type { MiscCategoryId, MiscInfoFactRow, SubjectId } from '@/src/types/bcs';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+interface OrganizeMiscBody {
+  rawText?: unknown;
+  categoryHint?: unknown;
+}
+
+interface RawAiFact {
+  label?: unknown;
+  value?: unknown;
+  recallHighlight?: unknown;
+}
+
+interface RawAiTopic {
+  categoryId?: unknown;
+  subjectId?: unknown;
+  title?: unknown;
+  subtitle?: unknown;
+  summary?: unknown;
+  facts?: unknown;
+  extraPoints?: unknown;
+  examTip?: unknown;
+  keywords?: unknown;
+}
+
+interface RawAiOrganizeResponse {
+  topics?: unknown;
+}
+
+export interface OrganizedMiscDraftTopic {
+  categoryId: MiscCategoryId;
+  subjectId: SubjectId;
+  title: string;
+  subtitle: string;
+  summary: string;
+  facts: MiscInfoFactRow[];
+  extraPoints: string[];
+  examTip: string;
+  keywords: string[];
+}
+
+const VALID_CATEGORIES: readonly MiscCategoryId[] = [
+  'international-orgs',
+  'bangladesh-heritage',
+  'gk-science',
+  'bangla-grammar-lit',
+  'english-grammar-lit',
+];
+
+const VALID_CATEGORY_SET = new Set<MiscCategoryId>(VALID_CATEGORIES);
+
+const VALID_SUBJECT_SET = new Set<SubjectId>([
+  'bangla',
+  'english',
+  'bangladesh',
+  'international',
+  'geography',
+  'science',
+  'ict',
+  'math',
+  'mental',
+  'ethics',
+]);
+
+const DEFAULT_SUBJECT_BY_CATEGORY: Record<MiscCategoryId, SubjectId> = {
+  'international-orgs': 'international',
+  'bangladesh-heritage': 'bangladesh',
+  'gk-science': 'science',
+  'bangla-grammar-lit': 'bangla',
+  'english-grammar-lit': 'english',
+};
+
+function sanitizeCategory(
+  candidate: unknown,
+  hint: MiscCategoryId | 'auto'
+): MiscCategoryId {
+  if (typeof candidate === 'string' && VALID_CATEGORY_SET.has(candidate as MiscCategoryId)) {
+    return candidate as MiscCategoryId;
+  }
+  if (hint !== 'auto') {
+    return hint;
+  }
+  return 'gk-science';
+}
+
+function sanitizeSubject(candidate: unknown, categoryId: MiscCategoryId): SubjectId {
+  if (typeof candidate === 'string' && VALID_SUBJECT_SET.has(candidate as SubjectId)) {
+    return candidate as SubjectId;
+  }
+  return DEFAULT_SUBJECT_BY_CATEGORY[categoryId];
+}
+
+function sanitizeFacts(raw: unknown, fallbackSummary: string): MiscInfoFactRow[] {
+  const rows: MiscInfoFactRow[] = [];
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue;
+      const entry = item as RawAiFact;
+      const label = truncateUtf8(
+        typeof entry.label === 'string' ? entry.label.trim() : '',
+        FIELD_LIMITS.miscFactLabelMaxBytes
+      );
+      const value = truncateUtf8(
+        typeof entry.value === 'string' ? entry.value.trim() : '',
+        FIELD_LIMITS.miscFactValueMaxBytes
+      );
+      if (!label || !value) continue;
+      const recallRaw =
+        typeof entry.recallHighlight === 'string' ? entry.recallHighlight.trim() : '';
+      const recallHighlight = recallRaw
+        ? truncateUtf8(recallRaw, FIELD_LIMITS.miscRecallMaxBytes)
+        : '';
+      rows.push(recallHighlight ? { label, value, recallHighlight } : { label, value });
+      if (rows.length >= FIELD_LIMITS.miscMaxFacts) break;
+    }
+  }
+  if (rows.length === 0) {
+    rows.push({
+      label: 'মূল তথ্য',
+      value:
+        truncateUtf8(fallbackSummary, FIELD_LIMITS.miscFactValueMaxBytes) ||
+        'সংরক্ষিত তথ্য',
+    });
+  }
+  return rows;
+}
+
+function sanitizeStringList(
+  raw: unknown,
+  maxItems: number,
+  maxBytes: number
+): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const cleaned = truncateUtf8(item.replace(/^[•\-–*\s]+/, '').trim(), maxBytes);
+    if (!cleaned || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    out.push(cleaned);
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
+async function runGeminiOrganize(params: {
+  systemPrompt: string;
+  userPrompt: string;
+}): Promise<{ content: string; modelUsed: string }> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_MISSING_KEY');
+  }
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+
+  const model = 'gemini-4-hydrogen';
+  const response = await ai.models.generateContent({
+    model,
+    contents: params.userPrompt,
+    config: {
+      systemInstruction: params.systemPrompt,
+      responseMimeType: 'application/json',
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    },
+  });
+
+  const content = (response.text ?? '').trim();
+  if (!content) {
+    throw new Error('Gemini returned an empty response.');
+  }
+
+  return { content, modelUsed: model };
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    await verifyFirebaseBearerToken(req.headers.get('authorization'));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ error: message }, { status: 401 });
+  }
+
+  try {
+    const body = (await req.json().catch(() => ({}))) as OrganizeMiscBody;
+    const rawText = typeof body.rawText === 'string' ? body.rawText.trim() : '';
+    if (rawText.length < 5) {
+      return NextResponse.json(
+        { error: 'Please paste or write at least a few words of study notes to organize.' },
+        { status: 400 }
+      );
+    }
+    if (rawText.length > 12000) {
+      return NextResponse.json(
+        { error: 'Input text is too long (maximum 12,000 characters at once).' },
+        { status: 400 }
+      );
+    }
+
+    const categoryHint: MiscCategoryId | 'auto' =
+      typeof body.categoryHint === 'string' &&
+      VALID_CATEGORY_SET.has(body.categoryHint as MiscCategoryId)
+        ? (body.categoryHint as MiscCategoryId)
+        : 'auto';
+
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+    const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+    if (!hasGemini && !hasGroq) {
+      return NextResponse.json(
+        { error: 'Server AI key (GEMINI_API_KEY or GROQ_API_KEY) is not configured yet.' },
+        { status: 503 }
+      );
+    }
+
+    const systemPrompt = [
+      'You are a senior BCS & Bangladesh Government Job Exam editorial assistant.',
+      'Your task is to organize raw, unstructured pasted or written study notes into clean, high-yield structured revision cards.',
+      'Rules:',
+      '1. Split distinct topics into separate cards (1 to 6 cards max). If the note is about a single topic, output 1 well-structured card.',
+      '2. NEVER invent uncertain dates, numbers, names, or false statistics. Stick strictly to facts present in the user text plus universally settled definitions/clarifications directly implied by the text.',
+      '3. Keep Bengali text in clear standard Bengali (প্রমিত বাংলা) and keep English grammar/vocabulary/titles clean in English when appropriate.',
+      '4. For each fact row, use a crisp `label` (e.g., "গঠিত", "সদরদপ্তর", "মোট দৈর্ঘ্য", "Synonym") and concise `value`, plus an optional short `recallHighlight` phrase for self-testing.',
+      '5. Choose the best matching `categoryId` from:',
+      '   - "international-orgs": International organizations, treaties, alliances, summits, geopolitics',
+      '   - "bangladesh-heritage": Bangladesh history, liberation war, constitution, borders, heritage, geography',
+      '   - "gk-science": General knowledge, awards, environment, daily science, technology, ICT, economics, misc facts',
+      '   - "bangla-grammar-lit": Bangla grammar (ব্যাকরণ) & Bangla literature',
+      '   - "english-grammar-lit": English grammar, vocabulary, idioms, and English literature',
+      '6. Choose `subjectId` from: "bangla", "english", "bangladesh", "international", "geography", "science", "ict", "math", "mental", "ethics".',
+      '7. Output ONLY valid JSON matching this schema:',
+      '{',
+      '  "topics": [',
+      '    {',
+      '      "categoryId": "international-orgs" | "bangladesh-heritage" | "gk-science" | "bangla-grammar-lit" | "english-grammar-lit",',
+      '      "subjectId": "bangla" | "english" | "bangladesh" | "international" | "geography" | "science" | "ict" | "math" | "mental" | "ethics",',
+      '      "title": "Short clear topic title",',
+      '      "subtitle": "Optional concise English/context subtitle",',
+      '      "summary": "1-2 sentence high-yield overview",',
+      '      "facts": [{ "label": "...", "value": "...", "recallHighlight": "optional cue" }],',
+      '      "extraPoints": ["Optional bullet insight 1", "Optional bullet insight 2"],',
+      '      "examTip": "Optional exam confusion alert or memory tip",',
+      '      "keywords": ["keyword1", "keyword2"]',
+      '    }',
+      '  ]',
+      '}',
+    ].join('\n');
+
+    const userPrompt = [
+      categoryHint === 'auto'
+        ? 'Category Preference: Auto-detect the most suitable categoryId for each topic.'
+        : `Category Preference: Prefer categoryId "${categoryHint}" unless a sub-topic clearly belongs elsewhere.`,
+      'Raw study notes to organize:',
+      rawText,
+    ].join('\n\n');
+
+    let rawContent = '';
+    let modelUsed = '';
+    let lastError: unknown = null;
+
+    if (hasGemini) {
+      try {
+        const res = await runGeminiOrganize({ systemPrompt, userPrompt });
+        rawContent = res.content;
+        modelUsed = res.modelUsed;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (!rawContent && hasGroq) {
+      try {
+        const groqRes = await callGroqChat({
+          preferWebSearch: false,
+          jsonMode: true,
+          temperature: 0.2,
+          maxTokens: 3200,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        });
+        rawContent = groqRes.content;
+        modelUsed = groqRes.modelUsed;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (!rawContent) {
+      throw lastError instanceof Error ? lastError : new Error('AI organization service unavailable.');
+    }
+
+    const parsed = extractJsonObject<RawAiOrganizeResponse>(rawContent);
+    const rawTopics = Array.isArray(parsed.topics) ? parsed.topics : [];
+    if (rawTopics.length === 0) {
+      return NextResponse.json(
+        { error: 'AI could not extract structured topics from the provided text. Please try adding clearer details.' },
+        { status: 422 }
+      );
+    }
+
+    const topics: OrganizedMiscDraftTopic[] = [];
+    for (const rawItem of rawTopics.slice(0, 6)) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const item = rawItem as RawAiTopic;
+      const categoryId = sanitizeCategory(item.categoryId, categoryHint);
+      const subjectId = sanitizeSubject(item.subjectId, categoryId);
+      const title =
+        truncateUtf8(
+          typeof item.title === 'string' ? item.title.trim() : '',
+          FIELD_LIMITS.miscTitleMaxBytes
+        ) || 'নতুন বিবিধ তথ্য';
+      const subtitle = truncateUtf8(
+        typeof item.subtitle === 'string' ? item.subtitle.trim() : '',
+        FIELD_LIMITS.miscSubtitleMaxBytes
+      );
+      const summary =
+        truncateUtf8(
+          typeof item.summary === 'string' ? item.summary.trim() : '',
+          FIELD_LIMITS.miscSummaryMaxBytes
+        ) || title;
+      const facts = sanitizeFacts(item.facts, summary);
+      const extraPoints = sanitizeStringList(
+        item.extraPoints,
+        FIELD_LIMITS.miscMaxExtraPoints,
+        FIELD_LIMITS.miscExtraPointMaxBytes
+      );
+      const examTip = truncateUtf8(
+        typeof item.examTip === 'string' ? item.examTip.trim() : '',
+        FIELD_LIMITS.miscExamTipMaxBytes
+      );
+      const keywords = sanitizeStringList(
+        item.keywords,
+        FIELD_LIMITS.miscMaxKeywords,
+        FIELD_LIMITS.miscKeywordMaxBytes
+      );
+
+      topics.push({
+        categoryId,
+        subjectId,
+        title,
+        subtitle,
+        summary,
+        facts,
+        extraPoints,
+        examTip,
+        keywords,
+      });
+    }
+
+    if (topics.length === 0) {
+      return NextResponse.json(
+        { error: 'AI returned no valid revision cards. Please try again.' },
+        { status: 422 }
+      );
+    }
+
+    return NextResponse.json({ topics, modelUsed });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Failed to organize notes with AI.';
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
+}

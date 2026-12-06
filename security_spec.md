@@ -13,6 +13,7 @@
 10. **Personal Date-Based Daily Digest Archive**: `/users/{userId}/dailyDigests/{digestId}` and its `items/{itemId}` subcollection enforce owner-only isolation, `parentUserExists(userId)` on digest creation, `exists`/`existsAfter` parent digest integrity on item creation, strict `dateKey` (`YYYY-MM-DD`) and `focusArea` enum checks, and `https?://` source URL validation.
 11. **Subject Blog Progress Integrity**: `/users/{userId}/blogProgress/{postId}` enforces owner-only isolation, `isValidId(postId)`, `isRead`/`bookmarked` boolean type guards, `parentUserExists(userId)`, and server-timestamp enforcement (`updatedAt == request.time`).
 12. **Recent Quiz Progress Bounds**: `/users/{userId}/recentQuizProgress/{quizId}` enforces composite `YYYY-MM-DD__focusArea` key validation, strict `focusArea` enum checks, bounded string arrays (`<= 30` entries), and immutable date/focus metadata across updates.
+13. **Miscellaneous Info Custom Cards**: `/users/{userId}/miscInfo/{entryId}` enforces owner-only isolation (`isVerifiedOwner(userId)`), `parentUserExists(userId)` on create, strict `categoryId` enum checks, bounded string/array limits (`facts` 1..20 with label/value/optional recallHighlight checks, `extraPoints` <= 10, `keywords` <= 20), and server-timestamped creation/updates.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Cross-User Profile Read (`GET /users/otherUid`)**: Authenticated user attempts to read another user's profile -> `PERMISSION_DENIED`.
@@ -31,3 +32,4 @@
 14. **Self-Approval Escalation (`POST /signupRequests/{id}` with `status: "approved"` or `POST /approvedUsers/{id}`)**: Non-admin user attempts self-approval -> `PERMISSION_DENIED`.
 15. **Unapproved Google Account Workspace Access (`POST /users/{uid}`)**: Verified Gmail account not present in `/approvedUsers` attempts to create profile -> `PERMISSION_DENIED`.
 16. **Unsafe URL Scheme or Non-Admin Overwrite on Daily Digest (`POST /dailyDigests/2026-12-03/items/i1` with `sourceUrl: "javascript:alert(1)"`)**: Rejected by `sourceUrl.matches('^https?://.*')` and `allow update: if isAdmin()` -> `PERMISSION_DENIED`.
+17. **Invalid Category Enum or Empty Facts Injection (`POST /users/{uid}/miscInfo/entry1` with `facts: []` or `categoryId: "hacked"`)**: Rejected by `isValidMiscInfoEntry()` -> `PERMISSION_DENIED`.

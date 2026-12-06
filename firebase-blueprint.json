@@ -1096,6 +1096,95 @@
         "revealedIds",
         "updatedAt"
       ]
+    },
+    "MiscInfoEntry": {
+      "title": "MiscInfoEntry",
+      "description": "User-saved structured Miscellaneous Info revision card organized manually or via AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "international-orgs",
+            "bangladesh-heritage",
+            "gk-science",
+            "bangla-grammar-lit",
+            "english-grammar-lit"
+          ],
+          "description": "Target Miscellaneous Info section category."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Mapped BCS subject identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "Clear heading for the topic card."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional English or contextual subtitle."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Concise 1-2 sentence overview of the topic."
+        },
+        "facts": {
+          "type": "array",
+          "description": "1 to 20 structured label-value key fact rows for study and Active Recall."
+        },
+        "extraPoints": {
+          "type": "array",
+          "description": "Up to 10 relevant bullet insights."
+        },
+        "examTip": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Optional exam tip or confusion alert."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Up to 20 search keywords."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "categoryId",
+        "subjectId",
+        "title",
+        "subtitle",
+        "summary",
+        "facts",
+        "extraPoints",
+        "examTip",
+        "keywords",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1200,6 +1289,12 @@
         "$ref": "#/entities/RecentQuizProgress"
       },
       "description": "Per-user quiz answer selections and revealed states for daily recent affairs digests."
+    },
+    "/users/{userId}/miscInfo/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/MiscInfoEntry"
+      },
+      "description": "Per-user custom Miscellaneous Info cards organized via AI or manual entry."
     }
   }
 }

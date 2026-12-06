@@ -8,6 +8,8 @@ import {
 } from '@/src/lib/validation';
 import type {
   BcsBatchGroup,
+  MiscCategoryId,
+  MiscInfoFactRow,
   ModelTestMode,
   RecentFocusArea,
   SubjectId,
@@ -63,6 +65,14 @@ export const VALID_FOCUS_AREAS = new Set<RecentFocusArea>([
 ]);
 
 export const VALID_THEMES = new Set<'light' | 'dark'>(['light', 'dark']);
+
+export const VALID_MISC_CATEGORIES = new Set<MiscCategoryId>([
+  'international-orgs',
+  'bangladesh-heritage',
+  'gk-science',
+  'bangla-grammar-lit',
+  'english-grammar-lit',
+]);
 
 export function isMongoConfigured(): boolean {
   const uri = process.env.MONGODB_URI?.trim() ?? '';
@@ -134,6 +144,9 @@ async function ensureMongoIndexes(db: Db): Promise<void> {
       db
         .collection('recent_quiz_progress')
         .createIndex({ userId: 1, quizId: 1 }, { unique: true }),
+      db
+        .collection('misc_info')
+        .createIndex({ userId: 1, entryId: 1 }, { unique: true }),
     ])
       .then(() => undefined)
       .catch((err) => {
@@ -338,5 +351,94 @@ export function sanitizeDailyDigestFields(
     itemCount: items.length,
     modelUsed: truncateUtf8(requireSafeString(raw.modelUsed, 'groq/compound'), 80),
     items,
+  };
+}
+
+export function requireMiscCategoryId(value: unknown): MiscCategoryId {
+  if (typeof value === 'string' && VALID_MISC_CATEGORIES.has(value as MiscCategoryId)) {
+    return value as MiscCategoryId;
+  }
+  throw new Error('INVALID_PAYLOAD: Invalid misc categoryId.');
+}
+
+export function sanitizeMiscInfoFields(
+  userId: string,
+  entryId: string,
+  raw: Record<string, unknown>
+) {
+  const categoryId = requireMiscCategoryId(raw.categoryId);
+  const subjectId = requireSubjectId(raw.subjectId);
+  const title = truncateUtf8(
+    requireSafeString(raw.title),
+    FIELD_LIMITS.miscTitleMaxBytes
+  );
+  if (title.length < 2) {
+    throw new Error('INVALID_PAYLOAD: Misc info title is too short.');
+  }
+  const subtitle = truncateUtf8(
+    requireSafeString(raw.subtitle),
+    FIELD_LIMITS.miscSubtitleMaxBytes
+  );
+  const summary = truncateUtf8(
+    requireSafeString(raw.summary),
+    FIELD_LIMITS.miscSummaryMaxBytes
+  );
+
+  const rawFacts = Array.isArray(raw.facts) ? raw.facts.slice(0, FIELD_LIMITS.miscMaxFacts) : [];
+  const facts: MiscInfoFactRow[] = [];
+  for (const item of rawFacts) {
+    const row = asPlainRecord(item);
+    const label = truncateUtf8(
+      requireSafeString(row.label),
+      FIELD_LIMITS.miscFactLabelMaxBytes
+    );
+    const value = truncateUtf8(
+      requireSafeString(row.value),
+      FIELD_LIMITS.miscFactValueMaxBytes
+    );
+    if (!label || !value) continue;
+    const recall = truncateUtf8(
+      requireSafeString(row.recallHighlight),
+      FIELD_LIMITS.miscRecallMaxBytes
+    );
+    facts.push(recall ? { label, value, recallHighlight: recall } : { label, value });
+  }
+  if (facts.length === 0) {
+    throw new Error('INVALID_PAYLOAD: At least one fact row is required.');
+  }
+
+  const extraPoints = Array.isArray(raw.extraPoints)
+    ? raw.extraPoints
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => truncateUtf8(item, FIELD_LIMITS.miscExtraPointMaxBytes))
+        .filter(Boolean)
+        .slice(0, FIELD_LIMITS.miscMaxExtraPoints)
+    : [];
+
+  const examTip = truncateUtf8(
+    requireSafeString(raw.examTip),
+    FIELD_LIMITS.miscExamTipMaxBytes
+  );
+
+  const keywords = Array.isArray(raw.keywords)
+    ? raw.keywords
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => truncateUtf8(item, FIELD_LIMITS.miscKeywordMaxBytes))
+        .filter(Boolean)
+        .slice(0, FIELD_LIMITS.miscMaxKeywords)
+    : [];
+
+  return {
+    userId,
+    entryId,
+    categoryId,
+    subjectId,
+    title,
+    subtitle,
+    summary,
+    facts,
+    extraPoints,
+    examTip,
+    keywords,
   };
 }

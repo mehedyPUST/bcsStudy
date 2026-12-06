@@ -10,6 +10,7 @@ import {
   requireSubjectId,
   requireSyllabusStatus,
   sanitizeBankQuestionFields,
+  sanitizeMiscInfoFields,
   sanitizeOptionsTuple,
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
       studySessions,
       blogProgress,
       dailyDigests,
+      miscInfo,
     ] = await Promise.all([
       db.collection('user_profiles').findOne({ userId }, { projection: { _id: 0 } }),
       db
@@ -114,6 +116,11 @@ export async function GET(req: Request) {
         .sort({ dateKey: -1 })
         .limit(90)
         .toArray(),
+      db
+        .collection('misc_info')
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ updatedAt: -1 })
+        .toArray(),
     ]);
 
     return NextResponse.json({
@@ -129,6 +136,7 @@ export async function GET(req: Request) {
       studySessions,
       blogProgress,
       dailyDigests,
+      miscInfo,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to load MongoDB workspace.';
@@ -438,6 +446,28 @@ export async function POST(req: Request) {
         };
       });
       await db.collection('model_test_results').bulkWrite(ops, { ordered: false });
+    }
+
+    if (Array.isArray(body.miscInfo) && body.miscInfo.length > 0) {
+      const ops = body.miscInfo.slice(0, 500).map((entry) => {
+        const obj = asPlainRecord(entry);
+        const entryId = requireDocId(obj.entryId ?? obj.id, 128);
+        const fields = sanitizeMiscInfoFields(userId, entryId, obj);
+        return {
+          updateOne: {
+            filter: { userId, entryId },
+            update: {
+              $setOnInsert: {
+                ...fields,
+                createdAt: requireSafeString(obj.createdAt) || nowIso,
+                updatedAt: requireSafeString(obj.updatedAt) || nowIso,
+              },
+            },
+            upsert: true,
+          },
+        };
+      });
+      await db.collection('misc_info').bulkWrite(ops, { ordered: false });
     }
 
     return NextResponse.json({
