@@ -21,5 +21,5 @@ export const MCQ_ACTION_THEME = {
 
   /** Destructive hover: Delete */
   dangerHover:
-    'bg-transparent text-[var(--ink-muted)] border-transparent hover:bg-[#EFE2E3] hover:text-[#7F343F] hover:border-[#CB99A0] dark:hover:bg-[#352429] dark:hover:text-[#E5B8BE] dark:hover:border-[#D2838E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C4C58]/35',
+    'bg-transparent text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[#EFE2E3] hover:text-[#7F343F] hover:border-[#CB99A0] dark:hover:bg-[#352429] dark:hover:text-[#E5B8BE] dark:hover:border-[#D2838E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9C4C58]/35',
 } as const;

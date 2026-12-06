@@ -1485,7 +1485,7 @@ export function PracticeView({
                 type="button"
                 onClick={() => setPendingTrashQuestion(activeQuestion)}
                 aria-label="Delete question to trash"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>

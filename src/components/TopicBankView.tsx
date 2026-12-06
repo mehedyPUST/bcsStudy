@@ -1751,7 +1751,7 @@ export function TopicBankView({
                     </h4>
 
                     {/* 4 Options Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 reading-measure">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full reading-measure">
                       {q.options.map((opt, optIdx) => {
                         const isCorrect = q.correctIndex === optIdx;
                         const isPicked = picked === optIdx;
@@ -1811,8 +1811,8 @@ export function TopicBankView({
                       })}
                     </div>
 
-                    {/* Calm Quiet Action Controls Row (Below MCQ) */}
-                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-between gap-2 w-full pt-2 border-t border-[var(--border-hairline)]/80">
+                    {/* Calm Quiet Action Controls Row (Below MCQ, aligned with options panel) */}
+                    <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-between gap-1.5 w-full reading-measure pt-2.5 border-t border-[var(--border-hairline)]/80">
                       {readFilter === 'trash' ? (
                         <div className="flex items-center gap-2 ml-auto">
                           <button
@@ -1834,140 +1834,136 @@ export function TopicBankView({
                         </div>
                       ) : (
                         <>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const nextRevealed = !isRevealed;
-                                setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
-                                if (!nextRevealed && picked !== undefined) {
-                                  setSelectedOptions((prev) => {
-                                    const next = { ...prev };
-                                    delete next[q.id];
-                                    return next;
-                                  });
-                                }
-                              }}
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                                isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                              }`}
-                            >
-                              {isRevealed ? 'Hide' : 'Answer'}
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextRevealed = !isRevealed;
+                              setRevealedIds((prev) => ({ ...prev, [q.id]: nextRevealed }));
+                              if (!nextRevealed && picked !== undefined) {
+                                setSelectedOptions((prev) => {
+                                  const next = { ...prev };
+                                  delete next[q.id];
+                                  return next;
+                                });
+                              }
+                            }}
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                              isRevealed ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                            }`}
+                          >
+                            {isRevealed ? 'Hide' : 'Answer'}
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => void handleToggleRead(q)}
-                              aria-pressed={isRead}
-                              aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                                isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                              }`}
-                            >
-                              {isRead ? (
-                                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              ) : (
-                                <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
-                              )}
-                              <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleRead(q)}
+                            aria-pressed={isRead}
+                            aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                              isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
+                            }`}
+                          >
+                            {isRead ? (
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                            ) : (
+                              <BookOpenCheck className="w-3 h-3" aria-hidden="true" />
+                            )}
+                            <span>{isRead ? 'Read' : 'Mark as Read'}</span>
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => void handleBookmark(q)}
-                              aria-label="Bookmark question"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-3 py-1 sm:px-2.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                                progress?.bookmarked
-                                  ? MCQ_ACTION_THEME.activeAmber
-                                  : MCQ_ACTION_THEME.neutral
-                              }`}
-                            >
-                              <Bookmark className="w-3 h-3" />
-                              <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void handleBookmark(q)}
+                            aria-label="Bookmark question"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                              progress?.bookmarked
+                                ? MCQ_ACTION_THEME.activeAmber
+                                : MCQ_ACTION_THEME.neutral
+                            }`}
+                          >
+                            <Bookmark className="w-3 h-3" />
+                            <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                          </button>
 
-                          <div className="flex items-center gap-1.5 shrink-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
-                            <button
-                              type="button"
-                              onClick={() => void handleSaveToNotes(q)}
-                              disabled={savingNoteId === q.id}
-                              aria-label="Save question to Revision Notes"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                                savedNoteIds[q.id]
-                                  ? MCQ_ACTION_THEME.activeEmerald
-                                  : MCQ_ACTION_THEME.emeraldHover
-                              }`}
-                            >
-                              {savedNoteIds[q.id] ? (
-                                <CheckCircle2 className="w-3 h-3" />
-                              ) : (
-                                <FilePlus2 className="w-3 h-3" />
-                              )}
-                              <span>
-                                {savingNoteId === q.id
-                                  ? 'Saving...'
-                                  : savedNoteIds[q.id]
-                                    ? 'Noted'
-                                    : 'Note'}
-                              </span>
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleSaveToNotes(q)}
+                            disabled={savingNoteId === q.id}
+                            aria-label="Save question to Revision Notes"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                              savedNoteIds[q.id]
+                                ? MCQ_ACTION_THEME.activeEmerald
+                                : MCQ_ACTION_THEME.emeraldHover
+                            }`}
+                          >
+                            {savedNoteIds[q.id] ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <FilePlus2 className="w-3 h-3" />
+                            )}
+                            <span>
+                              {savingNoteId === q.id
+                                ? 'Saving...'
+                                : savedNoteIds[q.id]
+                                  ? 'Noted'
+                                  : 'Note'}
+                            </span>
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => void handleCheckLatest(q, 'verify')}
-                              disabled={Boolean(verifyLoading[q.id])}
-                              title="Verify latest accuracy against web sources"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              <span>
-                                {verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}
-                              </span>
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleCheckLatest(q, 'verify')}
+                            disabled={Boolean(verifyLoading[q.id])}
+                            title="Verify latest accuracy against web sources"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>
+                              {verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}
+                            </span>
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => void handleCheckLatest(q, 'short_note')}
-                              disabled={Boolean(verifyLoading[q.id])}
-                              title="Generate job-exam short note and related topics"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
-                            >
-                              <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
-                              <span>
-                                {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                              </span>
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleCheckLatest(q, 'short_note')}
+                            disabled={Boolean(verifyLoading[q.id])}
+                            title="Generate job-exam short note and related topics"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
+                          >
+                            <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
+                            <span>
+                              {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
+                            </span>
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditError(null);
-                                setEditingItem(q);
-                              }}
-                              aria-label="Edit question"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-                            >
-                              <Edit3 className="w-3 h-3" />
-                              <span>Edit</span>
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditError(null);
+                              setEditingItem(q);
+                            }}
+                            aria-label="Edit question"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
-                              aria-label="Move question to Trash"
-                              className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Delete</span>
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDialog({ mode: 'trash', item: q })}
+                            aria-label="Move question to Trash"
+                            className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
                         </>
                       )}
                     </div>
 
                     {/* Explanation & Updated Note + Freshness */}
-                    <div className="space-y-3.5 sm:space-y-4 empty:hidden reading-measure">
+                    <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full reading-measure">
                       {isRevealed && (
                         <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                           <div>
