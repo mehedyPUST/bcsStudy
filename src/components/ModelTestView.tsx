@@ -1949,14 +1949,14 @@ export function ModelTestView({
                         <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/75 text-[13.5px] sm:text-sm space-y-1.5">
                           <p className="text-[var(--ink-primary)] reading-measure">
                             <span className="font-semibold text-[var(--accent-ink)]">Correct Answer:</span>{' '}
-                            <span className="font-baloo-da text-[16px] sm:text-[17px] font-semibold">
+                            <span className="font-bangla-ui text-[15px] sm:text-[16px] font-semibold">
                               ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                             </span>
                           </p>
                           {!isSkipped && !isCorrect && (
                             <p className="text-rose-800 dark:text-[#FCE7EA] reading-measure">
                               <span className="font-semibold text-rose-700 dark:text-[#E598A3]">Your Answer:</span>{' '}
-                              <span className="font-baloo-da text-[16px] sm:text-[17px] font-medium">
+                              <span className="font-bangla-ui text-[15px] sm:text-[16px] font-medium">
                                 ({OPTION_LABELS[chosen]}) {q.options[chosen]}
                               </span>
                             </p>

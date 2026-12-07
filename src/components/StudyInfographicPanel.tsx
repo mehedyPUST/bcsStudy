@@ -702,10 +702,10 @@ export function StudyInfographicPanel({
                                   }
                                   className={`min-h-[42px] px-3 py-2 rounded-lg border text-left text-sm flex items-center gap-2 transition-colors cursor-pointer disabled:cursor-default ${optionCls}`}
                                 >
-                                  <span className="font-shonar-bangla text-[16px] font-semibold shrink-0">
+                                  <span className="font-baloo-da text-[16px] font-semibold shrink-0">
                                     ({OPTION_LABELS[optIdx]})
                                   </span>
-                                  <span className="font-shonar-bangla text-[16px] leading-snug">
+                                  <span className="reading-option leading-snug">
                                     <ShonarBanglaText text={opt} />
                                   </span>
                                 </button>
@@ -783,7 +783,7 @@ export function StudyInfographicPanel({
                             <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-1.5 text-xs sm:text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
                               <p className="font-semibold text-[var(--accent-ink)]">
                                 সঠিক উত্তর:{' '}
-                                <span className="font-shonar-bangla text-[15.5px]">
+                                <span className="font-bangla-ui text-[14.5px]">
                                   ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                                 </span>
                               </p>

@@ -374,7 +374,7 @@ export function AnswerFreshnessPanel({
 
       {/* Verdict & Latest Fact Comparison */}
       {showVerifySection && (
-        <div className="space-y-1.5 font-baloo-da">
+        <div className="space-y-1.5 font-bangla-ui">
           {activeResult.summary && (
             <p className="text-[13.5px] sm:text-sm font-semibold leading-[1.7]">
               <RichTextWithLinks text={activeResult.summary} kind="link" />
@@ -391,7 +391,7 @@ export function AnswerFreshnessPanel({
       {suggestedChanged && (
         <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/70 text-[var(--ink-primary)]">
           <span className="font-semibold text-amber-900 dark:text-[#D6AA5E]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
-          <span className="font-baloo-da text-[16px] sm:text-[17px] font-medium">
+          <span className="font-bangla-ui text-[15px] sm:text-[16px] font-medium">
             ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
             {question.options[activeResult.suggestedCorrectIndex]}
           </span>
@@ -414,7 +414,7 @@ export function AnswerFreshnessPanel({
           </div>
 
           {activeResult.shortNote && (
-            <p className="font-baloo-da text-[13.5px] sm:text-sm leading-[1.78] text-[var(--ink-secondary)] whitespace-pre-line">
+            <p className="reading-explanation text-[13.5px] sm:text-sm leading-[1.78] text-[var(--ink-secondary)] whitespace-pre-line">
               <RichTextWithLinks text={activeResult.shortNote} kind="link" />
             </p>
           )}

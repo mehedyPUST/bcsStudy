@@ -33,6 +33,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Target,
   Timer,
@@ -404,6 +405,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [activeView, setActiveView] = useState<AppView>(initialResolvedRoute.view);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [archivesExpanded, setArchivesExpanded] = useState(true);
+  const [bankControlsExpanded, setBankControlsExpanded] = useState(false);
   const [practiceLaunch, setPracticeLaunch] = useState<{
     questions: McqQuestion[];
     label: string;
@@ -3930,27 +3932,91 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 liveMcq: liveMcqQuestionCount,
                 topic: TOPIC_TOTAL_COUNT,
               };
+              const scopeCount =
+                bankMeta.scope === 'bcs'
+                  ? bcsQuestionCount
+                  : bankMeta.scope === 'psc'
+                    ? pscQuestionCount
+                    : bankMeta.scope === 'other'
+                      ? otherQuestionCount
+                      : liveMcqQuestionCount;
+              const activeBankFilterCount =
+                (routeState.bank.subject !== 'all' ? 1 : 0) +
+                (routeState.bank.batch !== 'all' ? 1 : 0) +
+                (routeState.bank.tab !== 'all' ? 1 : 0) +
+                (routeState.bank.readFilter !== 'all' ? 1 : 0) +
+                (routeState.bank.query.trim() ? 1 : 0);
               return (
-                <div className="space-y-4">
+                <div className={bankControlsExpanded ? 'space-y-4' : 'space-y-3'}>
                   <div className="no-print flex flex-col gap-3">
-                    <div className="hidden lg:block">
-                      <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                        {bankMeta.title}
-                      </h2>
-                      <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
-                        {bankMeta.subtitle}
-                      </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="hidden lg:block min-w-0">
+                        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+                          {bankMeta.title}
+                        </h2>
+                        <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
+                          {bankMeta.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="lg:hidden flex items-center gap-2 min-w-0">
+                        <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
+                          {bankMeta.title}
+                        </span>
+                        {scopeCount > 0 && (
+                          <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
+                            ({scopeCount.toLocaleString()})
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setBankControlsExpanded((prev) => !prev)}
+                        aria-expanded={bankControlsExpanded}
+                        aria-controls="question-bank-collapsible-controls"
+                        className={`min-h-[38px] lg:h-9 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          bankControlsExpanded
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        <SlidersHorizontal
+                          className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {bankControlsExpanded ? 'Hide Filters & Streams' : 'Filters & Streams'}
+                        </span>
+                        {!bankControlsExpanded && activeBankFilterCount > 0 && (
+                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] text-[10px] font-mono-tabular font-bold">
+                            {activeBankFilterCount}
+                          </span>
+                        )}
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                            bankControlsExpanded ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
                     </div>
-                    <BankStreamSwitcher
-                      activeView={activeView}
-                      counts={counts}
-                      onNavigate={(view) => handleNavigate(view)}
-                    />
+
+                    {bankControlsExpanded && (
+                      <div id="question-bank-collapsible-controls">
+                        <BankStreamSwitcher
+                          activeView={activeView}
+                          counts={counts}
+                          onNavigate={(view) => handleNavigate(view)}
+                        />
+                      </div>
+                    )}
                   </div>
                   <QuestionBankPanel
                     key={bankMeta.scope}
                     bankScope={bankMeta.scope}
                     streamCounts={counts}
+                    controlsExpanded={bankControlsExpanded}
                     allQuestions={allQuestions}
                     trashedQuestions={trashedQuestions}
                     questionProgress={questionProgressMap}

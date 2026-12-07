@@ -494,7 +494,7 @@ function BlogInlineQuiz({
         {revealed && (
           <div className="text-xs sm:text-sm font-semibold text-[var(--accent-ink)]">
             সঠিক উত্তর:{' '}
-            <span className="font-baloo-da text-[15px] sm:text-[16px]">
+            <span className="font-bangla-ui text-[14.5px] sm:text-[15.5px]">
               ({OPTION_LABELS[mcqQuestion.correctIndex]}) {mcqQuestion.options[mcqQuestion.correctIndex]}
             </span>
           </div>

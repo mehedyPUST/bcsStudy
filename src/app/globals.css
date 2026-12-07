@@ -7,22 +7,14 @@
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
-}
-
-@font-face {
-  font-family: 'Baloo Da 2 Numerals';
-  src: url('/fonts/balooda2.ttf') format('truetype');
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+09E6-09EF, U+09F4-09F9;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
 }
 
 @layer base {
   :root {
-    --font-display: 'Baloo Da 2 Numerals', 'Bricolage Grotesque', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-    --font-sans: 'Baloo Da 2 Numerals', 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-    --font-mono: 'Baloo Da 2 Numerals', 'IBM Plex Mono', monospace;
+    --font-display: 'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    --font-sans: 'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Roboto', monospace;
 
     /* Botanical Ivory Paper (Glare-free Light Reading Palette) */
     --bg-canvas: #EBE8DF;
@@ -161,16 +153,16 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Crisp UI Bengali font for MCQ stems & interface text (Bengali numerals use Baloo Da 2) */
+  /* Crisp UI Bengali font with Roboto for English text */
   .font-bangla-ui {
-    font-family: 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     line-height: 1.68;
     text-rendering: optimizeLegibility;
   }
 
-  /* Editorial serif Bengali for long-form blog reading (Bengali numerals use Baloo Da 2) */
+  /* Editorial serif Bengali for long-form blog reading with Roboto for English text */
   .font-bangla-editorial {
-    font-family: 'Baloo Da 2 Numerals', 'Noto Serif Bengali', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+    font-family: 'Roboto', 'Noto Serif Bengali', 'Hind Siliguri', 'Noto Sans Bengali', serif;
     line-height: 1.84;
     letter-spacing: 0.005em;
     text-rendering: optimizeLegibility;
@@ -180,11 +172,17 @@
     letter-spacing: 0.01em;
   }
 
-  .font-baloo-da,
-  .font-shonar-bangla {
-    font-family: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  /* Baloo Da 2 is reserved exclusively for MCQ options; English glyphs use Roboto */
+  .font-baloo-da {
+    font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     line-height: 1.7;
     letter-spacing: 0.004em;
+    text-rendering: optimizeLegibility;
+  }
+
+  .font-shonar-bangla {
+    font-family: inherit;
+    line-height: inherit;
     text-rendering: optimizeLegibility;
   }
 }
@@ -203,21 +201,21 @@
 }
 
 .reading-question {
-  font-family: 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: var(--read-q-size);
   line-height: var(--read-lh);
   text-rendering: optimizeLegibility;
 }
 
 .reading-option {
-  font-family: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: var(--read-opt-size);
   line-height: 1.62;
   text-rendering: optimizeLegibility;
 }
 
 .reading-explanation {
-  font-family: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: calc(var(--read-body-size) * 0.96);
   line-height: 1.78;
   text-rendering: optimizeLegibility;

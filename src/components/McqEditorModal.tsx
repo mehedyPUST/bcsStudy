@@ -285,7 +285,7 @@ export function McqEditorModal({
                   className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1"
                 >
                   Option{' '}
-                  <span className="font-baloo-da text-sm">
+                  <span className="text-sm">
                     ({OPTION_LABELS[item.idx]})
                   </span>
                 </label>
@@ -295,7 +295,7 @@ export function McqEditorModal({
                   required
                   value={item.val}
                   onChange={(e) => item.setter(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className="w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                 />
               </div>
             ))}
@@ -310,7 +310,7 @@ export function McqEditorModal({
                 id="mcq-editor-correct-index"
                 value={correctIndex}
                 onChange={(e) => setCorrectIndex(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 {OPTION_LABELS.map((label, idx) => (
                   <option key={label} value={idx}>
@@ -377,7 +377,7 @@ export function McqEditorModal({
               rows={3}
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              className="w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
             />
           </div>
 
@@ -392,7 +392,7 @@ export function McqEditorModal({
                 value={updatedNote}
                 onChange={(e) => setUpdatedNote(e.target.value)}
                 placeholder="যেমন: সর্বশেষ সংশোধনী বা নতুন তথ্য নোট"
-                className="w-full px-3 py-2 text-sm font-baloo-da border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               />
             </div>
           )}

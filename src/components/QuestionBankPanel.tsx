@@ -86,6 +86,7 @@ interface QuestionBankPanelProps {
   bankScope?: 'all' | 'bcs' | 'psc' | 'other' | 'live-mcq';
   streamCounts?: BankStreamCounts;
   compact?: boolean;
+  controlsExpanded?: boolean;
   isLoadingArchives?: boolean;
   archiveProgress?: { loaded: number; total: number };
   archiveError?: string | null;
@@ -192,6 +193,7 @@ export function QuestionBankPanel({
   bankScope = 'all',
   streamCounts,
   compact = false,
+  controlsExpanded = true,
   isLoadingArchives = false,
   archiveProgress,
   archiveError = null,
@@ -594,7 +596,7 @@ export function QuestionBankPanel({
       targetScroller.removeEventListener('scroll', evaluateScroll);
       window.removeEventListener('resize', evaluateScroll);
     };
-  }, [compact, bankScope]);
+  }, [compact, bankScope, controlsExpanded]);
 
   useEffect(() => {
     if (!stickyPanelOpen) return;
@@ -1485,8 +1487,15 @@ export function QuestionBankPanel({
       {!compact && (
         <div
           ref={toolbarRef}
-          className="no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden"
+          className={
+            controlsExpanded
+              ? 'no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden'
+              : 'no-print h-0 overflow-hidden'
+          }
+          aria-hidden={!controlsExpanded || undefined}
         >
+          {controlsExpanded && (
+            <>
           {/* Primary Toolbar Row */}
           <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2.5">
             {/* Mobile Drawer Trigger */}
@@ -1753,6 +1762,8 @@ export function QuestionBankPanel({
               </div>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
 
@@ -3226,7 +3237,7 @@ export function QuestionBankPanel({
                     required
                     value={item.val}
                     onChange={(e) => item.set(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                   />
                 </label>
               ))}
@@ -3238,7 +3249,7 @@ export function QuestionBankPanel({
                 <select
                   value={fCorrect}
                   onChange={(e) => setFCorrect(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 >
                   <option value={0}>Option (ক) A</option>
                   <option value={1}>Option (খ) B</option>
@@ -3256,7 +3267,7 @@ export function QuestionBankPanel({
                   value={fUpdatedNote}
                   onChange={(e) => setFUpdatedNote(e.target.value)}
                   placeholder="Updated fact if previous BCS/PSC answer changed..."
-                  className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 />
               </label>
             </div>
@@ -3268,7 +3279,7 @@ export function QuestionBankPanel({
                 value={fExplanation}
                 onChange={(e) => setFExplanation(e.target.value)}
                 placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm font-baloo-da bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
+                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
               />
             </label>
 

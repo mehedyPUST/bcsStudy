@@ -945,7 +945,7 @@ export function NotesView({
                       <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-2">
                         <p className="text-sm text-[var(--accent-ink)]">
                           <span className="font-semibold">Correct Answer:</span>{' '}
-                          <span className="font-baloo-da text-[16px] sm:text-[17px] font-semibold">
+                          <span className="font-bangla-ui text-[15px] sm:text-[16px] font-semibold">
                             ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
                             <ShonarBanglaText text={q.options[q.correctIndex]} />
                           </span>
