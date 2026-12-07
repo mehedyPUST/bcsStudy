@@ -315,7 +315,7 @@ export function LearningSchoolDirectoryPanel({
   };
 
   return (
-    <div className="no-print border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/70">
+    <div className="no-print border border-[var(--border-hairline)] rounded-xl overflow-hidden bg-[var(--bg-surface-soft)]/70">
       {/* Header Row */}
       {!isControlled ? (
         <div className="px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">

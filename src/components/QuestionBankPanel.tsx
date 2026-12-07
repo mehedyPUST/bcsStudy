@@ -1471,7 +1471,7 @@ export function QuestionBankPanel({
   return (
     <section
       aria-labelledby="question-bank-heading"
-      className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden ${
+      className={`space-y-3.5 sm:space-y-4 ${
         !compact ? 'touch-pan-y overscroll-x-contain' : ''
       }`}
     >
@@ -1485,7 +1485,7 @@ export function QuestionBankPanel({
       {!compact && (
         <div
           ref={toolbarRef}
-          className="no-print border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+          className="no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden"
         >
           {/* Primary Toolbar Row */}
           <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-2.5">
@@ -1796,7 +1796,7 @@ export function QuestionBankPanel({
                   ? 'md:flex md:inset-0 md:m-auto md:w-[min(94vw,980px)] md:max-w-none md:h-fit md:max-h-[88dvh] md:rounded-2xl md:border md:border-[var(--border-strong)] md:pt-0 md:pb-0 md:translate-x-0 md:pointer-events-auto md:overflow-hidden'
                   : 'md:hidden'
               }`
-            : 'no-print'
+              : 'no-print bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden'
         }
       >
         {!compact && (
@@ -2065,7 +2065,7 @@ export function QuestionBankPanel({
           </div>
 
           {/* Search & Filter Controls */}
-          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] space-y-3">
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] space-y-3">
             <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3 min-w-0">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <div className="relative flex-1 min-w-0">
@@ -2323,7 +2323,7 @@ export function QuestionBankPanel({
       {pasteOpen && (
         <form
           onSubmit={handleBulkTextImport}
-          className="no-print px-6 py-5 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] space-y-4"
+          className="no-print px-6 py-5 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl space-y-4"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -2394,10 +2394,10 @@ export function QuestionBankPanel({
       {(actionMessage || actionError) && (
         <div
           role={actionError ? 'alert' : 'status'}
-          className={`px-4 sm:px-6 py-2.5 text-xs border-b border-[var(--border-hairline)] flex items-center justify-between ${
+          className={`px-4 sm:px-6 py-2.5 text-xs border rounded-xl flex items-center justify-between ${
             actionError
-              ? 'bg-rose-50 text-rose-800 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
-              : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+              ? 'border-rose-200 dark:border-[#C97884]/50 bg-rose-50 text-rose-800 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
+              : 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
           }`}
         >
           <span>{actionError ?? actionMessage}</span>
@@ -2416,7 +2416,7 @@ export function QuestionBankPanel({
 
       {/* Trash Banner */}
       {activeTab === 'trash' && (
-        <div className="no-print px-4 py-3 sm:px-6 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print px-4 py-3 sm:px-6 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <Trash2 className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
             <span>
@@ -2483,7 +2483,7 @@ export function QuestionBankPanel({
 
       {/* Active Paper / Collection Context Bar */}
       {!compact && (specificBatch !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
-        <div className="no-print px-4 py-2.5 sm:px-6 bg-[var(--accent-soft)]/70 border-b border-[var(--accent-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="min-w-0 font-medium text-[var(--ink-primary)] truncate">
             <span className="opacity-75">
               {customPoolFilter ? 'Collection: ' : 'Paper: '}
@@ -2535,7 +2535,7 @@ export function QuestionBankPanel({
 
       {/* Subtle Streaming Archive Progress & Error Retry Strip */}
       {!compact && isLoadingArchives && scopedQuestions.length > 0 && (
-        <div className="no-print px-4 py-2 sm:px-6 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+        <div className="no-print px-4 py-2 sm:px-6 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
           <span className="inline-flex items-center gap-2 font-mono-tabular">
             <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
             <span>
@@ -2548,7 +2548,7 @@ export function QuestionBankPanel({
       )}
 
       {!compact && archiveError && (
-        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-[#2F2A1D] border-b border-amber-200 dark:border-[#78350F] flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-[#FEF3C7]">
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-[#2F2A1D] border border-amber-200 dark:border-[#78350F] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-[#FEF3C7]">
           <span>{archiveError}</span>
           {onRetryArchives && (
             <button
@@ -2566,11 +2566,13 @@ export function QuestionBankPanel({
       {/* Question List */}
       {pageItems.length === 0 ? (
         isLoadingArchives && activeTab !== 'trash' && scopedQuestions.length === 0 ? (
-          <div className="divide-y divide-[var(--border-hairline)]" aria-busy="true" aria-label="Loading questions">
+          <div className="space-y-3 sm:space-y-3.5" aria-busy="true" aria-label="Loading questions">
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 animate-pulse bg-[var(--bg-surface)]"
+                className={`px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 animate-pulse rounded-xl border border-[var(--border-hairline)] ${
+                  idx % 2 === 0 ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface-soft)]/85'
+                }`}
               >
                 <div className="flex items-center gap-2">
                   <div className="h-3.5 w-8 rounded bg-[var(--bg-surface-soft)]" />
@@ -2591,7 +2593,7 @@ export function QuestionBankPanel({
             ))}
           </div>
         ) : (
-        <div className="p-10 text-center space-y-2 bg-[var(--bg-surface)]">
+        <div className="p-10 text-center space-y-2 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
           <p className="text-sm font-medium text-[var(--ink-primary)]">
             {activeTab === 'trash'
               ? 'Trash is empty'
@@ -2643,7 +2645,7 @@ export function QuestionBankPanel({
         </div>
         )
       ) : (
-        <div className="divide-y divide-[var(--border-hairline)]">
+        <div className="space-y-3 sm:space-y-3.5">
           {pageItems.map((q, idx) => {
             const globalNumber = safePage * pageSize + idx + 1;
             const subject = SUBJECT_MAP[q.subjectId];
@@ -2661,7 +2663,11 @@ export function QuestionBankPanel({
             return (
               <article
                 key={q.id}
-                className="group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]/40 transition-colors"
+                className={`group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--border-strong)] shadow-[0_1px_2px_rgba(31,39,34,0.03)] dark:shadow-none transition-colors ${
+                  idx % 2 === 0
+                    ? 'bg-[var(--bg-surface)]'
+                    : 'bg-[var(--bg-surface-soft)]/85'
+                }`}
               >
                 {/* Unboxed Metadata Line */}
                 <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1 min-w-0 w-full">
@@ -2963,7 +2969,7 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-3.5 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="no-print px-3.5 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}

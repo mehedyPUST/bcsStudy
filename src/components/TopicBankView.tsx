@@ -1358,10 +1358,10 @@ export function TopicBankView({
         <section
           ref={questionStreamTopRef}
           aria-labelledby="topic-bank-heading"
-          className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden touch-pan-y overscroll-x-contain min-w-0"
+          className="space-y-3.5 sm:space-y-4 touch-pan-y overscroll-x-contain min-w-0"
         >
           {/* Context Header & Study Actions */}
-          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] space-y-3">
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--bg-surface-soft)] space-y-3">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--ink-muted)]">
@@ -1638,14 +1638,14 @@ export function TopicBankView({
 
           {/* Question Feed */}
           {loadingTopic ? (
-            <div className="p-12 text-center space-y-3 bg-[var(--bg-surface)]">
+            <div className="p-12 text-center space-y-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
               <Loader2 className="w-6 h-6 animate-spin text-[var(--accent-ink)] mx-auto" />
               <p className="text-sm font-medium text-[var(--ink-primary)]">
                 {activeModule?.titleBn} ({activeModule?.totalCount.toLocaleString()} প্রশ্ন) লোড হচ্ছে...
               </p>
             </div>
           ) : topicLoadError ? (
-            <div role="alert" className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
+            <div role="alert" className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
               <p className="text-sm font-medium text-rose-700 dark:text-[#E598A3]">
                 {topicLoadError}
               </p>
@@ -1658,7 +1658,7 @@ export function TopicBankView({
               </button>
             </div>
           ) : pageItems.length === 0 ? (
-            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
+            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 {readFilter === 'trash'
                   ? 'ট্র্যাশে কোনো প্রশ্ন নেই'
@@ -1680,7 +1680,7 @@ export function TopicBankView({
               )}
             </div>
           ) : (
-            <div className="divide-y divide-[var(--border-hairline)]">
+            <div className="space-y-3 sm:space-y-3.5">
               {pageItems.map((q, idx) => {
                 const globalNumber = safePage * pageSize + idx + 1;
                 const progress = questionProgress[q.id];
@@ -1698,7 +1698,11 @@ export function TopicBankView({
                 return (
                   <article
                     key={q.id}
-                    className="group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]/40 transition-colors"
+                    className={`group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--border-strong)] shadow-[0_1px_2px_rgba(31,39,34,0.03)] dark:shadow-none transition-colors ${
+                      idx % 2 === 0
+                        ? 'bg-[var(--bg-surface)]'
+                        : 'bg-[var(--bg-surface-soft)]/85'
+                    }`}
                   >
                     {/* Unboxed Metadata Line */}
                     <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">
@@ -2024,7 +2028,7 @@ export function TopicBankView({
 
           {/* Pagination Footer */}
           {filteredQuestions.length > pageSize && (
-            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
                 Showing {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
