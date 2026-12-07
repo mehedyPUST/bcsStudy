@@ -43,6 +43,7 @@ import {
 } from '@/src/lib/mcqAiVerification';
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   isRecentAffairsQuestion,
@@ -94,6 +95,7 @@ export function PracticeView({
   onLaunchModelTest,
 }: PracticeViewProps) {
   const { user } = useAuth();
+  const { focusMode } = useTheme();
   const [studyStyle, setStudyStyle] = useState<'mcq' | 'flashcard'>(initialStyle);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
@@ -847,6 +849,7 @@ export function PracticeView({
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {!focusMode && (
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
         <div className="hidden lg:block">
           <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
@@ -950,9 +953,10 @@ export function PracticeView({
           </div>
         </div>
       </div>
+      )}
 
       {/* Launched Filtered Banner */}
-      {launchQuestions && launchQuestions.length > 0 && (
+      {!focusMode && launchQuestions && launchQuestions.length > 0 && (
         <div className="bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-[var(--ink-primary)]">
             <span className="font-semibold text-[var(--accent-ink)]">Focused Question Set:</span>{' '}
@@ -973,7 +977,7 @@ export function PracticeView({
       )}
 
       {/* Filter Bar (Collapsible on Mobile) */}
-      {!(launchQuestions && launchQuestions.length > 0) && (
+      {!focusMode && !(launchQuestions && launchQuestions.length > 0) && (
         <div
           className={`${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
@@ -1106,7 +1110,7 @@ export function PracticeView({
       )}
 
       {/* Counter, Progress Bar & Quick Jump Bar */}
-      {filteredQuestions.length > 0 && (
+      {!focusMode && filteredQuestions.length > 0 && (
         <div className="space-y-2 px-1">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular text-[var(--ink-secondary)] font-medium">

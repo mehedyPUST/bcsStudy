@@ -45,6 +45,7 @@ import {
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import {
   listRecentDailyDigests,
   listUserDailyDigests,
@@ -137,6 +138,7 @@ export function RecentView({
   onLaunchModelTest,
 }: RecentViewProps) {
   const { user, isAdmin } = useAuth();
+  const { focusMode } = useTheme();
   const { provider: aiProvider, setProvider: setAiProvider } = useAiProvider();
   const alternateAiProvider: AiProvider = aiProvider === 'gemini' ? 'groq' : 'gemini';
   const todayKey = getDhakaDateKey();
@@ -1156,6 +1158,7 @@ export function RecentView({
   return (
     <div className="space-y-5">
       {/* Separate Recent Affairs Navigation Bar (Daily Digest vs Saved Recent Archive) */}
+      {!focusMode && (
       <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Recent affairs mode">
           <button
@@ -1191,9 +1194,11 @@ export function RecentView({
           বিসিএস প্রশ্ন ব্যাংক থেকে সম্পূর্ণ আলাদা সংরক্ষণাগার
         </span>
       </div>
+      )}
 
       {activeTab === 'saved' ? (
         <div className="space-y-5">
+          {!focusMode && (
           <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
@@ -1348,6 +1353,7 @@ export function RecentView({
               </div>
             </div>
           </section>
+          )}
 
           {statusNotice && (
             <div
@@ -1722,6 +1728,7 @@ export function RecentView({
       ) : (
         <div className="space-y-5">
       {/* Header Banner */}
+      {!focusMode && (
       <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 min-w-0 flex-1">
@@ -2017,6 +2024,7 @@ export function RecentView({
           </div>
         )}
       </section>
+      )}
 
       {/* Notices & Errors */}
       {rulesNotice && (

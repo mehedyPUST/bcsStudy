@@ -62,6 +62,7 @@ import {
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   isBcsQuestion,
@@ -205,6 +206,7 @@ export function QuestionBankPanel({
   onLaunchModelTest,
 }: QuestionBankPanelProps) {
   const { user } = useAuth();
+  const { focusMode } = useTheme();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const initialRoute = !compact ? routeState : undefined;
@@ -329,6 +331,14 @@ export function QuestionBankPanel({
       setPage(0);
     }
   }, [bankScope, compact]);
+
+  useEffect(() => {
+    if (focusMode) {
+      setMobileSidebarOpen(false);
+      setDesktopFilterModalOpen(false);
+      setStickyPanelOpen(false);
+    }
+  }, [focusMode]);
 
   const routeTab = routeState?.tab;
   const routeReadFilter = routeState?.readFilter;
@@ -1484,7 +1494,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Unified Streamlined Header & Inline Filters for All Question Bank Streams (!compact) */}
-      {!compact && (
+      {!compact && !focusMode && (
         <div
           ref={toolbarRef}
           className={
@@ -2426,7 +2436,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Trash Banner */}
-      {activeTab === 'trash' && (
+      {activeTab === 'trash' && !focusMode && (
         <div className="no-print px-4 py-3 sm:px-6 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <Trash2 className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
@@ -2453,7 +2463,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Controlled Exam Papers, Subjects & Chapters Directory */}
-      {!compact && bankScope === 'other' && activeTab !== 'trash' && (
+      {!compact && !focusMode && bankScope === 'other' && activeTab !== 'trash' && (
         <LearningSchoolDirectoryPanel
           allQuestions={allQuestions}
           activeBatchFilter={specificBatch}
@@ -2493,7 +2503,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Active Paper / Collection Context Bar */}
-      {!compact && (specificBatch !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
+      {!compact && !focusMode && (specificBatch !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
         <div className="no-print px-4 py-2.5 sm:px-6 bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="min-w-0 font-medium text-[var(--ink-primary)] truncate">
             <span className="opacity-75">
@@ -2545,7 +2555,7 @@ export function QuestionBankPanel({
       )}
 
       {/* Subtle Streaming Archive Progress & Error Retry Strip */}
-      {!compact && isLoadingArchives && scopedQuestions.length > 0 && (
+      {!compact && !focusMode && isLoadingArchives && scopedQuestions.length > 0 && (
         <div className="no-print px-4 py-2 sm:px-6 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
           <span className="inline-flex items-center gap-2 font-mono-tabular">
             <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
@@ -2558,7 +2568,7 @@ export function QuestionBankPanel({
         </div>
       )}
 
-      {!compact && archiveError && (
+      {!compact && !focusMode && archiveError && (
         <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-[#2F2A1D] border border-amber-200 dark:border-[#78350F] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-[#FEF3C7]">
           <span>{archiveError}</span>
           {onRetryArchives && (
@@ -3307,6 +3317,7 @@ export function QuestionBankPanel({
       {/* Sticky Floating Bank Controls Dock (appears when top toolbar scrolls out of view) */}
       {portalReady &&
         !compact &&
+        !focusMode &&
         isToolbarScrolledOut &&
         createPortal(
           <div className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3.5 sm:right-6 z-[45] flex flex-col items-end gap-2.5 pointer-events-none">

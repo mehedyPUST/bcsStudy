@@ -394,6 +394,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     readingScale,
     setReadingScale,
     focusMode,
+    setFocusMode,
     toggleFocusMode,
   } = useTheme();
   const { provider: aiProvider, toggleProvider: toggleAiProvider } = useAiProvider();
@@ -426,6 +427,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [goalExamDate, setGoalExamDate] = useState('');
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalError, setGoalError] = useState<string | null>(null);
+  const [zenExitRevealed, setZenExitRevealed] = useState(false);
+  const [zenExitPinned, setZenExitPinned] = useState(false);
+  const zenExitRevealedRef = useRef(false);
+  const zenExitPinnedRef = useRef(false);
+  const zenHoveringBarRef = useRef(false);
+  const zenHideTimerRef = useRef<number | null>(null);
+  zenExitRevealedRef.current = zenExitRevealed;
+  zenExitPinnedRef.current = zenExitPinned;
 
   const openGoalEditor = React.useCallback(() => {
     setGoalDisplayName(profile?.displayName ?? '');
@@ -2746,6 +2755,105 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   };
 
   useEffect(() => {
+    if (focusMode) {
+      setMobileNavOpen(false);
+      setZenExitRevealed(false);
+      setZenExitPinned(false);
+    } else {
+      setZenExitRevealed(false);
+      setZenExitPinned(false);
+      zenHoveringBarRef.current = false;
+      if (zenHideTimerRef.current !== null) {
+        window.clearTimeout(zenHideTimerRef.current);
+        zenHideTimerRef.current = null;
+      }
+    }
+  }, [focusMode]);
+
+  useEffect(() => {
+    if (!focusMode) return;
+
+    const clearHideTimer = () => {
+      if (zenHideTimerRef.current !== null) {
+        window.clearTimeout(zenHideTimerRef.current);
+        zenHideTimerRef.current = null;
+      }
+    };
+
+    const scheduleHide = (delayMs: number) => {
+      clearHideTimer();
+      zenHideTimerRef.current = window.setTimeout(() => {
+        if (!zenHoveringBarRef.current && !zenExitPinnedRef.current) {
+          setZenExitRevealed(false);
+        }
+      }, delayMs);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      if (e.clientY <= 48) {
+        clearHideTimer();
+        if (!zenExitRevealedRef.current) {
+          setZenExitRevealed(true);
+        }
+      } else if (
+        e.clientY > 110 &&
+        zenExitRevealedRef.current &&
+        !zenHoveringBarRef.current &&
+        !zenExitPinnedRef.current
+      ) {
+        scheduleHide(360);
+      }
+    };
+
+    const onDocumentMouseLeave = () => {
+      if (
+        zenExitRevealedRef.current &&
+        !zenHoveringBarRef.current &&
+        !zenExitPinnedRef.current
+      ) {
+        scheduleHide(400);
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      if (touch.clientY <= 56) {
+        clearHideTimer();
+        setZenExitRevealed(true);
+        scheduleHide(4500);
+      }
+    };
+
+    const onZenKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (goalModalOpen || quickJumpOpen) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      e.preventDefault();
+      clearHideTimer();
+      if (!zenExitRevealedRef.current) {
+        setZenExitPinned(true);
+        setZenExitRevealed(true);
+      } else {
+        setFocusMode(false);
+      }
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onDocumentMouseLeave);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('keydown', onZenKeyDown);
+
+    return () => {
+      clearHideTimer();
+      window.removeEventListener('mousemove', onMouseMove);
+      document.documentElement.removeEventListener('mouseleave', onDocumentMouseLeave);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('keydown', onZenKeyDown);
+    };
+  }, [focusMode, goalModalOpen, quickJumpOpen, setFocusMode]);
+
+  useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -3023,7 +3131,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {
         id: 'action-focus-mode',
         title: focusMode ? 'Exit Zen Focus Reading Mode' : 'Enter Zen Focus Reading Mode',
-        subtitle: 'Hide desktop sidebar to focus calmly on reading & MCQs',
+        subtitle: 'Hide sidebar, navbar, and filters to read only MCQs and actions',
         badge: focusMode ? 'ON' : 'Focus',
         run: () => toggleFocusMode(),
       },
@@ -3172,11 +3280,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     <div
       className={`h-dvh overflow-hidden w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
         focusMode
-          ? 'lg:grid-cols-[minmax(0,1fr)]'
+          ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]'
           : sidebarCollapsed
-            ? 'lg:grid-cols-[74px_minmax(0,1fr)]'
-            : 'lg:grid-cols-[268px_minmax(0,1fr)]'
-      } lg:grid-rows-[58px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+            ? 'lg:grid-cols-[74px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
+            : 'lg:grid-cols-[268px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
+      } lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
       <a
         href="#workspace-main-content"
@@ -3288,10 +3396,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       )}
 
       {/* GRID 2: Floating Top Workspace Header Bar */}
+      {!focusMode && (
       <header
-        className={`no-print ${
-          focusMode ? 'lg:col-start-1 lg:max-w-[1060px] lg:mx-auto lg:w-full' : 'lg:col-start-2'
-        } lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)] border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30`}
+        className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)] border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30"
       >
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
@@ -3440,6 +3547,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </div>
         </div>
       </header>
+      )}
 
       {/* Quick Study Jump Command Palette */}
       <AnimatePresence>
@@ -3580,7 +3688,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
       {/* Mobile Slide-Over Sidebar Navigation */}
       <AnimatePresence>
-        {mobileNavOpen && (
+        {!focusMode && mobileNavOpen && (
           <div
             data-no-question-swipe="true"
             className="no-print fixed inset-0 z-50 lg:hidden flex"
@@ -3786,8 +3894,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         tabIndex={-1}
         data-surface="app"
         className={`relative ${
-          focusMode ? 'lg:col-start-1 lg:max-w-[1060px] lg:mx-auto lg:w-full' : 'lg:col-start-2'
-        } lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
+          focusMode
+            ? 'lg:col-start-1 lg:row-start-1 lg:max-w-[960px] lg:mx-auto lg:w-full'
+            : 'lg:col-start-2 lg:row-start-2'
+        } min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -3822,7 +3932,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5 print:overflow-visible print:p-0"
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 ${
+            focusMode
+              ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-6'
+              : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5'
+          } print:overflow-visible print:p-0`}
         >
           <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             {workspaceDbError && (
@@ -3947,7 +4061,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 (routeState.bank.readFilter !== 'all' ? 1 : 0) +
                 (routeState.bank.query.trim() ? 1 : 0);
               return (
-                <div className={bankControlsExpanded ? 'space-y-4' : 'space-y-3'}>
+                <div className={bankControlsExpanded && !focusMode ? 'space-y-4' : 'space-y-3'}>
+                  {!focusMode && (
                   <div className="no-print flex flex-col gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <div className="hidden lg:block min-w-0">
@@ -4012,11 +4127,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       </div>
                     )}
                   </div>
+                  )}
                   <QuestionBankPanel
                     key={bankMeta.scope}
                     bankScope={bankMeta.scope}
                     streamCounts={counts}
-                    controlsExpanded={bankControlsExpanded}
+                    controlsExpanded={bankControlsExpanded && !focusMode}
                     allQuestions={allQuestions}
                     trashedQuestions={trashedQuestions}
                     questionProgress={questionProgressMap}
@@ -4038,17 +4154,19 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             })()}
             {activeView === 'topic-bank' && (
               <div className="space-y-4">
-                <BankStreamSwitcher
-                  activeView="topic-bank"
-                  counts={{
-                    bcs: bcsQuestionCount,
-                    psc: pscQuestionCount,
-                    other: otherQuestionCount,
-                    liveMcq: liveMcqQuestionCount,
-                    topic: TOPIC_TOTAL_COUNT,
-                  }}
-                  onNavigate={(view) => handleNavigate(view)}
-                />
+                {!focusMode && (
+                  <BankStreamSwitcher
+                    activeView="topic-bank"
+                    counts={{
+                      bcs: bcsQuestionCount,
+                      psc: pscQuestionCount,
+                      other: otherQuestionCount,
+                      liveMcq: liveMcqQuestionCount,
+                      topic: TOPIC_TOTAL_COUNT,
+                    }}
+                    onNavigate={(view) => handleNavigate(view)}
+                  />
+                )}
                 <TopicBankView
                   questionProgress={questionProgressMap}
                   questionOverrides={questionOverrides}
@@ -4163,19 +4281,22 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             )}
             </motion.div>
 
-            <SiteFooter
-              variant="workspace"
-              activeView={activeView}
-              targetBcs={profile?.targetBcs ?? '47th BCS'}
-              totalQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q)).length}
-              onNavigate={(view) => handleNavigate(view)}
-              onScrollTop={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-            />
+            {!focusMode && (
+              <SiteFooter
+                variant="workspace"
+                activeView={activeView}
+                targetBcs={profile?.targetBcs ?? '47th BCS'}
+                totalQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q)).length}
+                onNavigate={(view) => handleNavigate(view)}
+                onScrollTop={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+              />
+            )}
           </div>
         </div>
       </main>
 
       {/* Mobile Bottom Tab Bar */}
+      {!focusMode && (
       <nav
         aria-label="Mobile quick navigation"
         className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--bg-shell)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] pb-[env(safe-area-inset-bottom)]"
@@ -4273,6 +4394,69 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           ))}
         </div>
       </nav>
+      )}
+
+      {/* Zen Focus Mode Exit Bar (Revealed on top hover/tap or Esc key press) */}
+      <AnimatePresence>
+        {focusMode && zenExitRevealed && (
+          <motion.div
+            role="region"
+            aria-label="Zen Focus Reading controls"
+            initial={{ opacity: 0, y: -18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            onMouseEnter={() => {
+              zenHoveringBarRef.current = true;
+              if (zenHideTimerRef.current !== null) {
+                window.clearTimeout(zenHideTimerRef.current);
+                zenHideTimerRef.current = null;
+              }
+            }}
+            onMouseLeave={() => {
+              zenHoveringBarRef.current = false;
+              if (!zenExitPinnedRef.current) {
+                zenHideTimerRef.current = window.setTimeout(() => {
+                  setZenExitRevealed(false);
+                }, 360);
+              }
+            }}
+            className="no-print fixed top-3 left-1/2 -translate-x-1/2 z-[85] flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-xl dark:shadow-black/50"
+          >
+            <span className="hidden sm:inline-flex items-center gap-1.5 pl-1 text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+              <span>Zen Focus Reading</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setFocusMode(false)}
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Exit Zen Mode</span>
+            </button>
+
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10px] text-[var(--ink-muted)]">
+              ESC
+            </kbd>
+
+            <button
+              type="button"
+              aria-label="Keep reading in Zen Focus Mode"
+              title="Hide bar & keep reading"
+              onClick={() => {
+                setZenExitRevealed(false);
+                setZenExitPinned(false);
+              }}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Personal BCS Target Settings Modal */}
       <AnimatePresence>
         {goalModalOpen && (

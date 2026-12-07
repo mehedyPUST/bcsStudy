@@ -231,7 +231,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
             </div>
           </div>
 
-          <div className="hidden lg:block pt-1 border-t border-[var(--border-hairline)]">
+          <div className="pt-1 border-t border-[var(--border-hairline)]">
             <button
               type="button"
               aria-pressed={focusMode}

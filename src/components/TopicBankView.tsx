@@ -55,6 +55,7 @@ import {
   type TopicSubtopic,
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import {
   getQuestionReadOrderMs,
   mergeVerificationResult,
@@ -191,6 +192,7 @@ export function TopicBankView({
   onLaunchModelTest,
 }: TopicBankViewProps) {
   const { user } = useAuth();
+  const { focusMode } = useTheme();
   const defaultTopicId = TOPIC_MODULES[0]?.id ?? 'bd-constitution';
 
   const [topicId, setTopicId] = useState<string>(routeState?.topicId || defaultTopicId);
@@ -276,6 +278,12 @@ export function TopicBankView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileChapterDrawerOpen]);
+
+  useEffect(() => {
+    if (focusMode) {
+      setMobileChapterDrawerOpen(false);
+    }
+  }, [focusMode]);
 
   const emitTopicUrlSync = (
     partial: Partial<TopicBankRouteState>,
@@ -1136,6 +1144,7 @@ export function TopicBankView({
   return (
     <div className="space-y-4">
       {/* Level 1: Masthead + Structured BCS Domain & Module Navigator */}
+      {!focusMode && (
       <header className="no-print space-y-3">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
           <div>
@@ -1346,13 +1355,20 @@ export function TopicBankView({
           })}
         </div>
       </header>
+      )}
 
       {/* Level 2 + 3: Two-Column Workspace (Sticky Chapter Directory + Focused Study Stream) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)] gap-4 items-start">
+      <div
+        className={`grid grid-cols-1 gap-4 items-start ${
+          focusMode ? '' : 'lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)]'
+        }`}
+      >
         {/* Desktop Sticky Chapter Directory */}
-        <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:sticky lg:top-4 overflow-hidden">
-          {renderChapterDirectoryBody(false)}
-        </aside>
+        {!focusMode && (
+          <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:sticky lg:top-4 overflow-hidden">
+            {renderChapterDirectoryBody(false)}
+          </aside>
+        )}
 
         {/* Main Study & Question Workspace */}
         <section
@@ -1361,6 +1377,7 @@ export function TopicBankView({
           className="space-y-3.5 sm:space-y-4 touch-pan-y overscroll-x-contain min-w-0"
         >
           {/* Context Header & Study Actions */}
+          {!focusMode && (
           <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--bg-surface-soft)] space-y-3">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="min-w-0 space-y-1">
@@ -1635,6 +1652,7 @@ export function TopicBankView({
               </div>
             )}
           </div>
+          )}
 
           {/* Question Feed */}
           {loadingTopic ? (
