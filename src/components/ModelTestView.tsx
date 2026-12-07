@@ -45,6 +45,7 @@ import {
   OFFICIAL_BCS_WEIGHTS,
   sampleQuestionsByWeights,
 } from '@/src/lib/examBlueprints';
+import { sampleArraySparse } from '@/src/lib/mcqAlgorithms';
 import {
   appendMcqVerificationExplanation,
   applyMcqVerificationToBank,
@@ -98,15 +99,6 @@ interface SavedExamSnapshot {
 }
 
 const OPTION_LABELS = BANGLA_OPTION_LABELS;
-
-function shuffleArray<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
 
 function formatTimer(seconds: number): string {
   const safe = Math.max(0, seconds);
@@ -266,59 +258,142 @@ export function ModelTestView({
     }
   }, [snapshotStorageKey, phase]);
 
-  // Auto-save running exam state locally so accidental reload never loses OMR answers
-  useEffect(() => {
-    if (!snapshotStorageKey || typeof window === 'undefined' || phase !== 'running' || examQuestions.length === 0) {
-      return;
-    }
-    try {
-      const payload: SavedExamSnapshot = {
-        questionIds: examQuestions.map((q) => q.id),
-        answers,
-        flaggedIds,
-        timeSpentById,
-        activeIdx,
-        secondsLeft,
-        elapsedSeconds,
-        titleHint: examTitleHint,
-        savedAt: Date.now(),
-      };
-      window.localStorage.setItem(snapshotStorageKey, JSON.stringify(payload));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [
-    snapshotStorageKey,
-    phase,
-    examQuestions,
+  const latestExamSnapshotRef = useRef<{
+    questionIds: string[];
+    answers: Record<string, number>;
+    flaggedIds: Record<string, boolean>;
+    timeSpentById: Record<string, number>;
+    activeIdx: number;
+    secondsLeft: number;
+    elapsedSeconds: number;
+    titleHint: string;
+    phase: ExamPhase;
+    key: string | null;
+  } | null>(null);
+  const lastSnapshotPersistMsRef = useRef<number>(0);
+
+  const examQuestionIdList = useMemo(
+    () => examQuestions.map((q) => q.id),
+    [examQuestions]
+  );
+
+  latestExamSnapshotRef.current = {
+    questionIds: examQuestionIdList,
     answers,
     flaggedIds,
     timeSpentById,
     activeIdx,
     secondsLeft,
     elapsedSeconds,
-    examTitleHint,
-  ]);
+    titleHint: examTitleHint,
+    phase,
+    key: snapshotStorageKey,
+  };
+
+  // Persist immediately when exam structure, answers, flags, or active question change
+  useEffect(() => {
+    if (!snapshotStorageKey || typeof window === 'undefined' || phase !== 'running' || examQuestionIdList.length === 0) {
+      return;
+    }
+    try {
+      const snap = latestExamSnapshotRef.current;
+      if (!snap) return;
+      const payload: SavedExamSnapshot = {
+        questionIds: snap.questionIds,
+        answers: snap.answers,
+        flaggedIds: snap.flaggedIds,
+        timeSpentById: snap.timeSpentById,
+        activeIdx: snap.activeIdx,
+        secondsLeft: snap.secondsLeft,
+        elapsedSeconds: snap.elapsedSeconds,
+        titleHint: snap.titleHint,
+        savedAt: Date.now(),
+      };
+      window.localStorage.setItem(snapshotStorageKey, JSON.stringify(payload));
+      lastSnapshotPersistMsRef.current = Date.now();
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [snapshotStorageKey, phase, examQuestionIdList, answers, flaggedIds, activeIdx, examTitleHint]);
+
+  // Throttle timer-only localStorage writes to once every 15s and flush on pagehide/unmount
+  useEffect(() => {
+    if (!snapshotStorageKey || typeof window === 'undefined' || phase !== 'running' || examQuestionIdList.length === 0) {
+      return;
+    }
+    const now = Date.now();
+    if (now - lastSnapshotPersistMsRef.current < 15_000) return;
+    try {
+      const snap = latestExamSnapshotRef.current;
+      if (!snap) return;
+      const payload: SavedExamSnapshot = {
+        questionIds: snap.questionIds,
+        answers: snap.answers,
+        flaggedIds: snap.flaggedIds,
+        timeSpentById: snap.timeSpentById,
+        activeIdx: snap.activeIdx,
+        secondsLeft: snap.secondsLeft,
+        elapsedSeconds: snap.elapsedSeconds,
+        titleHint: snap.titleHint,
+        savedAt: now,
+      };
+      window.localStorage.setItem(snapshotStorageKey, JSON.stringify(payload));
+      lastSnapshotPersistMsRef.current = now;
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [snapshotStorageKey, phase, examQuestionIdList.length, secondsLeft, elapsedSeconds]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const flushTimerSnapshot = () => {
+      const snap = latestExamSnapshotRef.current;
+      if (!snap || !snap.key || snap.phase !== 'running' || snap.questionIds.length === 0) return;
+      try {
+        const payload: SavedExamSnapshot = {
+          questionIds: snap.questionIds,
+          answers: snap.answers,
+          flaggedIds: snap.flaggedIds,
+          timeSpentById: snap.timeSpentById,
+          activeIdx: snap.activeIdx,
+          secondsLeft: snap.secondsLeft,
+          elapsedSeconds: snap.elapsedSeconds,
+          titleHint: snap.titleHint,
+          savedAt: Date.now(),
+        };
+        window.localStorage.setItem(snap.key, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota errors
+      }
+    };
+    window.addEventListener('pagehide', flushTimerSnapshot);
+    return () => {
+      window.removeEventListener('pagehide', flushTimerSnapshot);
+      flushTimerSnapshot();
+    };
+  }, []);
 
   const uniqueBatches = useMemo(() => {
     const counts: Record<string, number> = {};
-    allQuestions.forEach((q) => {
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
       if (batchFilter === 'recent-affairs') {
-        if (!isRecentAffairsQuestion(q)) return;
+        if (!isRecentAffairsQuestion(q)) continue;
       } else if (batchFilter === 'all') {
-        if (isRecentAffairsQuestion(q)) return;
+        if (isRecentAffairsQuestion(q)) continue;
       } else if (q.batchGroup !== batchFilter) {
-        return;
+        continue;
       }
       if (q.bcsBatch) counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
-    });
+    }
     return Object.keys(counts)
-      .sort((a, b) => {
-        const na = Number(a.match(/\d+/)?.[0] ?? 0);
-        const nb = Number(b.match(/\d+/)?.[0] ?? 0);
-        return nb - na || a.localeCompare(b);
-      })
-      .map((batch) => ({ batch, count: counts[batch] }));
+      .map((batch) => ({
+        batch,
+        count: counts[batch],
+        num: Number(batch.match(/\d+/)?.[0] ?? 0),
+      }))
+      .sort((a, b) => b.num - a.num || a.batch.localeCompare(b.batch))
+      .map(({ batch, count }) => ({ batch, count }));
   }, [allQuestions, batchFilter]);
 
   const availablePool = useMemo(() => {
@@ -473,7 +548,7 @@ export function ModelTestView({
     let titleHint = '';
 
     if (usingCustomLaunch) {
-      picked = shuffleArray(availablePool).slice(0, count);
+      picked = sampleArraySparse(availablePool, count);
       titleHint = `${launchLabel ?? 'Filtered Bank'} Test (${picked.length} Qs)`;
     } else if (mode === 'full_mock' && useWeightedDistribution && specificBatch === 'all') {
       const weights = activeBlueprint?.weights ?? OFFICIAL_BCS_WEIGHTS;
@@ -481,11 +556,22 @@ export function ModelTestView({
       titleHint = `${activeBlueprint?.title ?? 'BCS Weighted Mock'} (${picked.length} Qs)`;
     } else {
       if (unseenArg && unseenArg.size > 0) {
-        const unseen = shuffleArray(availablePool.filter((q) => unseenArg.has(q.id)));
-        const seen = shuffleArray(availablePool.filter((q) => !unseenArg.has(q.id)));
-        picked = [...unseen, ...seen].slice(0, count);
+        const unseen: McqQuestion[] = [];
+        const seen: McqQuestion[] = [];
+        for (let i = 0; i < availablePool.length; i++) {
+          const q = availablePool[i];
+          if (unseenArg.has(q.id)) unseen.push(q);
+          else seen.push(q);
+        }
+        if (unseen.length >= count) {
+          picked = sampleArraySparse(unseen, count);
+        } else {
+          picked = sampleArraySparse(unseen, unseen.length).concat(
+            sampleArraySparse(seen, count - unseen.length)
+          );
+        }
       } else {
-        picked = shuffleArray(availablePool).slice(0, count);
+        picked = sampleArraySparse(availablePool, count);
       }
       titleHint =
         mode === 'mistake_drill'

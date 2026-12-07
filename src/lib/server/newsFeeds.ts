@@ -55,7 +55,14 @@ function extractTag(block: string, tag: string): string {
   return match ? decodeXmlEntities(match[1]) : '';
 }
 
+const HEADLINE_CACHE_TTL_MS = 12 * 60 * 1000;
+let cachedHeadlines: { items: NewsHeadlineItem[]; expiresAt: number } | null = null;
+
 export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
+  if (cachedHeadlines && Date.now() < cachedHeadlines.expiresAt) {
+    return cachedHeadlines.items;
+  }
+
   const results = await Promise.allSettled(
     TRUSTED_RSS_FEEDS.map(async (feed) => {
       const res = await fetch(feed.url, {
@@ -96,11 +103,21 @@ export async function fetchDailyBcsHeadlines(): Promise<NewsHeadlineItem[]> {
       seenTitles.add(item.title);
       combined.push(item);
       if (combined.length >= 24) {
+        cachedHeadlines = {
+          items: combined,
+          expiresAt: Date.now() + HEADLINE_CACHE_TTL_MS,
+        };
         return combined;
       }
     }
   }
 
+  if (combined.length > 0) {
+    cachedHeadlines = {
+      items: combined,
+      expiresAt: Date.now() + HEADLINE_CACHE_TTL_MS,
+    };
+  }
   return combined;
 }
 
@@ -118,7 +135,7 @@ export interface QuestionResearchContext {
 }
 
 const QUESTION_BOILERPLATE_REGEX =
-  /\b(?:which of the following|who among the following|what is the|where is|when was|according to|choose the correct|select the correct|correct answer|is known as|refers to|following is not)\b|নিচের কোনটি|কোনটি সঠিক|সঠিক উত্তর|সঠিক নয়|কোনটি নয়|কত সালে|কত তারিখ|কোন জেলায়|কোন দেশে|কোথায় অবস্থিত|কে রচনা করেন|কার রচনা|কাকে বলা হয়|বলতে কী বোঝায়|হিসেবে পরিচিত|কবে গঠিত হয়|কবে প্রতিষ্ঠিত হয়/gi;
+  /\b(?:which of the following|who among the following|what is the|where is|when was|according to|choose the correct|select the correct|correct answer|is known as|refers to|following is not)\b|নিচের কোনটি|কোনটি সঠিক|সঠিক উত্তর|সঠিক নয়|কোনটি নয়|কোনটি সত্য|কোনটি অসত্য|কত সালে|কত তারিখ|কোন জেলায়|কোন দেশে|কোথায় অবস্থিত|কে রচনা করেন|কার রচনা|কাকে বলা হয়|বলতে কী বোঝায়|হিসেবে পরিচিত|কবে গঠিত হয়|কবে প্রতিষ্ঠিত হয়|সদর দপ্তর কোথায়|কোনটি ভিন্ন|কার আমলে|কোন সংস্থার/gi;
 
 export function extractTopicSearchQuery(
   questionText: string,
@@ -272,11 +289,20 @@ export async function fetchWebSearchForQuestion(questionText: string): Promise<N
   return fetchGoogleNewsRss(topicQuery, 'bn');
 }
 
+const RESEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
+const researchCache = new Map<string, { value: QuestionResearchContext; expiresAt: number }>();
+
 export async function researchQuestionContext(
   questionText: string,
   correctOptionText?: string,
   extraContextText?: string
 ): Promise<QuestionResearchContext> {
+  const cacheKey = `${questionText.slice(0, 220)}||${(correctOptionText ?? '').slice(0, 80)}||${(extraContextText ?? '').slice(0, 120)}`;
+  const cached = researchCache.get(cacheKey);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.value;
+  }
+
   const combinedSource = extraContextText
     ? `${questionText} ${extraContextText}`
     : questionText;
@@ -328,9 +354,20 @@ export async function researchQuestionContext(
     }
   }
 
-  return {
+  const result: QuestionResearchContext = {
     topicQuery,
     newsSnippets: newsSnippets.slice(0, 6),
-    wikiExtracts: wikiExtracts.slice(0, 3),
+    wikiExtracts: wikiExtracts.slice(0, 4),
   };
+
+  researchCache.set(cacheKey, {
+    value: result,
+    expiresAt: Date.now() + RESEARCH_CACHE_TTL_MS,
+  });
+  if (researchCache.size > 120) {
+    const oldestKey = researchCache.keys().next().value;
+    if (oldestKey) researchCache.delete(oldestKey);
+  }
+
+  return result;
 }

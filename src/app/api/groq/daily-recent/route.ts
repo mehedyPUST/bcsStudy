@@ -97,7 +97,7 @@ function getCacheFilePath(
   provider: AiProvider
 ): string | null {
   if (!isValidDateKey(dateKey)) return null;
-  return path.join('/tmp', `bcs-daily-digest-bn-v2-${dateKey}-${focusArea}-${provider}.json`);
+  return path.join('/tmp', `bcs-daily-digest-bn-v3-${dateKey}-${focusArea}-${provider}.json`);
 }
 
 async function readPersistentServerCache(
@@ -246,30 +246,35 @@ export async function POST(req: NextRequest) {
 
   const collectPromise = (async (): Promise<DailyRecentCacheEntry> => {
     const headlines = await fetchDailyBcsHeadlines();
-    const promptHeadlines = headlines.slice(0, 14);
+    const promptHeadlines = headlines.slice(0, 18);
     const headlineContext =
       promptHeadlines.length > 0
         ? promptHeadlines
             .map((h, i) => {
               const shortSource = h.source.split('(')[0].trim().slice(0, 32);
-              return `[${i + 1}] ${shortSource}: ${h.title.slice(0, 120)}`;
+              const dateHint = h.pubDate ? ` (${h.pubDate.slice(0, 16)})` : '';
+              return `[${i + 1}] ${shortSource}${dateHint}: ${h.title.slice(0, 130)}`;
             })
             .join('\n')
-        : 'No RSS headlines available; generate verified current affairs MCQs for today.';
+        : 'No RSS headlines available; generate verified current affairs MCQs for today using web search.';
 
     const systemPrompt =
-      `You are a senior BCS Preliminary Current Affairs question setter. Date: ${targetDateKey} (Asia/Dhaka). ${FOCUS_INSTRUCTIONS[focusArea]}\n` +
-      'Rules:\n' +
-      '1) CRITICAL: Write title, summary, topicTag, question, all 4 options, explanation, and sourceTitle strictly in clear, standard Bengali (প্রমিত বাংলা; keep English acronyms in parentheses only when helpful).\n' +
-      '2) summary: 3–4 short Bengali bullets (prefix each line with "• ", max 600 chars total).\n' +
-      '3) explanation: 2 concise exam-focused Bengali sentences (key current fact + relevant BCS background).\n' +
-      '4) Use plausible BCS-grade distractors. Set sourceIndex (1–14) to the matching headline number when grounded in the list.\n' +
+      `You are an elite BCS Preliminary Current Affairs question setter (PSC standard). Date: ${targetDateKey} (Asia/Dhaka). ${FOCUS_INSTRUCTIONS[focusArea]}\n` +
+      'Strict Quality & Accuracy Rules:\n' +
+      '1) STANDARD BENGALI & NUMERALS: Write title, summary, topicTag, question, all 4 options, explanation, and sourceTitle in crisp, standard Bengali (প্রমিত বাংলা; Bangla Academy spelling) using Bengali numerals (০-৯) where appropriate (keep essential English acronyms/terms in brackets only when helpful).\n' +
+      '2) ZERO FABRICATION: Never invent unverified statistics, fake appointments, or future dates. Ground every question strictly in the provided headlines and verified web facts.\n' +
+      '3) REAL BCS-GRADE MCQs: Focus on appointments, policy/constitutional milestones, Bangladesh Bank/economic indices, treaties, summits, global rankings, and science/ICT breakthroughs. Avoid vague trivia or "উপরের সবগুলো / কোনোটিই নয়" filler options.\n' +
+      '4) MUTUALLY DISTINCT & BALANCED OPTIONS: All 4 options must be distinct, plausible distractors of similar length. Distribute `correctIndex` evenly across 0, 1, 2, and 3 across the 12 questions (never put most answers at index 0).\n' +
+      '5) NO DUPLICATE TOPICS: Each of the 12 questions must test a distinct news fact or exam angle.\n' +
+      '6) summary: 3–4 crisp Bengali bullets (prefix each line with "• ", max 650 chars total).\n' +
+      '7) explanation: 2 concise exam-focused Bengali sentences stating exact date/figure/fact + relevant BCS background.\n' +
+      '8) Set sourceIndex (1–18) to the exact matching headline number when grounded in the list.\n' +
       `Allowed subjectId: ${ALLOWED_SUBJECTS.join(', ')}.\n` +
       'Return ONLY valid JSON matching:\n' +
       '{"title":"বাংলা শিরোনাম","summary":"• পয়েন্ট ১\\n• পয়েন্ট ২\\n• পয়েন্ট ৩","items":[{"subjectId":"bangladesh","topicTag":"টপিক","question":"প্রশ্ন?","options":["ক","খ","গ","ঘ"],"correctIndex":0,"explanation":"ব্যাখ্যা","sourceTitle":"সূত্র","sourceIndex":1}]}';
 
     const userPrompt = [
-      `Create the Bengali BCS Recent Affairs MCQ digest for ${targetDateKey} from these headlines:`,
+      `Create 12 distinct, high-yield Bengali BCS Recent Affairs MCQs for ${targetDateKey} grounded in these live headlines & web verification:`,
       headlineContext,
     ].join('\n');
 
@@ -280,12 +285,13 @@ export async function POST(req: NextRequest) {
             userPrompt,
             preferWebSearch: true,
             jsonMode: true,
+            deepReasoning: true,
           })
         : await callGroqChat({
             preferWebSearch: true,
             jsonMode: true,
-            temperature: forceRefresh ? 0.45 : 0.2,
-            maxTokens: 2900,
+            temperature: forceRefresh ? 0.35 : 0.15,
+            maxTokens: 3200,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },
@@ -298,6 +304,7 @@ export async function POST(req: NextRequest) {
     const fallbackSourceUrl =
       toolSources[0]?.url ?? promptHeadlines.find((h) => h.link && isSafeHttpUrl(h.link))?.link ?? '';
 
+    const seenQuestionStems = new Set<string>();
     const items = rawItems
       .map((item) => {
         const subjectId: SubjectId = ALLOWED_SUBJECTS.includes(item.subjectId as SubjectId)
@@ -308,14 +315,22 @@ export async function POST(req: NextRequest) {
               .slice(0, 4)
               .map((o) => (typeof o === 'string' ? o.trim().slice(0, 500) : ''))
           : [];
+        const distinctOpts = new Set(opts.map((o) => o.toLowerCase()));
         if (
           typeof item.question !== 'string' ||
           item.question.trim().length < 5 ||
           opts.length !== 4 ||
-          opts.some((o) => !o)
+          opts.some((o) => !o) ||
+          distinctOpts.size < 4
         ) {
           return null;
         }
+        const normalizedStem = item.question.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (seenQuestionStems.has(normalizedStem)) {
+          return null;
+        }
+        seenQuestionStems.add(normalizedStem);
+
         const correctIndex =
           typeof item.correctIndex === 'number' &&
           Number.isInteger(item.correctIndex) &&

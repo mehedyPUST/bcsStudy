@@ -65,6 +65,11 @@ import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
+  getQuestionSearchText,
+  sortByDualKey,
+  sortByKeyDesc,
+} from '@/src/lib/mcqAlgorithms';
+import {
   isBcsQuestion,
   isRecentAffairsQuestion,
 } from '@/src/lib/questionClassification';
@@ -664,123 +669,122 @@ export function QuestionBankPanel({
   }, [trashedQuestions, bankScope]);
 
   const {
-    uniqueBatches,
-    batchCounts,
     totalPaperCount,
     pscNonCadreCount,
     otherExamsCount,
     liveMcqCount,
+    updatedCount,
   } = useMemo(() => {
     const allPaperSet = new Set<string>();
-    const counts: Record<string, number> = {};
     let pscCount = 0;
     let otherCount = 0;
     let liveCount = 0;
+    let updCount = 0;
 
-    const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
-
-    scopedQuestions.forEach((q) => {
+    for (let i = 0; i < scopedQuestions.length; i++) {
+      const q = scopedQuestions[i];
       if (q.bcsBatch) allPaperSet.add(q.bcsBatch);
       if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
-      if (q.batchGroup === 'other-exams') otherCount += 1;
-      if (q.batchGroup === 'live-mcq') liveCount += 1;
-    });
+      else if (q.batchGroup === 'other-exams') otherCount += 1;
+      else if (q.batchGroup === 'live-mcq') liveCount += 1;
+      if (q.updatedNote) updCount += 1;
+    }
 
-    batchPool.forEach((q) => {
-      const matchesTab =
-        activeTab === 'trash'
-          ? true
-          : activeTab === '45th-50th' ||
-              activeTab === '35th-44th' ||
-              activeTab === '10th-34th' ||
-              activeTab === 'psc-non-cadre' ||
-              activeTab === 'other-exams' ||
-              activeTab === 'live-mcq'
-            ? q.batchGroup === activeTab
-            : activeTab.startsWith('psc-')
-              ? matchesPscTrack(q, activeTab)
-              : activeTab.startsWith('other-')
-                ? matchesOtherTrack(q, activeTab)
-                : activeTab === 'custom'
-                  ? Boolean(q.isCustom)
-                  : true;
-
-      if (matchesTab && q.bcsBatch) {
-        counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
-      }
-    });
-
-    const list = Object.keys(counts).sort(
-      (a, b) => extractBatchNumber(b) - extractBatchNumber(a) || a.localeCompare(b)
-    );
     return {
-      uniqueBatches: list,
-      batchCounts: counts,
       totalPaperCount: allPaperSet.size,
       pscNonCadreCount: pscCount,
       otherExamsCount: otherCount,
       liveMcqCount: liveCount,
+      updatedCount: updCount,
+    };
+  }, [scopedQuestions]);
+
+  const { uniqueBatches, batchCounts } = useMemo(() => {
+    const counts: Record<string, number> = {};
+    const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
+
+    const isGroupTab =
+      activeTab === '45th-50th' ||
+      activeTab === '35th-44th' ||
+      activeTab === '10th-34th' ||
+      activeTab === 'psc-non-cadre' ||
+      activeTab === 'other-exams' ||
+      activeTab === 'live-mcq';
+    const isPscSub = activeTab.startsWith('psc-');
+    const isOtherSub = activeTab.startsWith('other-');
+    const isCustomTab = activeTab === 'custom';
+
+    for (let i = 0; i < batchPool.length; i++) {
+      const q = batchPool[i];
+      if (!q.bcsBatch) continue;
+      if (activeTab !== 'trash') {
+        if (isGroupTab) {
+          if (q.batchGroup !== activeTab) continue;
+        } else if (isPscSub) {
+          if (!matchesPscTrack(q, activeTab)) continue;
+        } else if (isOtherSub) {
+          if (!matchesOtherTrack(q, activeTab)) continue;
+        } else if (isCustomTab) {
+          if (!q.isCustom) continue;
+        }
+      }
+      counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
+    }
+
+    const keys = Object.keys(counts).sort();
+    const list = sortByKeyDesc(keys, extractBatchNumber);
+    return {
+      uniqueBatches: list,
+      batchCounts: counts,
     };
   }, [scopedQuestions, scopedTrashedQuestions, activeTab]);
-
-  const updatedCount = useMemo(
-    () => scopedQuestions.filter((q) => Boolean(q.updatedNote)).length,
-    [scopedQuestions]
-  );
 
   // Filter before read/unread split so Read/Unread counts match the active tab, subject, batch & search
   const preReadFilteredQuestions = useMemo(() => {
     const needle = deferredSearchQuery.trim().toLowerCase();
     const sourcePool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
+    const isGroupTab =
+      activeTab === '45th-50th' ||
+      activeTab === '35th-44th' ||
+      activeTab === '10th-34th' ||
+      activeTab === 'psc-non-cadre' ||
+      activeTab === 'other-exams' ||
+      activeTab === 'live-mcq';
+    const isPscSub = activeTab !== 'trash' && activeTab.startsWith('psc-');
+    const isOtherSub = activeTab !== 'trash' && activeTab.startsWith('other-');
 
-    return sourcePool.filter((q) => {
-      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
-      if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) return false;
+    const out: McqQuestion[] = [];
+    for (let i = 0; i < sourcePool.length; i++) {
+      const q = sourcePool[i];
+      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) continue;
+      if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) continue;
       if (activeTab !== 'trash' && customPoolFilter && !customPoolFilter.ids.has(q.id)) {
-        return false;
+        continue;
       }
 
       if (activeTab !== 'trash') {
-        if (
-          activeTab === '45th-50th' ||
-          activeTab === '35th-44th' ||
-          activeTab === '10th-34th' ||
-          activeTab === 'psc-non-cadre' ||
-          activeTab === 'other-exams' ||
-          activeTab === 'live-mcq'
-        ) {
-          if (q.batchGroup !== activeTab) return false;
-        } else if (activeTab.startsWith('psc-')) {
-          if (!matchesPscTrack(q, activeTab)) return false;
-        } else if (activeTab.startsWith('other-')) {
-          if (!matchesOtherTrack(q, activeTab)) return false;
+        if (isGroupTab) {
+          if (q.batchGroup !== activeTab) continue;
+        } else if (isPscSub) {
+          if (!matchesPscTrack(q, activeTab)) continue;
+        } else if (isOtherSub) {
+          if (!matchesOtherTrack(q, activeTab)) continue;
         } else if (activeTab === 'updated') {
-          if (!q.updatedNote) return false;
+          if (!q.updatedNote) continue;
         } else if (activeTab === 'bookmarked') {
-          if (!questionProgress[q.id]?.bookmarked) return false;
+          if (!questionProgress[q.id]?.bookmarked) continue;
         } else if (activeTab === 'custom') {
-          if (!q.isCustom) return false;
+          if (!q.isCustom) continue;
         }
       }
 
-      if (needle) {
-        const subject = SUBJECT_MAP[q.subjectId];
-        const matchesNeedle =
-          q.question.toLowerCase().includes(needle) ||
-          (q.bcsBatch ? q.bcsBatch.toLowerCase().includes(needle) : false) ||
-          q.options[0].toLowerCase().includes(needle) ||
-          q.options[1].toLowerCase().includes(needle) ||
-          q.options[2].toLowerCase().includes(needle) ||
-          q.options[3].toLowerCase().includes(needle) ||
-          q.explanation.toLowerCase().includes(needle) ||
-          (q.updatedNote ? q.updatedNote.toLowerCase().includes(needle) : false) ||
-          q.source.toLowerCase().includes(needle) ||
-          (subject ? subject.nameBn.toLowerCase().includes(needle) || subject.nameEn.toLowerCase().includes(needle) : false);
-        if (!matchesNeedle) return false;
+      if (needle && !getQuestionSearchText(q).includes(needle)) {
+        continue;
       }
 
-      return true;
-    });
+      out.push(q);
+    }
+    return out;
   }, [
     activeTab,
     scopedTrashedQuestions,
@@ -797,9 +801,9 @@ export function QuestionBankPanel({
       return { readCount: 0, unreadCount: 0 };
     }
     let r = 0;
-    preReadFilteredQuestions.forEach((q) => {
-      if (questionProgress[q.id]?.isRead) r += 1;
-    });
+    for (let i = 0; i < preReadFilteredQuestions.length; i++) {
+      if (questionProgress[preReadFilteredQuestions[i].id]?.isRead) r += 1;
+    }
     return {
       readCount: r,
       unreadCount: preReadFilteredQuestions.length - r,
@@ -813,13 +817,8 @@ export function QuestionBankPanel({
     if (readFilter === 'unread') {
       return preReadFilteredQuestions.filter((q) => !questionProgress[q.id]?.isRead);
     }
-    return preReadFilteredQuestions
-      .filter((q) => Boolean(questionProgress[q.id]?.isRead))
-      .sort(
-        (a, b) =>
-          getQuestionReadOrderMs(questionProgress[b.id]) -
-          getQuestionReadOrderMs(questionProgress[a.id])
-      );
+    const readItems = preReadFilteredQuestions.filter((q) => Boolean(questionProgress[q.id]?.isRead));
+    return sortByKeyDesc(readItems, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
   }, [activeTab, readFilter, preReadFilteredQuestions, questionProgress]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));

@@ -6,6 +6,7 @@ import {
   BookMarked,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Compass,
   ExternalLink,
   FilePlus2,
@@ -16,6 +17,7 @@ import {
   RefreshCw,
   Save,
   Send,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
@@ -26,7 +28,10 @@ import {
 import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { saveStudyNote } from '@/src/lib/bcsStore';
-import { requestMcqAiVerification } from '@/src/lib/mcqAiVerification';
+import {
+  invalidateVerificationCache,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type {
   AnswerVerificationResult,
@@ -46,6 +51,11 @@ const QUICK_FEEDBACK_PROMPTS = [
     label: 'মনে রাখার ছন্দ (Mnemonic) দিন',
     prompt:
       'এই প্রশ্ন ও সংশ্লিষ্ট তথ্য সহজে মনে রাখার জন্য একটি কার্যকর বাংলা ছন্দ বা Mnemonic যোগ করুন।',
+  },
+  {
+    label: '৪টি অপশনই বিশ্লেষণ করুন',
+    prompt:
+      'এই প্রশ্নের ক, খ, গ, ঘ — চারটি অপশনের প্রতিটি কেন সঠিক বা কেন ভুল, তা স্পষ্টভাবে অপশন বিশ্লেষণে যোগ করুন।',
   },
   {
     label: 'সংশ্লিষ্ট আরও তথ্য/অনুচ্ছেদ যোগ করুন',
@@ -147,6 +157,9 @@ export function AnswerFreshnessPanel({
   const [submittingFeedback, setSubmittingFeedback] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [feedbackUpdatedAt, setFeedbackUpdatedAt] = useState<string | null>(null);
+  const [optionNotesOpen, setOptionNotesOpen] = useState(false);
+  const [expandingNote, setExpandingNote] = useState(false);
+  const [expandNoteError, setExpandNoteError] = useState<string | null>(null);
 
   const baseKey = `${question.id}:${result?.checkedAt ?? ''}`;
   const activeResult =
@@ -172,6 +185,11 @@ export function AnswerFreshnessPanel({
     );
   }
 
+  const handleFreshRetry = () => {
+    invalidateVerificationCache(question);
+    onRetry();
+  };
+
   if (error && !activeResult) {
     return (
       <div role="alert" className="p-3.5 rounded-xl border border-rose-200 dark:border-[#D2838E]/70 bg-rose-50/75 dark:bg-[#2E2024] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
@@ -184,6 +202,7 @@ export function AnswerFreshnessPanel({
             type="button"
             onClick={() => {
               setProvider(alternateProvider);
+              invalidateVerificationCache(question, alternateProvider);
               onRetry();
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] font-semibold cursor-pointer shrink-0"
@@ -193,7 +212,7 @@ export function AnswerFreshnessPanel({
           </button>
           <button
             type="button"
-            onClick={onRetry}
+            onClick={handleFreshRetry}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-rose-200 dark:border-[#D2838E]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#352429] cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3 h-3" />
@@ -229,11 +248,22 @@ export function AnswerFreshnessPanel({
 
   const badgeText = !showVerifySection
     ? 'শর্ট স্টাডি নোট ও সংশ্লিষ্ট টপিক'
-    : isUpToDate
-      ? 'সর্বশেষ যাচাইকৃত উত্তর'
-      : isOutdated
-        ? 'হালনাগাদ উত্তর পাওয়া গেছে'
-        : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
+    : activeResult.changeCategory === 'answer_corrected'
+      ? 'উত্তর সংশোধন প্রয়োজন'
+      : isUpToDate
+        ? 'সর্বশেষ যাচাইকৃত উত্তর'
+        : isOutdated
+          ? 'হালনাগাদ উত্তর পাওয়া গেছে'
+          : 'সময়-সাপেক্ষ / প্রাসঙ্গিক তথ্য';
+
+  const confidenceLabel =
+    activeResult.confidence === 'high'
+      ? 'উচ্চ নিশ্চয়তা'
+      : activeResult.confidence === 'low'
+        ? 'সতর্কতা / পুনর্নিরীক্ষণ'
+        : activeResult.confidence === 'medium'
+          ? 'মাঝারি নিশ্চয়তা'
+          : null;
 
   const suggestedChanged =
     showVerifySection && activeResult.suggestedCorrectIndex !== question.correctIndex;
@@ -319,6 +349,29 @@ export function AnswerFreshnessPanel({
     }
   };
 
+  const handleExpandToShortNote = async () => {
+    if (!user || expandingNote || loading || submittingFeedback) return;
+    setExpandingNote(true);
+    setExpandNoteError(null);
+    try {
+      const data = await requestMcqAiVerification({
+        user,
+        question,
+        mode: 'both',
+        provider,
+        previousResult: activeResult,
+      });
+      setLocalRefined({ key: baseKey, result: data });
+      onResultUpdated?.(data);
+    } catch (err) {
+      setExpandNoteError(
+        err instanceof Error ? err.message : 'শর্ট স্টাডি নোট তৈরি করা যায়নি।'
+      );
+    } finally {
+      setExpandingNote(false);
+    }
+  };
+
   return (
     <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
       {loading && (
@@ -333,7 +386,7 @@ export function AnswerFreshnessPanel({
           <span>{error}</span>
           <button
             type="button"
-            onClick={onRetry}
+            onClick={handleFreshRetry}
             className="underline font-semibold cursor-pointer shrink-0"
           >
             আবার চেষ্টা করুন
@@ -343,7 +396,7 @@ export function AnswerFreshnessPanel({
 
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-semibold">
+        <div className="flex flex-wrap items-center gap-1.5 font-semibold">
           {!showVerifySection ? (
             <BookOpen className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
           ) : isUpToDate ? (
@@ -354,6 +407,12 @@ export function AnswerFreshnessPanel({
             <Info className="w-4 h-4 text-sky-700 dark:text-[#74AFCB] shrink-0" />
           )}
           <span>{badgeText}</span>
+          {showVerifySection && confidenceLabel && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
+              <ShieldCheck className="w-3 h-3 text-[var(--accent-primary)]" />
+              {confidenceLabel}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -361,10 +420,10 @@ export function AnswerFreshnessPanel({
             <Sparkles className="w-3 h-3 text-[var(--accent-primary)]" />
             {activeResult.modelUsed}
           </span>
-          <AiProviderSwitcher variant="inline" disabled={loading || submittingFeedback} />
+          <AiProviderSwitcher variant="inline" disabled={loading || submittingFeedback || expandingNote} />
           <button
             type="button"
-            onClick={onRetry}
+            onClick={handleFreshRetry}
             className="underline hover:text-[var(--ink-primary)] cursor-pointer"
           >
             {showVerifySection ? 'পুনরায় যাচাই' : 'রিজেনারেট'}
@@ -389,12 +448,67 @@ export function AnswerFreshnessPanel({
       )}
 
       {suggestedChanged && (
-        <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/70 text-[var(--ink-primary)]">
-          <span className="font-semibold text-amber-900 dark:text-[#D6AA5E]">সর্বশেষ প্রস্তাবিত উত্তর: </span>
-          <span className="font-bangla-ui text-[15px] sm:text-[16px] font-medium">
-            ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
-            {question.options[activeResult.suggestedCorrectIndex]}
-          </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] text-[var(--ink-muted)]">
+            <div className="text-[11px] font-semibold uppercase tracking-wide mb-0.5">
+              ব্যাংকে চিহ্নিত উত্তর
+            </div>
+            <div className="font-bangla-ui text-[14.5px] line-through opacity-80">
+              ({OPTION_LABELS[question.correctIndex]}){' '}
+              {question.options[question.correctIndex]}
+            </div>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/70 text-[var(--ink-primary)]">
+            <div className="text-[11px] font-semibold text-amber-900 dark:text-[#D6AA5E] mb-0.5">
+              যাচাইকৃত সঠিক উত্তর
+            </div>
+            <div className="font-bangla-ui text-[15px] sm:text-[15.5px] font-semibold">
+              ({OPTION_LABELS[activeResult.suggestedCorrectIndex]}){' '}
+              {question.options[activeResult.suggestedCorrectIndex]}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Option-by-Option Audit */}
+      {showVerifySection && activeResult.optionNotes && activeResult.optionNotes.length > 0 && (
+        <div className="rounded-xl bg-[var(--bg-surface)]/85 border border-[var(--border-hairline)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setOptionNotesOpen((prev) => !prev)}
+            className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11.5px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
+          >
+            <span>৪টি অপশনের তুলনামূলক বিশ্লেষণ ({activeResult.optionNotes.length})</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform ${
+                optionNotesOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+          {optionNotesOpen && (
+            <div className="px-3.5 pb-3 pt-1 space-y-1.5 border-t border-[var(--border-hairline)]">
+              {activeResult.optionNotes.map((item) => {
+                const isSuggested = item.index === activeResult.suggestedCorrectIndex;
+                return (
+                  <div
+                    key={item.index}
+                    className={`flex items-start gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] leading-[1.6] ${
+                      isSuggested
+                        ? 'bg-[var(--accent-soft)] text-[var(--ink-primary)] border border-[var(--accent-border)]'
+                        : 'text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    <span className="font-bangla-ui font-bold shrink-0">
+                      ({OPTION_LABELS[item.index] ?? item.index + 1})
+                    </span>
+                    <span>
+                      <RichTextWithLinks text={item.note} kind="link" />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -599,20 +713,44 @@ export function AnswerFreshnessPanel({
         </p>
       )}
 
+      {expandNoteError && (
+        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
+          {expandNoteError}
+        </p>
+      )}
+
       {/* Footer Persistence & Feedback Actions */}
       <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          disabled={loading || submittingFeedback}
-          onClick={() => {
-            setFeedbackError(null);
-            setFeedbackOpen((prev) => !prev);
-          }}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] disabled:opacity-50 text-[var(--ink-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-          <span>{feedbackOpen ? 'মন্তব্য বক্স বন্ধ করুন' : 'ভুল সংশোধন / AI-কে মন্তব্য করুন'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={loading || submittingFeedback || expandingNote}
+            onClick={() => {
+              setFeedbackError(null);
+              setFeedbackOpen((prev) => !prev);
+            }}
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] disabled:opacity-50 text-[var(--ink-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            <span>{feedbackOpen ? 'মন্তব্য বক্স বন্ধ করুন' : 'ভুল সংশোধন / AI-কে মন্তব্য করুন'}</span>
+          </button>
+
+          {showVerifySection && !showShortNoteSection && user && (
+            <button
+              type="button"
+              disabled={expandingNote || loading || submittingFeedback}
+              onClick={() => void handleExpandToShortNote()}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--accent-border)] hover:bg-[var(--accent-soft)] disabled:opacity-50 text-[var(--accent-ink)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {expandingNote ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+              )}
+              <span>{expandingNote ? 'নোট তৈরি হচ্ছে...' : 'সংক্ষিপ্ত নোটও তৈরি করুন'}</span>
+            </button>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           {showShortNoteSection && user && (

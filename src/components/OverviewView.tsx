@@ -99,50 +99,122 @@ export function OverviewView({
     return () => window.clearInterval(timer);
   }, []);
 
+  const {
+    updatedAnswerCount,
+    subjectBankCounts,
+    bcsBankCount,
+    pscBankCount,
+    otherBankCount,
+    liveMcqBankCount,
+    recentBankCount,
+  } = useMemo(() => {
+    const counts: Partial<Record<SubjectId, number>> = {};
+    let updated = 0;
+    let bcs = 0;
+    let psc = 0;
+    let other = 0;
+    let live = 0;
+    let recent = 0;
+
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      if (isRecentAffairsQuestion(q)) {
+        recent += 1;
+      } else {
+        counts[q.subjectId] = (counts[q.subjectId] ?? 0) + 1;
+        if (q.updatedNote) updated += 1;
+      }
+      if (isBcsQuestion(q)) bcs += 1;
+      if (q.batchGroup === 'psc-non-cadre') psc += 1;
+      else if (q.batchGroup === 'other-exams') other += 1;
+      else if (q.batchGroup === 'live-mcq') live += 1;
+    }
+
+    return {
+      updatedAnswerCount: updated,
+      subjectBankCounts: counts,
+      bcsBankCount: bcs,
+      pscBankCount: psc,
+      otherBankCount: other,
+      liveMcqBankCount: live,
+      recentBankCount: recent,
+    };
+  }, [allQuestions]);
+
   const stats = useMemo(() => {
     const totalTopics = BCS_SYLLABUS_TOPICS.length;
-    const masteredTopics = BCS_SYLLABUS_TOPICS.filter((t) => {
-      const st = syllabusProgress[t.id]?.status;
-      return st === 'mastered' || st === 'revised';
-    }).length;
-    const lowConfidenceCount = BCS_SYLLABUS_TOPICS.filter((t) => {
+    let masteredTopics = 0;
+    let lowConfidenceCount = 0;
+    const topicAggBySub = new Map<SubjectId, { count: number; weightSum: number; hasStarted: boolean }>();
+
+    for (let i = 0; i < BCS_SYLLABUS_TOPICS.length; i++) {
+      const t = BCS_SYLLABUS_TOPICS[i];
       const rec = syllabusProgress[t.id];
-      return rec && rec.confidence <= 2;
-    }).length;
+      const st = rec?.status ?? 'not_started';
+      if (st === 'mastered' || st === 'revised') masteredTopics += 1;
+      if (rec && rec.confidence <= 2) lowConfidenceCount += 1;
+
+      let agg = topicAggBySub.get(t.subjectId);
+      if (!agg) {
+        agg = { count: 0, weightSum: 0, hasStarted: false };
+        topicAggBySub.set(t.subjectId, agg);
+      }
+      agg.count += 1;
+      if (st === 'mastered') {
+        agg.weightSum += 1;
+        agg.hasStarted = true;
+      } else if (st === 'revised') {
+        agg.weightSum += 0.85;
+        agg.hasStarted = true;
+      } else if (st === 'in_progress') {
+        agg.weightSum += 0.4;
+        agg.hasStarted = true;
+      }
+    }
+
     const syllabusPct = totalTopics > 0 ? Math.round((masteredTopics / totalTopics) * 100) : 0;
 
     let totalAttempts = 0;
     let totalCorrect = 0;
     let mistakeCount = 0;
     let bookmarkedCount = 0;
-    Object.values(questionProgress).forEach((qp) => {
+    const progressAggBySub = new Map<SubjectId, { attempts: number; correct: number }>();
+
+    const progressValues = Object.values(questionProgress);
+    for (let i = 0; i < progressValues.length; i++) {
+      const qp = progressValues[i];
       totalAttempts += qp.attempts;
       totalCorrect += qp.correctCount;
-      if (qp.trashed || qp.purged) return;
+
+      let pAgg = progressAggBySub.get(qp.subjectId);
+      if (!pAgg) {
+        pAgg = { attempts: 0, correct: 0 };
+        progressAggBySub.set(qp.subjectId, pAgg);
+      }
+      pAgg.attempts += qp.attempts;
+      pAgg.correct += qp.correctCount;
+
+      if (qp.trashed || qp.purged) continue;
       if (qp.lastWrong) mistakeCount += 1;
       if (qp.bookmarked) bookmarkedCount += 1;
-    });
+    }
+
     const accuracyPct =
       totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
     let projectedScore200 = 0;
     let prioritySubject = BCS_SUBJECTS[0];
     let highestMarkGap = -1;
+    let studiedSubjects = 0;
 
-    BCS_SUBJECTS.forEach((sub) => {
-      const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
-      const topicWeightSum = subTopics.reduce((acc, t) => {
-        const st = syllabusProgress[t.id]?.status ?? 'not_started';
-        if (st === 'mastered') return acc + 1;
-        if (st === 'revised') return acc + 0.85;
-        if (st === 'in_progress') return acc + 0.4;
-        return acc;
-      }, 0);
-      const topicRatio = subTopics.length > 0 ? topicWeightSum / subTopics.length : 0;
+    for (let i = 0; i < BCS_SUBJECTS.length; i++) {
+      const sub = BCS_SUBJECTS[i];
+      const tAgg = topicAggBySub.get(sub.id);
+      const topicRatio = tAgg && tAgg.count > 0 ? tAgg.weightSum / tAgg.count : 0;
 
-      const subQ = Object.values(questionProgress).filter((qp) => qp.subjectId === sub.id);
-      const subAttempts = subQ.reduce((a, b) => a + b.attempts, 0);
-      const subCorrect = subQ.reduce((a, b) => a + b.correctCount, 0);
+      const pAgg = progressAggBySub.get(sub.id);
+      const subAttempts = pAgg?.attempts ?? 0;
+      const subCorrect = pAgg?.correct ?? 0;
       const accRatio = subAttempts > 0 ? subCorrect / subAttempts : topicRatio;
 
       const readiness = subAttempts > 0 ? 0.6 * topicRatio + 0.4 * accRatio : topicRatio;
@@ -153,15 +225,20 @@ export function OverviewView({
         highestMarkGap = gap;
         prioritySubject = sub;
       }
-    });
+
+      if (tAgg?.hasStarted || subAttempts > 0) {
+        studiedSubjects += 1;
+      }
+    }
 
     const todayStr = getDhakaDateKey();
     const sevenDaysAgoMs = Date.now() - 6 * 24 * 60 * 60 * 1000;
     const activeWeekDays = new Set<string>();
     let todayMinutes = 0;
 
-    sessions.forEach((ses) => {
-      if (typeof ses.createdAt?.toDate !== 'function') return;
+    for (let i = 0; i < sessions.length; i++) {
+      const ses = sessions[i];
+      if (typeof ses.createdAt?.toDate !== 'function') continue;
       const dt = ses.createdAt.toDate();
       const d = getDhakaDateKey(dt);
       if (d === todayStr) {
@@ -170,26 +247,20 @@ export function OverviewView({
       if (dt.getTime() >= sevenDaysAgoMs) {
         activeWeekDays.add(d);
       }
-    });
+    }
 
-    const bestScore = modelTests.reduce<number | null>(
-      (max, mt) => (max === null || mt.score > max ? mt.score : max),
-      null
-    );
-    const avgMockPct =
-      modelTests.length > 0
-        ? Math.round(
-            modelTests.reduce(
-              (sum, mt) =>
-                sum + (mt.totalQuestions > 0 ? Math.max(0, (mt.score / mt.totalQuestions) * 100) : 0),
-              0
-            ) / modelTests.length
-          )
-        : null;
-
-    const updatedAnswerCount = allQuestions.filter(
-      (q) => !isRecentAffairsQuestion(q) && Boolean(q.updatedNote)
-    ).length;
+    let bestScore: number | null = null;
+    let mockPctSum = 0;
+    for (let i = 0; i < modelTests.length; i++) {
+      const mt = modelTests[i];
+      if (bestScore === null || mt.score > bestScore) {
+        bestScore = mt.score;
+      }
+      if (mt.totalQuestions > 0) {
+        mockPctSum += Math.max(0, (mt.score / mt.totalQuestions) * 100);
+      }
+    }
+    const avgMockPct = modelTests.length > 0 ? Math.round(mockPctSum / modelTests.length) : null;
 
     let daysRemaining: number | null = null;
     if (profile?.examDate) {
@@ -217,48 +288,20 @@ export function OverviewView({
       avgMockPct,
       updatedAnswerCount,
       daysRemaining,
+      studiedSubjectsCount: studiedSubjects,
     };
-  }, [allQuestions, syllabusProgress, questionProgress, sessions, modelTests, profile?.examDate]);
+  }, [updatedAnswerCount, syllabusProgress, questionProgress, sessions, modelTests, profile?.examDate]);
 
-  const subjectBankCounts = useMemo(() => {
-    const counts: Partial<Record<SubjectId, number>> = {};
-    allQuestions.forEach((q) => {
-      if (isRecentAffairsQuestion(q)) return;
-      counts[q.subjectId] = (counts[q.subjectId] ?? 0) + 1;
-    });
-    return counts;
-  }, [allQuestions]);
-
-  const bcsBankCount = useMemo(
-    () => allQuestions.filter(isBcsQuestion).length,
-    [allQuestions]
-  );
-  const pscBankCount = useMemo(
-    () => allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length,
-    [allQuestions]
-  );
-  const otherBankCount = useMemo(
-    () => allQuestions.filter((q) => q.batchGroup === 'other-exams').length,
-    [allQuestions]
-  );
-  const liveMcqBankCount = useMemo(
-    () => allQuestions.filter((q) => q.batchGroup === 'live-mcq').length,
-    [allQuestions]
-  );
-  const recentBankCount = useMemo(
-    () => allQuestions.filter(isRecentAffairsQuestion).length,
-    [allQuestions]
-  );
-
-  const completedTasksCount = useMemo(
-    () => tasks.filter((t) => t.completed).length,
-    [tasks]
-  );
-
-  const pendingTasksCount = useMemo(
-    () => tasks.filter((t) => !t.completed).length,
-    [tasks]
-  );
+  const { completedTasksCount, pendingTasksCount } = useMemo(() => {
+    let completed = 0;
+    for (let i = 0; i < tasks.length; i++) {
+      if (tasks[i].completed) completed += 1;
+    }
+    return {
+      completedTasksCount: completed,
+      pendingTasksCount: tasks.length - completed,
+    };
+  }, [tasks]);
 
   const visibleTasks = useMemo(() => {
     if (taskFilter === 'pending') {
@@ -267,21 +310,7 @@ export function OverviewView({
     return tasks;
   }, [tasks, taskFilter]);
 
-  const studiedSubjectsCount = useMemo(() => {
-    return BCS_SUBJECTS.filter((sub) => {
-      const hasTopicDone = BCS_SYLLABUS_TOPICS.some(
-        (t) =>
-          t.subjectId === sub.id &&
-          (syllabusProgress[t.id]?.status === 'mastered' ||
-            syllabusProgress[t.id]?.status === 'revised' ||
-            syllabusProgress[t.id]?.status === 'in_progress')
-      );
-      const hasMcq = Object.values(questionProgress).some(
-        (qp) => qp.subjectId === sub.id && qp.attempts > 0
-      );
-      return hasTopicDone || hasMcq;
-    }).length;
-  }, [syllabusProgress, questionProgress]);
+  const studiedSubjectsCount = stats.studiedSubjectsCount;
 
   const handleToggleTask = async (task: StudyTaskRecord) => {
     if (!user) return;

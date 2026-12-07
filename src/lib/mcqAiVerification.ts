@@ -14,6 +14,10 @@ import type {
 } from '@/src/types/bcs';
 
 const VERIFY_REQUEST_TIMEOUT_MS = 45_000;
+const VERIFY_CLIENT_CACHE_LIMIT = 120;
+
+const verifyClientCache = new Map<string, AnswerVerificationResult>();
+const verifyInFlight = new Map<string, Promise<AnswerVerificationResult>>();
 
 export interface McqAiVerifyRequestInput {
   user: User;
@@ -32,7 +36,36 @@ export interface McqAiVerifyRequestInput {
   provider?: AiProvider;
   followUpComment?: string;
   previousResult?: AnswerVerificationResult;
+  forceRefresh?: boolean;
   signal?: AbortSignal;
+}
+
+function buildVerifyCacheKey(
+  question: McqAiVerifyRequestInput['question'],
+  mode: VerificationMode,
+  provider: AiProvider
+): string {
+  return [
+    provider,
+    mode,
+    question.subjectId,
+    question.correctIndex,
+    question.question.trim(),
+    ...question.options.map((o) => o.trim()),
+  ].join('|');
+}
+
+export function invalidateVerificationCache(
+  question: McqAiVerifyRequestInput['question'],
+  provider?: AiProvider
+): void {
+  const providers: AiProvider[] = provider ? [provider] : ['gemini', 'groq'];
+  const modes: VerificationMode[] = ['verify', 'short_note', 'both'];
+  for (const p of providers) {
+    for (const m of modes) {
+      verifyClientCache.delete(buildVerifyCacheKey(question, m, p));
+    }
+  }
 }
 
 export async function requestMcqAiVerification({
@@ -42,68 +75,107 @@ export async function requestMcqAiVerification({
   provider,
   followUpComment,
   previousResult,
+  forceRefresh = false,
   signal,
 }: McqAiVerifyRequestInput): Promise<AnswerVerificationResult> {
-  const token = await user.getIdToken();
-  const timeoutController = new AbortController();
-  let timedOut = false;
+  const activeProvider = provider ?? getStoredAiProvider();
+  const isCacheable = !followUpComment && !signal;
+  const cacheKey = buildVerifyCacheKey(question, mode, activeProvider);
 
-  const timer = globalThis.setTimeout(() => {
-    timedOut = true;
-    timeoutController.abort();
-  }, VERIFY_REQUEST_TIMEOUT_MS);
+  if (isCacheable && !forceRefresh) {
+    const cached = verifyClientCache.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+    const existingFlight = verifyInFlight.get(cacheKey);
+    if (existingFlight) {
+      return existingFlight;
+    }
+  }
 
-  const forwardAbort = () => timeoutController.abort();
-  if (signal) {
-    if (signal.aborted) {
+  const execute = async (): Promise<AnswerVerificationResult> => {
+    const token = await user.getIdToken();
+    const timeoutController = new AbortController();
+    let timedOut = false;
+
+    const timer = globalThis.setTimeout(() => {
+      timedOut = true;
       timeoutController.abort();
-    } else {
-      signal.addEventListener('abort', forwardAbort, { once: true });
-    }
-  }
+    }, VERIFY_REQUEST_TIMEOUT_MS);
 
-  try {
-    const res = await fetch('/api/groq/verify-answer', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      signal: timeoutController.signal,
-      body: JSON.stringify({
-        mode,
-        provider: provider ?? getStoredAiProvider(),
-        question: question.question,
-        options: question.options,
-        currentCorrectIndex: question.correctIndex,
-        explanation: question.explanation,
-        bcsBatch: question.bcsBatch,
-        source: question.source,
-        updatedNote: question.updatedNote,
-        subjectId: question.subjectId,
-        ...(followUpComment ? { followUpComment } : {}),
-        ...(previousResult ? { previousResult } : {}),
-      }),
-    });
-
-    const data = (await res.json().catch(() => ({}))) as AnswerVerificationResult & {
-      error?: string;
-    };
-    if (!res.ok) {
-      throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-    }
-    return data;
-  } catch (err) {
-    if (timedOut) {
-      throw new Error('AI verification timed out. Please try again.');
-    }
-    throw err;
-  } finally {
-    globalThis.clearTimeout(timer);
+    const forwardAbort = () => timeoutController.abort();
     if (signal) {
-      signal.removeEventListener('abort', forwardAbort);
+      if (signal.aborted) {
+        timeoutController.abort();
+      } else {
+        signal.addEventListener('abort', forwardAbort, { once: true });
+      }
     }
+
+    try {
+      const res = await fetch('/api/groq/verify-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        signal: timeoutController.signal,
+        body: JSON.stringify({
+          mode,
+          provider: activeProvider,
+          question: question.question,
+          options: question.options,
+          currentCorrectIndex: question.correctIndex,
+          explanation: question.explanation,
+          bcsBatch: question.bcsBatch,
+          source: question.source,
+          updatedNote: question.updatedNote,
+          subjectId: question.subjectId,
+          ...(followUpComment ? { followUpComment } : {}),
+          ...(previousResult ? { previousResult } : {}),
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as AnswerVerificationResult & {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
+      }
+
+      if (isCacheable) {
+        verifyClientCache.set(cacheKey, data);
+        if (verifyClientCache.size > VERIFY_CLIENT_CACHE_LIMIT) {
+          const oldestKey = verifyClientCache.keys().next().value;
+          if (oldestKey) verifyClientCache.delete(oldestKey);
+        }
+      }
+
+      return data;
+    } catch (err) {
+      if (timedOut) {
+        throw new Error('AI verification timed out. Please try again.');
+      }
+      throw err;
+    } finally {
+      globalThis.clearTimeout(timer);
+      if (signal) {
+        signal.removeEventListener('abort', forwardAbort);
+      }
+    }
+  };
+
+  if (!isCacheable || forceRefresh) {
+    return execute();
   }
+
+  const flightPromise = execute().finally(() => {
+    if (verifyInFlight.get(cacheKey) === flightPromise) {
+      verifyInFlight.delete(cacheKey);
+    }
+  });
+  verifyInFlight.set(cacheKey, flightPromise);
+  return flightPromise;
 }
 
 export async function applyMcqVerificationToBank(

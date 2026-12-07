@@ -1,4 +1,5 @@
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
+import { sampleArraySparse } from '@/src/lib/mcqAlgorithms';
 import type { BcsBatchGroup, McqQuestion, SubjectId } from '@/src/types/bcs';
 
 export interface ExamBlueprint {
@@ -137,18 +138,9 @@ export const OFFICIAL_BCS_WEIGHTS: Record<SubjectId, number> = BCS_SUBJECTS.redu
   {} as Record<SubjectId, number>
 );
 
-function shuffleInPlace<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 /**
  * Samples up to `targetCount` unique questions from `pool` respecting subject weight proportions.
- * When `unattemptedIds` is passed, unseen questions are prioritized within each subject bucket.
+ * Uses sparse partial Fisher-Yates (O(targetCount) swaps, zero full-bucket array clones).
  */
 export function sampleQuestionsByWeights(
   pool: McqQuestion[],
@@ -160,21 +152,11 @@ export function sampleQuestionsByWeights(
   if (safeCount === 0 || pool.length === 0) return [];
 
   const buckets = new Map<SubjectId, McqQuestion[]>();
-  for (const q of pool) {
+  for (let i = 0; i < pool.length; i++) {
+    const q = pool[i];
     const list = buckets.get(q.subjectId);
     if (list) list.push(q);
     else buckets.set(q.subjectId, [q]);
-  }
-
-  // Order each bucket: unseen first (shuffled), then attempted (shuffled)
-  for (const [subId, list] of buckets.entries()) {
-    if (unattemptedIds && unattemptedIds.size > 0) {
-      const unseen = shuffleInPlace(list.filter((q) => unattemptedIds.has(q.id)));
-      const seen = shuffleInPlace(list.filter((q) => !unattemptedIds.has(q.id)));
-      buckets.set(subId, [...unseen, ...seen]);
-    } else {
-      buckets.set(subId, shuffleInPlace(list));
-    }
   }
 
   const activeSubjects = BCS_SUBJECTS.map((s) => s.id).filter(
@@ -182,8 +164,21 @@ export function sampleQuestionsByWeights(
   );
 
   if (activeSubjects.length === 0) {
-    const flat = shuffleInPlace(pool);
-    return flat.slice(0, safeCount);
+    if (unattemptedIds && unattemptedIds.size > 0) {
+      const unseen: McqQuestion[] = [];
+      const seen: McqQuestion[] = [];
+      for (let i = 0; i < pool.length; i++) {
+        const q = pool[i];
+        if (unattemptedIds.has(q.id)) unseen.push(q);
+        else seen.push(q);
+      }
+      if (unseen.length >= safeCount) {
+        return sampleArraySparse(unseen, safeCount);
+      }
+      const picked = sampleArraySparse(unseen, unseen.length);
+      return picked.concat(sampleArraySparse(seen, safeCount - picked.length));
+    }
+    return sampleArraySparse(pool, safeCount);
   }
 
   const totalWeight = activeSubjects.reduce((sum, id) => sum + (weights[id] ?? 0), 0);
@@ -208,22 +203,55 @@ export function sampleQuestionsByWeights(
 
   const picked: McqQuestion[] = [];
   const pickedIds = new Set<string>();
+  const hasUnattempted = Boolean(unattemptedIds && unattemptedIds.size > 0);
 
   for (const subId of activeSubjects) {
-    const list = buckets.get(subId) ?? [];
+    const list = buckets.get(subId);
     const quota = quotas.get(subId) ?? 0;
-    const slice = list.slice(0, quota);
-    for (const q of slice) {
-      picked.push(q);
-      pickedIds.add(q.id);
+    if (!list || quota <= 0) continue;
+
+    if (hasUnattempted && unattemptedIds) {
+      const unseen: McqQuestion[] = [];
+      const seen: McqQuestion[] = [];
+      for (let i = 0; i < list.length; i++) {
+        const q = list[i];
+        if (unattemptedIds.has(q.id)) unseen.push(q);
+        else seen.push(q);
+      }
+      if (unseen.length >= quota) {
+        const chosen = sampleArraySparse(unseen, quota);
+        for (const q of chosen) {
+          picked.push(q);
+          pickedIds.add(q.id);
+        }
+      } else {
+        const chosenUnseen = sampleArraySparse(unseen, unseen.length);
+        const chosenSeen = sampleArraySparse(seen, quota - chosenUnseen.length);
+        for (const q of chosenUnseen) {
+          picked.push(q);
+          pickedIds.add(q.id);
+        }
+        for (const q of chosenSeen) {
+          picked.push(q);
+          pickedIds.add(q.id);
+        }
+      }
+    } else {
+      const chosen = sampleArraySparse(list, quota);
+      for (const q of chosen) {
+        picked.push(q);
+        pickedIds.add(q.id);
+      }
     }
   }
 
   // Fill any deficit if one subject bucket had fewer questions than its target quota
-  if (picked.length < safeCount) {
+  const deficit = safeCount - picked.length;
+  if (deficit > 0) {
     const leftoverUnseen: McqQuestion[] = [];
     const leftoverSeen: McqQuestion[] = [];
-    for (const q of pool) {
+    for (let i = 0; i < pool.length; i++) {
+      const q = pool[i];
       if (pickedIds.has(q.id)) continue;
       if (unattemptedIds && unattemptedIds.has(q.id)) {
         leftoverUnseen.push(q);
@@ -231,14 +259,18 @@ export function sampleQuestionsByWeights(
         leftoverSeen.push(q);
       }
     }
-    const filler = [
-      ...shuffleInPlace(leftoverUnseen),
-      ...shuffleInPlace(leftoverSeen),
-    ];
-    for (const q of filler) {
-      if (picked.length >= safeCount) break;
+    const fromUnseen = sampleArraySparse(leftoverUnseen, deficit);
+    for (const q of fromUnseen) {
       picked.push(q);
       pickedIds.add(q.id);
+    }
+    const remaining = safeCount - picked.length;
+    if (remaining > 0) {
+      const fromSeen = sampleArraySparse(leftoverSeen, remaining);
+      for (const q of fromSeen) {
+        picked.push(q);
+        pickedIds.add(q.id);
+      }
     }
   }
 

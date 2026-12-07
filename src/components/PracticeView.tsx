@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -45,6 +45,11 @@ import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormat
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import {
+  getQuestionSearchText,
+  sortByDualKey,
+  sortByKeyDesc,
+} from '@/src/lib/mcqAlgorithms';
 import {
   isRecentAffairsQuestion,
   resolveBatchGroup,
@@ -204,61 +209,55 @@ export function PracticeView({
     );
   };
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const baseQuestions = useMemo(() => {
     if (launchQuestions && launchQuestions.length > 0) {
-      return launchQuestions
-        .filter((q) => {
-          const prog = questionProgress[q.id];
-          return !prog?.trashed && !prog?.purged;
-        })
-        .map((q) => questionOverrides[q.id] ?? q);
+      const out: McqQuestion[] = [];
+      for (let i = 0; i < launchQuestions.length; i++) {
+        const q = launchQuestions[i];
+        const prog = questionProgress[q.id];
+        if (!prog?.trashed && !prog?.purged) {
+          out.push(questionOverrides[q.id] ?? q);
+        }
+      }
+      return out;
     }
-    const needle = searchQuery.trim().toLowerCase();
-    const list = allQuestions.filter((q) => {
-      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) return false;
+
+    const needle = deferredSearchQuery.trim().toLowerCase();
+    const list: McqQuestion[] = [];
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) continue;
       if (batchFilter === 'recent-affairs') {
-        if (!isRecentAffairsQuestion(q)) return false;
+        if (!isRecentAffairsQuestion(q)) continue;
       } else if (batchFilter === 'all') {
         if (
           bankFilter !== 'mistakes' &&
           bankFilter !== 'bookmarked' &&
           isRecentAffairsQuestion(q)
         ) {
-          return false;
+          continue;
         }
       } else if (q.batchGroup !== batchFilter) {
-        return false;
+        continue;
       }
+
       const prog = questionProgress[q.id];
       const isRetained = Boolean(sessionRetainedIds[q.id]);
       if (!isRetained) {
-        if (bankFilter === 'unread' && prog?.isRead) return false;
-        if (bankFilter === 'read' && !prog?.isRead) return false;
-        if (bankFilter === 'bookmarked' && !prog?.bookmarked) return false;
-        if (bankFilter === 'mistakes' && !prog?.lastWrong) return false;
+        if (bankFilter === 'unread' && prog?.isRead) continue;
+        if (bankFilter === 'read' && !prog?.isRead) continue;
+        if (bankFilter === 'bookmarked' && !prog?.bookmarked) continue;
+        if (bankFilter === 'mistakes' && !prog?.lastWrong) continue;
       }
-      if (bankFilter === 'custom' && !q.isCustom) return false;
-      if (needle) {
-        const hay = [
-          q.question,
-          ...q.options,
-          q.explanation,
-          q.updatedNote ?? '',
-          q.bcsBatch ?? '',
-          q.source,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(needle)) return false;
-      }
-      return true;
-    });
+      if (bankFilter === 'custom' && !q.isCustom) continue;
+      if (needle && !getQuestionSearchText(q).includes(needle)) continue;
+      list.push(q);
+    }
+
     if (bankFilter === 'read') {
-      list.sort(
-        (a, b) =>
-          getQuestionReadOrderMs(questionProgress[b.id]) -
-          getQuestionReadOrderMs(questionProgress[a.id])
-      );
+      return sortByKeyDesc(list, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
     }
     return list;
   }, [
@@ -268,7 +267,7 @@ export function PracticeView({
     subjectFilter,
     batchFilter,
     bankFilter,
-    searchQuery,
+    deferredSearchQuery,
     questionProgress,
     sessionRetainedIds,
   ]);
@@ -297,7 +296,8 @@ export function PracticeView({
     if (sortOrder === 'unattempted') {
       const unseen: McqQuestion[] = [];
       const seen: McqQuestion[] = [];
-      for (const q of baseQuestions) {
+      for (let i = 0; i < baseQuestions.length; i++) {
+        const q = baseQuestions[i];
         const prog = questionProgress[q.id];
         if (!prog || prog.attempts === 0) {
           unseen.push(q);
@@ -305,19 +305,15 @@ export function PracticeView({
           seen.push(q);
         }
       }
-      return [...unseen, ...seen];
+      return unseen.concat(seen);
     }
 
     if (sortOrder === 'weakest') {
-      return [...baseQuestions].sort((a, b) => {
-        const pa = questionProgress[a.id];
-        const pb = questionProgress[b.id];
-        const wa = pa?.lastWrong ? 2 : pa && pa.attempts > 0 && pa.correctCount < pa.attempts ? 1 : 0;
-        const wb = pb?.lastWrong ? 2 : pb && pb.attempts > 0 && pb.correctCount < pb.attempts ? 1 : 0;
-        if (wb !== wa) return wb - wa;
-        const ra = pa && pa.attempts > 0 ? pa.correctCount / pa.attempts : 0.5;
-        const rb = pb && pb.attempts > 0 ? pb.correctCount / pb.attempts : 0.5;
-        return ra - rb;
+      return sortByDualKey(baseQuestions, (q) => {
+        const p = questionProgress[q.id];
+        const tier = p?.lastWrong ? 2 : p && p.attempts > 0 && p.correctCount < p.attempts ? 1 : 0;
+        const ratio = p && p.attempts > 0 ? p.correctCount / p.attempts : 0.5;
+        return [tier, ratio];
       });
     }
 

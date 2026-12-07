@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, type Schema } from '@google/genai';
 import type { AiProvider } from '@/src/lib/aiProvider';
 import { isSafeHttpUrl, type GroqSourceCitation } from '@/src/lib/server/groqClient';
 
@@ -107,11 +107,25 @@ export function formatAiRouteError(
   };
 }
 
+function isTransientGeminiError(error: unknown): boolean {
+  const raw = (error instanceof Error ? error.message : String(error ?? '')).toLowerCase();
+  return (
+    raw.includes('503') ||
+    raw.includes('500') ||
+    raw.includes('unavailable') ||
+    raw.includes('deadline') ||
+    raw.includes('timeout') ||
+    raw.includes('fetch failed') ||
+    raw.includes('empty response')
+  );
+}
+
 export async function callGeminiChat(params: {
   systemPrompt: string;
   userPrompt: string;
   preferWebSearch?: boolean;
   jsonMode?: boolean;
+  responseSchema?: Schema;
   deepReasoning?: boolean;
 }): Promise<{
   content: string;
@@ -153,63 +167,78 @@ export async function callGeminiChat(params: {
 
   for (let i = 0; i < attempts.length; i++) {
     const attempt = attempts[i];
-    try {
-      const config: {
-        systemInstruction: string;
-        tools?: Array<{ googleSearch: Record<string, never> }>;
-        responseMimeType?: string;
-        thinkingConfig?: { thinkingLevel: ThinkingLevel };
-      } = {
-        systemInstruction: params.systemPrompt,
-      };
+    const maxTriesForAttempt = i === 0 ? 2 : 1;
 
-      if (attempt.useSearch) {
-        config.tools = [{ googleSearch: {} }];
-      } else if (params.jsonMode) {
-        config.responseMimeType = 'application/json';
-      }
-
-      if (attempt.useThinking) {
-        config.thinkingConfig = {
-          thinkingLevel: params.deepReasoning ? ThinkingLevel.MEDIUM : ThinkingLevel.LOW,
+    for (let tryIdx = 0; tryIdx < maxTriesForAttempt; tryIdx++) {
+      try {
+        const config: {
+          systemInstruction: string;
+          tools?: Array<{ googleSearch: Record<string, never> }>;
+          responseMimeType?: string;
+          responseSchema?: Schema;
+          thinkingConfig?: { thinkingLevel: ThinkingLevel };
+        } = {
+          systemInstruction: params.systemPrompt,
         };
-      }
 
-      const response = await ai.models.generateContent({
-        model: attempt.model,
-        contents: params.userPrompt,
-        config,
-      });
-
-      const content = (response.text ?? '').trim();
-      if (!content) {
-        throw new Error('Gemini returned an empty response.');
-      }
-
-      const toolSources: GroqSourceCitation[] = [];
-      const seenUrls = new Set<string>();
-      const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-      for (const chunk of chunks) {
-        const uri = chunk?.web?.uri?.trim();
-        const title = chunk?.web?.title?.trim();
-        if (uri && isSafeHttpUrl(uri) && !seenUrls.has(uri)) {
-          seenUrls.add(uri);
-          toolSources.push({
-            title: (title || uri).slice(0, 140),
-            url: uri,
-          });
+        if (attempt.useSearch) {
+          config.tools = [{ googleSearch: {} }];
+        } else if (params.jsonMode) {
+          config.responseMimeType = 'application/json';
+          if (params.responseSchema) {
+            config.responseSchema = params.responseSchema;
+          }
         }
-      }
 
-      return {
-        content,
-        modelUsed: attempt.useSearch ? `${attempt.model} + Google Search` : attempt.model,
-        toolSources: toolSources.slice(0, 8),
-      };
-    } catch (err) {
-      lastError = err;
-      const shouldRetryLite = i < attempts.length - 1 && isRateLimitOrQuotaError(err);
-      if (!shouldRetryLite) {
+        if (attempt.useThinking) {
+          config.thinkingConfig = {
+            thinkingLevel: params.deepReasoning ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM,
+          };
+        }
+
+        const response = await ai.models.generateContent({
+          model: attempt.model,
+          contents: params.userPrompt,
+          config,
+        });
+
+        const content = (response.text ?? '').trim();
+        if (!content) {
+          throw new Error('Gemini returned an empty response.');
+        }
+
+        const toolSources: GroqSourceCitation[] = [];
+        const seenUrls = new Set<string>();
+        const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+        for (const chunk of chunks) {
+          const uri = chunk?.web?.uri?.trim();
+          const title = chunk?.web?.title?.trim();
+          if (uri && isSafeHttpUrl(uri) && !seenUrls.has(uri)) {
+            seenUrls.add(uri);
+            toolSources.push({
+              title: (title || uri).slice(0, 140),
+              url: uri,
+            });
+          }
+        }
+
+        return {
+          content,
+          modelUsed: attempt.useSearch ? `${attempt.model} + Google Search` : attempt.model,
+          toolSources: toolSources.slice(0, 8),
+        };
+      } catch (err) {
+        lastError = err;
+        const canRetryTransient = tryIdx + 1 < maxTriesForAttempt && isTransientGeminiError(err);
+        if (canRetryTransient) {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          continue;
+        }
+        const canFallbackModel =
+          i < attempts.length - 1 && (isRateLimitOrQuotaError(err) || isTransientGeminiError(err));
+        if (canFallbackModel) {
+          break;
+        }
         throw err;
       }
     }

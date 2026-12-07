@@ -2003,7 +2003,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     const dbById = new Map<string, McqQuestion>();
     const customFromDb: McqQuestion[] = [];
 
-    mergedBankQuestions.forEach((bq) => {
+    for (let i = 0; i < mergedBankQuestions.length; i++) {
+      const bq = mergedBankQuestions[i];
       const mapped = questionOverrides[bq.id];
       if (mapped) {
         dbById.set(bq.id, mapped);
@@ -2011,11 +2012,37 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           customFromDb.push(mapped);
         }
       }
-    });
+    }
 
-    const legacyCustom: McqQuestion[] = mergedCustomQuestions
-      .filter((cq) => !dbById.has(cq.id))
-      .map((cq) => ({
+    const archiveIdSet = new Set<string>();
+    for (let i = 0; i < archiveQuestions.length; i++) {
+      archiveIdSet.add(archiveQuestions[i].id);
+    }
+
+    const curatedIdSet = new Set<string>();
+    const curatedMerged = new Array<McqQuestion>(CURATED_MCQ_BANK.length);
+    for (let i = 0; i < CURATED_MCQ_BANK.length; i++) {
+      const q = CURATED_MCQ_BANK[i];
+      curatedIdSet.add(q.id);
+      curatedMerged[i] =
+        dbById.get(q.id) ?? (q.inDatabase === false ? q : { ...q, inDatabase: false });
+    }
+
+    const seenIds = new Set<string>(curatedIdSet);
+    const out: McqQuestion[] = [];
+
+    for (let i = 0; i < customFromDb.length; i++) {
+      const q = customFromDb[i];
+      if (seenIds.has(q.id) || archiveIdSet.has(q.id)) continue;
+      seenIds.add(q.id);
+      out.push(dbById.get(q.id) ?? q);
+    }
+
+    for (let i = 0; i < mergedCustomQuestions.length; i++) {
+      const cq = mergedCustomQuestions[i];
+      if (dbById.has(cq.id) || seenIds.has(cq.id)) continue;
+      seenIds.add(cq.id);
+      out.push({
         id: cq.id,
         subjectId: cq.subjectId,
         question: cq.question,
@@ -2027,33 +2054,23 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         batchGroup: 'custom',
         isCustom: true,
         inDatabase: true,
-      }));
+      });
+    }
 
-    const curatedMerged: McqQuestion[] = CURATED_MCQ_BANK.map(
-      (q) => dbById.get(q.id) ?? { ...q, inDatabase: false }
-    );
+    for (let i = 0; i < archiveQuestions.length; i++) {
+      const q = archiveQuestions[i];
+      if (seenIds.has(q.id)) continue;
+      seenIds.add(q.id);
+      out.push(
+        dbById.get(q.id) ?? (q.inDatabase === false ? q : { ...q, inDatabase: false })
+      );
+    }
 
-    const curatedIds = new Set(CURATED_MCQ_BANK.map((q) => q.id));
-    const customMap = new Map<string, McqQuestion>();
-    customFromDb.forEach((q) => {
-      if (!curatedIds.has(q.id)) {
-        customMap.set(q.id, dbById.get(q.id) ?? q);
-      }
-    });
-    const extraCustomDb = Array.from(customMap.values());
-    const archiveIds = new Set(archiveQuestions.map((q) => q.id));
-    const filteredExtraCustom = extraCustomDb.filter((q) => !archiveIds.has(q.id));
+    for (let i = 0; i < curatedMerged.length; i++) {
+      out.push(curatedMerged[i]);
+    }
 
-    const customAndCuratedIds = new Set<string>([
-      ...curatedIds,
-      ...filteredExtraCustom.map((q) => q.id),
-      ...legacyCustom.map((q) => q.id),
-    ]);
-    const archiveMerged: McqQuestion[] = archiveQuestions
-      .filter((q) => !customAndCuratedIds.has(q.id))
-      .map((q) => dbById.get(q.id) ?? { ...q, inDatabase: false });
-
-    return [...filteredExtraCustom, ...legacyCustom, ...archiveMerged, ...curatedMerged];
+    return out;
   }, [mergedBankQuestions, questionOverrides, mergedCustomQuestions, archiveQuestions]);
 
   const mergedNotes: StudyNoteRecord[] = useMemo(() => {
@@ -2288,10 +2305,43 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mergedQuestions, trashedSignature]);
 
-  const savedRecentQuestions = useMemo(
-    () => allQuestions.filter(isRecentAffairsQuestion),
-    [allQuestions]
-  );
+  const {
+    savedRecentQuestions,
+    nonRecentQuestions,
+    bcsQuestionCount,
+    pscQuestionCount,
+    otherQuestionCount,
+    liveMcqQuestionCount,
+  } = useMemo(() => {
+    const recent: McqQuestion[] = [];
+    const nonRecent: McqQuestion[] = [];
+    let bcsCount = 0;
+    let pscCount = 0;
+    let otherCount = 0;
+    let liveCount = 0;
+
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      if (isRecentAffairsQuestion(q)) {
+        recent.push(q);
+      } else {
+        nonRecent.push(q);
+      }
+      if (isBcsQuestion(q)) bcsCount += 1;
+      if (q.batchGroup === 'psc-non-cadre') pscCount += 1;
+      else if (q.batchGroup === 'other-exams') otherCount += 1;
+      else if (q.batchGroup === 'live-mcq') liveCount += 1;
+    }
+
+    return {
+      savedRecentQuestions: recent,
+      nonRecentQuestions: nonRecent,
+      bcsQuestionCount: bcsCount,
+      pscQuestionCount: pscCount,
+      otherQuestionCount: otherCount,
+      liveMcqQuestionCount: liveCount,
+    };
+  }, [allQuestions]);
 
   const trashedRecentQuestions = useMemo(
     () => trashedQuestions.filter(isRecentAffairsQuestion),
@@ -2931,11 +2981,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase() || '')
       .join('') || 'BP';
-
-  const bcsQuestionCount = allQuestions.filter(isBcsQuestion).length;
-  const pscQuestionCount = allQuestions.filter((q) => q.batchGroup === 'psc-non-cadre').length;
-  const otherQuestionCount = allQuestions.filter((q) => q.batchGroup === 'other-exams').length;
-  const liveMcqQuestionCount = allQuestions.filter((q) => q.batchGroup === 'live-mcq').length;
 
   const isArchiveViewActive =
     activeView === 'question-bank' ||
@@ -4194,7 +4239,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 initialStatus={routeState.syllabus.status}
                 initialQuery={routeState.syllabus.query}
                 onUrlSync={syncSyllabusRoute}
-                allQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q))}
+                allQuestions={nonRecentQuestions}
                 onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
                 onPracticeTopic={(subId, query) => {
                   setPracticeLaunch(null);
@@ -4286,7 +4331,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 variant="workspace"
                 activeView={activeView}
                 targetBcs={profile?.targetBcs ?? '47th BCS'}
-                totalQuestions={allQuestions.filter((q) => !isRecentAffairsQuestion(q)).length}
+                totalQuestions={nonRecentQuestions.length}
                 onNavigate={(view) => handleNavigate(view)}
                 onScrollTop={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
               />

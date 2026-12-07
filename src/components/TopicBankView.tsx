@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownUp,
   Atom,
@@ -56,6 +56,10 @@ import {
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import {
+  getQuestionSearchText,
+  sortByKeyDesc,
+} from '@/src/lib/mcqAlgorithms';
 import {
   getQuestionReadOrderMs,
   mergeVerificationResult,
@@ -201,6 +205,7 @@ export function TopicBankView({
     routeState?.readFilter ?? 'all'
   );
   const [searchQuery, setSearchQuery] = useState<string>(routeState?.query ?? '');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [explanationOpenIds, setExplanationOpenIds] = useState<Record<string, boolean>>({});
@@ -368,13 +373,16 @@ export function TopicBankView({
     };
   }, [activeModule, reloadToken]);
 
-  // Single-pass read counts across all 12 topic modules for crisp progress display
+  // Single-pass read counts across all 12 topic modules
   const { readCountByModuleId, totalTopicReadCount } = useMemo(() => {
     const byMod: Record<string, number> = {};
     let totalRead = 0;
-    for (const p of Object.values(questionProgress)) {
+    const values = Object.values(questionProgress);
+    for (let i = 0; i < values.length; i++) {
+      const p = values[i];
       if (!p.isRead || p.purged || p.trashed) continue;
-      for (const mod of TOPIC_MODULES) {
+      for (let m = 0; m < TOPIC_MODULES.length; m++) {
+        const mod = TOPIC_MODULES[m];
         if (p.questionId.startsWith(mod.idPrefix)) {
           byMod[mod.id] = (byMod[mod.id] ?? 0) + 1;
           totalRead += 1;
@@ -386,6 +394,13 @@ export function TopicBankView({
   }, [questionProgress]);
 
   const topicQuestions = useMemo(() => {
+    let hasOverride = false;
+    for (const _k in questionOverrides) {
+      hasOverride = true;
+      break;
+    }
+    if (!hasOverride) return loadedQuestions;
+
     return loadedQuestions.map((q) => {
       const ov = questionOverrides[q.id];
       if (!ov) return q;
@@ -403,44 +418,50 @@ export function TopicBankView({
     });
   }, [loadedQuestions, questionOverrides]);
 
-  const activeTopicQuestions = useMemo(
-    () =>
-      topicQuestions.filter((q) => {
-        const prog = questionProgress[q.id];
-        return !prog?.purged && !prog?.trashed;
-      }),
-    [topicQuestions, questionProgress]
-  );
-
-  const trashedTopicQuestions = useMemo(
-    () =>
-      topicQuestions.filter((q) => {
-        const prog = questionProgress[q.id];
-        return Boolean(prog?.trashed) && !prog?.purged;
-      }),
-    [topicQuestions, questionProgress]
-  );
-
-  const { subtopicCounts, subtopicReadCounts } = useMemo(() => {
+  const {
+    activeTopicQuestions,
+    trashedTopicQuestions,
+    subtopicCounts,
+    subtopicReadCounts,
+  } = useMemo(() => {
+    const active: TopicMcqItem[] = [];
+    const trashed: TopicMcqItem[] = [];
     const counts: Record<string, number> = {};
     const reads: Record<string, number> = {};
-    if (activeTopicQuestions.length > 0) {
-      for (const q of activeTopicQuestions) {
-        counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
-        if (questionProgress[q.id]?.isRead) {
-          reads[q.subtopicId] = (reads[q.subtopicId] ?? 0) + 1;
+
+    for (let i = 0; i < topicQuestions.length; i++) {
+      const q = topicQuestions[i];
+      const prog = questionProgress[q.id];
+      if (prog?.purged) continue;
+      if (prog?.trashed) {
+        trashed.push(q);
+        continue;
+      }
+      active.push(q);
+      counts[q.subtopicId] = (counts[q.subtopicId] ?? 0) + 1;
+      if (prog?.isRead) {
+        reads[q.subtopicId] = (reads[q.subtopicId] ?? 0) + 1;
+      }
+    }
+
+    if (active.length === 0) {
+      const subs = activeModule?.subtopics ?? [];
+      for (let i = 0; i < subs.length; i++) {
+        const sub = subs[i];
+        const parsed = Number.parseInt(sub.articleRange ?? '', 10);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          counts[sub.id] = parsed;
         }
       }
-      return { subtopicCounts: counts, subtopicReadCounts: reads };
     }
-    for (const sub of activeModule?.subtopics ?? []) {
-      const parsed = Number.parseInt(sub.articleRange ?? '', 10);
-      if (Number.isFinite(parsed) && parsed > 0) {
-        counts[sub.id] = parsed;
-      }
-    }
-    return { subtopicCounts: counts, subtopicReadCounts: reads };
-  }, [activeTopicQuestions, activeModule, questionProgress]);
+
+    return {
+      activeTopicQuestions: active,
+      trashedTopicQuestions: trashed,
+      subtopicCounts: counts,
+      subtopicReadCounts: reads,
+    };
+  }, [topicQuestions, activeModule, questionProgress]);
 
   const moduleDisplayTotal =
     activeTopicQuestions.length > 0
@@ -521,44 +542,33 @@ export function TopicBankView({
   }, [scopedPoolQuestions, scopedTrashedQuestions.length, questionProgress]);
 
   const filteredQuestions = useMemo(() => {
-    const needle = searchQuery.trim().toLowerCase();
+    const needle = deferredSearchQuery.trim().toLowerCase();
     const pool = readFilter === 'trash' ? scopedTrashedQuestions : scopedPoolQuestions;
-    const list = pool.filter((q) => {
-      const prog = questionProgress[q.id];
-      if (readFilter === 'unread' && prog?.isRead) return false;
-      if (readFilter === 'read' && !prog?.isRead) return false;
-      if (readFilter === 'bookmarked' && !prog?.bookmarked) return false;
-      if (readFilter === 'mistakes' && !prog?.lastWrong) return false;
+    const list: TopicMcqItem[] = [];
 
-      if (needle) {
-        const hay = [
-          q.question,
-          q.explanation,
-          q.subtopicLabel,
-          q.articleRef ?? '',
-          q.bcsBatch ?? '',
-          q.updatedNote ?? '',
-          ...q.options,
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(needle)) return false;
+    for (let i = 0; i < pool.length; i++) {
+      const q = pool[i];
+      const prog = questionProgress[q.id];
+      if (readFilter === 'unread' && prog?.isRead) continue;
+      if (readFilter === 'read' && !prog?.isRead) continue;
+      if (readFilter === 'bookmarked' && !prog?.bookmarked) continue;
+      if (readFilter === 'mistakes' && !prog?.lastWrong) continue;
+
+      if (needle && !getQuestionSearchText(q).includes(needle)) {
+        continue;
       }
-      return true;
-    });
+      list.push(q);
+    }
+
     if (readFilter === 'read') {
-      list.sort(
-        (a, b) =>
-          getQuestionReadOrderMs(questionProgress[b.id]) -
-          getQuestionReadOrderMs(questionProgress[a.id])
-      );
+      return sortByKeyDesc(list, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
     }
     return list;
   }, [
     scopedPoolQuestions,
     scopedTrashedQuestions,
     readFilter,
-    searchQuery,
+    deferredSearchQuery,
     questionProgress,
   ]);
 

@@ -52,6 +52,9 @@ interface RawVerdictResponse {
   suggestedCorrectIndex?: number;
   summary?: string;
   latestFacts?: string;
+  confidence?: string;
+  changeCategory?: string;
+  optionNotes?: Array<{ index?: unknown; note?: unknown }>;
   topicTitle?: string;
   shortNote?: string;
   keyFacts?: unknown[];
@@ -73,6 +76,29 @@ const SUBJECT_NAMES_BN: Record<string, string> = {
   math: 'গাণিতিক যুক্তি',
   mental: 'মানসিক দক্ষতা',
   ethics: 'নৈতিকতা, মূল্যবোধ ও সুশাসন',
+};
+
+const SUBJECT_VERIFICATION_HINTS: Record<string, string> = {
+  bangla:
+    'Follow official Bangla Academy Standard Spelling (প্রমিত বাংলা বানানরীতি), Sandhi/Samas/Karok/Pratyay grammar rules, and verified Bangla literary history/dates.',
+  english:
+    'Verify formal BCS/Standard English grammar usage (tense, conditionals, voice, subject-verb agreement, appropriate prepositions, idioms) and exact literary periods/authors.',
+  bangladesh:
+    'Cross-check Bangladesh Constitution articles & schedules, Liberation War sectors/dates, Bangladesh Economic Survey/Budget/Census 2022 figures, and current officeholders.',
+  international:
+    'Check up-to-date memberships (UN, NATO, BRICS, EU, ASEAN, BIMSTEC, OIC), headquarters, treaties, capitals, and current global leadership/indices.',
+  geography:
+    'Check physical geography, Bangladesh rivers/char/boundaries, climate conventions (COP), disaster management frameworks, and official geospatial facts.',
+  science:
+    'Verify physics laws, SI units, chemical formulas, biological classifications, vitamins/deficiencies, and settled scientific facts.',
+  ict:
+    'Verify networking layers/protocols, computer architecture/memory units, number system conversions (binary/hex/octal), cybersecurity concepts, and logic gates.',
+  math:
+    'Solve the math problem step-by-step from scratch before selecting suggestedCorrectIndex. Verify formulas, percentages, profit/loss, geometry ratios, and algebra carefully.',
+  mental:
+    'Verify verbal/number series, coding-decoding, direction/clock/calendar calculations, and mirror/analytical reasoning rigorously step-by-step.',
+  ethics:
+    'Verify good governance pillars (UN/WB/UNDP definitions), constitutional values, NIS/citizen charter, and standard moral philosophy definitions.',
 };
 
 function sanitizeKeyFacts(raw: unknown): string[] {
@@ -105,6 +131,29 @@ function sanitizeRelatedTopics(raw: unknown): VerificationRelatedTopic[] {
     if (cleaned.length >= 3) break;
   }
   return cleaned;
+}
+
+function sanitizeOptionNotes(raw: unknown): Array<{ index: number; note: string }> {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<number>();
+  const out: Array<{ index: number; note: string }> = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const item = entry as { index?: unknown; note?: unknown };
+    const idx =
+      typeof item.index === 'number' &&
+      Number.isInteger(item.index) &&
+      item.index >= 0 &&
+      item.index <= 3
+        ? item.index
+        : -1;
+    const note = typeof item.note === 'string' ? item.note.trim().slice(0, 220) : '';
+    if (idx === -1 || !note || seen.has(idx)) continue;
+    seen.add(idx);
+    out.push({ index: idx, note });
+  }
+  out.sort((a, b) => a.index - b.index);
+  return out;
 }
 
 export async function POST(req: NextRequest) {
@@ -277,59 +326,67 @@ export async function POST(req: NextRequest) {
             .join('\n')
         : '';
 
+    const subjectHint = SUBJECT_VERIFICATION_HINTS[subjectId] ?? '';
+
     const accuracyGuardrail =
-      'STRICT FACTUAL ACCURACY & ANTI-HALLUCINATION RULES:\n' +
-      '1. Verify EVERY year, date, constitutional article number, author/founder name, treaty detail, statistic, and current officeholder using Google Search and the provided Wikipedia/News extracts BEFORE stating it.\n' +
-      '2. NEVER guess, estimate, or fabricate uncertain dates, article numbers, scores, or names. If a specific sub-detail cannot be verified with high confidence, omit that uncertain detail rather than guessing.\n' +
-      '3. Also check whether the stored explanation or marked option contains an error—never repeat an unverified or wrong statement blindly.\n' +
+      'STRICT FACTUAL ACCURACY & ELIMINATIVE VERIFICATION PROTOCOL:\n' +
+      '1. CHECK NEGATIVE / INVERTED STEMS FIRST: Watch closely for words like "নয়", "ভিন্ন", "অসত্য", "ব্যতিক্রম", "NOT", "EXCEPT", "LEAST". Do not invert true/false polarity.\n' +
+      '2. CHECK BOTH STATIC CORRECTNESS & TEMPORAL FRESHNESS: Verify whether the marked key was EVER wrong (book/archive typo, wrong calculation, wrong grammar rule) OR whether facts changed over time up to ' +
+      todayKey +
+      '.\n' +
+      '3. AUDIT ALL 4 OPTIONS (0, 1, 2, 3) BEFORE DECIDING: Compare every option carefully against search/encyclopedia context and subject rules. Never blindly trust the stored answer or stored explanation.\n' +
+      '4. ZERO FABRICATION: Verify every year, date, constitutional article, treaty detail, economic figure, and officeholder. If any specific sub-number is uncertain, omit it rather than guessing.\n' +
+      (subjectHint ? `5. SUBJECT DOMAIN RULE: ${subjectHint}\n` : '') +
       (followUpComment
-        ? '4. FOLLOW-UP USER COMMENT HANDLING: Carefully read the user’s comment on the previous AI output. If the user points out a mistake, verify the true facts via search/context, explicitly correct ALL affected fields (shortNote, keyFacts, relatedTopics, examTip, summary, latestFacts), and ensure no stale error remains. If the user asks for additional info (e.g., mnemonics, article list, comparison, updated stats, examples), add it clearly in standard Bengali while keeping existing accurate facts intact.'
+        ? '6. FOLLOW-UP USER FEEDBACK RULE: Read the user’s comment carefully. Correct any factual error across ALL affected fields, keep previously verified facts unless contradicted, and fulfill any requested mnemonics, option breakdowns, or extra details in standard Bengali.'
         : '');
 
     const systemPrompt =
       effectiveMode === 'verify'
-        ? 'You are a Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank MCQ fact-checker. ' +
-          `Today's date is ${todayKey} (Asia/Dhaka). Many older BCS questions have answers that change over time (current officeholders, UN/bloc members, GDP/budget/population stats, constitutional amendments, capital/currency/geography updates, updated institutions), while historical/grammar/science facts stay constant. ` +
-          'Use live search context and current factual knowledge as of today to verify whether the currently marked answer is still accurate. ' +
+        ? 'You are an elite Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank MCQ Auditor & Fact-Checker. ' +
+          `Today's date is ${todayKey} (Asia/Dhaka). Evaluate ALL 4 options independently for BOTH factual correctness AND up-to-date validity as of today.\n` +
           accuracyGuardrail +
-          '\nCRITICAL LANGUAGE REQUIREMENT: Write BOTH "summary" and "latestFacts" strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). ' +
-          'Respond strictly with a single valid JSON object matching this schema:\n' +
-          '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"summary":"প্রমিত বাংলায় ১-২ বাক্যে সংক্ষিপ্ত সিদ্ধান্ত","latestFacts":"প্রমিত বাংলায় ২-৪ বাক্যে বর্তমান তথ্য ও মূল উত্তরের তুলনামূলক ব্যাখ্যা","sources":[{"title":"source name","url":"https://..."}]}'
+          '\nCRITICAL LANGUAGE REQUIREMENT: Write "summary", "latestFacts", and "optionNotes[].note" strictly in crisp, clear standard Bengali (প্রমিত বাংলা; use Bengali numerals ০-৯ where natural, keep official English acronyms/terms in parentheses if helpful). ' +
+          'Respond strictly with a single valid JSON object matching this exact schema (no markdown fence, no extra prose):\n' +
+          '{"status":"up_to_date"|"outdated"|"context_dependent","isLatest":boolean,"suggestedCorrectIndex":0|1|2|3,"confidence":"high"|"medium"|"low","changeCategory":"static_verified"|"answer_corrected"|"time_updated"|"ambiguous_question","summary":"প্রমিত বাংলায় ১-২ বাক্যে স্পষ্ট সিদ্ধান্ত","latestFacts":"প্রমিত বাংলায় ২-৪ বাক্যে প্রমাণসহ বর্তমান ও সঠিক তথ্যের ব্যাখ্যা","optionNotes":[{"index":0,"note":"অপশন ক কেন সঠিক বা ভুল/পুরনো — ১ সংক্ষিপ্ত বাক্যে"},{"index":1,"note":"..."}],"sources":[{"title":"source name","url":"https://..."}]}'
         : effectiveMode === 'short_note'
-          ? 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bank job-exam mentor. ' +
+          ? 'You are an elite Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bank job-exam mentor. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). ` +
-            'Your mission is to generate a concise, 100% factually verified, exam-oriented Short Study Note for this MCQ that strengthens the candidate’s mastery of both the core question topic and closely related job-exam topics (such as adjacent constitutional articles, sister organizations, same author works, related grammar/science rules, or current exam comparisons). ' +
+            'Generate a 100% factually verified, exam-focused Short Study Note for this MCQ that strengthens the candidate’s mastery of both the core concept and high-yield adjacent topics (sister organizations, adjacent constitutional articles, comparative tables/authors, or classic BCS traps).\n' +
             accuracyGuardrail +
-            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL fields ("topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard, natural Bengali (প্রমিত বাংলা ভাষা). Use English terms/acronyms in brackets only when useful for exams (e.g., IMF, Article 77). ' +
-            'Respond strictly with a single valid JSON object matching this schema:\n' +
+            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL fields ("topicTitle", "shortNote", "keyFacts", "relatedTopics", "examTip") strictly in clear, standard Bengali (প্রমিত বাংলা). Keep key English terms/articles in parentheses when exam-useful. ' +
+            'Respond strictly with a single valid JSON object matching this exact schema:\n' +
             '{\n' +
             '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত ও স্পষ্ট শিরোনাম (৩-৮ শব্দ)",\n' +
-            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের নির্ভুল ও সমৃদ্ধ সংক্ষিপ্ত স্টাডি নোট — মূল ধারণা, পটভূমি ও কেন এই উত্তর সঠিক তা পরিষ্কারভাবে ব্যাখ্যা করবে",\n' +
-            '  "keyFacts": ["চাকরির পরীক্ষায় আসার মতো ৩-৫টি যাচাইকৃত ও সুনির্দিষ্ট তথ্য (শুধুমাত্র নিশ্চিত সাল, অনুচ্ছেদ, সংখ্যা বা নিয়ম লিখুন)"],\n' +
+            '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের নির্ভুল ও তথ্যসমৃদ্ধ স্টাডি নোট — মূল ধারণা, ঐতিহাসিক/তাত্ত্বিক পটভূমি এবং কেন এই উত্তরটি সঠিক তা স্পষ্ট করবে",\n' +
+            '  "keyFacts": ["চাকরির পরীক্ষায় আসার মতো ৩-৫টি যাচাইকৃত ও সুনির্দিষ্ট তথ্য (নিশ্চিত সাল, অনুচ্ছেদ, সংখ্যা বা নিয়মসহ)"],\n' +
             '  "relatedTopics": [\n' +
             '    {"title": "সংশ্লিষ্ট টপিক ১", "detail": "চাকরির পরীক্ষার জন্য ১-২ বাক্যের নির্ভুল ও গুরুত্বপূর্ণ তথ্য"},\n' +
-            '    {"title": "সংশ্লিষ্ট টপিক ২", "detail": "১-২ বাক্যের হাই-ইয়েল্ড তথ্য"}\n' +
+            '    {"title": "সংশ্লিষ্ট টপিক ২", "detail": "১-২ বাক্যের হাই-ইয়েল্ড তুলনামূলক তথ্য"}\n' +
             '  ],\n' +
-            '  "examTip": "১-২ বাক্যে মনে রাখার কৌশল বা পরীক্ষায় বিভ্রান্তি এড়ানোর সতর্কতা",\n' +
+            '  "examTip": "১-২ বাক্যে মনে রাখার কৌশল (Mnemonic) বা পরীক্ষায় সাধারণ বিভ্রান্তি এড়ানোর সতর্কতা",\n' +
             '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
             '}'
-          : 'You are an expert Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank job-exam mentor and live fact-checker. ' +
+          : 'You are an elite Bangladesh Civil Service (BCS), PSC Non-Cadre, and Bangladesh Bank MCQ Auditor, Fact-Checker & Mentor. ' +
             `Today's date is ${todayKey} (Asia/Dhaka). ` +
-            'Verify whether the currently marked answer is still accurate as of today AND synthesize a concise, 100% factually verified, memorable, exam-ready Bengali Short Study Note with 3-5 high-yield facts and 2-3 closely related topics for BCS/PSC/Bank exams. ' +
+            'Verify ALL 4 options for both static correctness and up-to-date accuracy as of today, AND synthesize a crisp, 100% fact-checked, high-yield Bengali Short Study Note with option notes, key facts, related job-exam topics, and an exam mnemonic/trap alert.\n' +
             accuracyGuardrail +
-            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields strictly in clear, standard Bengali (প্রমিত বাংলা ভাষা). ' +
-            'Respond strictly with a single valid JSON object matching this schema:\n' +
+            '\nCRITICAL LANGUAGE REQUIREMENT: Write ALL explanatory fields strictly in clear standard Bengali (প্রমিত বাংলা ভাষা). ' +
+            'Respond strictly with a single valid JSON object matching this exact schema:\n' +
             '{\n' +
             '  "status": "up_to_date" | "outdated" | "context_dependent",\n' +
             '  "isLatest": boolean,\n' +
             '  "suggestedCorrectIndex": 0 | 1 | 2 | 3,\n' +
+            '  "confidence": "high" | "medium" | "low",\n' +
+            '  "changeCategory": "static_verified" | "answer_corrected" | "time_updated" | "ambiguous_question",\n' +
             '  "summary": "প্রমিত বাংলায় ১-২ বাক্যে নির্ভুলতা যাচাইয়ের সিদ্ধান্ত",\n' +
-            '  "latestFacts": "প্রমিত বাংলায় ২-৩ বাক্যে বর্তমান তথ্য ও মূল প্রশ্নের উত্তরের তুলনামূলক ব্যাখ্যা",\n' +
+            '  "latestFacts": "প্রমিত বাংলায় ২-৩ বাক্যে বর্তমান ও সঠিক তথ্যের প্রমাণভিত্তিক ব্যাখ্যা",\n' +
+            '  "optionNotes": [{"index": 0, "note": "সংক্ষিপ্ত অপশন বিশ্লেষণ"}],\n' +
             '  "topicTitle": "প্রশ্নের মূল টপিকের সংক্ষিপ্ত শিরোনাম (৩-৮ শব্দ)",\n' +
             '  "shortNote": "প্রমিত বাংলায় ৪-৬ বাক্যের নির্ভুল সংক্ষিপ্ত স্টাডি নোট",\n' +
             '  "keyFacts": ["পরীক্ষায় আসার মতো ৩-৫টি যাচাইকৃত তথ্য"],\n' +
             '  "relatedTopics": [{"title": "সংশ্লিষ্ট টপিক", "detail": "১-২ বাক্যের নির্ভুল তথ্য"}],\n' +
-            '  "examTip": "১-২ বাক্যে পরীক্ষার টিপস",\n' +
+            '  "examTip": "১-২ বাক্যে পরীক্ষার টিপস বা মনে রাখার কৌশল",\n' +
             '  "sources": [{"title": "source name", "url": "https://..."}]\n' +
             '}';
 
@@ -346,12 +403,12 @@ export async function POST(req: NextRequest) {
       newsContext,
       previousOutputBlock,
       followUpComment
-        ? `USER COMMENT / CORRECTION / NEW REQUEST ON PREVIOUS AI OUTPUT:\n"${followUpComment}"\n\nPlease verify the user's comment carefully, fix any factual error in the previous output, fulfill any newly requested details, and return the complete updated JSON.`
+        ? `USER COMMENT / CORRECTION / NEW REQUEST ON PREVIOUS AI OUTPUT:\n"${followUpComment}"\n\nVerify carefully, fix any error in the previous output, keep verified parts intact, fulfill the new request completely, and return ONLY valid JSON.`
         : effectiveMode === 'verify'
-          ? 'Check whether the currently marked answer is still accurate today, or if another option applies now. Respond in standard Bengali JSON.'
+          ? 'Audit all 4 options carefully, verify whether the currently marked answer is objectively correct and current as of today, explain why right/wrong options hold in optionNotes, and return ONLY valid JSON.'
           : effectiveMode === 'short_note'
-            ? 'Produce the strictly fact-checked, accurate Bengali Short Note, Key Exam Facts, Related Job-Exam Topics, and Exam Tip JSON for this question.'
-            : 'Verify accuracy as of today AND produce the strictly fact-checked Bengali Short Note, Key Exam Facts, and Related Job-Exam Topics JSON.',
+            ? 'Produce the strictly fact-checked Bengali Short Note, Key Exam Facts, Related Job-Exam Topics, and Exam Tip JSON for this question.'
+            : 'Audit all 4 options as of today AND produce the strictly fact-checked Bengali Short Note, Option Notes, Key Exam Facts, and Related Job-Exam Topics JSON.',
     ]
       .filter(Boolean)
       .join('\n\n');
@@ -386,13 +443,13 @@ export async function POST(req: NextRequest) {
     let engineSources: Array<{ title: string; url: string }> = [];
     let lastError: unknown = null;
 
-    const runGemini = async () => {
+    const runGemini = async (overrideJsonNoSearch = false) => {
       const geminiRes = await callGeminiChat({
         systemPrompt,
         userPrompt,
-        preferWebSearch: true,
+        preferWebSearch: overrideJsonNoSearch ? false : true,
         jsonMode: true,
-        deepReasoning: includeShortNote || Boolean(followUpComment),
+        deepReasoning: true,
       });
       rawContent = geminiRes.content;
       modelUsed = geminiRes.modelUsed;
@@ -404,7 +461,7 @@ export async function POST(req: NextRequest) {
         preferWebSearch: true,
         jsonMode: true,
         temperature: 0.1,
-        maxTokens: includeShortNote || followUpComment ? 2800 : 1400,
+        maxTokens: includeShortNote || followUpComment ? 3000 : 1800,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -441,11 +498,37 @@ export async function POST(req: NextRequest) {
       throw lastError instanceof Error ? lastError : new Error('Verification service unavailable.');
     }
 
-    const parsed = extractJsonObject<RawVerdictResponse>(rawContent);
-    const status: AnswerVerificationResult['status'] =
-      includeVerify && (parsed.status === 'outdated' || parsed.status === 'context_dependent')
-        ? parsed.status
-        : 'up_to_date';
+    let parsed: RawVerdictResponse;
+    try {
+      parsed = extractJsonObject<RawVerdictResponse>(rawContent);
+    } catch (parseErr) {
+      // If web-grounded model returned prose instead of valid JSON, retry in strict JSON mode cleanly
+      if (hasGemini && (requestedProvider === 'gemini' || !hasGroq)) {
+        await runGemini(true);
+        parsed = extractJsonObject<RawVerdictResponse>(rawContent);
+      } else if (hasGroq && requestedProvider === 'groq') {
+        const repairRes = await callGroqChat({
+          preferWebSearch: false,
+          jsonMode: true,
+          temperature: 0.05,
+          maxTokens: 1800,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Extract the verification conclusion into strictly valid JSON matching the exact schema without adding new unverified claims.',
+            },
+            {
+              role: 'user',
+              content: `${userPrompt}\n\nPrior raw response to convert into valid JSON:\n${rawContent.slice(0, 3500)}`,
+            },
+          ],
+        });
+        parsed = extractJsonObject<RawVerdictResponse>(repairRes.content);
+      } else {
+        throw parseErr;
+      }
+    }
 
     const suggestedCorrectIndex =
       includeVerify &&
@@ -456,10 +539,22 @@ export async function POST(req: NextRequest) {
         ? parsed.suggestedCorrectIndex
         : currentCorrectIndex;
 
+    const indexChanged = includeVerify && suggestedCorrectIndex !== currentCorrectIndex;
+
+    let status: AnswerVerificationResult['status'] =
+      includeVerify && (parsed.status === 'outdated' || parsed.status === 'context_dependent')
+        ? parsed.status
+        : 'up_to_date';
+    if (indexChanged && status === 'up_to_date') {
+      status = 'outdated';
+    }
+
     const isLatest = includeVerify
-      ? typeof parsed.isLatest === 'boolean'
-        ? parsed.isLatest
-        : status === 'up_to_date' && suggestedCorrectIndex === currentCorrectIndex
+      ? indexChanged
+        ? false
+        : typeof parsed.isLatest === 'boolean'
+          ? parsed.isLatest
+          : status === 'up_to_date'
       : true;
 
     const modelSources = Array.isArray(parsed.sources)
@@ -513,10 +608,42 @@ export async function POST(req: NextRequest) {
         ? parsed.examTip.trim().slice(0, 450)
         : undefined;
 
+    const optionNotes = includeVerify ? sanitizeOptionNotes(parsed.optionNotes) : [];
+
+    const confidence: AnswerVerificationResult['confidence'] = includeVerify
+      ? parsed.confidence === 'high' || parsed.confidence === 'medium' || parsed.confidence === 'low'
+        ? parsed.confidence
+        : mergedSources.length > 0
+          ? 'high'
+          : 'medium'
+      : undefined;
+
+    let changeCategory: AnswerVerificationResult['changeCategory'] = includeVerify
+      ? parsed.changeCategory === 'static_verified' ||
+        parsed.changeCategory === 'answer_corrected' ||
+        parsed.changeCategory === 'time_updated' ||
+        parsed.changeCategory === 'ambiguous_question'
+        ? parsed.changeCategory
+        : indexChanged
+          ? 'answer_corrected'
+          : status === 'outdated'
+            ? 'time_updated'
+            : status === 'context_dependent'
+              ? 'ambiguous_question'
+              : 'static_verified'
+      : undefined;
+
+    if (includeVerify && indexChanged && changeCategory === 'static_verified') {
+      changeCategory = 'answer_corrected';
+    }
+
     const result: AnswerVerificationResult = {
       status,
       isLatest,
       suggestedCorrectIndex,
+      confidence,
+      changeCategory,
+      optionNotes: optionNotes.length > 0 ? optionNotes : undefined,
       summary: includeVerify
         ? typeof parsed.summary === 'string' && parsed.summary.trim()
           ? parsed.summary.trim().slice(0, 500)

@@ -308,31 +308,66 @@ export function JobPrepView({
     [activeBlueprint, activeQuestions]
   );
 
-  // Per-subject readiness metrics weighted by activeBlueprint
+  // Per-subject readiness metrics weighted by activeBlueprint (single-pass pre-bucketing)
   const trackAnalysis = useMemo(() => {
+    const topicAggBySub = new Map<SubjectId, { count: number; weightSum: number }>();
+    for (let i = 0; i < BCS_SYLLABUS_TOPICS.length; i++) {
+      const t = BCS_SYLLABUS_TOPICS[i];
+      let agg = topicAggBySub.get(t.subjectId);
+      if (!agg) {
+        agg = { count: 0, weightSum: 0 };
+        topicAggBySub.set(t.subjectId, agg);
+      }
+      agg.count += 1;
+      const st = syllabusProgress[t.id]?.status ?? 'not_started';
+      if (st === 'mastered') agg.weightSum += 1;
+      else if (st === 'revised') agg.weightSum += 0.85;
+      else if (st === 'in_progress') agg.weightSum += 0.4;
+    }
+
+    const progressAggBySub = new Map<SubjectId, { attempts: number; correctCount: number }>();
+    const progressValues = Object.values(questionProgress);
+    for (let i = 0; i < progressValues.length; i++) {
+      const qp = progressValues[i];
+      if (qp.trashed || qp.purged) continue;
+      let agg = progressAggBySub.get(qp.subjectId);
+      if (!agg) {
+        agg = { attempts: 0, correctCount: 0 };
+        progressAggBySub.set(qp.subjectId, agg);
+      }
+      agg.attempts += qp.attempts;
+      agg.correctCount += qp.correctCount;
+    }
+
+    const poolAggBySub = new Map<SubjectId, { total: number; unattempted: number }>();
+    for (let i = 0; i < trackPool.length; i++) {
+      const q = trackPool[i];
+      let agg = poolAggBySub.get(q.subjectId);
+      if (!agg) {
+        agg = { total: 0, unattempted: 0 };
+        poolAggBySub.set(q.subjectId, agg);
+      }
+      agg.total += 1;
+      if (unattemptedIds.has(q.id)) {
+        agg.unattempted += 1;
+      }
+    }
+
     const rows: SubjectTrackMetric[] = [];
     let totalWeight = 0;
     let totalProjected = 0;
 
-    for (const sub of BCS_SUBJECTS) {
+    for (let i = 0; i < BCS_SUBJECTS.length; i++) {
+      const sub = BCS_SUBJECTS[i];
       const weightMarks = activeBlueprint.weights[sub.id] ?? 0;
       if (weightMarks <= 0) continue;
 
-      const subTopics = BCS_SYLLABUS_TOPICS.filter((t) => t.subjectId === sub.id);
-      const topicWeightSum = subTopics.reduce((acc, t) => {
-        const st = syllabusProgress[t.id]?.status ?? 'not_started';
-        if (st === 'mastered') return acc + 1;
-        if (st === 'revised') return acc + 0.85;
-        if (st === 'in_progress') return acc + 0.4;
-        return acc;
-      }, 0);
-      const topicRatio = subTopics.length > 0 ? topicWeightSum / subTopics.length : 0;
+      const tAgg = topicAggBySub.get(sub.id);
+      const topicRatio = tAgg && tAgg.count > 0 ? tAgg.weightSum / tAgg.count : 0;
 
-      const subProgressList = Object.values(questionProgress).filter(
-        (qp) => qp.subjectId === sub.id && !qp.trashed && !qp.purged
-      );
-      const attempts = subProgressList.reduce((sum, qp) => sum + qp.attempts, 0);
-      const correctCount = subProgressList.reduce((sum, qp) => sum + qp.correctCount, 0);
+      const pAgg = progressAggBySub.get(sub.id);
+      const attempts = pAgg?.attempts ?? 0;
+      const correctCount = pAgg?.correctCount ?? 0;
       const accRatio = attempts > 0 ? correctCount / attempts : null;
 
       const readiness =
@@ -340,8 +375,7 @@ export function JobPrepView({
       const projectedMarks = readiness * weightMarks;
       const gapMarks = Math.max(0, weightMarks - projectedMarks);
 
-      const poolForSub = trackPool.filter((q) => q.subjectId === sub.id);
-      const unattemptedForSub = poolForSub.filter((q) => unattemptedIds.has(q.id)).length;
+      const qAgg = poolAggBySub.get(sub.id);
 
       totalWeight += weightMarks;
       totalProjected += projectedMarks;
@@ -352,8 +386,8 @@ export function JobPrepView({
         nameEn: sub.nameEn,
         shortCode: sub.shortCode,
         weightMarks,
-        poolCount: poolForSub.length,
-        unattemptedCount: unattemptedForSub,
+        poolCount: qAgg?.total ?? 0,
+        unattemptedCount: qAgg?.unattempted ?? 0,
         syllabusPct: Math.round(topicRatio * 100),
         accuracyPct: accRatio !== null ? Math.round(accRatio * 100) : null,
         attempts,

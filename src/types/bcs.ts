@@ -296,12 +296,20 @@ export interface VerificationRelatedTopic {
   detail: string;
 }
 
+export interface AnswerVerificationOptionNote {
+  index: number;
+  note: string;
+}
+
 export interface AnswerVerificationResult {
   status: 'up_to_date' | 'outdated' | 'context_dependent';
   isLatest: boolean;
   suggestedCorrectIndex: number;
   summary: string;
   latestFacts: string;
+  confidence?: 'high' | 'medium' | 'low';
+  changeCategory?: 'static_verified' | 'answer_corrected' | 'time_updated' | 'ambiguous_question';
+  optionNotes?: AnswerVerificationOptionNote[];
   hasVerify?: boolean;
   hasShortNote?: boolean;
   topicTitle?: string;

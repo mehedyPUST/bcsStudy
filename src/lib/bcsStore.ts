@@ -820,6 +820,15 @@ export function mergeVerificationResult(
       : existing.examTip,
     checkedAt: incoming.checkedAt,
     modelUsed: incoming.modelUsed,
+    confidence: incomingHasVerify
+      ? incoming.confidence ?? existing.confidence
+      : existing.confidence,
+    changeCategory: incomingHasVerify
+      ? incoming.changeCategory ?? existing.changeCategory
+      : existing.changeCategory,
+    optionNotes: incomingHasVerify
+      ? incoming.optionNotes ?? existing.optionNotes
+      : existing.optionNotes,
     sources: mergedSources.slice(0, 6),
     userFeedback: incoming.userFeedback,
   };
