@@ -422,7 +422,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [activeView, setActiveView] = useState<AppView>(initialResolvedRoute.view);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [archivesExpanded, setArchivesExpanded] = useState(true);
-  const [bankControlsExpanded, setBankControlsExpanded] = useState(false);
+  const [bankControlsExpanded, setBankControlsExpanded] = useState(true);
   const [practiceLaunch, setPracticeLaunch] = useState<{
     questions: McqQuestion[];
     label: string;
@@ -509,7 +509,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   >({
     bcs: { loaded: 0, total: 1 },
     psc: { loaded: 0, total: 1 },
-    other: { loaded: 0, total: 7 },
+    other: { loaded: 0, total: 8 },
     'live-mcq': { loaded: 0, total: 19 },
   });
   const [archiveErrorsByScope, setArchiveErrorsByScope] = useState<

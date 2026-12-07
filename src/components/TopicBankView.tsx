@@ -214,6 +214,7 @@ export function TopicBankView({
 
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [chapterSort, setChapterSort] = useState<ChapterSortMode>('order');
+  const [questionSort, setQuestionSort] = useState<'default' | 'unread-first' | 'mistakes-first'>('default');
   const [allModulesOpen, setAllModulesOpen] = useState<boolean>(false);
   const [mobileChapterDrawerOpen, setMobileChapterDrawerOpen] = useState<boolean>(false);
 
@@ -560,14 +561,23 @@ export function TopicBankView({
       list.push(q);
     }
 
-    if (readFilter === 'read') {
+    if (readFilter === 'read' && questionSort === 'default') {
       return sortByKeyDesc(list, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
+    }
+    if (questionSort === 'unread-first') {
+      return sortByKeyDesc(list, (q) => (questionProgress[q.id]?.isRead ? 0 : 1));
+    }
+    if (questionSort === 'mistakes-first') {
+      return sortByKeyDesc(list, (q) =>
+        questionProgress[q.id]?.lastWrong ? 2 : questionProgress[q.id]?.isRead ? 0 : 1
+      );
     }
     return list;
   }, [
     scopedPoolQuestions,
     scopedTrashedQuestions,
     readFilter,
+    questionSort,
     deferredSearchQuery,
     questionProgress,
   ]);
@@ -583,6 +593,7 @@ export function TopicBankView({
   const activeFilterCount =
     (subtopicId !== 'all' ? 1 : 0) +
     (readFilter !== 'all' ? 1 : 0) +
+    (questionSort !== 'default' ? 1 : 0) +
     (searchQuery.trim() ? 1 : 0);
 
   const selectModule = (modId: string) => {
@@ -645,6 +656,7 @@ export function TopicBankView({
   const resetFilters = () => {
     setSubtopicId('all');
     setReadFilter('all');
+    setQuestionSort('default');
     setSearchQuery('');
     setPage(0);
     emitTopicUrlSync({ subtopicId: 'all', readFilter: 'all', query: '' });
@@ -1620,6 +1632,25 @@ export function TopicBankView({
                     {item.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 min-h-[38px] md:min-h-[40px] px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] shrink-0">
+                <ArrowDownUp className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                <select
+                  value={questionSort}
+                  onChange={(e) => {
+                    setQuestionSort(
+                      e.target.value as 'default' | 'unread-first' | 'mistakes-first'
+                    );
+                    setPage(0);
+                  }}
+                  aria-label="Sort topic questions"
+                  className="bg-transparent text-xs font-medium text-[var(--ink-primary)] focus:outline-none cursor-pointer"
+                >
+                  <option value="default">মূল ক্রম (Default)</option>
+                  <option value="unread-first">অপঠিত আগে (Unread First)</option>
+                  <option value="mistakes-first">ভুল উত্তর আগে (Mistakes)</option>
+                </select>
               </div>
             </div>
 

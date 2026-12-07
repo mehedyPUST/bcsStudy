@@ -4,6 +4,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  ArrowDownUp,
   ArrowUp,
   ArrowUpRight,
   Bookmark,
@@ -18,6 +19,9 @@ import {
   EyeOff,
   FilePlus2,
   FileSpreadsheet,
+  FolderTree,
+  Layers,
+  LayoutGrid,
   PanelLeftOpen,
   Play,
   Plus,
@@ -73,6 +77,12 @@ import {
   isBcsQuestion,
   isRecentAffairsQuestion,
 } from '@/src/lib/questionClassification';
+import {
+  getBatchSortKey,
+  getQuestionSeriesInfo,
+  matchesOtherTrack,
+  matchesPscTrack,
+} from '@/src/lib/questionOrganization';
 import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -132,64 +142,12 @@ type BankTab =
   | 'custom'
   | 'trash';
 
-function extractBatchNumber(batch?: string): number {
-  if (!batch) return -1;
-  const match = batch.match(/\d+/);
-  return match ? Number(match[0]) : 0;
-}
-
-function matchesPscTrack(q: McqQuestion, tab: BankTab): boolean {
-  const batch = q.bcsBatch ?? '';
-  if (tab === 'psc-teacher') return /teacher|ateo|instructor|lecturer|ntrca|pti|প্রধান শিক্ষক|সহকারী শিক্ষক/i.test(batch);
-  if (tab === 'psc-officer') {
-    return /officer|director|passport|sub-registrar|auditor|inspector|narcotics|supt|admin|staff|manager|editor|economist|custodian|roshayanbid|afo|analyst|statistician/i.test(batch);
-  }
-  if (tab === 'psc-medical') return /nurse|নার্স|medical|health/i.test(batch);
-  if (tab === 'psc-technical') return /sae|engineer|estimator|draftsman|supervisor|tech|operator|প্রকৌশলী/i.test(batch);
-  if (tab === 'psc-combined') return /combined/i.test(batch);
-  return true;
-}
-
-const OTHER_BANK_REGEX =
-  /ব্যাংক|বীমা|সমন্বিত.*ব্যাংক|ক্রেডিট|আর্থিক|bank|bima|finance corp|\b(?:ab|al-arafah|agrani|basic|bb|bcbl|bdbl|bhbfc|bkb|brac|city|combined|dbbl|dhakabank|exim|fsibl|global islami|grameen|ibbl|icb|ific|jamuna|janata|jbc|karmasangsthan|meghna|mercantile|midland|modhumoti|nbl|ncc|nrbb|nrb|obl|one|pkb|premier|prime|pubali|rakub|rupali|sbac|sbc|sibl|sjibl|sonali|southeast|standard|trust|ucb|union|uttara)\b/i;
-const OTHER_PRIMARY_REGEX = /প্রাইমারি|প্রাথমিক|primary|dpe|pre-primary|nesco plc.*teacher/i;
-const OTHER_NTRCA_REGEX = /ntrca|নিবন্ধন|secondary teacher/i;
-const OTHER_JUDICIAL_REGEX =
-  /জুডিসিয়াল|জুডিশিয়াল|জজ|বার কাউন্সিল|সুপ্রিম কোর্ট|সুপ্রীম কোর্ট|bar council|bjsc|bjs|judge|judicial|supreme court|competitive law|sub-registrar|law ministry|dlrs|acc court/i;
-const OTHER_GK_REGEX =
-  /সাধারণ জ্ঞান|সাম্প্রতিক|learning school job bank|^(?:daily gk|current gk|global |world |international |science &|society,|competitive (?!law))/i;
-const OTHER_AGENCY_REGEX =
-  /মন্ত্রণালয়|মন্ত্রণালয়|অধিদপ্তর|গণপূর্ত|বেজা|তিতাস|বোর্ড|কমিশন|কর্পোরেশন|করপোরেশন|লিমিটেড|কারখানা|ফাউন্ডেশন|কর্তৃপক্ষ|সার্ভিস|রেলওয়ে|রেলওয়ে|ডাক বিভাগ|বিদ্যুতায়ন|সমরাস্ত্র|বিসিক|ডেসকো|নেসকো|এলজিইডি|এনএসআই|দুদক|বিসিআইসি|ডিজিএফআই|নৌবাহিনী|আনসার|সিভিল সার্জন|সরকারি কর্ম কমিশন|ঢাকা ম্যাস|পাওয়ার|পাওয়ার গ্রিড|পল্লী বিদ্যুৎ|পিজিসিবি|পেট্রোবাংলা|বিমান|পুলিশ|কারা|বন|মৎস্য|প্রাণিসম্পদ|স্বাস্থ্য|খাদ্য|ভূমি|পরিবেশ|যুব উন্নয়ন|যুব উন্নয়ন|সমাজসেবা|পরিসংখ্যান|টেলিযোগাযোগ|অভ্যন্তরীণ|নির্বাচন|প্রকৌশল|ইঞ্জিনিয়ার|সিকিউরিটি প্রিন্টিং|পোস্ট|ব্যুরো|একাডেমি|ইনস্টিটিউট|কার্যালয়|কার্যালয়|হিসাব মহানিয়ন্ত্রক|হিসাব মহানিয়ন্ত্রক|মন্ত্রিপরিষদ বিভাগ|বেসামরিক কর্মচারী|nesco|dpdc|bard|statistics\s*&?\s*informatics|\b(?:acc|ansar|apscl|baec|bac|badc|bbs|bcsaa|bcsir|bd post|bec|bepza|beza|bfd|bfidc|bgdcl|bgfcl|bida|biman|biwtc|bjmc|blpa|bmda|bmet|bncc|bnmc|bof|bpdb|bpc|bpo|br|brdb|breb|brta|brtc|bsec|bscic|bsmmu|btcl|btrc|btv|bwdb|caab|cag|cci&e|cga|cpgcbl|cs|dae|desco|dg|dgfi|dgfp|dghs|dgnm|dip|dlrs|dls|dmtcl|dnc|doc|doe|dof|doict|dol|dot|dpdc|dpp|dshe|dss|dte|dwa|directorate|ebek|ecs|eed|egcb|fd|fscd|forest|gda|gtcl|hed|kgdcl|lged|mhpw|ministry|mocat|mod|moewoe|mof|mofa|moib|mole|mopa|mor|mpa|nbr|nsi|nwpgcl|ocag|pbs|pdbf|petrobangla|pgcl|pmg|post office|posts office|prisons|pwd|rdcd|reb|rpcl|sfdf|sgfl|titas|tmed|tgtdcl|various ministries|wasa)\b/i;
-
-function matchesOtherTrack(q: McqQuestion, tab: BankTab): boolean {
-  const batch = q.bcsBatch ?? '';
-  if (tab === 'other-bank') return OTHER_BANK_REGEX.test(batch);
-  if (tab === 'other-primary') return OTHER_PRIMARY_REGEX.test(batch);
-  if (tab === 'other-ntrca') return OTHER_NTRCA_REGEX.test(batch);
-  if (tab === 'other-judicial') return OTHER_JUDICIAL_REGEX.test(batch);
-  if (tab === 'other-ministry') {
-    return (
-      OTHER_AGENCY_REGEX.test(batch) &&
-      !OTHER_BANK_REGEX.test(batch) &&
-      !OTHER_PRIMARY_REGEX.test(batch) &&
-      !OTHER_NTRCA_REGEX.test(batch) &&
-      !OTHER_JUDICIAL_REGEX.test(batch)
-    );
-  }
-  if (tab === 'other-gk') {
-    return (
-      OTHER_GK_REGEX.test(batch) ||
-      (!OTHER_BANK_REGEX.test(batch) &&
-        !OTHER_PRIMARY_REGEX.test(batch) &&
-        !OTHER_NTRCA_REGEX.test(batch) &&
-        !OTHER_JUDICIAL_REGEX.test(batch) &&
-        !OTHER_AGENCY_REGEX.test(batch))
-    );
-  }
-  return true;
-}
-
 const VALID_SUBJECTS = new Set<string>(BCS_SUBJECTS.map((s) => s.id));
+const SUBJECT_ORDER_MAP = new Map<string, number>(
+  BCS_SUBJECTS.map((s, idx) => [s.id, idx])
+);
+type QuestionSortOrder = 'default' | 'newest' | 'subject' | 'unread-first';
+type OrganizerPanelMode = 'none' | 'subjects' | 'series';
 
 export function QuestionBankPanel({
   allQuestions,
@@ -225,6 +183,11 @@ export function QuestionBankPanel({
     initialRoute?.subject ?? 'all'
   );
   const [specificBatch, setSpecificBatch] = useState<string>(initialRoute?.batch ?? 'all');
+  const [seriesFilter, setSeriesFilter] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<QuestionSortOrder>('default');
+  const [organizerTab, setOrganizerTab] = useState<OrganizerPanelMode>('subjects');
+  const [explorerSeriesId, setExplorerSeriesId] = useState<string | null>(null);
+  const [explorerSearch, setExplorerSearch] = useState('');
   const [customPoolFilter, setCustomPoolFilter] = useState<{
     label: string;
     ids: Set<string>;
@@ -257,9 +220,11 @@ export function QuestionBankPanel({
   const activeFilterCount =
     (subjectFilter !== 'all' ? 1 : 0) +
     (specificBatch !== 'all' ? 1 : 0) +
+    (seriesFilter !== 'all' ? 1 : 0) +
     (customPoolFilter ? 1 : 0) +
     (activeTab !== 'all' ? 1 : 0) +
-    (readFilter !== 'all' ? 1 : 0);
+    (readFilter !== 'all' ? 1 : 0) +
+    (sortOrder !== 'default' ? 1 : 0);
 
   // Sync / Import feedback
   const [syncBusy, setSyncBusy] = useState(false);
@@ -327,6 +292,10 @@ export function QuestionBankPanel({
     setDesktopFilterModalOpen(false);
     setDirectoryOpen(false);
     setCustomPoolFilter(null);
+    setSeriesFilter('all');
+    setExplorerSeriesId(null);
+    setExplorerSearch('');
+    setSortOrder('default');
     if (compact || !routeState) {
       setActiveTab('all');
       setReadFilter('all');
@@ -699,8 +668,10 @@ export function QuestionBankPanel({
     };
   }, [scopedQuestions]);
 
-  const { uniqueBatches, batchCounts } = useMemo(() => {
+  const { uniqueBatches, groupedSeries } = useMemo(() => {
     const counts: Record<string, number> = {};
+    const readCounts: Record<string, number> = {};
+    const sampleByBatch = new Map<string, McqQuestion>();
     const batchPool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
 
     const isGroupTab =
@@ -729,18 +700,72 @@ export function QuestionBankPanel({
         }
       }
       counts[q.bcsBatch] = (counts[q.bcsBatch] ?? 0) + 1;
+      if (questionProgress[q.id]?.isRead) {
+        readCounts[q.bcsBatch] = (readCounts[q.bcsBatch] ?? 0) + 1;
+      }
+      if (!sampleByBatch.has(q.bcsBatch)) {
+        sampleByBatch.set(q.bcsBatch, q);
+      }
     }
 
     const keys = Object.keys(counts).sort();
-    const list = sortByKeyDesc(keys, extractBatchNumber);
+    const list = sortByKeyDesc(keys, getBatchSortKey);
+
+    const seriesMap = new Map<
+      string,
+      {
+        id: string;
+        label: string;
+        groupOrder: number;
+        totalQuestions: number;
+        totalRead: number;
+        batches: Array<{ batch: string; count: number; readCount: number }>;
+      }
+    >();
+
+    for (let i = 0; i < list.length; i++) {
+      const batch = list[i];
+      const sampleQ = sampleByBatch.get(batch);
+      if (!sampleQ) continue;
+      const info = getQuestionSeriesInfo(sampleQ, bankScope);
+      let entry = seriesMap.get(info.id);
+      if (!entry) {
+        entry = {
+          id: info.id,
+          label: info.label,
+          groupOrder: info.groupOrder,
+          totalQuestions: 0,
+          totalRead: 0,
+          batches: [],
+        };
+        seriesMap.set(info.id, entry);
+      }
+      const c = counts[batch] ?? 0;
+      const r = readCounts[batch] ?? 0;
+      entry.totalQuestions += c;
+      entry.totalRead += r;
+      entry.batches.push({ batch, count: c, readCount: r });
+    }
+
+    const groups = Array.from(seriesMap.values()).sort((a, b) =>
+      a.groupOrder !== b.groupOrder
+        ? a.groupOrder - b.groupOrder
+        : b.totalQuestions - a.totalQuestions
+    );
+
     return {
       uniqueBatches: list,
-      batchCounts: counts,
+      groupedSeries: groups,
     };
-  }, [scopedQuestions, scopedTrashedQuestions, activeTab]);
+  }, [scopedQuestions, scopedTrashedQuestions, activeTab, bankScope, questionProgress]);
 
-  // Filter before read/unread split so Read/Unread counts match the active tab, subject, batch & search
-  const preReadFilteredQuestions = useMemo(() => {
+  const activeSeriesEntry = useMemo(
+    () => (seriesFilter !== 'all' ? groupedSeries.find((s) => s.id === seriesFilter) ?? null : null),
+    [groupedSeries, seriesFilter]
+  );
+
+  // Pool filtered by track, batch, series, custom collection & search (BEFORE subject/read filters) so Subject Matrix reflects real counts
+  const preSubjectFilteredQuestions = useMemo(() => {
     const needle = deferredSearchQuery.trim().toLowerCase();
     const sourcePool = activeTab === 'trash' ? scopedTrashedQuestions : scopedQuestions;
     const isGroupTab =
@@ -756,8 +781,13 @@ export function QuestionBankPanel({
     const out: McqQuestion[] = [];
     for (let i = 0; i < sourcePool.length; i++) {
       const q = sourcePool[i];
-      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) continue;
       if (specificBatch !== 'all' && q.bcsBatch !== specificBatch) continue;
+      if (
+        seriesFilter !== 'all' &&
+        getQuestionSeriesInfo(q, bankScope).id !== seriesFilter
+      ) {
+        continue;
+      }
       if (activeTab !== 'trash' && customPoolFilter && !customPoolFilter.ids.has(q.id)) {
         continue;
       }
@@ -789,12 +819,41 @@ export function QuestionBankPanel({
     activeTab,
     scopedTrashedQuestions,
     scopedQuestions,
-    subjectFilter,
     specificBatch,
+    seriesFilter,
+    bankScope,
     customPoolFilter,
     deferredSearchQuery,
     questionProgress,
   ]);
+
+  const subjectBreakdown = useMemo(() => {
+    const totals: Record<string, number> = {};
+    const reads: Record<string, number> = {};
+    for (let i = 0; i < preSubjectFilteredQuestions.length; i++) {
+      const q = preSubjectFilteredQuestions[i];
+      totals[q.subjectId] = (totals[q.subjectId] ?? 0) + 1;
+      if (questionProgress[q.id]?.isRead) {
+        reads[q.subjectId] = (reads[q.subjectId] ?? 0) + 1;
+      }
+    }
+    return BCS_SUBJECTS.map((sub) => {
+      const total = totals[sub.id] ?? 0;
+      const read = reads[sub.id] ?? 0;
+      return {
+        subject: sub,
+        total,
+        read,
+        unread: Math.max(0, total - read),
+      };
+    });
+  }, [preSubjectFilteredQuestions, questionProgress]);
+
+  // Filter by subject before read/unread split so Read/Unread counts match the active tab, series, subject, batch & search
+  const preReadFilteredQuestions = useMemo(() => {
+    if (subjectFilter === 'all') return preSubjectFilteredQuestions;
+    return preSubjectFilteredQuestions.filter((q) => q.subjectId === subjectFilter);
+  }, [preSubjectFilteredQuestions, subjectFilter]);
 
   const { readCount, unreadCount } = useMemo(() => {
     if (activeTab === 'trash') {
@@ -811,15 +870,38 @@ export function QuestionBankPanel({
   }, [activeTab, preReadFilteredQuestions, questionProgress]);
 
   const filteredQuestions = useMemo(() => {
+    let base: McqQuestion[];
     if (activeTab === 'trash' || readFilter === 'all') {
-      return preReadFilteredQuestions;
+      base = preReadFilteredQuestions;
+    } else if (readFilter === 'unread') {
+      base = preReadFilteredQuestions.filter((q) => !questionProgress[q.id]?.isRead);
+    } else {
+      const readItems = preReadFilteredQuestions.filter((q) =>
+        Boolean(questionProgress[q.id]?.isRead)
+      );
+      if (sortOrder === 'default') {
+        return sortByKeyDesc(readItems, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
+      }
+      base = readItems;
     }
-    if (readFilter === 'unread') {
-      return preReadFilteredQuestions.filter((q) => !questionProgress[q.id]?.isRead);
+
+    if (sortOrder === 'newest') {
+      return sortByKeyDesc(base, (q) => getBatchSortKey(q.bcsBatch));
     }
-    const readItems = preReadFilteredQuestions.filter((q) => Boolean(questionProgress[q.id]?.isRead));
-    return sortByKeyDesc(readItems, (q) => getQuestionReadOrderMs(questionProgress[q.id]));
-  }, [activeTab, readFilter, preReadFilteredQuestions, questionProgress]);
+    if (sortOrder === 'subject') {
+      return sortByDualKey(base, (q) => [
+        -(SUBJECT_ORDER_MAP.get(q.subjectId) ?? 99),
+        -getBatchSortKey(q.bcsBatch),
+      ]);
+    }
+    if (sortOrder === 'unread-first') {
+      return sortByDualKey(base, (q) => [
+        questionProgress[q.id]?.isRead ? 0 : 1,
+        -getBatchSortKey(q.bcsBatch),
+      ]);
+    }
+    return base;
+  }, [activeTab, readFilter, sortOrder, preReadFilteredQuestions, questionProgress]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
@@ -1341,6 +1423,8 @@ export function QuestionBankPanel({
     }
     if (specificBatch !== 'all') {
       parts.push(specificBatch);
+    } else if (activeSeriesEntry) {
+      parts.push(activeSeriesEntry.label);
     } else if (!customPoolFilter && (activeTab === 'psc-non-cadre' || bankScope === 'psc')) {
       parts.push(activeTab !== 'all' ? activeTab.replace('psc-', 'PSC ') : 'PSC Non-BCS');
     } else if (!customPoolFilter && (activeTab === 'other-exams' || bankScope === 'other')) {
@@ -1445,6 +1529,9 @@ export function QuestionBankPanel({
     setSearchQuery('');
     setSubjectFilter('all');
     setSpecificBatch('all');
+    setSeriesFilter('all');
+    setSortOrder('default');
+    setExplorerSeriesId(null);
     setActiveTab('all');
     setReadFilter('all');
     setPage(0);
@@ -1581,17 +1668,24 @@ export function QuestionBankPanel({
                 onChange={(e) => {
                   const next = e.target.value;
                   setSpecificBatch(next);
+                  if (next !== 'all') {
+                    setSeriesFilter('all');
+                  }
                   setPage(0);
                   emitBankUrlSync({ batch: next });
                 }}
                 aria-label="Filter by exam cycle or paper"
-                className="hidden xl:block h-9 w-[195px] shrink-0 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                className="hidden xl:block h-9 w-[210px] shrink-0 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
               >
                 <option value="all">{inlineBatchAllLabel}</option>
-                {uniqueBatches.map((batch) => (
-                  <option key={batch} value={batch}>
-                    {batch} ({batchCounts[batch] ?? 0})
-                  </option>
+                {groupedSeries.map((grp) => (
+                  <optgroup key={grp.id} label={`${grp.label} (${grp.batches.length})`}>
+                    {grp.batches.map((item) => (
+                      <option key={item.batch} value={item.batch}>
+                        {item.batch} ({item.count})
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -1697,6 +1791,8 @@ export function QuestionBankPanel({
                     onClick={() => {
                       setActiveTab(tab.id);
                       setSpecificBatch('all');
+                      setSeriesFilter('all');
+                      setExplorerSeriesId(null);
                       setPage(0);
                       emitBankUrlSync({ tab: tab.id, batch: 'all' });
                     }}
@@ -2170,6 +2266,9 @@ export function QuestionBankPanel({
                   onChange={(e) => {
                     const next = e.target.value;
                     setSpecificBatch(next);
+                    if (next !== 'all') {
+                      setSeriesFilter('all');
+                    }
                     setPage(0);
                     emitBankUrlSync({ batch: next });
                   }}
@@ -2187,11 +2286,30 @@ export function QuestionBankPanel({
                             ? `All BCS Cycles (${scopedQuestions.length.toLocaleString()})`
                             : `All Exam Papers (${scopedQuestions.length.toLocaleString()})`}
                   </option>
-                  {uniqueBatches.map((batch) => (
-                    <option key={batch} value={batch}>
-                      {batch} ({batchCounts[batch] ?? 0})
-                    </option>
+                  {groupedSeries.map((grp) => (
+                    <optgroup key={grp.id} label={`${grp.label} (${grp.batches.length})`}>
+                      {grp.batches.map((item) => (
+                        <option key={item.batch} value={item.batch}>
+                          {item.batch} ({item.count})
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
+                </select>
+
+                <select
+                  value={sortOrder}
+                  onChange={(e) => {
+                    setSortOrder(e.target.value as QuestionSortOrder);
+                    setPage(0);
+                  }}
+                  aria-label="Sort questions"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                >
+                  <option value="default">Sort: Default Order</option>
+                  <option value="newest">Sort: Newest Exam / Year</option>
+                  <option value="subject">Sort: 10 BCS Subjects</option>
+                  <option value="unread-first">Sort: Unread First</option>
                 </select>
               </div>
             </div>
@@ -2213,6 +2331,8 @@ export function QuestionBankPanel({
                     onClick={() => {
                       setActiveTab(tab.id);
                       setSpecificBatch('all');
+                      setSeriesFilter('all');
+                      setExplorerSeriesId(null);
                       setPage(0);
                       emitBankUrlSync({ tab: tab.id, batch: 'all' });
                     }}
@@ -2289,17 +2409,8 @@ export function QuestionBankPanel({
                     <button
                       type="button"
                       onClick={() => {
-                        setSubjectFilter('all');
-                        setSpecificBatch('all');
-                        setActiveTab('all');
-                        setReadFilter('all');
-                        setPage(0);
-                        emitBankUrlSync({
-                          subject: 'all',
-                          batch: 'all',
-                          tab: 'all',
-                          readFilter: 'all',
-                        });
+                        setCustomPoolFilter(null);
+                        resetBankFilters();
                       }}
                       className="md:hidden text-[var(--accent-ink)] font-semibold underline cursor-pointer"
                     >
@@ -2501,15 +2612,372 @@ export function QuestionBankPanel({
         />
       )}
 
-      {/* Active Paper / Collection Context Bar */}
-      {!compact && !focusMode && (specificBatch !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
+      {/* Subject Matrix & Hierarchical Exam Series Explorer */}
+      {!compact && !focusMode && activeTab !== 'trash' && scopedQuestions.length > 0 && (() => {
+        const needle = explorerSearch.trim().toLowerCase();
+        const visibleSeries = needle
+          ? groupedSeries.filter(
+              (grp) =>
+                grp.label.toLowerCase().includes(needle) ||
+                grp.batches.some((b) => b.batch.toLowerCase().includes(needle))
+            )
+          : groupedSeries;
+        const resolvedSeries =
+          visibleSeries.find((g) => g.id === explorerSeriesId) ??
+          visibleSeries.find((g) => g.id === seriesFilter) ??
+          visibleSeries[0] ??
+          null;
+        const visiblePapers = resolvedSeries
+          ? needle && !resolvedSeries.label.toLowerCase().includes(needle)
+            ? resolvedSeries.batches.filter((b) => b.batch.toLowerCase().includes(needle))
+            : resolvedSeries.batches
+          : [];
+
+        return (
+          <div className="no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+            {/* Compact Organizer Header Bar */}
+            <div className="px-3.5 py-2 sm:px-5 bg-[var(--bg-surface-soft)]/70 flex flex-wrap items-center justify-between gap-2">
+              <div className="bcs-slide-bar gap-1.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOrganizerTab((prev) => (prev === 'subjects' ? 'none' : 'subjects'))
+                  }
+                  aria-expanded={organizerTab === 'subjects'}
+                  className={`min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11.5px] sm:text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    organizerTab === 'subjects'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>By 10 Subjects</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOrganizerTab((prev) => (prev === 'series' ? 'none' : 'series'))
+                  }
+                  aria-expanded={organizerTab === 'series'}
+                  className={`min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11.5px] sm:text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    organizerTab === 'series'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <FolderTree className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Exam Series &amp; Papers ({groupedSeries.length})
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 ml-auto">
+                <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]">
+                  <ArrowDownUp className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                  <select
+                    value={sortOrder}
+                    onChange={(e) => {
+                      setSortOrder(e.target.value as QuestionSortOrder);
+                      setPage(0);
+                    }}
+                    aria-label="Sort filtered questions"
+                    className="bg-transparent text-[11.5px] sm:text-xs font-medium text-[var(--ink-primary)] focus:outline-none cursor-pointer"
+                  >
+                    <option value="default">Default Order</option>
+                    <option value="newest">Newest Year</option>
+                    <option value="subject">Subject (10 BCS)</option>
+                    <option value="unread-first">Unread First</option>
+                  </select>
+                </div>
+
+                {organizerTab !== 'none' && (
+                  <button
+                    type="button"
+                    onClick={() => setOrganizerTab('none')}
+                    className="text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] px-2 py-1 cursor-pointer"
+                  >
+                    Hide
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 10 BCS Subject Matrix */}
+            {organizerTab === 'subjects' && (
+              <div className="p-3 sm:px-5 sm:py-3.5 border-t border-[var(--border-hairline)]">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {subjectBreakdown.map(({ subject, total, read }) => {
+                    const isActive = subjectFilter === subject.id;
+                    const pct = total > 0 ? Math.min(100, Math.round((read / total) * 100)) : 0;
+                    return (
+                      <button
+                        key={subject.id}
+                        type="button"
+                        onClick={() => {
+                          const next = isActive ? 'all' : subject.id;
+                          setSubjectFilter(next);
+                          setPage(0);
+                          emitBankUrlSync({ subject: next });
+                        }}
+                        className={`relative overflow-hidden text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                            : total === 0
+                              ? 'bg-[var(--bg-surface-soft)]/50 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-60'
+                              : 'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)]'
+                        }`}
+                      >
+                        <div className="flex items-baseline justify-between gap-1.5 min-w-0">
+                          <span className="text-[11.5px] sm:text-xs font-semibold truncate">
+                            {subject.nameBn}
+                          </span>
+                          <span className="text-[11px] font-mono-tabular font-semibold shrink-0 opacity-85">
+                            {total.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] font-mono-tabular text-[var(--ink-muted)] truncate">
+                          {read > 0 ? `${read.toLocaleString()} read` : `${subject.marks} marks`}
+                        </div>
+                        {pct > 0 && (
+                          <div
+                            className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-primary)]/75"
+                            style={{ width: `${pct}%` }}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Hierarchical 2-Pane Exam Series & Chronological Papers Browser */}
+            {organizerTab === 'series' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t border-[var(--border-hairline)]">
+                {/* Left Pane: Series Authorities */}
+                <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/45 flex flex-col">
+                  <div className="p-2.5 border-b border-[var(--border-hairline)]">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                      <input
+                        type="search"
+                        value={explorerSearch}
+                        onChange={(e) => setExplorerSearch(e.target.value)}
+                        placeholder={`Search ${uniqueBatches.length.toLocaleString()} exam papers or series…`}
+                        aria-label="Search exam series and papers"
+                        className="w-full h-8 pl-8 pr-7 text-xs bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                      />
+                      {explorerSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setExplorerSearch('')}
+                          aria-label="Clear paper search"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="max-h-[250px] lg:max-h-[300px] overflow-y-auto scrollbar-subtle p-2 space-y-1">
+                    {visibleSeries.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-[var(--ink-muted)]">
+                        No matching series or exam papers found.
+                      </div>
+                    ) : (
+                      visibleSeries.map((grp) => {
+                        const isSelected = resolvedSeries?.id === grp.id;
+                        const isFilteringSeries = seriesFilter === grp.id;
+                        return (
+                          <button
+                            key={grp.id}
+                            type="button"
+                            onClick={() => setExplorerSeriesId(grp.id)}
+                            className={`w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                                : 'bg-transparent border-transparent hover:bg-[var(--bg-surface-elevated)] hover:border-[var(--border-hairline)] text-[var(--ink-primary)]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="text-xs font-semibold truncate">{grp.label}</span>
+                              <span className="text-[11px] font-mono-tabular font-semibold shrink-0 opacity-85">
+                                {grp.totalQuestions.toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] font-mono-tabular text-[var(--ink-muted)]">
+                              <span>
+                                {grp.batches.length} {grp.batches.length === 1 ? 'paper' : 'papers'}
+                                {grp.totalRead > 0 ? ` · ${grp.totalRead.toLocaleString()} read` : ''}
+                              </span>
+                              {isFilteringSeries && (
+                                <span className="font-sans font-semibold text-[var(--accent-ink)]">
+                                  Active Filter
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Pane: Chronologically Sorted Exam Papers inside Selected Series */}
+                <div className="lg:col-span-7 flex flex-col">
+                  {resolvedSeries ? (
+                    <>
+                      <div className="px-3.5 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)] truncate">
+                            <Layers className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                            <span className="truncate">{resolvedSeries.label}</span>
+                          </div>
+                          <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                            {visiblePapers.length} papers · {resolvedSeries.totalQuestions.toLocaleString()} MCQs
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = seriesFilter === resolvedSeries.id ? 'all' : resolvedSeries.id;
+                              setSeriesFilter(next);
+                              setSpecificBatch('all');
+                              setPage(0);
+                              emitBankUrlSync({ batch: 'all' });
+                            }}
+                            className={`px-2.5 py-1 rounded-lg border text-[11.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                              seriesFilter === resolvedSeries.id
+                                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                                : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)] hover:border-[var(--accent-border)]'
+                            }`}
+                          >
+                            {seriesFilter === resolvedSeries.id
+                              ? 'Showing Series'
+                              : 'Filter Whole Series'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="max-h-[250px] lg:max-h-[300px] overflow-y-auto scrollbar-subtle divide-y divide-[var(--border-hairline)]">
+                        {visiblePapers.map((item) => {
+                          const isPaperActive = specificBatch === item.batch;
+                          const readBadge =
+                            item.readCount > 0
+                              ? `${item.readCount}/${item.count} read`
+                              : `${item.count.toLocaleString()} MCQs`;
+                          return (
+                            <div
+                              key={item.batch}
+                              className={`px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 transition-colors ${
+                                isPaperActive
+                                  ? 'bg-[var(--accent-soft)]/55'
+                                  : 'hover:bg-[var(--bg-surface-soft)]/70'
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-medium text-[var(--ink-primary)] truncate">
+                                  {item.batch}
+                                </div>
+                                <div className="text-[10.5px] font-mono-tabular text-[var(--ink-muted)]">
+                                  {readBadge}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = isPaperActive ? 'all' : item.batch;
+                                    setSpecificBatch(next);
+                                    setSeriesFilter('all');
+                                    setCustomPoolFilter(null);
+                                    setPage(0);
+                                    emitBankUrlSync({ batch: next });
+                                  }}
+                                  className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+                                    isPaperActive
+                                      ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                                  }`}
+                                >
+                                  {isPaperActive ? 'Active' : 'Filter'}
+                                </button>
+
+                                {onLaunchPracticeSet && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const pool = scopedQuestions.filter(
+                                        (q) => q.bcsBatch === item.batch
+                                      );
+                                      if (pool.length > 0) {
+                                        onLaunchPracticeSet(pool, item.batch);
+                                      }
+                                    }}
+                                    className="px-2 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[11px] font-medium text-[var(--accent-ink)] hover:border-[var(--accent-border)] cursor-pointer"
+                                  >
+                                    Practice
+                                  </button>
+                                )}
+
+                                {onLaunchModelTest && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const pool = scopedQuestions.filter(
+                                        (q) => q.bcsBatch === item.batch
+                                      );
+                                      if (pool.length > 0) {
+                                        onLaunchModelTest(pool, item.batch);
+                                      }
+                                    }}
+                                    className="px-2 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                                  >
+                                    Test
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
+                      Select an exam series from the left to browse papers.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Active Paper / Series / Collection Context Bar */}
+      {!compact && !focusMode && (specificBatch !== 'all' || seriesFilter !== 'all' || customPoolFilter) && activeTab !== 'trash' && (
         <div className="no-print px-4 py-2.5 sm:px-6 bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="min-w-0 font-medium text-[var(--ink-primary)] truncate">
             <span className="opacity-75">
-              {customPoolFilter ? 'Collection: ' : 'Paper: '}
+              {customPoolFilter
+                ? 'Collection: '
+                : specificBatch !== 'all'
+                  ? 'Paper: '
+                  : 'Series: '}
             </span>
             <span className="font-semibold">
-              {customPoolFilter ? customPoolFilter.label : specificBatch}
+              {customPoolFilter
+                ? customPoolFilter.label
+                : specificBatch !== 'all'
+                  ? specificBatch
+                  : activeSeriesEntry?.label ?? seriesFilter}
             </span>{' '}
             <span className="font-mono-tabular opacity-80">
               ({filteredQuestions.length.toLocaleString()} MCQs)
@@ -2541,6 +3009,7 @@ export function QuestionBankPanel({
               onClick={() => {
                 setCustomPoolFilter(null);
                 setSpecificBatch('all');
+                setSeriesFilter('all');
                 setPage(0);
                 emitBankUrlSync({ batch: 'all' });
               }}
@@ -2630,20 +3099,8 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => {
-                setSearchQuery('');
-                setSubjectFilter('all');
-                setSpecificBatch('all');
                 setCustomPoolFilter(null);
-                setActiveTab('all');
-                setReadFilter('all');
-                setPage(0);
-                emitBankUrlSync({
-                  query: '',
-                  subject: 'all',
-                  batch: 'all',
-                  tab: 'all',
-                  readFilter: 'all',
-                });
+                resetBankFilters();
               }}
               className="mt-2 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
             >
@@ -2697,16 +3154,36 @@ export function QuestionBankPanel({
                   {q.bcsBatch && (
                     <>
                       <span className="mx-2 opacity-60" aria-hidden="true">·</span>
-                      <span
-                        title={q.bcsBatch}
-                        className="font-semibold text-[var(--ink-secondary)] max-w-[230px] sm:max-w-[380px] truncate"
+                      <button
+                        type="button"
+                        title={`Filter by ${q.bcsBatch}`}
+                        onClick={() => {
+                          const next = specificBatch === q.bcsBatch ? 'all' : q.bcsBatch;
+                          setSpecificBatch(next);
+                          setSeriesFilter('all');
+                          setCustomPoolFilter(null);
+                          setPage(0);
+                          emitBankUrlSync({ batch: next });
+                        }}
+                        className="font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:underline max-w-[230px] sm:max-w-[380px] truncate text-left cursor-pointer"
                       >
                         {q.bcsBatch}
-                      </span>
+                      </button>
                     </>
                   )}
                   <span className="mx-2 opacity-60" aria-hidden="true">·</span>
-                  <span>{subject?.nameBn ?? q.subjectId}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = subjectFilter === q.subjectId ? 'all' : q.subjectId;
+                      setSubjectFilter(next);
+                      setPage(0);
+                      emitBankUrlSync({ subject: next });
+                    }}
+                    className="hover:text-[var(--accent-ink)] hover:underline cursor-pointer"
+                  >
+                    {subject?.nameBn ?? q.subjectId}
+                  </button>
                   <span className="mx-2 opacity-60" aria-hidden="true">·</span>
                   <RichTextWithLinks text={q.source} kind="source" />
                   {q.updatedNote && (
@@ -3450,6 +3927,9 @@ export function QuestionBankPanel({
                     onChange={(e) => {
                       const next = e.target.value;
                       setSpecificBatch(next);
+                      if (next !== 'all') {
+                        setSeriesFilter('all');
+                      }
                       setPage(0);
                       emitBankUrlSync({ batch: next });
                     }}
@@ -3457,10 +3937,14 @@ export function QuestionBankPanel({
                     className="w-full h-9 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
                   >
                     <option value="all">{inlineBatchAllLabel}</option>
-                    {uniqueBatches.map((batch) => (
-                      <option key={batch} value={batch}>
-                        {batch} ({batchCounts[batch] ?? 0})
-                      </option>
+                    {groupedSeries.map((grp) => (
+                      <optgroup key={grp.id} label={`${grp.label} (${grp.batches.length})`}>
+                        {grp.batches.map((item) => (
+                          <option key={item.batch} value={item.batch}>
+                            {item.batch} ({item.count})
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </div>
@@ -3476,6 +3960,8 @@ export function QuestionBankPanel({
                         onClick={() => {
                           setActiveTab(tab.id);
                           setSpecificBatch('all');
+                          setSeriesFilter('all');
+                          setExplorerSeriesId(null);
                           setPage(0);
                           emitBankUrlSync({ tab: tab.id, batch: 'all' });
                         }}
