@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bcs-prep-desk-v9';
+const CACHE_NAME = 'bcs-prep-desk-v10';
 const STATIC_ASSETS = [
   '/',
   '/signup',
