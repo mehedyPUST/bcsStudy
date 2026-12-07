@@ -2376,7 +2376,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const todayFocusMinutes = useMemo(() => {
     const todayStr = getDhakaDateKey();
     return mergedSessions.reduce((total, ses) => {
-      if (!ses.createdAt) return total;
+      if (typeof ses.createdAt?.toDate !== 'function') return total;
       return getDhakaDateKey(ses.createdAt.toDate()) === todayStr
         ? total + ses.minutes
         : total;

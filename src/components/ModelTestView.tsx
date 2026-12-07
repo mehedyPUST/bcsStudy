@@ -2582,7 +2582,7 @@ export function ModelTestView({
                       <td className="py-3 px-6">
                         <div className="font-medium text-[var(--ink-primary)]">{mt.title}</div>
                         <div className="text-xs text-[var(--ink-muted)]">
-                          {mt.createdAt
+                          {typeof mt.createdAt?.toDate === 'function'
                             ? mt.createdAt.toDate().toLocaleDateString()
                             : 'Just now'}
                         </div>

@@ -780,7 +780,7 @@ export function StudyInfographicPanel({
                           </div>
 
                           {showExplanation && (q.explanation || q.updatedNote || isAnswered) && (
-                            <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-1.5 text-xs sm:text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                            <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-1.5 reading-explanation text-xs sm:text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
                               <p className="font-semibold text-[var(--accent-ink)]">
                                 সঠিক উত্তর:{' '}
                                 <span className="font-bangla-ui text-[14.5px]">

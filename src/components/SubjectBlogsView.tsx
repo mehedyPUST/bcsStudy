@@ -888,18 +888,26 @@ export function SubjectBlogsView({
 
   const handleToggleRead = (postId: string) => {
     if (!user) return;
-    const current = Boolean(progressMap[postId]?.isRead);
-    const optimistic: Record<string, BlogProgressEntry> = {
-      ...progressMap,
+    const prevEntry = progressMap[postId];
+    const current = Boolean(prevEntry?.isRead);
+    setProgressMap((prev) => ({
+      ...prev,
       [postId]: {
-        ...(progressMap[postId] ?? {}),
+        ...(prev[postId] ?? {}),
         isRead: !current,
-        lastReadAt: !current ? Date.now() : progressMap[postId]?.lastReadAt,
+        lastReadAt: !current ? Date.now() : prev[postId]?.lastReadAt,
       },
-    };
-    setProgressMap(optimistic);
+    }));
     void updateBlogProgress(user.uid, postId, { isRead: !current }).catch((err) => {
-      setProgressMap(progressMap);
+      setProgressMap((prev) => {
+        const next = { ...prev };
+        if (prevEntry) {
+          next[postId] = prevEntry;
+        } else {
+          delete next[postId];
+        }
+        return next;
+      });
       setToast({
         type: 'err',
         text: err instanceof Error ? err.message : 'ব্লগ অগ্রগতি সংরক্ষণ করা যায়নি।',
@@ -909,17 +917,25 @@ export function SubjectBlogsView({
 
   const handleToggleBookmark = (postId: string) => {
     if (!user) return;
-    const current = Boolean(progressMap[postId]?.bookmarked);
-    const optimistic: Record<string, BlogProgressEntry> = {
-      ...progressMap,
+    const prevEntry = progressMap[postId];
+    const current = Boolean(prevEntry?.bookmarked);
+    setProgressMap((prev) => ({
+      ...prev,
       [postId]: {
-        ...(progressMap[postId] ?? {}),
+        ...(prev[postId] ?? {}),
         bookmarked: !current,
       },
-    };
-    setProgressMap(optimistic);
+    }));
     void updateBlogProgress(user.uid, postId, { bookmarked: !current }).catch((err) => {
-      setProgressMap(progressMap);
+      setProgressMap((prev) => {
+        const next = { ...prev };
+        if (prevEntry) {
+          next[postId] = prevEntry;
+        } else {
+          delete next[postId];
+        }
+        return next;
+      });
       setToast({
         type: 'err',
         text: err instanceof Error ? err.message : 'বুকমার্ক সংরক্ষণ করা যায়নি।',

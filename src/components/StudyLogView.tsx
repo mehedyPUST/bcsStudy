@@ -38,16 +38,16 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
   }, [running]);
+
+  useEffect(() => {
+    if (running && secondsLeft === 0) {
+      setRunning(false);
+    }
+  }, [running, secondsLeft]);
 
   const selectPreset = (mins: number) => {
     setRunning(false);
@@ -119,7 +119,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
     sessions.forEach((s) => {
       totalMins += s.minutes;
       bySubject[s.subjectId] = (bySubject[s.subjectId] ?? 0) + s.minutes;
-      if (s.createdAt && getDhakaDateKey(s.createdAt.toDate()) === todayStr) {
+      if (typeof s.createdAt?.toDate === 'function' && getDhakaDateKey(s.createdAt.toDate()) === todayStr) {
         todayMins += s.minutes;
       }
     });
@@ -344,7 +344,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                       {ses.note || 'Focused study session'}
                     </p>
                     <p className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
-                      {ses.createdAt ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
+                      {typeof ses.createdAt?.toDate === 'function' ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
                     </p>
                   </div>
                   {confirmDeleteId === ses.id ? (
@@ -403,7 +403,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                         {ses.minutes} min
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-xs text-[var(--ink-muted)]">
-                        {ses.createdAt ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
+                        {typeof ses.createdAt?.toDate === 'function' ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
                       </td>
                       <td className="py-3 px-6 text-right">
                         {confirmDeleteId === ses.id ? (

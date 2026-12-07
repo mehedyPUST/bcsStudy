@@ -161,7 +161,7 @@ export function OverviewView({
     let todayMinutes = 0;
 
     sessions.forEach((ses) => {
-      if (!ses.createdAt) return;
+      if (typeof ses.createdAt?.toDate !== 'function') return;
       const dt = ses.createdAt.toDate();
       const d = getDhakaDateKey(dt);
       if (d === todayStr) {
