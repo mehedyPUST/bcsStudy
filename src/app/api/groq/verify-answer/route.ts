@@ -4,6 +4,12 @@ import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify'
 import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { researchQuestionContext } from '@/src/lib/server/newsFeeds';
+import {
+  InvalidJsonBodyError,
+  PAYLOAD_LIMITS,
+  PayloadTooLargeError,
+  readJsonBodyWithLimit,
+} from '@/src/lib/server/requestGuards';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type {
   AnswerVerificationResult,
@@ -116,8 +122,21 @@ export async function POST(req: NextRequest) {
 
   let body: VerifyAnswerBody;
   try {
-    body = (await req.json()) as VerifyAnswerBody;
-  } catch {
+    const parsed = await readJsonBodyWithLimit<VerifyAnswerBody>(
+      req,
+      PAYLOAD_LIMITS.aiVerifyBytes
+    );
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    }
+    body = parsed;
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: err.message }, { status: 413 });
+    }
+    if (err instanceof InvalidJsonBodyError) {
+      return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    }
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 

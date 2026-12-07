@@ -28,7 +28,6 @@ import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   getQuestionReadOrderMs,
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   recordQuestionAttempt,
@@ -37,8 +36,12 @@ import {
   toggleQuestionBookmark,
   toggleQuestionRead,
 } from '@/src/lib/bcsStore';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
-import { getDhakaDateKey } from '@/src/lib/validation';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
+import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
@@ -72,7 +75,7 @@ interface PracticeViewProps {
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
 }
 
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+const OPTION_LABELS = BANGLA_OPTION_LABELS;
 
 export function PracticeView({
   allQuestions,
@@ -571,20 +574,9 @@ export function PracticeView({
     setNoteError(null);
     setNoteStatus(null);
     try {
-      const label = OPTION_LABELS[activeQuestion.correctIndex] ?? 'A';
-      const content = [
-        `Question (${activeQuestion.bcsBatch ?? activeQuestion.source}): ${activeQuestion.question}`,
-        `Correct Answer: (${label}) ${activeQuestion.options[activeQuestion.correctIndex]}`,
-        activeQuestion.explanation ? `Explanation: ${activeQuestion.explanation}` : '',
-        activeQuestion.updatedNote ? `Updated Note: ${activeQuestion.updatedNote}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-
+      const formatted = formatMcqAsStudyNote(activeQuestion, activeQuestion.source);
       await saveStudyNote(user.uid, {
-        subjectId: activeQuestion.subjectId,
-        title: activeQuestion.question.slice(0, 90),
-        content,
+        ...formatted,
         pinned: false,
       });
       setSavedNoteIds((prev) => ({ ...prev, [activeQuestion.id]: true }));
@@ -793,30 +785,7 @@ export function PracticeView({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: q.question,
-          options: q.options,
-          currentCorrectIndex: q.correctIndex,
-          explanation: q.explanation,
-          bcsBatch: q.bcsBatch,
-          source: q.source,
-          updatedNote: q.updatedNote,
-          subjectId: q.subjectId,
-        }),
-      });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
+      const data = await requestMcqAiVerification({ user, question: q, mode });
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -836,20 +805,7 @@ export function PracticeView({
     if (!user || !verdict) return;
     setApplyingVerifyId(q.id);
     try {
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: resolveBatchGroup(q, '45th-50th'),
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source,
-        updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await applyMcqVerificationToBank(user.uid, q, verdict);
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setNoteStatus('হালনাগাদ উত্তর ও যাচাইকৃত তথ্য আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
     } catch (err) {
@@ -867,25 +823,7 @@ export function PracticeView({
     if (!user || !verdict || addingExplanationId === q.id) return;
     setAddingExplanationId(q.id);
     try {
-      const mergedExplanation = mergeVerificationIntoExplanation(
-        q.explanation,
-        verdict,
-        getDhakaDateKey()
-      );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: resolveBatchGroup(q, '45th-50th'),
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source,
-        updatedNote: q.updatedNote ?? '',
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await appendMcqVerificationExplanation(user.uid, q, verdict);
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       if (studyStyle === 'flashcard') {
         setFlashcardRevealed(true);
@@ -921,9 +859,15 @@ export function PracticeView({
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto min-w-0">
-          <div className="flex items-center gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-xl sm:rounded-lg">
+          <div
+            role="tablist"
+            aria-label="Practice mode"
+            className="flex items-center gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-xl sm:rounded-lg"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={studyStyle === 'mcq'}
               onClick={() => {
                 setStudyStyle('mcq');
                 emitPracticeUrlSync({ style: 'mcq' });
@@ -938,6 +882,8 @@ export function PracticeView({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={studyStyle === 'flashcard'}
               onClick={() => {
                 setStudyStyle('flashcard');
                 emitPracticeUrlSync({ style: 'flashcard' });
@@ -1073,7 +1019,11 @@ export function PracticeView({
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>
 
-              <div className="bcs-slide-bar w-full lg:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
+              <div
+                role="tablist"
+                aria-label="Practice question queue filter"
+                className="bcs-slide-bar w-full lg:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg"
+              >
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -1087,6 +1037,8 @@ export function PracticeView({
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={bankFilter === tab.id}
                     onClick={() => {
                       setBankFilter(tab.id);
                       emitPracticeUrlSync({ mode: tab.id });
@@ -1479,7 +1431,8 @@ export function PracticeView({
               <button
                 type="button"
                 onClick={handleBookmark}
-                aria-label="Bookmark question"
+                aria-pressed={Boolean(activeProgress?.bookmarked)}
+                aria-label={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
                 className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
                     ? MCQ_ACTION_THEME.activeAmber
@@ -1503,14 +1456,20 @@ export function PracticeView({
           </div>
 
           {noteStatus && (
-            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-lg flex items-center gap-2">
+            <div
+              role="status"
+              className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-lg flex items-center gap-2"
+            >
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
               <span>{noteStatus}</span>
             </div>
           )}
 
           {noteError && (
-            <div className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 rounded-lg flex items-center gap-2">
+            <div
+              role="alert"
+              className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 rounded-lg flex items-center gap-2"
+            >
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
               <span>{noteError}</span>
             </div>
@@ -1863,7 +1822,10 @@ export function PracticeView({
               </div>
 
               {formError && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2">
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2"
+                >
                   <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
                   <span>{formError}</span>
                 </div>
@@ -2040,7 +2002,10 @@ export function PracticeView({
               </label>
 
               {editError && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2">
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2"
+                >
                   <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
                   <span>{editError}</span>
                 </div>

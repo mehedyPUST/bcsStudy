@@ -52,7 +52,6 @@ import {
   stripMcqOptionPrefix,
 } from '@/src/components/ShonarBanglaText';
 import { useAuth } from '@/src/contexts/AuthContext';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import {
   BLOG_META_MAP,
   BLOG_POSTS_META,
@@ -68,12 +67,16 @@ import {
   type SubjectBlogPost,
 } from '@/src/data/subjectBlogs';
 import {
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
 } from '@/src/lib/bcsStore';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
 import {
   readBlogProgressMap,
   subscribeBlogProgress,
@@ -90,7 +93,6 @@ import {
   getSubjectThemeRules,
   type BlogDomainTrack,
 } from '@/src/lib/blogCatalogOrganization';
-import { getDhakaDateKey } from '@/src/lib/validation';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { BlogsRouteState, BlogStatusFilter } from '@/src/lib/workspaceRoutes';
 import type {
@@ -263,30 +265,11 @@ function BlogInlineQuiz({
     }
     setAddedExplanation(false);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: mcqQuestion.question,
-          options: mcqQuestion.options,
-          currentCorrectIndex: mcqQuestion.correctIndex,
-          explanation: mcqQuestion.explanation,
-          bcsBatch: mcqQuestion.bcsBatch,
-          source: mcqQuestion.source,
-          updatedNote: mcqQuestion.updatedNote,
-          subjectId: mcqQuestion.subjectId,
-        }),
+      const data = await requestMcqAiVerification({
+        user,
+        question: mcqQuestion,
+        mode,
       });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
       setVerifyResult((prev) => mergeVerificationResult(prev, data));
     } catch (err) {
       setVerifyError(err instanceof Error ? err.message : 'Could not verify answer.');
@@ -299,20 +282,10 @@ function BlogInlineQuiz({
     if (!user || !verifyResult) return;
     setApplyingVerify(true);
     try {
-      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verifyResult.latestFacts}`;
-      await saveBankQuestion(user.uid, {
-        id: mcqQuestion.id,
-        subjectId: mcqQuestion.subjectId,
-        bcsBatch: (mcqQuestion.bcsBatch || 'Blog Quiz').slice(0, 80),
-        batchGroup: 'custom',
-        question: mcqQuestion.question,
-        options: mcqQuestion.options,
-        correctIndex: verifyResult.suggestedCorrectIndex,
-        explanation: mcqQuestion.explanation,
-        source: mcqQuestion.source || 'বিষয়ভিত্তিক ব্লগ',
-        updatedNote,
-        isCustom: false,
-        existsInDb: Boolean(mcqQuestion.inDatabase),
+      await applyMcqVerificationToBank(user.uid, mcqQuestion, verifyResult, {
+        fallbackBatch: 'Blog Quiz',
+        fallbackBatchGroup: 'custom',
+        fallbackSource: 'বিষয়ভিত্তিক ব্লগ',
       });
       setAppliedVerify(true);
       onNotify?.('ok', 'হালনাগাদ উত্তর প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
@@ -327,24 +300,10 @@ function BlogInlineQuiz({
     if (!user || !verifyResult) return;
     setAddingExplanation(true);
     try {
-      const merged = mergeVerificationIntoExplanation(
-        mcqQuestion.explanation,
-        verifyResult,
-        getDhakaDateKey()
-      );
-      await saveBankQuestion(user.uid, {
-        id: mcqQuestion.id,
-        subjectId: mcqQuestion.subjectId,
-        bcsBatch: (mcqQuestion.bcsBatch || 'Blog Quiz').slice(0, 80),
-        batchGroup: 'custom',
-        question: mcqQuestion.question,
-        options: mcqQuestion.options,
-        correctIndex: mcqQuestion.correctIndex,
-        explanation: merged,
-        source: mcqQuestion.source || 'বিষয়ভিত্তিক ব্লগ',
-        updatedNote: mcqQuestion.updatedNote ?? '',
-        isCustom: false,
-        existsInDb: Boolean(mcqQuestion.inDatabase),
+      await appendMcqVerificationExplanation(user.uid, mcqQuestion, verifyResult, {
+        fallbackBatch: 'Blog Quiz',
+        fallbackBatchGroup: 'custom',
+        fallbackSource: 'বিষয়ভিত্তিক ব্লগ',
       });
       setAddedExplanation(true);
       setShowExplanation(true);
@@ -415,6 +374,7 @@ function BlogInlineQuiz({
         <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
           <button
             type="button"
+            aria-expanded={explanationVisible}
             onClick={() => setShowExplanation(!explanationVisible)}
             className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
           >
@@ -518,6 +478,7 @@ function BlogInlineQuiz({
       <div className="order-3 sm:order-none flex flex-wrap items-center justify-between gap-2 pt-1">
         <button
           type="button"
+          aria-pressed={revealed}
           onClick={() => {
             const next = !revealed;
             setRevealed(next);
@@ -1278,7 +1239,7 @@ export function SubjectBlogsView({
             </p>
           </div>
         ) : loadError ? (
-          <div className="p-10 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
+          <div role="alert" className="p-10 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
             <p className="text-sm font-medium text-rose-700 dark:text-[#E598A3]">{loadError}</p>
             <button
               type="button"
@@ -2325,6 +2286,7 @@ export function SubjectBlogsView({
                 >
                   <button
                     type="button"
+                    aria-pressed={viewMode === 'list'}
                     onClick={() => {
                       setViewMode('list');
                       setPage(0);
@@ -2341,6 +2303,7 @@ export function SubjectBlogsView({
                   </button>
                   <button
                     type="button"
+                    aria-pressed={viewMode === 'grid'}
                     onClick={() => {
                       setViewMode('grid');
                       setPage(0);
@@ -2361,7 +2324,7 @@ export function SubjectBlogsView({
 
             <div className="bcs-slide-bar md:flex-wrap justify-between gap-2">
               <div
-                role="group"
+                role="tablist"
                 aria-label="Filter blogs by read status"
                 className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]"
               >
@@ -2376,6 +2339,8 @@ export function SubjectBlogsView({
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={statusFilter === tab.id}
                     onClick={() => {
                       setStatusFilter(tab.id);
                       setPage(0);

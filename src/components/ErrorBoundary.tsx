@@ -47,21 +47,24 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#E1E3DA] dark:bg-[#121C20] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#324753] rounded-xl p-8">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6">
+          <div
+            role="alert"
+            className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-8"
+          >
             <div className="flex items-center gap-3 text-rose-700 dark:text-[#D2838E] mb-4">
-              <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h1 className="text-lg font-semibold text-[#242B26] dark:text-[#D5DFDA]">Something interrupted your study session</h1>
+              <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <h1 className="text-lg font-semibold text-[var(--ink-primary)]">Something interrupted your study session</h1>
             </div>
-            <p className="text-sm text-[#525D56] dark:text-[#AABAB3] leading-relaxed mb-6 break-words">
+            <p className="text-sm text-[var(--ink-secondary)] leading-relaxed mb-6 break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Reload workspace
             </button>
           </div>

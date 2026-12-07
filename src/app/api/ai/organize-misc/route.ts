@@ -3,6 +3,12 @@ import { isValidAiProvider } from '@/src/lib/aiProvider';
 import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify';
 import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject } from '@/src/lib/server/groqClient';
+import {
+  InvalidJsonBodyError,
+  PAYLOAD_LIMITS,
+  PayloadTooLargeError,
+  readJsonBodyWithLimit,
+} from '@/src/lib/server/requestGuards';
 import { FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
 import type { MiscCategoryId, MiscInfoFactRow, SubjectId } from '@/src/types/bcs';
 
@@ -167,8 +173,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status });
   }
 
+  let requestedProviderForError: 'gemini' | 'groq' | null = null;
+
   try {
-    const body = (await req.json().catch(() => ({}))) as OrganizeMiscBody;
+    const body = await readJsonBodyWithLimit<OrganizeMiscBody>(
+      req,
+      PAYLOAD_LIMITS.aiOrganizeBytes
+    );
+    requestedProviderForError = isValidAiProvider(body?.provider) ? body.provider : null;
     const rawText = typeof body.rawText === 'string' ? body.rawText.trim() : '';
     if (rawText.length < 5) {
       return NextResponse.json(
@@ -384,7 +396,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ topics, modelUsed });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to organize notes with AI.';
-    return NextResponse.json({ error: message }, { status: 502 });
+    if (error instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: error.message }, { status: 413 });
+    }
+    if (error instanceof InvalidJsonBodyError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    console.error('[AI Organize Misc API]', error);
+    const formatted = formatAiRouteError(error, requestedProviderForError);
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }

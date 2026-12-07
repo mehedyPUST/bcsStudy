@@ -1,0 +1,88 @@
+import { NextResponse } from 'next/server';
+
+export const PAYLOAD_LIMITS = {
+  aiVerifyBytes: 64 * 1024,
+  aiOrganizeBytes: 64 * 1024,
+  dailyRecentBytes: 32 * 1024,
+  mongoSyncDefaultBytes: 256 * 1024,
+  mongoSyncBatchBytes: 2 * 1024 * 1024,
+  mongoWorkspaceBytes: 4 * 1024 * 1024,
+} as const;
+
+export class PayloadTooLargeError extends Error {
+  readonly maxBytes: number;
+
+  constructor(maxBytes: number) {
+    super(`PAYLOAD_TOO_LARGE: Request body exceeds ${Math.round(maxBytes / 1024)} KB limit.`);
+    this.name = 'PayloadTooLargeError';
+    this.maxBytes = maxBytes;
+  }
+}
+
+export class InvalidJsonBodyError extends Error {
+  constructor() {
+    super('INVALID_PAYLOAD: Invalid JSON request body.');
+    this.name = 'InvalidJsonBodyError';
+  }
+}
+
+export async function readJsonBodyWithLimit<T = Record<string, unknown>>(
+  req: Request,
+  maxBytes: number
+): Promise<T> {
+  const declaredLength = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new PayloadTooLargeError(maxBytes);
+  }
+
+  let rawText = '';
+  try {
+    rawText = await req.text();
+  } catch {
+    throw new InvalidJsonBodyError();
+  }
+
+  if (Buffer.byteLength(rawText, 'utf8') > maxBytes) {
+    throw new PayloadTooLargeError(maxBytes);
+  }
+
+  if (!rawText.trim()) {
+    return {} as T;
+  }
+
+  try {
+    return JSON.parse(rawText) as T;
+  } catch {
+    throw new InvalidJsonBodyError();
+  }
+}
+
+export function resolveApiErrorResponse(
+  err: unknown,
+  fallbackMessage: string,
+  logScope: string
+): NextResponse {
+  if (err instanceof PayloadTooLargeError) {
+    return NextResponse.json({ error: err.message }, { status: 413 });
+  }
+  if (err instanceof InvalidJsonBodyError) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
+  }
+
+  const message = err instanceof Error ? err.message : '';
+  if (message.startsWith('UNAUTHORIZED:')) {
+    return NextResponse.json({ error: message }, { status: 401 });
+  }
+  if (message.startsWith('FORBIDDEN:')) {
+    return NextResponse.json({ error: message }, { status: 403 });
+  }
+  if (message.startsWith('SERVICE_UNAVAILABLE:')) {
+    return NextResponse.json({ error: message }, { status: 503 });
+  }
+  if (message.startsWith('INVALID_PAYLOAD:')) {
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  console.error(`[${logScope}]`, err);
+  return NextResponse.json({ error: fallbackMessage }, { status: 500 });
+}

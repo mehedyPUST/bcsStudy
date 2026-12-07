@@ -43,7 +43,6 @@ import { LEARNING_SCHOOL_META } from '@/src/data/learningSchoolCatalog';
 import {
   getQuestionReadOrderMs,
   importQuestionsToFirestore,
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   permanentlyDeleteTrashedQuestion,
@@ -55,14 +54,18 @@ import {
   toggleQuestionBookmark,
   toggleQuestionRead,
 } from '@/src/lib/bcsStore';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
+import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   isBcsQuestion,
   isRecentAffairsQuestion,
-  resolveBatchGroup,
 } from '@/src/lib/questionClassification';
 import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
@@ -121,8 +124,6 @@ type BankTab =
   | 'bookmarked'
   | 'custom'
   | 'trash';
-
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
 function extractBatchNumber(batch?: string): number {
   if (!batch) return -1;
@@ -985,30 +986,7 @@ export function QuestionBankPanel({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: q.question,
-          options: q.options,
-          currentCorrectIndex: q.correctIndex,
-          explanation: q.explanation,
-          bcsBatch: q.bcsBatch,
-          source: q.source,
-          updatedNote: q.updatedNote,
-          subjectId: q.subjectId,
-        }),
-      });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
+      const data = await requestMcqAiVerification({ user, question: q, mode });
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -1029,20 +1007,7 @@ export function QuestionBankPanel({
     setApplyingVerifyId(q.id);
     setActionError(null);
     try {
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: resolveBatchGroup(q, '45th-50th'),
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source,
-        updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await applyMcqVerificationToBank(user.uid, q, verdict);
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setActionMessage('হালনাগাদ উত্তর ও যাচাইকৃত তথ্য আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
     } catch (err) {
@@ -1058,25 +1023,7 @@ export function QuestionBankPanel({
     setAddingExplanationId(q.id);
     setActionError(null);
     try {
-      const mergedExplanation = mergeVerificationIntoExplanation(
-        q.explanation,
-        verdict,
-        getDhakaDateKey()
-      );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: q.bcsBatch || 'BCS Archive',
-        batchGroup: resolveBatchGroup(q, '45th-50th'),
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source,
-        updatedNote: q.updatedNote ?? '',
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await appendMcqVerificationExplanation(user.uid, q, verdict);
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
       setExplanationOpenIds((prev) => ({ ...prev, [q.id]: true }));
@@ -1355,17 +1302,9 @@ export function QuestionBankPanel({
     setActionError(null);
     setActionMessage(null);
     try {
-      const answerLabel = OPTION_LABELS[q.correctIndex] ?? 'A';
-      const contentLines = [
-        `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
-        `Correct Answer: (${answerLabel}) ${q.options[q.correctIndex]}`,
-        q.explanation ? `Explanation: ${q.explanation}` : '',
-        q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
-      ].filter(Boolean);
+      const notePayload = formatMcqAsStudyNote(q, q.source || 'Question Bank');
       await saveStudyNote(user.uid, {
-        subjectId: q.subjectId,
-        title: q.question.slice(0, 90),
-        content: contentLines.join('\n\n'),
+        ...notePayload,
         pinned: false,
       });
       setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
@@ -1650,6 +1589,7 @@ export function QuestionBankPanel({
               <button
                 type="button"
                 onClick={handleToggleShowAllAnswers}
+                aria-pressed={showAllAnswers}
                 className={`min-h-[40px] md:min-h-0 md:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   showAllAnswers
                     ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
@@ -1932,6 +1872,7 @@ export function QuestionBankPanel({
                 <button
                   type="button"
                   onClick={handleToggleShowAllAnswers}
+                  aria-pressed={showAllAnswers}
                   className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {showAllAnswers ? (
@@ -2452,6 +2393,7 @@ export function QuestionBankPanel({
 
       {(actionMessage || actionError) && (
         <div
+          role={actionError ? 'alert' : 'status'}
           className={`px-4 sm:px-6 py-2.5 text-xs border-b border-[var(--border-hairline)] flex items-center justify-between ${
             actionError
               ? 'bg-rose-50 text-rose-800 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
@@ -2798,7 +2740,7 @@ export function QuestionBankPanel({
                                   : 'text-[var(--ink-muted)]'
                             }`}
                           >
-                            ({OPTION_LABELS[optIdx]})
+                            ({BANGLA_OPTION_LABELS[optIdx]})
                           </span>
                           <span className="reading-option min-w-0 break-words">
                             <ShonarBanglaText text={opt} />
@@ -2864,6 +2806,7 @@ export function QuestionBankPanel({
 
                       <button
                         type="button"
+                        aria-expanded={isExplanationOpen}
                         onClick={() => {
                           const nextOpen = !isExplanationOpen;
                           setExplanationOpenIds((prev) => ({ ...prev, [q.id]: nextOpen }));
@@ -2940,7 +2883,8 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => handleBookmark(q)}
-                        aria-label="Bookmark question"
+                        aria-pressed={Boolean(progress?.bookmarked)}
+                        aria-label={progress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
                         className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                           progress?.bookmarked
                             ? MCQ_ACTION_THEME.activeAmber
@@ -3186,7 +3130,10 @@ export function QuestionBankPanel({
             </div>
 
             {actionError && (
-              <div className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-[#2E2024] dark:text-[#FFE4E6] dark:border-[#C97884]/60">
+              <div
+                role="alert"
+                className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-[#2E2024] dark:text-[#FFE4E6] dark:border-[#C97884]/60"
+              >
                 {actionError}
               </div>
             )}
@@ -3558,6 +3505,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={handleToggleShowAllAnswers}
+                    aria-pressed={showAllAnswers}
                     className={`h-8 inline-flex items-center gap-1.5 px-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       showAllAnswers
                         ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'

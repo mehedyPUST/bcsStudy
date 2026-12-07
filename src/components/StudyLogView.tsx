@@ -32,6 +32,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
   const [manualMinutes, setManualMinutes] = useState('45');
   const [manualNote, setManualNote] = useState('');
   const [savingManual, setSavingManual] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [logError, setLogError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -81,6 +82,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
 
   const handleDeleteSession = async (sessionId: string) => {
     if (!user) return;
+    setConfirmDeleteId(null);
     setLogError(null);
     try {
       await deleteStudySession(user.uid, sessionId);
@@ -130,29 +132,30 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
   return (
     <div className="space-y-5 sm:space-y-8">
       <div className="hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+        <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
           Focus Timer & Study Log
         </h2>
-        <p className="text-sm text-[#3E4841] dark:text-[#AABAB3] mt-1">
+        <p className="text-sm text-[var(--ink-secondary)] mt-1">
           Time your deep study blocks and track cumulative hours per BCS subject.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
-        <div className="lg:col-span-6 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-            <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Deep Study Timer</h3>
-            <div className="bcs-slide-bar gap-1 p-1 bg-slate-200/85 dark:bg-[#121C20] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-lg">
+            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Deep Study Timer</h3>
+            <div className="bcs-slide-bar gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
               {[25, 50, 90].map((m) => (
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={timerPresetMinutes === m}
                   onClick={() => selectPreset(m)}
                   className={`px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-mono-tabular rounded-md transition-colors cursor-pointer ${
                     timerPresetMinutes === m
-                      ? 'bg-[#F2F3ED] dark:bg-[#4FA67F] text-[#242B26] font-semibold dark:text-[#0F191C] shadow-sm dark:shadow-none'
-                      : 'font-medium text-[#3E4841] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-[#0F191C] font-semibold shadow-sm dark:shadow-none'
+                      : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {m}m
@@ -161,15 +164,15 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             </div>
           </div>
 
-          <div className="py-5 sm:py-6 border-y border-[#CFD4C9] dark:border-[#2A3E48] text-center">
+          <div className="py-5 sm:py-6 border-y border-[var(--border-hairline)] text-center">
             <div
               className={`font-mono-tabular text-5xl font-bold tracking-tight ${
-                running ? 'text-emerald-700 dark:text-[#68BC95]' : 'text-[#242B26] dark:text-[#D5DFDA]'
+                running ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]'
               }`}
             >
               {formatClock(secondsLeft)}
             </div>
-            <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-2">
+            <p className="text-xs text-[var(--ink-muted)] mt-2">
               Today&apos;s Total: {summary.todayMins}m / {dailyGoal}m daily goal
             </p>
           </div>
@@ -179,7 +182,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               value={timerSubject}
               onChange={(e) => setTimerSubject(e.target.value as SubjectId)}
               aria-label="Study timer subject"
-              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
             >
               {BCS_SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -189,10 +192,11 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             </select>
             <input
               type="text"
+              aria-label="Timer session topic note"
               value={timerNote}
               onChange={(e) => setTimerNote(e.target.value)}
               placeholder="Topic covered (optional)"
-              className="px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+              className="px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
             />
           </div>
 
@@ -201,17 +205,17 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <button
                 type="button"
                 onClick={() => setRunning((r) => !r)}
-                className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
               >
-                {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {running ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                 {running ? 'Pause' : 'Start Timer'}
               </button>
               <button
                 type="button"
                 onClick={() => selectPreset(timerPresetMinutes)}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-xl sm:rounded-lg cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-canvas)] rounded-xl sm:rounded-lg cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset
               </button>
             </div>
@@ -220,19 +224,19 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               type="button"
               disabled={savingTimer}
               onClick={handleSaveTimerSession}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-[#68BC95] bg-emerald-50 dark:bg-[#1B3731] border border-emerald-300 dark:border-[#2D5B4E] hover:bg-emerald-100 dark:hover:bg-[#03473F] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] border border-[var(--accent-border)] hover:opacity-90 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5" />
+              <Save className="w-3.5 h-3.5" aria-hidden="true" />
               {savingTimer ? 'Logging...' : `Log ${elapsedMinutes}m`}
             </button>
           </div>
         </div>
 
         {/* Manual Log & Subject Distribution */}
-        <div className="lg:col-span-6 bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div>
-            <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Log Completed Study Session</h3>
-            <p className="text-xs text-[#525D56] dark:text-[#AABAB3] mt-0.5">
+            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Log Completed Study Session</h3>
+            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
               Already finished reading offline? Record your minutes directly.
             </p>
           </div>
@@ -240,9 +244,10 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
           <form onSubmit={handleManualLog} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
+                aria-label="Manual log subject"
                 value={manualSubject}
                 onChange={(e) => setManualSubject(e.target.value as SubjectId)}
-                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -252,40 +257,42 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               </select>
               <input
                 type="number"
+                aria-label="Study duration in minutes"
                 min={1}
                 max={360}
                 required
                 value={manualMinutes}
                 onChange={(e) => setManualMinutes(e.target.value)}
                 placeholder="Minutes"
-                className="px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-2">
               <input
                 type="text"
+                aria-label="Manual session note"
                 value={manualNote}
                 onChange={(e) => setManualNote(e.target.value)}
                 placeholder="e.g. Solved 43rd BCS Math & Mental Ability"
-                className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-slate-400 dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               />
               <button
                 type="submit"
                 disabled={savingManual}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-xl sm:rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Add Log
               </button>
             </div>
-            {logError && <p className="text-xs text-rose-700 dark:text-[#D2838E]">{logError}</p>}
+            {logError && <p role="alert" className="text-xs text-rose-700 dark:text-[#D2838E]">{logError}</p>}
           </form>
 
-          <div className="pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
-            <div className="flex items-center justify-between text-xs text-[#525D56] dark:text-[#AABAB3] mb-3">
+          <div className="pt-4 border-t border-[var(--border-hairline)]">
+            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] mb-3">
               <span>Cumulative Logged Study</span>
-              <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#68BC95]">
+              <span className="font-mono-tabular font-semibold text-[var(--accent-ink)]">
                 {(summary.totalMins / 60).toFixed(1)} hrs total
               </span>
             </div>
@@ -294,8 +301,8 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                 const mins = summary.bySubject[sub.id] ?? 0;
                 return (
                   <div key={sub.id} className="flex items-center justify-between py-1">
-                    <span className="text-[#3E4841] dark:text-[#AABAB3] truncate pr-2">{sub.shortCode}</span>
-                    <span className="font-mono-tabular text-[#242B26] dark:text-[#D5DFDA] font-medium">{mins}m</span>
+                    <span className="text-[var(--ink-secondary)] truncate pr-2">{sub.shortCode}</span>
+                    <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">{mins}m</span>
                   </div>
                 );
               })}
@@ -305,49 +312,68 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
       </div>
 
       {/* Session History */}
-      <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden">
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#CFD4C9] dark:border-[#2A3E48] flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Recent Study Sessions</h3>
-          <span className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Recent Study Sessions</h3>
+          <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             {sessions.length} entries
           </span>
         </div>
 
         {sessions.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#525D56] dark:text-[#83948E]">
+          <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
             No study sessions logged yet. Start the focus timer or add your offline reading time.
           </div>
         ) : (
           <>
             {/* Mobile Session Card List */}
-            <div className="sm:hidden divide-y divide-slate-200 dark:divide-[#2A3E48]">
+            <div className="sm:hidden divide-y divide-[var(--border-hairline)]">
               {sessions.map((ses) => (
                 <div key={ses.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                      <span className="text-sm font-semibold text-[var(--ink-primary)]">
                         {SUBJECT_MAP[ses.subjectId]?.nameBn ?? ses.subjectId}
                       </span>
-                      <span className="text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                      <span className="text-xs font-mono-tabular font-semibold text-emerald-800 dark:text-[#68BC95]">
+                      <span className="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                      <span className="text-xs font-mono-tabular font-semibold text-[var(--accent-ink)]">
                         {ses.minutes} min
                       </span>
                     </div>
-                    <p className="text-xs text-[#3E4841] dark:text-[#AABAB3] line-clamp-2">
+                    <p className="text-xs text-[var(--ink-secondary)] line-clamp-2">
                       {ses.note || 'Focused study session'}
                     </p>
-                    <p className="text-[11px] font-mono-tabular text-[#525D56] dark:text-[#83948E]">
+                    <p className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                       {ses.createdAt ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Delete study session"
-                    onClick={() => void handleDeleteSession(ses.id)}
-                    className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#324753] text-[#68736C] dark:text-[#83948E] hover:text-rose-700 dark:hover:text-[#D2838E] shrink-0 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {confirmDeleteId === ses.id ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteSession(ses.id)}
+                        className="h-9 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="h-9 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label="Delete study session"
+                      onClick={() => setConfirmDeleteId(ses.id)}
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -356,7 +382,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#CFD4C9] dark:border-[#2A3E48] text-xs text-[#525D56] dark:text-[#83948E] bg-[#E2E5DC] dark:bg-[#1E2E36]">
+                  <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)] bg-[var(--bg-surface-soft)]">
                     <th className="py-2.5 px-6 font-semibold">Subject</th>
                     <th className="py-2.5 px-4 font-semibold">Covered Note</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Duration</th>
@@ -364,30 +390,49 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                     <th className="py-2.5 px-6 font-semibold text-right">Remove</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#2A3E48] text-sm">
+                <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
                   {sessions.map((ses) => (
-                    <tr key={ses.id} className="hover:bg-[#E2E5DC] dark:hover:bg-[#1E2E36]/70">
-                      <td className="py-3 px-6 font-medium text-[#242B26] dark:text-[#D5DFDA]">
+                    <tr key={ses.id} className="hover:bg-[var(--bg-surface-soft)]/70">
+                      <td className="py-3 px-6 font-medium text-[var(--ink-primary)]">
                         {SUBJECT_MAP[ses.subjectId]?.nameBn ?? ses.subjectId}
                       </td>
-                      <td className="py-3 px-4 text-[#3E4841] dark:text-[#AABAB3]">
+                      <td className="py-3 px-4 text-[var(--ink-secondary)]">
                         {ses.note || 'Focused study session'}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-emerald-800 dark:text-[#68BC95]">
+                      <td className="py-3 px-4 text-right font-mono-tabular font-semibold text-[var(--accent-ink)]">
                         {ses.minutes} min
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-xs text-[#525D56] dark:text-[#83948E]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-xs text-[var(--ink-muted)]">
                         {ses.createdAt ? ses.createdAt.toDate().toLocaleDateString() : 'Just now'}
                       </td>
                       <td className="py-3 px-6 text-right">
-                        <button
-                          type="button"
-                          aria-label="Delete study session"
-                          onClick={() => void handleDeleteSession(ses.id)}
-                          className="text-[#68736C] dark:text-[#83948E] hover:text-rose-700 dark:hover:text-[#D2838E] p-1 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {confirmDeleteId === ses.id ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteSession(ses.id)}
+                              className="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label="Delete study session"
+                            onClick={() => setConfirmDeleteId(ses.id)}
+                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] p-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

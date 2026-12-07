@@ -6,6 +6,11 @@ import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify'
 import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { fetchDailyBcsHeadlines } from '@/src/lib/server/newsFeeds';
+import {
+  PAYLOAD_LIMITS,
+  PayloadTooLargeError,
+  readJsonBodyWithLimit,
+} from '@/src/lib/server/requestGuards';
 import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import type { SubjectId } from '@/src/types/bcs';
 
@@ -165,12 +170,12 @@ export async function POST(req: NextRequest) {
   let requestedProvider: AiProvider | null = null;
 
   try {
-    const body = (await req.json()) as {
+    const body = await readJsonBodyWithLimit<{
       dateKey?: unknown;
       forceRefresh?: unknown;
       focusArea?: unknown;
       provider?: unknown;
-    };
+    }>(req, PAYLOAD_LIMITS.dailyRecentBytes);
     forceRefresh = Boolean(body?.forceRefresh);
     if (
       body?.focusArea === 'bangladesh_economy' ||
@@ -189,7 +194,10 @@ export async function POST(req: NextRequest) {
     if (isValidAiProvider(body?.provider)) {
       requestedProvider = body.provider;
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: err.message }, { status: 413 });
+    }
     forceRefresh = false;
   }
 

@@ -55,10 +55,8 @@ import {
   type TopicSubtopic,
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
 import {
   getQuestionReadOrderMs,
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   permanentlyDeleteTrashedQuestion,
@@ -69,7 +67,12 @@ import {
   toggleQuestionBookmark,
   toggleQuestionRead,
 } from '@/src/lib/bcsStore';
-import { getDhakaDateKey } from '@/src/lib/validation';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
+import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type { TopicBankRouteState, TopicReadFilter } from '@/src/lib/workspaceRoutes';
 import type {
@@ -97,8 +100,6 @@ interface TopicDomainGroup {
 }
 
 type ChapterSortMode = 'order' | 'count';
-
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
 const TOPIC_DOMAIN_GROUPS: TopicDomainGroup[] = [
   {
@@ -699,17 +700,20 @@ export function TopicBankView({
     if (!user || savingNoteId === q.id) return;
     setSavingNoteId(q.id);
     try {
-      const answerLabel = OPTION_LABELS[q.correctIndex] ?? 'ক';
-      const contentLines = [
-        `টপিক (${q.subtopicLabel}${q.articleRef ? ` · ${q.articleRef}` : ''}): ${q.question}`,
-        `সঠিক উত্তর: (${answerLabel}) ${q.options[q.correctIndex]}`,
-        q.explanation ? `ব্যাখ্যা: ${q.explanation}` : '',
-        q.updatedNote ? `হালনাগাদ তথ্য: ${q.updatedNote}` : '',
-      ].filter(Boolean);
+      const baseMcq = toMcqQuestion(q);
+      const batchContext = q.articleRef
+        ? `${q.subtopicLabel} · ${q.articleRef}`
+        : q.subtopicLabel;
+      const notePayload = formatMcqAsStudyNote(
+        {
+          ...baseMcq,
+          bcsBatch: baseMcq.bcsBatch || batchContext,
+        },
+        batchContext
+      );
       await saveStudyNote(user.uid, {
-        subjectId: q.subjectId,
+        ...notePayload,
         title: `${q.articleRef ? `[${q.articleRef}] ` : ''}${q.question}`.slice(0, 90),
-        content: contentLines.join('\n\n'),
         pinned: false,
       });
       setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
@@ -727,6 +731,9 @@ export function TopicBankView({
     }
   };
 
+  const getTopicBatchLabel = (q: TopicMcqItem) =>
+    (q.bcsBatch ?? q.articleRef ?? activeModule?.titleEn ?? 'Topic Bank').slice(0, 80);
+
   const handleCheckLatest = async (q: TopicMcqItem, mode: VerificationMode = 'verify') => {
     if (!user || verifyLoading[q.id]) return;
     setVerifyLoading((prev) => ({ ...prev, [q.id]: mode }));
@@ -737,30 +744,20 @@ export function TopicBankView({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
+      const data = await requestMcqAiVerification({
+        user,
+        question: {
           question: q.question,
           options: q.options,
-          currentCorrectIndex: q.correctIndex,
+          correctIndex: q.correctIndex,
           explanation: q.explanation,
           bcsBatch: q.bcsBatch ?? q.articleRef ?? q.subtopicLabel,
           source: q.source,
           updatedNote: q.updatedNote,
           subjectId: q.subjectId,
-        }),
+        },
+        mode,
       });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -775,28 +772,23 @@ export function TopicBankView({
     }
   };
 
-  const getTopicBatchLabel = (q: TopicMcqItem) =>
-    (q.bcsBatch ?? q.articleRef ?? activeModule?.titleEn ?? 'Topic Bank').slice(0, 80);
-
   const handleApplyVerification = async (q: TopicMcqItem) => {
     const verdict = verifyResults[q.id];
     if (!user || !verdict) return;
     setApplyingVerifyId(q.id);
     try {
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: getTopicBatchLabel(q),
-        batchGroup: 'custom',
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source,
-        updatedNote: `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`,
-        isCustom: false,
-        existsInDb: Boolean(questionOverrides[q.id]?.inDatabase),
-      });
+      const baseMcq = toMcqQuestion(q);
+      await applyMcqVerificationToBank(
+        user.uid,
+        {
+          ...baseMcq,
+          bcsBatch: getTopicBatchLabel(q),
+          isCustom: false,
+          inDatabase: Boolean(questionOverrides[q.id]?.inDatabase),
+        },
+        verdict,
+        { fallbackBatchGroup: 'custom' }
+      );
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setFloatingToast({
         type: 'ok',
@@ -817,25 +809,18 @@ export function TopicBankView({
     if (!user || !verdict || addingExplanationId === q.id) return;
     setAddingExplanationId(q.id);
     try {
-      const mergedExplanation = mergeVerificationIntoExplanation(
-        q.explanation,
+      const baseMcq = toMcqQuestion(q);
+      await appendMcqVerificationExplanation(
+        user.uid,
+        {
+          ...baseMcq,
+          bcsBatch: getTopicBatchLabel(q),
+          isCustom: false,
+          inDatabase: Boolean(questionOverrides[q.id]?.inDatabase),
+        },
         verdict,
-        getDhakaDateKey()
+        { fallbackBatchGroup: 'custom' }
       );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: getTopicBatchLabel(q),
-        batchGroup: 'custom',
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source,
-        updatedNote: q.updatedNote ?? '',
-        isCustom: false,
-        existsInDb: Boolean(questionOverrides[q.id]?.inDatabase),
-      });
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       setRevealedIds((prev) => ({ ...prev, [q.id]: true }));
       setExplanationOpenIds((prev) => ({ ...prev, [q.id]: true }));
@@ -1420,6 +1405,7 @@ export function TopicBankView({
                 <button
                   type="button"
                   onClick={handleToggleShowAllAnswers}
+                  aria-pressed={showAllAnswers}
                   className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     showAllAnswers
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
@@ -1574,7 +1560,7 @@ export function TopicBankView({
               </div>
 
               <div
-                role="group"
+                role="tablist"
                 aria-label="Filter topic questions by progress"
                 className="bcs-slide-bar md:flex-wrap gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg shrink-0"
               >
@@ -1591,6 +1577,8 @@ export function TopicBankView({
                   <button
                     key={item.id}
                     type="button"
+                    role="tab"
+                    aria-selected={readFilter === item.id}
                     onClick={() => {
                       setReadFilter(item.id);
                       setPage(0);
@@ -1657,7 +1645,7 @@ export function TopicBankView({
               </p>
             </div>
           ) : topicLoadError ? (
-            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
+            <div role="alert" className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)]">
               <p className="text-sm font-medium text-rose-700 dark:text-[#E598A3]">
                 {topicLoadError}
               </p>
@@ -1802,7 +1790,7 @@ export function TopicBankView({
                                       : 'text-[var(--ink-muted)]'
                                 }`}
                               >
-                                ({OPTION_LABELS[optIdx]})
+                                ({BANGLA_OPTION_LABELS[optIdx]})
                               </span>
                               <span className="reading-option">
                                 <ShonarBanglaText text={opt} />
@@ -1867,6 +1855,7 @@ export function TopicBankView({
 
                           <button
                             type="button"
+                            aria-expanded={isExplanationOpen}
                             onClick={() => {
                               const nextOpen = !isExplanationOpen;
                               setExplanationOpenIds((prev) => ({ ...prev, [q.id]: nextOpen }));
@@ -1948,7 +1937,8 @@ export function TopicBankView({
                           <button
                             type="button"
                             onClick={() => void handleBookmark(q)}
-                            aria-label="Bookmark question"
+                            aria-pressed={Boolean(progress?.bookmarked)}
+                            aria-label={progress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
                             className={`min-h-[38px] sm:min-h-[30px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-2 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                               progress?.bookmarked
                                 ? MCQ_ACTION_THEME.activeAmber

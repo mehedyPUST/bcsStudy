@@ -17,6 +17,11 @@ import {
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
 import {
+  PAYLOAD_LIMITS,
+  readJsonBodyWithLimit,
+  resolveApiErrorResponse,
+} from '@/src/lib/server/requestGuards';
+import {
   clampInt,
   FIELD_LIMITS,
   isValidDateKey,
@@ -25,14 +30,6 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-function jsonErrorStatus(message: string): number {
-  if (message.startsWith('UNAUTHORIZED:')) return 401;
-  if (message.startsWith('FORBIDDEN:')) return 403;
-  if (message.startsWith('SERVICE_UNAVAILABLE:')) return 503;
-  if (message.startsWith('INVALID_PAYLOAD:')) return 400;
-  return 500;
-}
 
 function cleanQuizEntries(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -46,7 +43,9 @@ function cleanQuizEntries(raw: unknown): string[] {
 export async function POST(req: Request) {
   try {
     const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
-    const body = asPlainRecord(await req.json().catch(() => null));
+    const body = asPlainRecord(
+      await readJsonBodyWithLimit(req, PAYLOAD_LIMITS.mongoSyncBatchBytes)
+    );
     const action = requireSafeString(body.action);
     if (!action) {
       throw new Error('INVALID_PAYLOAD: Missing sync action.');
@@ -574,7 +573,11 @@ export async function POST(req: Request) {
         if (!title) {
           throw new Error('INVALID_PAYLOAD: Task title is required.');
         }
-        const dueDate = truncateUtf8(requireSafeString(body.dueDate), 20);
+        const rawDueDate = truncateUtf8(requireSafeString(body.dueDate), 20);
+        if (rawDueDate && !isValidDateKey(rawDueDate)) {
+          throw new Error('INVALID_PAYLOAD: Task due date must be YYYY-MM-DD.');
+        }
+        const dueDate = rawDueDate;
 
         await db.collection('study_tasks').updateOne(
           { userId, taskId },
@@ -880,7 +883,10 @@ export async function POST(req: Request) {
         throw new Error(`INVALID_PAYLOAD: Unsupported sync action "${action}".`);
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'MongoDB sync failed.';
-    return NextResponse.json({ error: message }, { status: jsonErrorStatus(message) });
+    return resolveApiErrorResponse(
+      err,
+      'MongoDB sync failed. Please try again.',
+      'MongoDB Sync API'
+    );
   }
 }

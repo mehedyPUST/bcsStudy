@@ -22,6 +22,30 @@ export interface WeeklyModelTestPaper {
 
 export const WEEKLY_MODEL_TESTS: WeeklyModelTestPaper[] = [
   {
+    id: '04-nov-2022',
+    title: 'BCS Weekly Full Model Test — 04 November 2022',
+    shortLabel: '04 Nov 2022',
+    examDateLabel: '04 November 2022',
+    provider: 'Live MCQ',
+    totalPages: 51,
+    totalQuestions: 200,
+    fileSizeLabel: '820 KB',
+    sourceUrl: '/assets/aistudio/mm2_1d38e33c.pdf',
+    highlights: 'Full 200-mark BCS Preliminary model test with detailed solutions and authentic references.',
+    sections: [
+      { subjectId: 'bangla', questionRange: 'Q1–35', page: 2 },
+      { subjectId: 'english', questionRange: 'Q36–70', page: 10 },
+      { subjectId: 'math', questionRange: 'Q71–85', page: 17 },
+      { subjectId: 'science', questionRange: 'Q86–100', page: 21 },
+      { subjectId: 'ict', questionRange: 'Q101–115', page: 25 },
+      { subjectId: 'mental', questionRange: 'Q116–130', page: 30 },
+      { subjectId: 'bangladesh', questionRange: 'Q131–160', page: 34 },
+      { subjectId: 'international', questionRange: 'Q161–180', page: 41 },
+      { subjectId: 'geography', questionRange: 'Q181–190', page: 46 },
+      { subjectId: 'ethics', questionRange: 'Q191–200', page: 49 },
+    ],
+  },
+  {
     id: '11-nov-2022',
     title: 'BCS Weekly Full Model Test — 11 November 2022',
     shortLabel: '11 Nov 2022',

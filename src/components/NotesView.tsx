@@ -35,14 +35,18 @@ import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import {
   deleteStudyNote,
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
   toggleStudyNotePin,
 } from '@/src/lib/bcsStore';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
+import { formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
@@ -95,6 +99,7 @@ export function NotesView({
   const [savedFromMistake, setSavedFromMistake] = useState<Record<string, boolean>>({});
   const [savingMistakeId, setSavingMistakeId] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [confirmDeleteNoteId, setConfirmDeleteNoteId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{
     kind: 'success' | 'error';
     text: string;
@@ -255,6 +260,7 @@ export function NotesView({
   const handleDeleteNote = async (note: StudyNoteRecord) => {
     if (!user || actionBusyId) return;
     setActionBusyId(note.id);
+    setConfirmDeleteNoteId(null);
     try {
       await deleteStudyNote(user.uid, note.id);
       setActionFeedback({
@@ -275,20 +281,9 @@ export function NotesView({
     if (!user || savedFromMistake[q.id] || savingMistakeId === q.id) return;
     setSavingMistakeId(q.id);
     try {
-      const label = OPTION_LABELS[q.correctIndex] ?? 'A';
-      const content = [
-        `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
-        `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
-        q.explanation ? `Explanation: ${q.explanation}` : '',
-        q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-
+      const formatted = formatMcqAsStudyNote(q, 'BCS Mistake Vault');
       await saveStudyNote(user.uid, {
-        subjectId: q.subjectId,
-        title: q.question.slice(0, 90),
-        content,
+        ...formatted,
         pinned: false,
       });
       setSavedFromMistake((prev) => ({ ...prev, [q.id]: true }));
@@ -316,30 +311,11 @@ export function NotesView({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: q.question,
-          options: q.options,
-          currentCorrectIndex: q.correctIndex,
-          explanation: q.explanation,
-          bcsBatch: q.bcsBatch,
-          source: q.source,
-          updatedNote: q.updatedNote,
-          subjectId: q.subjectId,
-        }),
+      const data = await requestMcqAiVerification({
+        user,
+        question: q,
+        mode,
       });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -359,20 +335,8 @@ export function NotesView({
     if (!user || !verdict) return;
     setApplyingVerifyId(q.id);
     try {
-      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: resolveBatchGroup(q, 'custom'),
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source || 'Question Bank',
-        updatedNote,
-        isCustom: q.isCustom ?? false,
-        existsInDb: Boolean(q.inDatabase),
+      await applyMcqVerificationToBank(user.uid, q, verdict, {
+        fallbackBatchGroup: 'custom',
       });
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setActionFeedback({
@@ -394,24 +358,8 @@ export function NotesView({
     if (!user || !verdict) return;
     setAddingExplanationId(q.id);
     try {
-      const mergedExplanation = mergeVerificationIntoExplanation(
-        q.explanation,
-        verdict,
-        getDhakaDateKey()
-      );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: resolveBatchGroup(q, 'custom'),
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source || 'Question Bank',
-        updatedNote: q.updatedNote ?? '',
-        isCustom: q.isCustom ?? false,
-        existsInDb: Boolean(q.inDatabase),
+      await appendMcqVerificationExplanation(user.uid, q, verdict, {
+        fallbackBatchGroup: 'custom',
       });
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       setMistakeHiddenExplanations((prev) => ({ ...prev, [q.id]: false }));
@@ -573,10 +521,10 @@ export function NotesView({
     <div className="space-y-4 sm:space-y-6">
       <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
         <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+          <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
             Revision Notes &amp; Mistake Vault
           </h2>
-          <p className="text-sm text-[#3E4841] dark:text-[#AABAB3] mt-1">
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
             Store concise BCS mnemonics, constitutional notes, convert mistakes into permanent notes,
             and export or print revision sheets.
           </p>
@@ -588,7 +536,7 @@ export function NotesView({
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export .md</span>
@@ -596,7 +544,7 @@ export function NotesView({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>
@@ -606,7 +554,7 @@ export function NotesView({
           <button
             type="button"
             onClick={openNewNote}
-            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New Study Note
@@ -621,14 +569,14 @@ export function NotesView({
           className={`no-print px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             actionFeedback.kind === 'error'
               ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
-              : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {actionFeedback.kind === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
             )}
             <span>{actionFeedback.text}</span>
           </span>
@@ -636,7 +584,7 @@ export function NotesView({
             type="button"
             onClick={() => setActionFeedback(null)}
             aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#273C46] cursor-pointer"
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -644,11 +592,17 @@ export function NotesView({
       )}
 
       {/* Tabs & Filters */}
-      <div className="no-print bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="no-print bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-slate-200/85 dark:bg-[#121C20] border border-slate-300/70 dark:border-[#2A3E48] rounded-lg">
+          <div
+            role="tablist"
+            aria-label="Notes and revision sections"
+            className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-lg"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'notes'}
               onClick={() => {
                 setActiveTab('notes');
                 setFocusedInfographicId(null);
@@ -656,14 +610,16 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
-                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
-                  : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
               }`}
             >
               Personal Notes ({notes.length})
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'mistakes'}
               onClick={() => {
                 setActiveTab('mistakes');
                 setFocusedInfographicId(null);
@@ -671,22 +627,24 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
-                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
-                  : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
               }`}
             >
               Mistake Vault ({mistakeQuestions.length})
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'infographics'}
               onClick={() => {
                 setActiveTab('infographics');
                 emitNotesUrlSync({ tab: 'infographics' });
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'infographics'
-                  ? 'bg-[#F2F3ED] text-[#242B26] font-semibold shadow-sm dark:bg-[#1B3731] dark:border dark:border-[#2D5B4E] dark:text-[#68BC95] dark:shadow-none'
-                  : 'text-[#3E4841] font-medium dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
               }`}
             >
               Study Infographics ({STUDY_INFOGRAPHICS.length})
@@ -701,7 +659,7 @@ export function NotesView({
               emitNotesUrlSync({ subject: next });
             }}
             aria-label="Filter notes by subject"
-            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
           >
             <option value="all">All Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -713,7 +671,7 @@ export function NotesView({
         </div>
 
         <div className="relative w-full lg:w-64 min-w-0">
-          <Search className="w-4 h-4 text-[#68736C] dark:text-[#83948E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
@@ -722,6 +680,13 @@ export function NotesView({
               setSearchQuery(next);
               emitNotesUrlSync({ query: next }, { replace: true });
             }}
+            aria-label={
+              activeTab === 'notes'
+                ? 'Search revision notes'
+                : activeTab === 'mistakes'
+                  ? 'Search mistake vault'
+                  : 'Search study infographics'
+            }
             placeholder={
               activeTab === 'notes'
                 ? 'Search notes...'
@@ -729,7 +694,7 @@ export function NotesView({
                   ? 'Search mistakes...'
                   : 'Search infographics...'
             }
-            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
           />
         </div>
       </div>
@@ -749,9 +714,9 @@ export function NotesView({
         />
       ) : activeTab === 'notes' ? (
         filteredNotes.length === 0 ? (
-          <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-10 text-center">
-            <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">No revision notes yet</p>
-            <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-1.5 max-w-md mx-auto leading-relaxed">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">No revision notes yet</p>
+            <p className="text-xs text-[var(--ink-muted)] mt-1.5 max-w-md mx-auto leading-relaxed">
               Capture high-yield Bangla literature facts, English idioms, or save tricky MCQs from
               the Question Bank.
             </p>
@@ -763,18 +728,18 @@ export function NotesView({
               return (
                 <article
                   key={note.id}
-                  className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
+                  className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">
-                      <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
-                        <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
+                      <div className="text-xs text-[var(--ink-muted)] font-medium">
+                        <span className="text-[var(--accent-ink)] font-semibold">
                           {SUBJECT_MAP[note.subjectId]?.nameBn}
                         </span>
                         {note.pinned && (
                           <>
-                            <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
-                            <span className="text-emerald-900 dark:text-[#D6AA5E] font-semibold">Pinned</span>
+                            <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                            <span className="text-[var(--accent-ink)] dark:text-[#D6AA5E] font-semibold">Pinned</span>
                           </>
                         )}
                       </div>
@@ -783,11 +748,12 @@ export function NotesView({
                           type="button"
                           disabled={isBusy}
                           aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
+                          aria-pressed={note.pinned}
                           onClick={() => void handleTogglePin(note)}
                           className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
                             note.pinned
-                              ? 'bg-emerald-100 border-emerald-400 text-emerald-950 dark:text-[#FEF3C7] dark:bg-[#2F2A1D] dark:border-[#D6AA5E]'
-                              : 'bg-[#F2F3ED] border-slate-300 text-[#3E4841] hover:bg-[#E2E5DC] dark:bg-[#1E2E36] dark:border-[#324753] dark:text-[#AABAB3] dark:hover:bg-[#273C46]'
+                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] dark:text-[#FEF3C7] dark:bg-[#2F2A1D] dark:border-[#D6AA5E]'
+                              : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)]'
                           }`}
                         >
                           <Pin className="w-3.5 h-3.5" />
@@ -796,26 +762,47 @@ export function NotesView({
                           type="button"
                           aria-label="Edit note"
                           onClick={() => openEditNote(note)}
-                          className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] text-[#3E4841] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] hover:text-[#242B26] dark:hover:text-[#68BC95] rounded-lg transition-colors cursor-pointer"
+                          className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--accent-ink)] rounded-lg transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Edit</span>
                         </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          aria-label="Delete note"
-                          onClick={() => void handleDeleteNote(note)}
-                          className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] text-[#3E4841] dark:text-[#AABAB3] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#D2838E] dark:hover:border-[#D2838E]/60 dark:hover:bg-[#2E2024] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {confirmDeleteNoteId === note.id ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleDeleteNote(note)}
+                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-700 hover:bg-rose-800 text-white dark:bg-[#BE123C] dark:hover:bg-[#E11D48] transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              {isBusy ? 'Deleting...' : 'Confirm'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setConfirmDeleteNoteId(null)}
+                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-medium rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            aria-label="Delete note"
+                            onClick={() => setConfirmDeleteNoteId(note.id)}
+                            className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#D2838E] dark:hover:border-[#D2838E]/60 dark:hover:bg-[#2E2024] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <h3 className="text-base font-semibold text-[#242B26] dark:text-[#D5DFDA] mb-2 leading-snug">
+                    <h3 className="text-base font-semibold text-[var(--ink-primary)] mb-2 leading-snug">
                       <ShonarBanglaText text={note.title} />
                     </h3>
-                    <p className="text-[14px] text-[#2F3832] dark:text-[#AABAB3] whitespace-pre-line leading-relaxed">
+                    <p className="text-[14px] text-[var(--ink-secondary)] whitespace-pre-line leading-relaxed">
                       <RichTextWithLinks text={note.content} kind="link" />
                     </p>
                   </div>
@@ -825,9 +812,9 @@ export function NotesView({
           </div>
         )
       ) : mistakeQuestions.length === 0 ? (
-        <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl p-10 text-center">
-          <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">Your Mistake Vault is clear</p>
-          <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-1.5">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
+          <p className="text-sm font-semibold text-[var(--ink-primary)]">Your Mistake Vault is clear</p>
+          <p className="text-xs text-[var(--ink-muted)] mt-1.5">
             Any MCQ you answer incorrectly during Practice or Model Tests will appear here for
             focused revision.
           </p>
@@ -838,41 +825,41 @@ export function NotesView({
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-xl sm:rounded-lg cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg cursor-pointer"
             >
               <span>Practice Mistake Queue</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl divide-y divide-slate-200 dark:divide-[#2A3E48]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl divide-y divide-[var(--border-hairline)]">
             {mistakeQuestions.map((q) => {
               const isSavingMistake = savingMistakeId === q.id;
               const isSaved = Boolean(savedFromMistake[q.id]);
               const isExplanationOpen = !mistakeHiddenExplanations[q.id];
               return (
                 <div key={q.id} className="p-4 sm:p-6 flex flex-col gap-3">
-                  <div className="text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
-                    <span className="text-emerald-800 dark:text-[#68BC95] font-semibold">
+                  <div className="text-xs text-[var(--ink-muted)] font-medium">
+                    <span className="text-[var(--accent-ink)] font-semibold">
                       {SUBJECT_MAP[q.subjectId]?.nameBn}
                     </span>
                     {q.bcsBatch && (
                       <>
-                        <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                        <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
                         <span>{q.bcsBatch}</span>
                       </>
                     )}
-                    <span className="mx-2 text-slate-400 dark:text-[#83948E]" aria-hidden="true">·</span>
+                    <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
                     <span className="font-mono-tabular">
                       {questionProgress[q.id]?.correctCount ?? 0}/
                       {questionProgress[q.id]?.attempts ?? 0} attempts right
                     </span>
                   </div>
 
-                  <h4 className="text-base sm:text-[17px] font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-[1.65]">
+                  <h4 className="text-base sm:text-[17px] font-semibold text-[var(--ink-primary)] leading-[1.65]">
                     <ShonarBanglaText text={q.question} />
                   </h4>
 
-                  <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-slate-100 dark:border-[#2A3E48]/80">
+                  <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-[var(--border-hairline)]">
                     <button
                       type="button"
                       onClick={() =>
@@ -955,22 +942,22 @@ export function NotesView({
 
                   <div className="space-y-3 empty:hidden">
                     {isExplanationOpen && (
-                      <div className="p-3.5 rounded-xl bg-emerald-50/65 dark:bg-[#1B3731]/75 border border-emerald-200/90 dark:border-[#2D5B4E] space-y-2">
-                        <p className="text-sm text-emerald-950 dark:text-[#CBE0D7]">
-                          <span className="font-semibold dark:text-[#68BC95]">Correct Answer:</span>{' '}
+                      <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-2">
+                        <p className="text-sm text-[var(--accent-ink)]">
+                          <span className="font-semibold">Correct Answer:</span>{' '}
                           <span className="font-baloo-da text-[16px] sm:text-[17px] font-semibold">
                             ({OPTION_LABELS[q.correctIndex] ?? 'ক'}){' '}
                             <ShonarBanglaText text={q.options[q.correctIndex]} />
                           </span>
                         </p>
                         {q.explanation && (
-                          <p className="reading-explanation text-[13.5px] sm:text-sm text-[#2F3832] dark:text-[#CBE0D7] leading-[1.7]">
+                          <p className="reading-explanation text-[13.5px] sm:text-sm text-[var(--ink-secondary)] leading-[1.7]">
                             <RichTextWithLinks text={q.explanation} kind="link" />
                           </p>
                         )}
                         {q.updatedNote && (
-                          <p className="reading-explanation text-xs sm:text-[13.5px] text-emerald-950 dark:text-[#CBE0D7] leading-relaxed pt-1 border-t border-emerald-200/80 dark:border-[#2D5B4E]">
-                            <span className="font-semibold dark:text-[#68BC95]">Updated Answer Note:</span>{' '}
+                          <p className="reading-explanation text-xs sm:text-[13.5px] text-[var(--accent-ink)] leading-relaxed pt-1 border-t border-[var(--accent-border)]">
+                            <span className="font-semibold">Updated Answer Note:</span>{' '}
                             <RichTextWithLinks text={q.updatedNote} kind="link" />
                           </p>
                         )}
@@ -1018,13 +1005,13 @@ export function NotesView({
             aria-modal="true"
             aria-labelledby="note-editor-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300 dark:border-[#324753] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none"
           >
             <form onSubmit={handleSaveNote} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#CFD4C9] dark:border-[#2A3E48]">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
                 <h3
                   id="note-editor-title"
-                  className="text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]"
+                  className="text-base sm:text-lg font-bold text-[var(--ink-primary)]"
                 >
                   {editingNoteId ? 'Edit Revision Note' : 'Create Revision Note'}
                 </h3>
@@ -1033,19 +1020,22 @@ export function NotesView({
                   disabled={saving}
                   onClick={() => setShowEditor(false)}
                   aria-label="Close note editor"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#68736C] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <label className="block">
-                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Subject</span>
+                <div>
+                  <label htmlFor="note-editor-subject" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                    Subject
+                  </label>
                   <select
+                    id="note-editor-subject"
                     value={noteSubject}
                     onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   >
                     {BCS_SUBJECTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1053,47 +1043,53 @@ export function NotesView({
                       </option>
                     ))}
                   </select>
-                </label>
+                </div>
 
-                <label className="block sm:col-span-2">
-                  <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Title</span>
+                <div className="sm:col-span-2">
+                  <label htmlFor="note-editor-input-title" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                    Title
+                  </label>
                   <input
+                    id="note-editor-input-title"
                     type="text"
                     required
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder="e.g. Important Constitutional Amendments (1st to 17th)"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                   />
-                </label>
+                </div>
               </div>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">Note Content</span>
+              <div>
+                <label htmlFor="note-editor-content" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                  Note Content
+                </label>
                 <textarea
+                  id="note-editor-content"
                   required
                   rows={7}
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder="Write bullet points, dates, formulas, or Bangla grammar rules..."
-                  className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-[#242B26] dark:text-[#D5DFDA] placeholder:text-[#68736C] dark:placeholder:text-[#83948E] rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95] leading-relaxed"
+                  className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] leading-relaxed"
                 />
-              </label>
+              </div>
 
               {noteError && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
+                <div role="alert" className="p-3 rounded-lg bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
                   <span>{noteError}</span>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] cursor-pointer">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-hairline)]">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={notePinned}
                     onChange={(e) => setNotePinned(e.target.checked)}
-                    className="rounded border-slate-400 dark:border-[#324753] text-emerald-700 dark:accent-[#5BB88F] focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                    className="rounded border-[var(--border-strong)] text-[var(--accent-primary)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
                   />
                   Pin this note to top
                 </label>
@@ -1103,14 +1099,14 @@ export function NotesView({
                     type="button"
                     disabled={saving}
                     onClick={() => setShowEditor(false)}
-                    className="px-4 py-2 text-xs font-semibold text-[#3E4841] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                   >
                     {saving ? 'Saving...' : editingNoteId ? 'Save Changes' : 'Save Note'}
                   </button>

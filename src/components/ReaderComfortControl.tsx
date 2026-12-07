@@ -116,6 +116,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
+                aria-pressed={theme === 'light'}
                 onClick={() => setTheme('light')}
                 className={`h-9 px-2.5 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   theme === 'light'
@@ -128,6 +129,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
               </button>
               <button
                 type="button"
+                aria-pressed={theme === 'dark'}
                 onClick={() => setTheme('dark')}
                 className={`h-9 px-2.5 rounded-xl border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   theme === 'dark'
@@ -180,6 +182,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setReadingScale(item.id)}
                     className={`py-1.5 px-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 ${
                       active
@@ -213,6 +216,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setReadingMeasure(item.id)}
                     className={`py-1.5 px-2 rounded-lg text-xs transition-colors cursor-pointer ${
                       active
@@ -230,6 +234,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
           <div className="hidden lg:block pt-1 border-t border-[var(--border-hairline)]">
             <button
               type="button"
+              aria-pressed={focusMode}
               onClick={() => {
                 toggleFocusMode();
                 setOpen(false);

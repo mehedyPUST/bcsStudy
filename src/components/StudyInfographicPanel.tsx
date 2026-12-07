@@ -33,14 +33,16 @@ import {
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import type { StudyInfographic } from '@/src/data/studyInfographics';
 import {
-  mergeVerificationIntoExplanation,
   mergeVerificationResult,
   moveQuestionToTrash,
   saveBankQuestion,
   saveStudyNote,
 } from '@/src/lib/bcsStore';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
-import { getDhakaDateKey } from '@/src/lib/validation';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import type {
@@ -108,30 +110,7 @@ export function StudyInfographicPanel({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: q.question,
-          options: q.options,
-          currentCorrectIndex: q.correctIndex,
-          explanation: q.explanation,
-          bcsBatch: q.bcsBatch,
-          source: q.source,
-          updatedNote: q.updatedNote,
-          subjectId: q.subjectId,
-        }),
-      });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
+      const data = await requestMcqAiVerification({ user, question: q, mode });
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -151,20 +130,10 @@ export function StudyInfographicPanel({
     if (!user || !verdict) return;
     setApplyingVerifyId(q.id);
     try {
-      const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'Study Infographic').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source || 'Study Infographic',
-        updatedNote,
-        isCustom: q.isCustom ?? false,
-        existsInDb: Boolean(q.inDatabase),
+      await applyMcqVerificationToBank(user.uid, q, verdict, {
+        fallbackBatch: 'Study Infographic',
+        fallbackBatchGroup: 'custom',
+        fallbackSource: 'Study Infographic',
       });
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setSheetNotice({
@@ -186,24 +155,10 @@ export function StudyInfographicPanel({
     if (!user || !verdict) return;
     setAddingExplanationId(q.id);
     try {
-      const mergedExplanation = mergeVerificationIntoExplanation(
-        q.explanation,
-        verdict,
-        getDhakaDateKey()
-      );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'Study Infographic').slice(0, 80),
-        batchGroup: q.batchGroup ?? 'custom',
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source || 'Study Infographic',
-        updatedNote: q.updatedNote ?? '',
-        isCustom: q.isCustom ?? false,
-        existsInDb: Boolean(q.inDatabase),
+      await appendMcqVerificationExplanation(user.uid, q, verdict, {
+        fallbackBatch: 'Study Infographic',
+        fallbackBatchGroup: 'custom',
+        fallbackSource: 'Study Infographic',
       });
       setAddedExplanationIds((prev) => ({ ...prev, [q.id]: true }));
       setRevealedExplanations((prev) => ({ ...prev, [q.id]: true }));
@@ -316,11 +271,11 @@ export function StudyInfographicPanel({
 
   if (infographics.length === 0) {
     return (
-      <div className="bg-[#F2F3ED] dark:bg-[#18252B] border border-slate-300/90 dark:border-[#2A3E48] rounded-xl p-10 text-center">
-        <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
+        <p className="text-sm font-semibold text-[var(--ink-primary)]">
           No study infographics match this subject or search filter
         </p>
-        <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-1.5">
+        <p className="text-xs text-[var(--ink-muted)] mt-1.5">
           Try selecting All Subjects or Bangladesh Affairs to browse high-yield visual guides.
         </p>
       </div>
@@ -335,14 +290,14 @@ export function StudyInfographicPanel({
           className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             sheetNotice.kind === 'error'
               ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
-              : 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {sheetNotice.kind === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[#68BC95]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
             )}
             <span>{sheetNotice.text}</span>
           </span>
@@ -350,7 +305,7 @@ export function StudyInfographicPanel({
             type="button"
             onClick={() => setSheetNotice(null)}
             aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[#273C46] cursor-pointer"
+            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -372,13 +327,13 @@ export function StudyInfographicPanel({
         return (
           <article
             key={info.id}
-            className="bg-[#F2F3ED] dark:bg-[#18252B] border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl overflow-hidden"
+            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden"
           >
             {/* Header & Primary Study Actions */}
-            <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[#CFD4C9] dark:border-[#2A3E48] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525D56] dark:text-[#AABAB3] font-medium">
-                  <span className="font-semibold text-emerald-800 dark:text-[#68BC95]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-muted)] font-medium">
+                  <span className="font-semibold text-[var(--accent-ink)]">
                     {subject?.nameBn ?? info.subjectId}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -388,7 +343,7 @@ export function StudyInfographicPanel({
                   <span aria-hidden="true">·</span>
                   <span>{visibleMcqs.length} MCQs</span>
                 </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#242B26] dark:text-[#D5DFDA] leading-snug">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] leading-snug">
                   {onFocusInfographic ? (
                     <button
                       type="button"
@@ -403,7 +358,7 @@ export function StudyInfographicPanel({
                     <ShonarBanglaText text={info.titleBn} />
                   )}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#3E4841] dark:text-[#AABAB3]">
+                <p className="text-xs sm:text-sm text-[var(--ink-secondary)]">
                   <ShonarBanglaText text={info.subtitleBn} />
                 </p>
               </div>
@@ -413,7 +368,7 @@ export function StudyInfographicPanel({
                   <button
                     type="button"
                     onClick={() => onFocusInfographic(null)}
-                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#E2E5DC] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-slate-200 dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>All Guides</span>
                   </button>
@@ -422,7 +377,7 @@ export function StudyInfographicPanel({
                   <button
                     type="button"
                     onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Practice {visibleMcqs.length} MCQs</span>
@@ -435,8 +390,8 @@ export function StudyInfographicPanel({
                   onClick={() => void handleSaveSheetToNotes(info)}
                   className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default ${
                     savedNotesMap[info.id]
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]'
-                      : 'bg-[#F2F3ED] dark:bg-[#1E2E36] border-slate-300 dark:border-[#324753] text-[#2F3832] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                      : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)]'
                   }`}
                 >
                   <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -453,7 +408,7 @@ export function StudyInfographicPanel({
                   href={info.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Original Post</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -466,7 +421,7 @@ export function StudyInfographicPanel({
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                 {/* Left Column: Infographic Poster + Quick Facts Table */}
                 <div className="xl:col-span-5 space-y-5">
-                  <div className="rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] overflow-hidden bg-[#E2E5DC] dark:bg-[#121C20]">
+                  <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden bg-[var(--bg-surface-soft)]">
                     {!imgFailed[info.id] ? (
                       <img
                         src={info.imageUrl}
@@ -476,15 +431,15 @@ export function StudyInfographicPanel({
                         className="w-full h-auto object-cover block"
                       />
                     ) : (
-                      <div className="aspect-video p-6 flex flex-col items-center justify-center text-center bg-[#E2E5DC] dark:bg-[#1E2E36]">
+                      <div className="aspect-video p-6 flex flex-col items-center justify-center text-center bg-[var(--bg-surface-soft)]">
                         <BookOpen
-                          className="w-8 h-8 text-emerald-700 dark:text-[#68BC95] mb-2"
+                          className="w-8 h-8 text-[var(--accent-primary)] mb-2"
                           aria-hidden="true"
                         />
-                        <p className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                        <p className="text-sm font-semibold text-[var(--ink-primary)]">
                           {info.titleBn}
                         </p>
-                        <p className="text-xs text-[#68736C] dark:text-[#83948E] mt-1">
+                        <p className="text-xs text-[var(--ink-muted)] mt-1">
                           {info.sourceName}
                         </p>
                       </div>
@@ -492,30 +447,30 @@ export function StudyInfographicPanel({
                   </div>
 
                   {/* At-a-Glance Fact Sheet Table */}
-                  <div className="rounded-xl border border-slate-300 dark:border-[#2A3E48] overflow-hidden">
-                    <div className="px-4 py-3 bg-[#E2E5DC]/75 dark:bg-[#1E2E36] border-b border-[#CFD4C9] dark:border-[#2A3E48]">
-                      <h4 className="text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                  <div className="rounded-xl border border-[var(--border-strong)] overflow-hidden">
+                    <div className="px-4 py-3 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)]">
+                      <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
                         একনজরে জিয়াউর রহমান
                       </h4>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-sm">
                         <thead>
-                          <tr className="border-b border-[#CFD4C9] dark:border-[#2A3E48] text-xs text-[#525D56] dark:text-[#83948E] bg-[#E2E5DC] dark:bg-[#1E2E36]/70">
+                          <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)] bg-[var(--bg-surface-soft)]">
                             <th className="py-2 px-4 font-semibold w-[36%]">বিষয়</th>
                             <th className="py-2 px-4 font-semibold">তথ্য</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200/80 dark:divide-[#2A3E48]">
+                        <tbody className="divide-y divide-[var(--border-hairline)]">
                           {info.quickFacts.map((row) => (
                             <tr
                               key={row.label}
-                              className="hover:bg-[#E2E5DC]/80 dark:hover:bg-[#1E2E36]/60"
+                              className="hover:bg-[var(--bg-surface-soft)]/70"
                             >
-                              <td className="py-2.5 px-4 font-semibold text-[#2F3832] dark:text-[#AABAB3] align-top">
+                              <td className="py-2.5 px-4 font-semibold text-[var(--ink-secondary)] align-top">
                                 {row.label}
                               </td>
-                              <td className="py-2.5 px-4 text-[#242B26] dark:text-[#D5DFDA] align-top leading-relaxed">
+                              <td className="py-2.5 px-4 text-[var(--ink-primary)] align-top leading-relaxed">
                                 {row.value}
                               </td>
                             </tr>
@@ -528,18 +483,18 @@ export function StudyInfographicPanel({
 
                 {/* Right Column: Structured Revision Guide & Timeline */}
                 <div className="xl:col-span-7 space-y-6">
-                  <p className="text-[15px] text-[#2F3832] dark:text-[#D5DFDA] leading-[1.8]">
+                  <p className="text-[15px] text-[var(--ink-primary)] leading-[1.8]">
                     {info.summary}
                   </p>
 
-                  <div className="divide-y divide-slate-200 dark:divide-[#2A3E48] border-t border-b border-[#CFD4C9] dark:border-[#2A3E48]">
+                  <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
                     {info.sections.map((section, idx) => (
                       <section key={section.id} className="py-4 space-y-2.5">
-                        <h4 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                        <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
                           0{idx + 1}. {section.title}
                         </h4>
                         {section.body && (
-                          <p className="text-[14.5px] text-[#2F3832] dark:text-[#AABAB3] leading-[1.8]">
+                          <p className="text-[14.5px] text-[var(--ink-secondary)] leading-[1.8]">
                             {section.body}
                           </p>
                         )}
@@ -548,12 +503,12 @@ export function StudyInfographicPanel({
                             {section.timeline.map((step) => (
                               <div
                                 key={step.period}
-                                className="p-3 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36]"
+                                className="p-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)]"
                               >
-                                <dt className="text-xs font-semibold font-mono-tabular text-emerald-900 dark:text-[#68BC95]">
+                                <dt className="text-xs font-semibold font-mono-tabular text-[var(--accent-ink)]">
                                   {step.period}
                                 </dt>
-                                <dd className="text-[13.5px] text-[#2F3832] dark:text-[#D5DFDA] mt-1 leading-relaxed">
+                                <dd className="text-[13.5px] text-[var(--ink-primary)] mt-1 leading-relaxed">
                                   {step.event}
                                 </dd>
                               </div>
@@ -561,7 +516,7 @@ export function StudyInfographicPanel({
                           </dl>
                         )}
                         {section.bullets && (
-                          <ul className="space-y-1.5 text-[14.5px] text-[#2F3832] dark:text-[#AABAB3] leading-[1.75] list-disc pl-5">
+                          <ul className="space-y-1.5 text-[14.5px] text-[var(--ink-secondary)] leading-[1.75] list-disc pl-5">
                             {section.bullets.map((bullet) => (
                               <li key={bullet}>{bullet}</li>
                             ))}
@@ -572,11 +527,11 @@ export function StudyInfographicPanel({
                   </div>
 
                   {/* Exam Highlights */}
-                  <div className="rounded-xl border border-emerald-300 dark:border-[#2D5B4E] bg-emerald-50/70 dark:bg-[#1B3731]/75 p-4 sm:p-5 space-y-2.5">
-                    <h4 className="font-display text-sm sm:text-base font-bold text-emerald-950 dark:text-[#68BC95]">
+                  <div className="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 sm:p-5 space-y-2.5">
+                    <h4 className="font-display text-sm sm:text-base font-bold text-[var(--accent-ink)]">
                       পরীক্ষায় আসা গুরুত্বপূর্ণ তথ্য
                     </h4>
-                    <ul className="space-y-1.5 text-[14px] text-[#242B26] dark:text-[#CBE0D7] leading-[1.7] list-disc pl-5">
+                    <ul className="space-y-1.5 text-[14px] text-[var(--ink-primary)] leading-[1.7] list-disc pl-5">
                       {info.examHighlights.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
@@ -587,8 +542,8 @@ export function StudyInfographicPanel({
 
               {/* Quick FAQ Accordion */}
               {info.faqs.length > 0 && (
-                <section className="pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48] space-y-3">
-                  <h4 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                <section className="pt-2 border-t border-[var(--border-hairline)] space-y-3">
+                  <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
                     দ্রুত রিভিশন প্রশ্নোত্তর (FAQ)
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -598,22 +553,23 @@ export function StudyInfographicPanel({
                       return (
                         <div
                           key={key}
-                          className="rounded-xl border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] overflow-hidden"
+                          className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] overflow-hidden"
                         >
                           <button
                             type="button"
+                            aria-expanded={isOpen}
                             onClick={() => setFaqOpen((prev) => ({ ...prev, [key]: !isOpen }))}
-                            className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-sm font-semibold text-[#242B26] dark:text-[#D5DFDA] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] cursor-pointer"
+                            className="w-full px-4 py-3 text-left flex items-center justify-between gap-2 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] cursor-pointer"
                           >
                             <span>{faq.question}</span>
                             {isOpen ? (
-                              <ChevronUp className="w-4 h-4 shrink-0 text-[#525D56] dark:text-[#83948E]" />
+                              <ChevronUp className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 shrink-0 text-[#525D56] dark:text-[#83948E]" />
+                              <ChevronDown className="w-4 h-4 shrink-0 text-[var(--ink-muted)]" />
                             )}
                           </button>
                           {isOpen && (
-                            <p className="px-4 pb-3.5 text-[13.5px] text-[#2F3832] dark:text-[#AABAB3] leading-relaxed">
+                            <p className="px-4 pb-3.5 text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
                               {faq.answer}
                             </p>
                           )}
@@ -625,13 +581,13 @@ export function StudyInfographicPanel({
               )}
 
               {/* Interactive Self-Test MCQs */}
-              <section className="pt-4 border-t border-[#CFD4C9] dark:border-[#2A3E48] space-y-4">
+              <section className="pt-4 border-t border-[var(--border-hairline)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                    <h4 className="font-display text-base font-bold text-[var(--ink-primary)]">
                       <ShonarBanglaText text={`জিয়াউর রহমান সম্পর্কে MCQ অনুশীলন (${visibleMcqs.length}টি প্রশ্ন)`} />
                     </h4>
-                    <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5 font-mono-tabular">
+                    <p className="text-xs text-[var(--ink-muted)] mt-0.5 font-mono-tabular">
                       Answered {answeredCount}/{visibleMcqs.length} · Score {correctCount}/
                       {visibleMcqs.length}
                     </p>
@@ -650,7 +606,7 @@ export function StudyInfographicPanel({
                             return next;
                           });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2F3832] dark:text-[#D5DFDA] bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Reset Quiz</span>
@@ -660,7 +616,7 @@ export function StudyInfographicPanel({
                       <button
                         type="button"
                         onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 dark:text-[#0F191C] bg-emerald-50 dark:bg-[#4FA67F] border border-emerald-300 dark:border-[#68BC95] hover:bg-emerald-100 dark:hover:bg-[#5EB58E] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] dark:text-[#0F191C] bg-[var(--accent-soft)] dark:bg-[var(--accent-primary)] border border-[var(--accent-border)] hover:opacity-90 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open in Practice Desk</span>
@@ -670,7 +626,7 @@ export function StudyInfographicPanel({
                 </div>
 
                 {visibleMcqs.length === 0 ? (
-                  <div className="p-6 rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] text-center text-xs text-[#525D56] dark:text-[#83948E]">
+                  <div className="p-6 rounded-xl border border-[var(--border-hairline)] text-center text-xs text-[var(--ink-muted)]">
                     No active MCQs left in this guide (trashed items can be restored from Question Bank &rarr; Trash).
                   </div>
                 ) : (
@@ -684,11 +640,11 @@ export function StudyInfographicPanel({
                       return (
                         <div
                           key={q.id}
-                          className="p-4 sm:p-5 rounded-xl border border-slate-300/90 dark:border-[#2A3E48] bg-[#F2F3ED] dark:bg-[#121C20]/55 space-y-3"
+                          className="p-4 sm:p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] space-y-3"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <h5 className="text-[15px] sm:text-base font-semibold text-[#242B26] dark:text-[#D5DFDA] leading-relaxed">
-                              <span className="font-mono-tabular text-[#525D56] dark:text-[#83948E] mr-1.5">
+                            <h5 className="text-[15px] sm:text-base font-semibold text-[var(--ink-primary)] leading-relaxed">
+                              <span className="font-mono-tabular text-[var(--ink-muted)] mr-1.5">
                                 {qIdx + 1}.
                               </span>
                               <ShonarBanglaText text={q.question} />
@@ -697,7 +653,7 @@ export function StudyInfographicPanel({
                               <span
                                 className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                                   isCorrect
-                                    ? 'text-emerald-800 dark:text-[#68BC95]'
+                                    ? 'text-[var(--accent-ink)]'
                                     : 'text-rose-700 dark:text-[#D2838E]'
                                 }`}
                               >
@@ -722,17 +678,17 @@ export function StudyInfographicPanel({
                               const correctThis = q.correctIndex === optIdx;
 
                               let optionCls =
-                                'bg-[#F2F3ED] dark:bg-[#1E2E36] border-slate-300 dark:border-[#324753] text-[#242B26] dark:text-[#D5DFDA] hover:border-emerald-600 dark:hover:border-[#68BC95] dark:hover:bg-[#273C46]';
+                                'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-elevated)]';
                               if (isAnswered) {
                                 if (correctThis) {
                                   optionCls =
-                                    'bg-emerald-50 border-emerald-600 text-emerald-950 dark:bg-[#1B3731] dark:border-[#68BC95] dark:text-[#CBE0D7] font-semibold';
+                                    'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-semibold';
                                 } else if (selectedThis) {
                                   optionCls =
                                     'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-2 dark:border-[#D2838E] dark:text-[#FFE4E6]';
                                 } else {
                                   optionCls =
-                                    'bg-[#E2E5DC]/80 dark:bg-[#18252B] border-slate-300/80 dark:border-[#2A3E48] text-[#3E4841] dark:text-[#83948E]';
+                                    'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
                                 }
                               }
 
@@ -758,7 +714,7 @@ export function StudyInfographicPanel({
                           </div>
 
                           {/* Question CRUD & Verification Bar */}
-                          <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
+                          <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-[var(--border-hairline)]">
                             <button
                               type="button"
                               onClick={() =>
@@ -824,8 +780,8 @@ export function StudyInfographicPanel({
                           </div>
 
                           {showExplanation && (q.explanation || q.updatedNote || isAnswered) && (
-                            <div className="p-3 rounded-lg bg-emerald-50/55 dark:bg-[#1B3731]/70 border border-emerald-200/80 dark:border-[#2D5B4E] space-y-1.5 text-xs sm:text-[13.5px] text-[#2F3832] dark:text-[#CBE0D7] leading-relaxed">
-                              <p className="font-semibold text-emerald-950 dark:text-[#68BC95]">
+                            <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-1.5 text-xs sm:text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                              <p className="font-semibold text-[var(--accent-ink)]">
                                 সঠিক উত্তর:{' '}
                                 <span className="font-shonar-bangla text-[15.5px]">
                                   ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
@@ -833,15 +789,15 @@ export function StudyInfographicPanel({
                               </p>
                               {q.explanation && (
                                 <p>
-                                  <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
+                                  <span className="font-semibold text-[var(--ink-primary)]">
                                     ব্যাখ্যা:{' '}
                                   </span>
                                   <RichTextWithLinks text={q.explanation} kind="link" />
                                 </p>
                               )}
                               {q.updatedNote && (
-                                <p className="pt-1 border-t border-emerald-200/80 dark:border-[#2D5B4E]">
-                                  <span className="font-semibold text-[#242B26] dark:text-[#68BC95]">
+                                <p className="pt-1 border-t border-[var(--accent-border)]">
+                                  <span className="font-semibold text-[var(--ink-primary)]">
                                     Updated Note:{' '}
                                   </span>
                                   <RichTextWithLinks text={q.updatedNote} kind="link" />

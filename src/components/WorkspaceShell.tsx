@@ -316,6 +316,63 @@ const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> 
   },
 };
 
+type BankStreamViewId =
+  | 'question-bank'
+  | 'psc-question-bank'
+  | 'other-question-bank'
+  | 'live-mcq-bank';
+
+const BANK_STREAM_HEADERS: Record<
+  BankStreamViewId,
+  {
+    scope: 'bcs' | 'psc' | 'other' | 'live-mcq';
+    title: string;
+    subtitle: string;
+  }
+> = {
+  'question-bank': {
+    scope: 'bcs',
+    title: 'BCS Question Bank',
+    subtitle:
+      '10th–50th BCS Preliminary archives with statutory updates, read tracking, and instant drills.',
+  },
+  'psc-question-bank': {
+    scope: 'psc',
+    title: 'PSC Non-Cadre Question Bank',
+    subtitle:
+      'BPSC Non-Cadre papers across ATEO, Teacher, Senior Staff Nurse, SAE, Sub-Registrar, and Officer tracks.',
+  },
+  'other-question-bank': {
+    scope: 'other',
+    title: 'Other Competitive Exams Bank',
+    subtitle:
+      'Bank & Bima, Primary (DPE), NTRCA, Judicial & Law, Ministries, and Global GK Digest.',
+  },
+  'live-mcq-bank': {
+    scope: 'live-mcq',
+    title: 'Live MCQ Question Bank',
+    subtitle:
+      'Live MCQ weekly full model tests (07 Oct & 18 Nov) and topical archives with detailed explanations.',
+  },
+};
+
+function getTimestampMillis(ts: unknown): number {
+  if (!ts) return 0;
+  if (typeof ts === 'number') return Number.isFinite(ts) ? ts : 0;
+  if (typeof ts === 'string') {
+    const ms = Date.parse(ts);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof ts === 'object') {
+    const t = ts as { toMillis?: () => number; seconds?: number; nanoseconds?: number };
+    if (typeof t.toMillis === 'function') return t.toMillis();
+    if (typeof t.seconds === 'number') {
+      return t.seconds * 1000 + Math.floor((t.nanoseconds ?? 0) / 1_000_000);
+    }
+  }
+  return 0;
+}
+
 function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRoute }) {
   const {
     user,
@@ -1811,21 +1868,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   ]);
 
   const syllabusMap = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'number') return Number.isFinite(ts) ? ts : 0;
-      if (typeof ts === 'string') {
-        const ms = Date.parse(ts);
-        return Number.isFinite(ms) ? ms : 0;
-      }
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
-
     const map: Record<string, SyllabusProgressRecord> = {};
     (mongoWorkspace?.syllabusProgress ?? []).forEach((item) => {
       map[item.topicId] = {
@@ -1843,8 +1885,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         map[item.topicId] = item;
         return;
       }
-      const fsMs = getMs(item.updatedAt);
-      const mongoMs = getMs(existing.updatedAt);
+      const fsMs = getTimestampMillis(item.updatedAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         map[item.topicId] = item;
       }
@@ -1853,15 +1895,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [syllabusItems, mongoWorkspace?.syllabusProgress]);
 
   const mergedBankQuestions: BankQuestionRecord[] = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
     const byId = new Map<string, BankQuestionRecord>();
     (mongoWorkspace?.bankQuestions ?? []).forEach((bq) => {
       const id = bq.questionId || bq.id || '';
@@ -1891,8 +1924,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         byId.set(bq.id, bq);
         return;
       }
-      const fsMs = getMs(bq.updatedAt ?? bq.createdAt);
-      const mongoMs = getMs(existing.updatedAt ?? existing.createdAt);
+      const fsMs = getTimestampMillis(bq.updatedAt ?? bq.createdAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt ?? existing.createdAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         byId.set(bq.id, bq);
       }
@@ -1901,15 +1934,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [bankQuestions, mongoWorkspace?.bankQuestions]);
 
   const mergedCustomQuestions: CustomQuestionRecord[] = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
     const byId = new Map<string, CustomQuestionRecord>();
     (mongoWorkspace?.customQuestions ?? []).forEach((cq) => {
       const id = cq.questionId || cq.id || '';
@@ -1934,8 +1958,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         byId.set(cq.id, cq);
         return;
       }
-      const fsMs = getMs(cq.updatedAt ?? cq.createdAt);
-      const mongoMs = getMs(existing.updatedAt ?? existing.createdAt);
+      const fsMs = getTimestampMillis(cq.updatedAt ?? cq.createdAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt ?? existing.createdAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         byId.set(cq.id, cq);
       }
@@ -2022,15 +2046,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [mergedBankQuestions, questionOverrides, mergedCustomQuestions, archiveQuestions]);
 
   const mergedNotes: StudyNoteRecord[] = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
     const byId = new Map<string, StudyNoteRecord>();
     (mongoWorkspace?.studyNotes ?? []).forEach((n) => {
       const id = n.noteId || n.id || '';
@@ -2053,8 +2068,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         byId.set(n.id, n);
         return;
       }
-      const fsMs = getMs(n.updatedAt ?? n.createdAt);
-      const mongoMs = getMs(existing.updatedAt ?? existing.createdAt);
+      const fsMs = getTimestampMillis(n.updatedAt ?? n.createdAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt ?? existing.createdAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         byId.set(n.id, n);
       }
@@ -2063,15 +2078,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [notes, mongoWorkspace?.studyNotes]);
 
   const mergedTasks: StudyTaskRecord[] = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
     const byId = new Map<string, StudyTaskRecord>();
     (mongoWorkspace?.studyTasks ?? []).forEach((t) => {
       const id = t.taskId || t.id || '';
@@ -2094,8 +2100,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         byId.set(t.id, t);
         return;
       }
-      const fsMs = getMs(t.updatedAt ?? t.createdAt);
-      const mongoMs = getMs(existing.updatedAt ?? existing.createdAt);
+      const fsMs = getTimestampMillis(t.updatedAt ?? t.createdAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt ?? existing.createdAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         byId.set(t.id, t);
       }
@@ -2125,15 +2131,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [sessions, mongoWorkspace?.studySessions]);
 
   const mergedMiscInfo: MiscInfoEntryRecord[] = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') return t.seconds * 1000;
-      }
-      return 0;
-    };
     const byId = new Map<string, MiscInfoEntryRecord>();
     (mongoWorkspace?.miscInfo ?? []).forEach((m) => {
       const id = m.entryId || m.id || '';
@@ -2161,8 +2158,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         byId.set(m.id, m);
         return;
       }
-      const fsMs = getMs(m.updatedAt ?? m.createdAt);
-      const mongoMs = getMs(existing.updatedAt ?? existing.createdAt);
+      const fsMs = getTimestampMillis(m.updatedAt ?? m.createdAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt ?? existing.createdAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         byId.set(m.id, m);
       }
@@ -2198,17 +2195,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [modelTests, mongoWorkspace?.modelTests]);
 
   const questionProgressMap = useMemo(() => {
-    const getMs = (ts: unknown): number => {
-      if (!ts) return 0;
-      if (typeof ts === 'object') {
-        const t = ts as { toMillis?: () => number; seconds?: number; nanoseconds?: number };
-        if (typeof t.toMillis === 'function') return t.toMillis();
-        if (typeof t.seconds === 'number') {
-          return t.seconds * 1000 + Math.floor((t.nanoseconds ?? 0) / 1_000_000);
-        }
-      }
-      return 0;
-    };
     const map: Record<string, QuestionProgressRecord> = {};
     (mongoWorkspace?.questionProgress ?? []).forEach((item) => {
       map[item.questionId] = {
@@ -2232,8 +2218,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         map[item.questionId] = item;
         return;
       }
-      const fsMs = getMs(item.updatedAt);
-      const mongoMs = getMs(existing.updatedAt);
+      const fsMs = getTimestampMillis(item.updatedAt);
+      const mongoMs = getTimestampMillis(existing.updatedAt);
       if (fsMs === 0 || fsMs >= mongoMs) {
         map[item.questionId] = {
           ...item,
@@ -2244,7 +2230,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     Object.entries(localReadAtMap).forEach(([qid, readMs]) => {
       const prog = map[qid];
       if (!prog || !prog.isRead) return;
-      const existingReadMs = getMs(prog.readAt);
+      const existingReadMs = getTimestampMillis(prog.readAt);
       if (readMs > existingReadMs) {
         map[qid] = {
           ...prog,
@@ -3190,6 +3176,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             : 'lg:grid-cols-[268px_minmax(0,1fr)]'
       } lg:grid-rows-[58px_minmax(0,1fr)] lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
+      <a
+        href="#workspace-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[95] focus:px-3.5 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:text-white dark:focus:text-[#0E1519] focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
       {!focusMode && (
         <div
@@ -3788,10 +3780,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
       {/* GRID 4: Floating Reading-Paper Main Workspace Card */}
       <main
+        id="workspace-main-content"
+        tabIndex={-1}
         data-surface="app"
         className={`relative ${
           focusMode ? 'lg:col-start-1 lg:max-w-[1060px] lg:mx-auto lg:w-full' : 'lg:col-start-2'
-        } lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0`}
+        } lg:row-start-2 min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -3924,210 +3918,58 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onNavigatePractice={(subId) => handleNavigate('practice', subId, 'all')}
               />
             )}
-            {activeView === 'question-bank' && (
-              <div className="space-y-4">
-                <div className="no-print flex flex-col gap-3">
-                  <div className="hidden lg:block">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-[#242B26] dark:text-[#D5DFDA]">
-                      BCS Question Bank
-                    </h2>
-                    <p className="text-sm text-[#525D56] dark:text-[#859791] mt-0.5">
-                      10th–50th BCS Preliminary archives with statutory updates, read tracking, and instant drills.
-                    </p>
+            {(activeView === 'question-bank' ||
+              activeView === 'psc-question-bank' ||
+              activeView === 'other-question-bank' ||
+              activeView === 'live-mcq-bank') && (() => {
+              const bankMeta = BANK_STREAM_HEADERS[activeView];
+              const counts = {
+                bcs: bcsQuestionCount,
+                psc: pscQuestionCount,
+                other: otherQuestionCount,
+                liveMcq: liveMcqQuestionCount,
+                topic: TOPIC_TOTAL_COUNT,
+              };
+              return (
+                <div className="space-y-4">
+                  <div className="no-print flex flex-col gap-3">
+                    <div className="hidden lg:block">
+                      <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+                        {bankMeta.title}
+                      </h2>
+                      <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
+                        {bankMeta.subtitle}
+                      </p>
+                    </div>
+                    <BankStreamSwitcher
+                      activeView={activeView}
+                      counts={counts}
+                      onNavigate={(view) => handleNavigate(view)}
+                    />
                   </div>
-                  <BankStreamSwitcher
-                    activeView="question-bank"
-                    counts={{
-                      bcs: bcsQuestionCount,
-                      psc: pscQuestionCount,
-                      other: otherQuestionCount,
-                      liveMcq: liveMcqQuestionCount,
-                      topic: TOPIC_TOTAL_COUNT,
-                    }}
-                    onNavigate={(view) => handleNavigate(view)}
+                  <QuestionBankPanel
+                    key={bankMeta.scope}
+                    bankScope={bankMeta.scope}
+                    streamCounts={counts}
+                    allQuestions={allQuestions}
+                    trashedQuestions={trashedQuestions}
+                    questionProgress={questionProgressMap}
+                    dbSyncedCount={mergedBankQuestions.length}
+                    isLoadingArchives={archiveLoadingByScope[bankMeta.scope]}
+                    archiveProgress={archiveProgressByScope[bankMeta.scope]}
+                    archiveError={archiveErrorsByScope[bankMeta.scope]}
+                    onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
+                    routeState={routeState.bank}
+                    onUrlSync={(nextBank, opts) =>
+                      syncBankRoute(activeView, nextBank, opts)
+                    }
+                    onNavigate={handleNavigate}
+                    onLaunchPracticeSet={handleLaunchPracticeSet}
+                    onLaunchModelTest={handleLaunchModelTest}
                   />
                 </div>
-                <QuestionBankPanel
-                  key="bcs"
-                  bankScope="bcs"
-                  streamCounts={{
-                    bcs: bcsQuestionCount,
-                    psc: pscQuestionCount,
-                    other: otherQuestionCount,
-                    liveMcq: liveMcqQuestionCount,
-                    topic: TOPIC_TOTAL_COUNT,
-                  }}
-                  allQuestions={allQuestions}
-                  trashedQuestions={trashedQuestions}
-                  questionProgress={questionProgressMap}
-                  dbSyncedCount={mergedBankQuestions.length}
-                  isLoadingArchives={archiveLoadingByScope.bcs}
-                  archiveProgress={archiveProgressByScope.bcs}
-                  archiveError={archiveErrorsByScope.bcs}
-                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
-                  routeState={routeState.bank}
-                  onUrlSync={(nextBank, opts) =>
-                    syncBankRoute('question-bank', nextBank, opts)
-                  }
-                  onNavigate={handleNavigate}
-                  onLaunchPracticeSet={handleLaunchPracticeSet}
-                  onLaunchModelTest={handleLaunchModelTest}
-                />
-              </div>
-            )}
-            {activeView === 'psc-question-bank' && (
-              <div className="space-y-4">
-                <div className="no-print flex flex-col gap-3">
-                  <div className="hidden lg:block">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-[#242B26] dark:text-[#D5DFDA]">
-                      PSC Non-Cadre Question Bank
-                    </h2>
-                    <p className="text-sm text-[#525D56] dark:text-[#859791] mt-0.5">
-                      BPSC Non-Cadre papers across ATEO, Teacher, Senior Staff Nurse, SAE, Sub-Registrar, and Officer tracks.
-                    </p>
-                  </div>
-                  <BankStreamSwitcher
-                    activeView="psc-question-bank"
-                    counts={{
-                      bcs: bcsQuestionCount,
-                      psc: pscQuestionCount,
-                      other: otherQuestionCount,
-                      liveMcq: liveMcqQuestionCount,
-                      topic: TOPIC_TOTAL_COUNT,
-                    }}
-                    onNavigate={(view) => handleNavigate(view)}
-                  />
-                </div>
-                <QuestionBankPanel
-                  key="psc"
-                  bankScope="psc"
-                  streamCounts={{
-                    bcs: bcsQuestionCount,
-                    psc: pscQuestionCount,
-                    other: otherQuestionCount,
-                    liveMcq: liveMcqQuestionCount,
-                    topic: TOPIC_TOTAL_COUNT,
-                  }}
-                  allQuestions={allQuestions}
-                  trashedQuestions={trashedQuestions}
-                  questionProgress={questionProgressMap}
-                  dbSyncedCount={mergedBankQuestions.length}
-                  isLoadingArchives={archiveLoadingByScope.psc}
-                  archiveProgress={archiveProgressByScope.psc}
-                  archiveError={archiveErrorsByScope.psc}
-                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
-                  routeState={routeState.bank}
-                  onUrlSync={(nextBank, opts) =>
-                    syncBankRoute('psc-question-bank', nextBank, opts)
-                  }
-                  onNavigate={handleNavigate}
-                  onLaunchPracticeSet={handleLaunchPracticeSet}
-                  onLaunchModelTest={handleLaunchModelTest}
-                />
-              </div>
-            )}
-            {activeView === 'other-question-bank' && (
-              <div className="space-y-4">
-                <div className="no-print flex flex-col gap-3">
-                  <div className="hidden lg:block">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-[#242B26] dark:text-[#D5DFDA]">
-                      Other Competitive Exams Bank
-                    </h2>
-                    <p className="text-sm text-[#525D56] dark:text-[#859791] mt-0.5">
-                      Bank &amp; Bima, Primary (DPE), NTRCA, Judicial &amp; Law, Ministries, and Global GK Digest.
-                    </p>
-                  </div>
-                  <BankStreamSwitcher
-                    activeView="other-question-bank"
-                    counts={{
-                      bcs: bcsQuestionCount,
-                      psc: pscQuestionCount,
-                      other: otherQuestionCount,
-                      liveMcq: liveMcqQuestionCount,
-                      topic: TOPIC_TOTAL_COUNT,
-                    }}
-                    onNavigate={(view) => handleNavigate(view)}
-                  />
-                </div>
-                <QuestionBankPanel
-                  key="other"
-                  bankScope="other"
-                  streamCounts={{
-                    bcs: bcsQuestionCount,
-                    psc: pscQuestionCount,
-                    other: otherQuestionCount,
-                    liveMcq: liveMcqQuestionCount,
-                    topic: TOPIC_TOTAL_COUNT,
-                  }}
-                  allQuestions={allQuestions}
-                  trashedQuestions={trashedQuestions}
-                  questionProgress={questionProgressMap}
-                  dbSyncedCount={mergedBankQuestions.length}
-                  isLoadingArchives={archiveLoadingByScope.other}
-                  archiveProgress={archiveProgressByScope.other}
-                  archiveError={archiveErrorsByScope.other}
-                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
-                  routeState={routeState.bank}
-                  onUrlSync={(nextBank, opts) =>
-                    syncBankRoute('other-question-bank', nextBank, opts)
-                  }
-                  onNavigate={handleNavigate}
-                  onLaunchPracticeSet={handleLaunchPracticeSet}
-                  onLaunchModelTest={handleLaunchModelTest}
-                />
-              </div>
-            )}
-            {activeView === 'live-mcq-bank' && (
-              <div className="space-y-4">
-                <div className="no-print flex flex-col gap-3">
-                  <div className="hidden lg:block">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-[#242B26] dark:text-[#D5DFDA]">
-                      Live MCQ Question Bank
-                    </h2>
-                    <p className="text-sm text-[#525D56] dark:text-[#859791] mt-0.5">
-                      Live MCQ weekly full model tests and topical archives with detailed explanations.
-                    </p>
-                  </div>
-                  <BankStreamSwitcher
-                    activeView="live-mcq-bank"
-                    counts={{
-                      bcs: bcsQuestionCount,
-                      psc: pscQuestionCount,
-                      other: otherQuestionCount,
-                      liveMcq: liveMcqQuestionCount,
-                      topic: TOPIC_TOTAL_COUNT,
-                    }}
-                    onNavigate={(view) => handleNavigate(view)}
-                  />
-                </div>
-                <QuestionBankPanel
-                  key="live-mcq"
-                  bankScope="live-mcq"
-                  streamCounts={{
-                    bcs: bcsQuestionCount,
-                    psc: pscQuestionCount,
-                    other: otherQuestionCount,
-                    liveMcq: liveMcqQuestionCount,
-                    topic: TOPIC_TOTAL_COUNT,
-                  }}
-                  allQuestions={allQuestions}
-                  trashedQuestions={trashedQuestions}
-                  questionProgress={questionProgressMap}
-                  dbSyncedCount={mergedBankQuestions.length}
-                  isLoadingArchives={archiveLoadingByScope['live-mcq']}
-                  archiveProgress={archiveProgressByScope['live-mcq']}
-                  archiveError={archiveErrorsByScope['live-mcq']}
-                  onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
-                  routeState={routeState.bank}
-                  onUrlSync={(nextBank, opts) =>
-                    syncBankRoute('live-mcq-bank', nextBank, opts)
-                  }
-                  onNavigate={handleNavigate}
-                  onLaunchPracticeSet={handleLaunchPracticeSet}
-                  onLaunchModelTest={handleLaunchModelTest}
-                />
-              </div>
-            )}
+              );
+            })()}
             {activeView === 'topic-bank' && (
               <div className="space-y-4">
                 <BankStreamSwitcher

@@ -564,14 +564,14 @@ export function JobPrepView({
       {/* Desktop Page Title */}
       <div className="hidden lg:flex items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#242B26] dark:text-[#D5DFDA]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Job Prep Hub &amp; Exam Readiness
           </h2>
-          <p className="text-sm text-[#525D56] dark:text-[#AABAB3] mt-1">
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
             Compare your live readiness across BCS, PSC Non-Cadre, Bank, Primary, and NTRCA tracks, drill priority queues, and plan exam-day attempts.
           </p>
         </div>
-        <div className="text-xs font-mono-tabular text-[#525D56] dark:text-[#83948E] shrink-0">
+        <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
           {activeQuestions.length.toLocaleString()} Active MCQs
           {recentMockSummary ? ` · ${recentMockSummary.count} Mocks Logged` : ''}
         </div>
@@ -587,15 +587,15 @@ export function JobPrepView({
         <div className="flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="font-display text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
                 01. Target Job Exam Readiness
               </h3>
-              <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5">
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                 Select a Bangladesh government or bank exam track to measure projected marks against its safe cut-off.
               </p>
             </div>
             {recentMockSummary && (
-              <div className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] shrink-0">
+              <div className="text-xs font-mono-tabular text-[var(--ink-secondary)] shrink-0">
                 Latest Mock: {recentMockSummary.latestScore}/{recentMockSummary.latestTotal} ({recentMockSummary.latestPct}%)
               </div>
             )}
@@ -605,7 +605,7 @@ export function JobPrepView({
           <div
             role="tablist"
             aria-label="Job examination track selector"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl border border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC] dark:bg-[#1E2E36]"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]"
           >
             {EXAM_BLUEPRINTS.map((bp) => {
               const active = bp.id === activeBlueprint.id;
@@ -618,12 +618,12 @@ export function JobPrepView({
                   onClick={() => handleSelectTrack(bp.id)}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#F2F3ED] dark:bg-[#1B3731] border border-emerald-300 dark:border-[#2D5B4E] text-emerald-900 dark:text-[#68BC95] shadow-xs dark:shadow-none'
-                      : 'border border-transparent text-[#3E4841] dark:text-[#AABAB3] hover:bg-[#F2F3ED]/70 dark:hover:bg-[#273C46]'
+                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] shadow-xs dark:shadow-none'
+                      : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <div className="text-xs font-semibold truncate">{bp.title}</div>
-                  <div className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E] truncate mt-0.5">
+                  <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate mt-0.5">
                     {bp.questionCount} Qs · {bp.durationMinutes}m
                   </div>
                 </button>
@@ -633,33 +633,33 @@ export function JobPrepView({
         </div>
 
         {/* Summary Metrics & Primary CTA Strip */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48] items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-[var(--border-hairline)] items-center">
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Projected Score</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <div className="text-xs text-[var(--ink-muted)]">Projected Score</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
                 {trackAnalysis.projectedScore}
-                <span className="text-sm font-normal text-[#68736C] dark:text-[#83948E]">
+                <span className="text-sm font-normal text-[var(--ink-muted)]">
                   /{trackAnalysis.totalWeight}
                 </span>
               </div>
-              <div className="text-xs font-mono-tabular text-[#525D56] dark:text-[#AABAB3] mt-0.5">
+              <div className="text-xs font-mono-tabular text-[var(--ink-secondary)] mt-0.5">
                 {trackAnalysis.readinessPct}% weighted readiness
               </div>
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Safe Cut-off</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <div className="text-xs text-[var(--ink-muted)]">Safe Cut-off</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
                 {trackAnalysis.safeCutoff}
-                <span className="text-sm font-normal text-[#68736C] dark:text-[#83948E]">
+                <span className="text-sm font-normal text-[var(--ink-muted)]">
                   /{activeBlueprint.questionCount}
                 </span>
               </div>
               <div
                 className={`text-xs font-mono-tabular font-semibold mt-0.5 ${
                   trackAnalysis.cutoffDelta >= 0
-                    ? 'text-emerald-700 dark:text-[#68BC95]'
+                    ? 'text-[var(--accent-ink)]'
                     : 'text-amber-700 dark:text-[#D6AA5E]'
                 }`}
               >
@@ -670,18 +670,18 @@ export function JobPrepView({
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Stream Pool</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <div className="text-xs text-[var(--ink-muted)]">Stream Pool</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
                 {trackPool.length.toLocaleString()}
               </div>
-              <div className="text-xs text-[#525D56] dark:text-[#AABAB3] mt-0.5 truncate">
+              <div className="text-xs text-[var(--ink-secondary)] mt-0.5 truncate">
                 {activeBlueprint.subtitle}
               </div>
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Highest Mark Gap</div>
-              <div className="mt-1 font-display text-lg font-bold text-[#242B26] dark:text-[#D5DFDA] truncate">
+              <div className="text-xs text-[var(--ink-muted)]">Highest Mark Gap</div>
+              <div className="mt-1 font-display text-lg font-bold text-[var(--ink-primary)] truncate">
                 {trackAnalysis.topPriority?.shortCode ?? '—'}
               </div>
               <div className="text-xs font-mono-tabular text-amber-700 dark:text-[#D6AA5E] mt-0.5">
@@ -697,7 +697,7 @@ export function JobPrepView({
               type="button"
               onClick={handleLaunchBlueprintMock}
               disabled={trackPool.length === 0}
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-50 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Start {activeBlueprint.title} Mock</span>
@@ -707,9 +707,9 @@ export function JobPrepView({
               <button
                 type="button"
                 onClick={() => onNavigate('practice', trackAnalysis.topPriority!.subjectId, 'all')}
-                className="min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Target className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95] shrink-0" aria-hidden="true" />
+                <Target className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                 <span>Drill {trackAnalysis.topPriority.shortCode}</span>
               </button>
             )}
@@ -718,10 +718,10 @@ export function JobPrepView({
 
         {taskFeedback && (
           <div
-            role="status"
+            role={taskFeedback.type === 'error' ? 'alert' : 'status'}
             className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
               taskFeedback.type === 'success'
-                ? 'border-emerald-200 dark:border-[#2D5B4E] bg-emerald-50 dark:bg-[#1B3731] text-emerald-900 dark:text-[#68BC95]'
+                ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                 : 'border-rose-200 dark:border-[#881337] bg-rose-50 dark:bg-[#2E2024] text-rose-800 dark:text-[#FFE4E6]'
             }`}
           >
@@ -731,10 +731,10 @@ export function JobPrepView({
         )}
 
         {/* Subject Weight Breakdown Table */}
-        <div className="overflow-x-auto border border-[#CFD4C9] dark:border-[#2A3E48] rounded-xl">
+        <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-xl">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#CFD4C9] dark:border-[#2A3E48] bg-[#E2E5DC] dark:bg-[#1E2E36] text-xs text-[#525D56] dark:text-[#83948E]">
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-xs text-[var(--ink-muted)]">
                 <th className="py-2.5 px-4 font-semibold">Subject in {activeBlueprint.title}</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Weight</th>
                 <th className="py-2.5 px-3 font-semibold text-right">Unseen / Pool</th>
@@ -744,50 +744,50 @@ export function JobPrepView({
                 <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-[#2A3E48] text-xs sm:text-sm">
+            <tbody className="divide-y divide-[var(--border-hairline)] text-xs sm:text-sm">
               {trackAnalysis.rows.map((row) => (
                 <tr
                   key={row.subjectId}
-                  className="hover:bg-[#E2E5DC]/85 dark:hover:bg-[#1E2E36]/75 transition-colors"
+                  className="hover:bg-[var(--bg-surface-soft)]/75 transition-colors"
                 >
                   <td className="py-3 px-4 min-w-[180px]">
-                    <div className="font-medium text-[#242B26] dark:text-[#D5DFDA]">
+                    <div className="font-medium text-[var(--ink-primary)]">
                       {row.nameBn}
                     </div>
-                    <div className="text-xs text-[#68736C] dark:text-[#83948E]">
+                    <div className="text-xs text-[var(--ink-muted)]">
                       {row.nameEn}
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                  <td className="py-3 px-3 text-right font-mono-tabular font-semibold text-[var(--ink-primary)]">
                     {row.weightMarks}
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-tabular text-[#3E4841] dark:text-[#AABAB3]">
+                  <td className="py-3 px-3 text-right font-mono-tabular text-[var(--ink-secondary)]">
                     {row.unattemptedCount.toLocaleString()} / {row.poolCount.toLocaleString()}
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-tabular text-[#3E4841] dark:text-[#AABAB3]">
+                  <td className="py-3 px-3 text-right font-mono-tabular text-[var(--ink-secondary)]">
                     {row.syllabusPct}%
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-tabular text-[#3E4841] dark:text-[#AABAB3]">
+                  <td className="py-3 px-3 text-right font-mono-tabular text-[var(--ink-secondary)]">
                     {row.accuracyPct !== null ? `${row.accuracyPct}%` : '—'}
                   </td>
                   <td className="py-3 px-3 text-right font-mono-tabular">
                     <span
                       className={`font-semibold ${
                         row.readinessPct >= 60
-                          ? 'text-emerald-700 dark:text-[#68BC95]'
+                          ? 'text-[var(--accent-ink)]'
                           : 'text-amber-700 dark:text-[#D6AA5E]'
                       }`}
                     >
                       {row.projectedMarks}
                     </span>
-                    <span className="text-slate-400 dark:text-[#83948E]">/{row.weightMarks}</span>
+                    <span className="text-[var(--ink-muted)]">/{row.weightMarks}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => onNavigate('practice', row.subjectId, 'all')}
-                        className="min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold text-emerald-700 dark:text-[#68BC95] hover:bg-emerald-50 dark:hover:bg-[#1B3731] transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-soft)] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         Practice
                       </button>
@@ -797,7 +797,7 @@ export function JobPrepView({
                           onClick={() => void handleAddFocusTask(row)}
                           disabled={addingTaskSubject === row.subjectId}
                           title="Add to today's study checklist"
-                          className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] text-xs font-medium text-[#3E4841] dark:text-[#AABAB3] transition-colors whitespace-nowrap cursor-pointer"
+                          className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <ClipboardPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{addingTaskSubject === row.subjectId ? 'Adding…' : 'Plan'}</span>
@@ -816,10 +816,10 @@ export function JobPrepView({
       <section aria-label="Smart daily revision queues" className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h3 className="font-display text-base sm:text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]">
+            <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
               02. Smart Daily Revision Queues
             </h3>
-            <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5">
+            <p className="text-xs text-[var(--ink-muted)] mt-0.5">
               High-yield study decks generated live from your question progress, bookmarks, and amended statutory notes.
             </p>
           </div>
@@ -879,33 +879,33 @@ export function JobPrepView({
                 className="rounded-xl border p-4 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#525D56] dark:text-[#83948E]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
                     <span className="font-mono-tabular font-semibold">{deck.meta}</span>
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </div>
-                  <h4 className="font-display text-sm sm:text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                  <h4 className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)]">
                     {deck.title}
                   </h4>
-                  <p className="text-xs text-[#525D56] dark:text-[#AABAB3] leading-relaxed">
+                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
                     {deck.desc}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[var(--border-hairline)]">
                   <button
                     type="button"
                     disabled={count === 0}
                     onClick={() => onLaunchPracticeSet(deck.questions, deck.drillLabel)}
-                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3ED] dark:bg-[#1E2E36] border border-slate-300 dark:border-[#324753] hover:bg-[#E2E5DC] dark:hover:bg-[#273C46] disabled:opacity-45 text-xs font-semibold text-[#2F3832] dark:text-[#D5DFDA] transition-colors whitespace-nowrap cursor-pointer"
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-45 text-xs font-semibold text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95] shrink-0" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                     <span>Practice</span>
                   </button>
                   <button
                     type="button"
                     disabled={timedSubset.length === 0}
                     onClick={() => onLaunchModelTest(timedSubset, deck.drillLabel)}
-                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2C684C] hover:bg-[#23543D] dark:bg-[#4FA67F] dark:hover:bg-[#5EB58E] disabled:opacity-45 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Timer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>Timed {timedSubset.length > 0 ? timedSubset.length : ''}</span>
@@ -928,12 +928,12 @@ export function JobPrepView({
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-start gap-2.5">
-              <Calculator className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] mt-1 shrink-0" aria-hidden="true" />
+              <Calculator className="w-4 h-4 text-[var(--accent-ink)] mt-1 shrink-0" aria-hidden="true" />
               <div>
-                <h3 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
                   03. Negative-Marking &amp; Safe-Attempt Simulator
                 </h3>
-                <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5">
+                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                   Plan how many questions to attempt vs skip in {activeBlueprint.title} ({activeBlueprint.questionCount} marks) without dropping below cut-off.
                 </p>
               </div>
@@ -942,13 +942,13 @@ export function JobPrepView({
 
           {/* Penalty Rule Segmented Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-semibold text-[#3E4841] dark:text-[#AABAB3]">
+            <span className="text-xs font-semibold text-[var(--ink-secondary)]">
               Penalty per Wrong Answer:
             </span>
             <div
               role="group"
               aria-label="Negative marking penalty"
-              className="inline-flex items-center p-1 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36] gap-1"
+              className="inline-flex items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
             >
               {[
                 { label: '-0.50 (BCS / PSC)', value: 0.5 },
@@ -960,11 +960,12 @@ export function JobPrepView({
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setPenaltyPerWrong(opt.value)}
                     className={`min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-[#F2F3ED] dark:bg-[#1B3731] text-emerald-800 dark:text-[#68BC95] shadow-xs dark:shadow-none'
-                        : 'text-[#525D56] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {opt.label}
@@ -978,8 +979,8 @@ export function JobPrepView({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <label className="block space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#3E4841] dark:text-[#AABAB3]">Attempted</span>
-                <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                <span className="font-medium text-[var(--ink-secondary)]">Attempted</span>
+                <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                   {simMetrics.safeAttempted} / {activeBlueprint.questionCount}
                 </span>
               </div>
@@ -995,8 +996,8 @@ export function JobPrepView({
 
             <label className="block space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#3E4841] dark:text-[#AABAB3]">Accuracy</span>
-                <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                <span className="font-medium text-[var(--ink-secondary)]">Accuracy</span>
+                <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                   {simAccuracyPct}%
                 </span>
               </div>
@@ -1012,8 +1013,8 @@ export function JobPrepView({
 
             <label className="block space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#3E4841] dark:text-[#AABAB3]">Target Cut-off</span>
-                <span className="font-mono-tabular font-semibold text-[#242B26] dark:text-[#D5DFDA]">
+                <span className="font-medium text-[var(--ink-secondary)]">Target Cut-off</span>
+                <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                   {simTargetScore} marks
                 </span>
               </div>
@@ -1027,25 +1028,25 @@ export function JobPrepView({
                     Math.min(activeBlueprint.questionCount, Math.max(1, Number(e.target.value) || 1))
                   )
                 }
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-mono-tabular text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                className="w-full h-9 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-xs font-mono-tabular text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
               />
             </label>
           </div>
 
           {/* Output Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--border-hairline)]">
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Net Score</div>
+              <div className="text-xs text-[var(--ink-muted)]">Net Score</div>
               <div
                 className={`mt-0.5 font-mono-tabular text-xl font-bold ${
                   simMetrics.margin >= 0
-                    ? 'text-emerald-700 dark:text-[#68BC95]'
+                    ? 'text-[var(--accent-ink)]'
                     : 'text-rose-700 dark:text-[#D2838E]'
                 }`}
               >
                 {simMetrics.netScore}
               </div>
-              <div className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
+              <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 {simMetrics.margin >= 0
                   ? `+${simMetrics.margin} over target`
                   : `${Math.abs(simMetrics.margin)} below target`}
@@ -1053,33 +1054,33 @@ export function JobPrepView({
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Correct / Wrong</div>
-              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <div className="text-xs text-[var(--ink-muted)]">Correct / Wrong</div>
+              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[var(--ink-primary)]">
                 {simMetrics.expectedCorrect}
-                <span className="text-sm font-normal text-slate-400"> / </span>
+                <span className="text-sm font-normal text-[var(--ink-muted)]"> / </span>
                 <span className="text-rose-600 dark:text-[#D2838E]">{simMetrics.expectedWrong}</span>
               </div>
-              <div className="text-[11px] font-mono-tabular text-[#68736C] dark:text-[#83948E]">
+              <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 {simMetrics.skipped} skipped
               </div>
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Penalty Lost</div>
+              <div className="text-xs text-[var(--ink-muted)]">Penalty Lost</div>
               <div className="mt-0.5 font-mono-tabular text-xl font-bold text-amber-700 dark:text-[#D6AA5E]">
                 -{simMetrics.penaltyLost}
               </div>
-              <div className="text-[11px] text-[#68736C] dark:text-[#83948E]">
+              <div className="text-[11px] text-[var(--ink-muted)]">
                 at -{penaltyPerWrong.toFixed(2)} each
               </div>
             </div>
 
             <div>
-              <div className="text-xs text-[#68736C] dark:text-[#83948E]">Max Wrong Cap</div>
-              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[#242B26] dark:text-[#D5DFDA]">
+              <div className="text-xs text-[var(--ink-muted)]">Max Wrong Cap</div>
+              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[var(--ink-primary)]">
                 {simMetrics.safeAttempted >= simTargetScore ? simMetrics.maxWrongAllowed : 'N/A'}
               </div>
-              <div className="text-[11px] text-[#68736C] dark:text-[#83948E]">
+              <div className="text-[11px] text-[var(--ink-muted)]">
                 {simMetrics.safeAttempted >= simTargetScore
                   ? `to still score ${simTargetScore}`
                   : `Attempt >= ${simTargetScore}`}
@@ -1097,12 +1098,12 @@ export function JobPrepView({
         >
           <div className="space-y-4">
             <div className="flex items-start gap-2.5">
-              <CalendarCheck className="w-4 h-4 text-emerald-700 dark:text-[#68BC95] mt-1 shrink-0" aria-hidden="true" />
+              <CalendarCheck className="w-4 h-4 text-[var(--accent-ink)] mt-1 shrink-0" aria-hidden="true" />
               <div>
-                <h3 className="font-display text-base font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
                   04. Circular Age Eligibility Checker
                 </h3>
-                <p className="text-xs text-[#525D56] dark:text-[#83948E] mt-0.5">
+                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
                   Compute exact calendar age on any job circular&apos;s cut-off date against the 32-year limit.
                 </p>
               </div>
@@ -1110,48 +1111,49 @@ export function JobPrepView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-xs font-medium text-[#3E4841] dark:text-[#AABAB3]">
+                <span className="text-xs font-medium text-[var(--ink-secondary)]">
                   Your Date of Birth
                 </span>
                 <input
                   type="date"
                   value={dobInput}
                   onChange={(e) => handleDobChange(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-mono-tabular text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  className="mt-1 w-full h-10 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-xs font-mono-tabular text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 />
               </label>
 
               <label className="block">
-                <span className="text-xs font-medium text-[#3E4841] dark:text-[#AABAB3]">
+                <span className="text-xs font-medium text-[var(--ink-secondary)]">
                   Circular Cut-off Date
                 </span>
                 <input
                   type="date"
                   value={cutoffDateInput}
                   onChange={(e) => setCutoffDateInput(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] text-xs font-mono-tabular text-[#242B26] dark:text-[#D5DFDA] focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus:ring-[#68BC95]"
+                  className="mt-1 w-full h-10 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-xs font-mono-tabular text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 />
               </label>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#3E4841] dark:text-[#AABAB3]">
+              <span className="text-xs font-medium text-[var(--ink-secondary)]">
                 Maximum Age Rule:
               </span>
               <div
                 role="group"
                 aria-label="Maximum age rule"
-                className="inline-flex items-center p-1 rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36] gap-1"
+                className="inline-flex items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
               >
                 {[30, 32, 35].map((yr) => (
                   <button
                     key={yr}
                     type="button"
+                    aria-pressed={ageLimitYears === yr}
                     onClick={() => setAgeLimitYears(yr)}
                     className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                       ageLimitYears === yr
-                        ? 'bg-[#F2F3ED] dark:bg-[#1B3731] text-emerald-800 dark:text-[#68BC95] shadow-xs dark:shadow-none'
-                        : 'text-[#525D56] dark:text-[#83948E] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {yr} yrs
@@ -1161,21 +1163,23 @@ export function JobPrepView({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#CFD4C9] dark:border-[#2A3E48]">
+          <div className="pt-3 border-t border-[var(--border-hairline)]">
             {!ageResult.valid ? (
-              <div className="text-xs text-rose-700 dark:text-[#D2838E]">{ageResult.error}</div>
+              <div role="alert" className="text-xs text-rose-700 dark:text-[#D2838E]">
+                {ageResult.error}
+              </div>
             ) : (
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-[#68736C] dark:text-[#83948E]">Exact Age</span>
-                  <span className="font-mono-tabular text-lg font-bold text-[#242B26] dark:text-[#D5DFDA]">
+                  <span className="text-xs text-[var(--ink-muted)]">Exact Age</span>
+                  <span className="font-mono-tabular text-lg font-bold text-[var(--ink-primary)]">
                     {ageResult.years}y {ageResult.months}m {ageResult.days}d
                   </span>
                 </div>
                 <div
                   className={`flex items-center gap-1.5 text-xs font-semibold ${
                     ageResult.withinMaxLimit && ageResult.meetsMinAge
-                      ? 'text-emerald-700 dark:text-[#68BC95]'
+                      ? 'text-[var(--accent-ink)]'
                       : 'text-rose-700 dark:text-[#D2838E]'
                   }`}
                 >

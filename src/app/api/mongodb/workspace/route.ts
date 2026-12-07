@@ -14,18 +14,20 @@ import {
   sanitizeOptionsTuple,
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
-import { clampInt, FIELD_LIMITS, truncateUtf8 } from '@/src/lib/validation';
+import {
+  PAYLOAD_LIMITS,
+  readJsonBodyWithLimit,
+  resolveApiErrorResponse,
+} from '@/src/lib/server/requestGuards';
+import {
+  clampInt,
+  FIELD_LIMITS,
+  isValidDateKey,
+  truncateUtf8,
+} from '@/src/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-function jsonErrorStatus(message: string): number {
-  if (message.startsWith('UNAUTHORIZED:')) return 401;
-  if (message.startsWith('FORBIDDEN:')) return 403;
-  if (message.startsWith('SERVICE_UNAVAILABLE:')) return 503;
-  if (message.startsWith('INVALID_PAYLOAD:')) return 400;
-  return 500;
-}
 
 export async function GET(req: Request) {
   try {
@@ -140,15 +142,20 @@ export async function GET(req: Request) {
       miscInfo,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to load MongoDB workspace.';
-    return NextResponse.json({ error: message }, { status: jsonErrorStatus(message) });
+    return resolveApiErrorResponse(
+      err,
+      'Failed to load MongoDB workspace.',
+      'MongoDB Workspace GET'
+    );
   }
 }
 
 export async function POST(req: Request) {
   try {
     const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
-    const body = asPlainRecord(await req.json().catch(() => null));
+    const body = asPlainRecord(
+      await readJsonBodyWithLimit(req, PAYLOAD_LIMITS.mongoWorkspaceBytes)
+    );
 
     if (!isMongoConfigured()) {
       return NextResponse.json({
@@ -371,7 +378,10 @@ export async function POST(req: Request) {
                   truncateUtf8(requireSafeString(obj.title), FIELD_LIMITS.taskTitleMaxBytes) ||
                   'Study Task',
                 completed: Boolean(obj.completed),
-                dueDate: truncateUtf8(requireSafeString(obj.dueDate), 20),
+                dueDate: (() => {
+                  const candidate = truncateUtf8(requireSafeString(obj.dueDate), 20);
+                  return candidate && isValidDateKey(candidate) ? candidate : '';
+                })(),
                 createdAt: requireSafeString(obj.createdAt) || nowIso,
                 updatedAt: requireSafeString(obj.updatedAt) || nowIso,
               },
@@ -511,7 +521,10 @@ export async function POST(req: Request) {
       configured: true,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to backfill MongoDB workspace.';
-    return NextResponse.json({ error: message }, { status: jsonErrorStatus(message) });
+    return resolveApiErrorResponse(
+      err,
+      'Failed to backfill MongoDB workspace.',
+      'MongoDB Workspace POST'
+    );
   }
 }

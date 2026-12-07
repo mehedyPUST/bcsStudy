@@ -45,14 +45,16 @@ import {
   OFFICIAL_BCS_WEIGHTS,
   sampleQuestionsByWeights,
 } from '@/src/lib/examBlueprints';
-import { getStoredAiProvider } from '@/src/lib/aiProvider';
+import {
+  appendMcqVerificationExplanation,
+  applyMcqVerificationToBank,
+  requestMcqAiVerification,
+} from '@/src/lib/mcqAiVerification';
+import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
-import {
-  isRecentAffairsQuestion,
-  resolveBatchGroup,
-} from '@/src/lib/questionClassification';
+import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -95,7 +97,7 @@ interface SavedExamSnapshot {
   savedAt: number;
 }
 
-const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+const OPTION_LABELS = BANGLA_OPTION_LABELS;
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -155,6 +157,8 @@ export function ModelTestView({
     setSpecificBatch(initialBatch);
   }, [initialBatch]);
 
+  const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
+
   const emitModelTestUrlSync = (partial: Partial<ModelTestRouteState>) => {
     if (usingCustomLaunch || !onUrlSync) return;
     onUrlSync({
@@ -209,6 +213,7 @@ export function ModelTestView({
   const [editError, setEditError] = useState<string | null>(null);
   const [pendingTrashQuestion, setPendingTrashQuestion] = useState<McqQuestion | null>(null);
   const [trashBusy, setTrashBusy] = useState(false);
+  const [confirmDeleteTestId, setConfirmDeleteTestId] = useState<string | null>(null);
 
   const submitRef = useRef<(reason?: 'manual' | 'timeout') => Promise<void>>(async () => {});
   const timeoutTriggeredRef = useRef(false);
@@ -228,7 +233,6 @@ export function ModelTestView({
     }, 40);
   };
 
-  const usingCustomLaunch = Boolean(launchQuestions && launchQuestions.length > 0);
   const snapshotStorageKey = user ? `bcs_active_exam_v1_${user.uid}` : null;
   const activeBlueprint = useMemo(
     () => EXAM_BLUEPRINTS.find((bp) => bp.id === selectedBlueprintId) ?? EXAM_BLUEPRINTS[0],
@@ -731,20 +735,9 @@ export function ModelTestView({
     if (!user || savedNoteIds[q.id] || savingNoteId === q.id) return;
     setSavingNoteId(q.id);
     try {
-      const label = OPTION_LABELS[q.correctIndex] ?? 'A';
-      const content = [
-        `Question (${q.bcsBatch ?? q.source}): ${q.question}`,
-        `Correct Answer: (${label}) ${q.options[q.correctIndex]}`,
-        q.explanation ? `Explanation: ${q.explanation}` : '',
-        q.updatedNote ? `Updated Note: ${q.updatedNote}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-
+      const formatted = formatMcqAsStudyNote(q, q.source);
       await saveStudyNote(user.uid, {
-        subjectId: q.subjectId,
-        title: q.question.slice(0, 90),
-        content,
+        ...formatted,
         pinned: false,
       });
       setSavedNoteIds((prev) => ({ ...prev, [q.id]: true }));
@@ -766,6 +759,7 @@ export function ModelTestView({
     if (!user) return;
     try {
       await deleteModelTestResult(user.uid, testId);
+      setConfirmDeleteTestId(null);
     } catch (err) {
       setActionNotice({
         kind: 'error',
@@ -784,30 +778,7 @@ export function ModelTestView({
     }
     setAddedExplanationIds((prev) => ({ ...prev, [q.id]: false }));
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/groq/verify-answer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          mode,
-          provider: getStoredAiProvider(),
-          question: q.question,
-          options: q.options,
-          currentCorrectIndex: q.correctIndex,
-          explanation: q.explanation,
-          bcsBatch: q.bcsBatch,
-          source: q.source,
-          updatedNote: q.updatedNote,
-          subjectId: q.subjectId,
-        }),
-      });
-      const data = (await res.json()) as AnswerVerificationResult & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error || `Verification failed (HTTP ${res.status}).`);
-      }
+      const data = await requestMcqAiVerification({ user, question: q, mode });
       setVerifyResults((prev) => ({
         ...prev,
         [q.id]: mergeVerificationResult(prev[q.id], data),
@@ -828,20 +799,7 @@ export function ModelTestView({
     setApplyingVerifyId(q.id);
     try {
       const updatedNote = `[সর্বশেষ যাচাইকৃত ${getDhakaDateKey()}] ${verdict.latestFacts}`;
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: resolveBatchGroup(q, 'custom'),
-        question: q.question,
-        options: q.options,
-        correctIndex: verdict.suggestedCorrectIndex,
-        explanation: q.explanation,
-        source: q.source,
-        updatedNote,
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await applyMcqVerificationToBank(user.uid, q, verdict, { fallbackBatchGroup: 'custom' });
       setExamQuestions((prev) =>
         prev.map((item) =>
           item.id === q.id
@@ -874,20 +832,7 @@ export function ModelTestView({
         verdict,
         getDhakaDateKey()
       );
-      await saveBankQuestion(user.uid, {
-        id: q.id,
-        subjectId: q.subjectId,
-        bcsBatch: (q.bcsBatch || 'BCS Archive').slice(0, 80),
-        batchGroup: resolveBatchGroup(q, 'custom'),
-        question: q.question,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: mergedExplanation,
-        source: q.source,
-        updatedNote: q.updatedNote ?? '',
-        isCustom: Boolean(q.isCustom),
-        existsInDb: Boolean(q.inDatabase),
-      });
+      await appendMcqVerificationExplanation(user.uid, q, verdict, { fallbackBatchGroup: 'custom' });
       setExamQuestions((prev) =>
         prev.map((item) =>
           item.id === q.id ? { ...item, explanation: mergedExplanation, inDatabase: true } : item
@@ -1324,6 +1269,7 @@ export function ModelTestView({
 
                       <button
                         type="button"
+                        aria-pressed={isQFlagged}
                         onClick={() => {
                           setActiveIdx(globalIdx);
                           setFlaggedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
@@ -1830,7 +1776,11 @@ export function ModelTestView({
                 <span>Show Scoreboard</span>
               </button>
             </div>
-            <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
+            <div
+              role="tablist"
+              aria-label="Filter model test solutions"
+              className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg"
+            >
               {(
                 [
                   { id: 'all', label: `All (${examQuestions.length})` },
@@ -1845,6 +1795,8 @@ export function ModelTestView({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={reviewFilter === tab.id}
                   onClick={() => setReviewFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     reviewFilter === tab.id
@@ -2582,14 +2534,33 @@ export function ModelTestView({
                       <span>{formatTimer(mt.durationSeconds)}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Delete model test record"
-                    onClick={() => void handleDeleteModelTest(mt.id)}
-                    className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] cursor-pointer shrink-0 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {confirmDeleteTestId === mt.id ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteModelTest(mt.id)}
+                        className="px-2.5 py-1 text-[11px] font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#C93B54] rounded-lg cursor-pointer transition-colors"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteTestId(null)}
+                        className="px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label="Delete model test record"
+                      onClick={() => setConfirmDeleteTestId(mt.id)}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] cursor-pointer shrink-0 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -2626,14 +2597,33 @@ export function ModelTestView({
                         {formatTimer(mt.durationSeconds)}
                       </td>
                       <td className="py-3 px-6 text-right">
-                        <button
-                          type="button"
-                          aria-label="Delete model test record"
-                          onClick={() => void handleDeleteModelTest(mt.id)}
-                          className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] p-1 cursor-pointer transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {confirmDeleteTestId === mt.id ? (
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteModelTest(mt.id)}
+                              className="px-2 py-1 text-[11px] font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#C93B54] rounded cursor-pointer transition-colors"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteTestId(null)}
+                              className="px-1.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label="Delete model test record"
+                            onClick={() => setConfirmDeleteTestId(mt.id)}
+                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] p-1 cursor-pointer transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

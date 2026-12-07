@@ -36,7 +36,7 @@ export function AiProviderSwitcher({
       <div
         role="group"
         aria-label="AI engine selector"
-        className={`inline-flex items-center rounded-lg border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#18252B] p-0.5 shrink-0 ${className}`}
+        className={`inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-0.5 shrink-0 ${className}`}
       >
         {ENGINE_OPTIONS.map((opt) => {
           const active = provider === opt.id;
@@ -50,8 +50,8 @@ export function AiProviderSwitcher({
               onClick={() => setProvider(opt.id)}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[#2C684C] text-[#F6F7F3] dark:bg-[#4FA67F] dark:text-[#0F191C]'
-                  : 'text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {opt.id === 'gemini' ? (
@@ -72,9 +72,9 @@ export function AiProviderSwitcher({
       <div
         role="group"
         aria-label="Switch AI engine between Groq and Gemini"
-        className={`inline-flex items-center h-9 rounded-xl border border-[#CFD4C9] dark:border-[#324753] bg-[#F2F3ED] dark:bg-[#1E2E36] p-0.5 shrink-0 ${className}`}
+        className={`inline-flex items-center h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-0.5 shrink-0 ${className}`}
       >
-        <span className="hidden xl:inline-flex items-center px-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#68736C] dark:text-[#83948E] select-none">
+        <span className="hidden xl:inline-flex items-center px-2 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] select-none">
           AI
         </span>
         {ENGINE_OPTIONS.map((opt) => {
@@ -89,8 +89,8 @@ export function AiProviderSwitcher({
               onClick={() => setProvider(opt.id)}
               className={`h-full inline-flex items-center gap-1 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[#2C684C] text-[#F6F7F3] dark:bg-[#4FA67F] dark:text-[#0F191C] shadow-xs'
-                  : 'text-[#525D56] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] shadow-xs'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {opt.id === 'gemini' ? (
@@ -110,9 +110,9 @@ export function AiProviderSwitcher({
     <div
       role="group"
       aria-label="Switch AI engine between Groq and Gemini"
-      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-[#C7CDC1] dark:border-[#324753] bg-[#E2E5DC] dark:bg-[#1E2E36] p-0.5 shrink-0 ${className}`}
+      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-0.5 shrink-0 ${className}`}
     >
-      <span className="px-2 text-[11px] font-semibold text-[#68736C] dark:text-[#83948E] select-none whitespace-nowrap">
+      <span className="px-2 text-[11px] font-semibold text-[var(--ink-muted)] select-none whitespace-nowrap">
         AI:
       </span>
       {ENGINE_OPTIONS.map((opt) => {
@@ -127,8 +127,8 @@ export function AiProviderSwitcher({
             onClick={() => setProvider(opt.id)}
             className={`h-full inline-flex items-center gap-1.5 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
               active
-                ? 'bg-[#2C684C] text-[#F6F7F3] dark:bg-[#4FA67F] dark:text-[#0F191C]'
-                : 'text-[#3E4841] dark:text-[#AABAB3] hover:text-[#242B26] dark:hover:text-[#D5DFDA]'
+                ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >
             {opt.id === 'gemini' ? (
