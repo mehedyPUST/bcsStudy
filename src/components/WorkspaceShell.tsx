@@ -786,6 +786,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       { key: 'other_5', scope: 'other', url: '/data/other_exams_part5.json' },
       { key: 'other_6', scope: 'other', url: '/data/other_exams_part6.json' },
       { key: 'other_7', scope: 'other', url: '/data/other_exams_part7.json' },
+      { key: 'other_8', scope: 'other', url: '/data/other_exams_part8.json' },
       {
         key: 'live_topical',
         scope: 'live-mcq',
@@ -1000,7 +1001,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     const totalByScope: Record<ArchiveScopeKey, number> = {
       bcs: 1,
       psc: 1,
-      other: 7,
+      other: 8,
       'live-mcq': 19,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
