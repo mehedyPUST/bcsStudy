@@ -28,6 +28,14 @@ export const LIVE_MCQ_20_MAY_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_20May2022_MCQs.json';
 export const LIVE_MCQ_44TH_BCS_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_44thBCS_MCQs.json';
+export const LIVE_MCQ_10_JUN_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_10Jun2022_MCQs.json';
+export const LIVE_MCQ_17_JUN_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_17Jun2022_MCQs.json';
+export const LIVE_MCQ_01_JUL_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_01Jul2022_MCQs.json';
+export const LIVE_MCQ_15_JUL_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_15Jul2022_MCQs.json';
 
 interface RawExtractedQuestion {
   id: number | string;

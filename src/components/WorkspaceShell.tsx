@@ -102,12 +102,16 @@ import { fetchJsonData } from '@/src/lib/dataSource';
 import { db } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_01_APR_2022_JSON_PATH,
+  LIVE_MCQ_01_JUL_2022_JSON_PATH,
   LIVE_MCQ_06_MAY_2022_JSON_PATH,
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
   LIVE_MCQ_08_APR_2022_JSON_PATH,
   LIVE_MCQ_09_JAN_2021_JSON_PATH,
+  LIVE_MCQ_10_JUN_2022_JSON_PATH,
   LIVE_MCQ_13_MAY_2022_JSON_PATH,
   LIVE_MCQ_15_APR_2022_JSON_PATH,
+  LIVE_MCQ_15_JUL_2022_JSON_PATH,
+  LIVE_MCQ_17_JUN_2022_JSON_PATH,
   LIVE_MCQ_18_MAR_2022_JSON_PATH,
   LIVE_MCQ_18_NOV_2022_JSON_PATH,
   LIVE_MCQ_20_MAY_2022_JSON_PATH,
@@ -506,7 +510,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     bcs: { loaded: 0, total: 1 },
     psc: { loaded: 0, total: 1 },
     other: { loaded: 0, total: 7 },
-    'live-mcq': { loaded: 0, total: 11 },
+    'live-mcq': { loaded: 0, total: 19 },
   });
   const [archiveErrorsByScope, setArchiveErrorsByScope] = useState<
     Record<'bcs' | 'psc' | 'other' | 'live-mcq', string | null>
@@ -941,6 +945,50 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             shortBatch: 'Live MCQ (44th BCS)',
           }),
       },
+      {
+        key: 'live_jun10_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_10_JUN_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_10jun2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (10 Jun 2022)',
+          }),
+      },
+      {
+        key: 'live_jun17_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_17_JUN_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_17jun2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (17 Jun 2022)',
+          }),
+      },
+      {
+        key: 'live_jul01_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_01_JUL_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_01jul2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (01 Jul 2022)',
+          }),
+      },
+      {
+        key: 'live_jul15_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_15_JUL_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_15jul2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (15 Jul 2022)',
+          }),
+      },
     ];
 
     const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
@@ -953,7 +1001,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 7,
-      'live-mcq': 15,
+      'live-mcq': 19,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,
