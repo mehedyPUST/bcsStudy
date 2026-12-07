@@ -4,6 +4,18 @@ export const LIVE_MCQ_07_OCT_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_07Oct2022_MCQs_4f8a3ab0.json';
 export const LIVE_MCQ_18_NOV_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_18Nov2022_MCQs.json';
+export const LIVE_MCQ_09_JAN_2021_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_09Jan2021_MCQs.json';
+export const LIVE_MCQ_18_MAR_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_18Mar2022_MCQs.json';
+export const LIVE_MCQ_25_MAR_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_25Mar2022_MCQs.json';
+export const LIVE_MCQ_01_APR_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_01Apr2022_MCQs.json';
+export const LIVE_MCQ_08_APR_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_08Apr2022_MCQs.json';
+export const LIVE_MCQ_15_APR_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_15Apr2022_MCQs.json';
 
 interface RawExtractedQuestion {
   id: number | string;
@@ -23,18 +35,25 @@ interface RawExtractedPayload {
 
 function mapSectionToSubjectId(section?: string): SubjectId {
   const s = (section || '').toLowerCase();
-  if (s.includes('বাংলা') || s.includes('bangla')) return 'bangla';
-  if (s.includes('english') || s.includes('ইংরেজি')) return 'english';
+  if (s.includes('ভূগোল') || s.includes('geography')) return 'geography';
   if (s.includes('বাংলাদেশ') || s.includes('bangladesh')) return 'bangladesh';
   if (s.includes('আন্তর্জাতিক') || s.includes('international')) return 'international';
-  if (s.includes('ভূগোল') || s.includes('geography')) return 'geography';
-  if (s.includes('বিজ্ঞান') || s.includes('science')) return 'science';
   if (s.includes('কম্পিউটার') || s.includes('ict') || s.includes('information technology')) {
     return 'ict';
   }
+  if (s.includes('বিজ্ঞান') || s.includes('science')) return 'science';
   if (s.includes('গাণিতিক') || s.includes('math')) return 'math';
   if (s.includes('মানসিক') || s.includes('mental')) return 'mental';
-  if (s.includes('নৈতিকতা') || s.includes('সুশাসন') || s.includes('ethics')) return 'ethics';
+  if (
+    s.includes('নৈতিকতা') ||
+    s.includes('সুশাসন') ||
+    s.includes('সু-শাসন') ||
+    s.includes('ethics')
+  ) {
+    return 'ethics';
+  }
+  if (s.includes('english') || s.includes('ইংরেজি')) return 'english';
+  if (s.includes('বাংলা') || s.includes('bangla')) return 'bangla';
   return 'bangla';
 }
 
