@@ -52,6 +52,10 @@ export const LIVE_MCQ_02_SEP_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_02Sep2022_MCQs.json';
 export const LIVE_MCQ_09_SEP_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_09Sep2022_MCQs.json';
+export const LIVE_MCQ_30_SEP_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_30Sep2022_MCQs.json';
+export const LIVE_MCQ_14_OCT_2022_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_14Oct2022_MCQs.json';
 export const LIVE_MCQ_04_NOV_2022_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_04Nov2022_MCQs.json';
 

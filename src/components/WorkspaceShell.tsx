@@ -114,6 +114,7 @@ import {
   LIVE_MCQ_10_JUN_2022_JSON_PATH,
   LIVE_MCQ_12_AUG_2022_JSON_PATH,
   LIVE_MCQ_13_MAY_2022_JSON_PATH,
+  LIVE_MCQ_14_OCT_2022_JSON_PATH,
   LIVE_MCQ_15_APR_2022_JSON_PATH,
   LIVE_MCQ_15_JUL_2022_JSON_PATH,
   LIVE_MCQ_17_JUN_2022_JSON_PATH,
@@ -127,6 +128,7 @@ import {
   LIVE_MCQ_26_AUG_2022_JSON_PATH,
   LIVE_MCQ_29_APR_2022_JSON_PATH,
   LIVE_MCQ_29_JUL_2022_JSON_PATH,
+  LIVE_MCQ_30_SEP_2022_JSON_PATH,
   LIVE_MCQ_44TH_BCS_JSON_PATH,
   normalizeExtractedLiveMcqJson,
 } from '@/src/lib/liveMcqAttachment';
@@ -519,7 +521,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     bcs: { loaded: 0, total: 1 },
     psc: { loaded: 0, total: 1 },
     other: { loaded: 0, total: 8 },
-    'live-mcq': { loaded: 0, total: 22 },
+    'live-mcq': { loaded: 0, total: 30 },
   });
   const [archiveErrorsByScope, setArchiveErrorsByScope] = useState<
     Record<'bcs' | 'psc' | 'other' | 'live-mcq', string | null>
@@ -1088,6 +1090,28 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           }),
       },
       {
+        key: 'live_sep30_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_30_SEP_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_30sep2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (30 Sep 2022)',
+          }),
+      },
+      {
+        key: 'live_oct14_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_14_OCT_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_14oct2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (14 Oct 2022)',
+          }),
+      },
+      {
         key: 'live_nov04_2022',
         scope: 'live-mcq',
         url: LIVE_MCQ_04_NOV_2022_JSON_PATH,
@@ -1110,7 +1134,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 8,
-      'live-mcq': 28,
+      'live-mcq': 30,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,

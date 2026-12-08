@@ -108,6 +108,11 @@ export function WeeklyTestsView({
     [allQuestions]
   );
 
+  const extractedOct14Questions = useMemo(
+    () => allQuestions.filter((q) => q.id.startsWith('livemcq_14oct2022_')),
+    [allQuestions]
+  );
+
   const extractedNov04Questions = useMemo(
     () => allQuestions.filter((q) => q.id.startsWith('livemcq_04nov2022_')),
     [allQuestions]
@@ -122,6 +127,9 @@ export function WeeklyTestsView({
     if (activePaper.id === '07-oct-2022') {
       return extractedOct07Questions;
     }
+    if (activePaper.id === '14-oct-2022') {
+      return extractedOct14Questions;
+    }
     if (activePaper.id === '04-nov-2022') {
       return extractedNov04Questions;
     }
@@ -129,7 +137,13 @@ export function WeeklyTestsView({
       return extractedNov18Questions;
     }
     return [];
-  }, [activePaper.id, extractedOct07Questions, extractedNov04Questions, extractedNov18Questions]);
+  }, [
+    activePaper.id,
+    extractedOct07Questions,
+    extractedOct14Questions,
+    extractedNov04Questions,
+    extractedNov18Questions,
+  ]);
 
   const currentSubjectId = useMemo(
     () => resolveSectionForPage(activePaper, activePage),
@@ -314,11 +328,13 @@ export function WeeklyTestsView({
                   {paper.provider} · {paper.totalPages} pages · {paper.fileSizeLabel}
                   {paper.id === '07-oct-2022' && extractedOct07Questions.length > 0
                     ? ` · ${extractedOct07Questions.length} interactive MCQs`
-                    : paper.id === '04-nov-2022' && extractedNov04Questions.length > 0
-                      ? ` · ${extractedNov04Questions.length} interactive MCQs`
-                      : paper.id === '18-nov-2022' && extractedNov18Questions.length > 0
-                        ? ` · ${extractedNov18Questions.length} interactive MCQs`
-                        : ''}
+                    : paper.id === '14-oct-2022' && extractedOct14Questions.length > 0
+                      ? ` · ${extractedOct14Questions.length} interactive MCQs`
+                      : paper.id === '04-nov-2022' && extractedNov04Questions.length > 0
+                        ? ` · ${extractedNov04Questions.length} interactive MCQs`
+                        : paper.id === '18-nov-2022' && extractedNov18Questions.length > 0
+                          ? ` · ${extractedNov18Questions.length} interactive MCQs`
+                          : ''}
                 </span>
                 <span className="font-semibold text-[var(--accent-ink)]">
                   {isSelected ? `Viewing p.${activePage}` : 'Open paper →'}
@@ -336,7 +352,9 @@ export function WeeklyTestsView({
               {activeExtractedQuestions.length} Extracted Interactive MCQs Ready ({activePaper.shortLabel})
             </h3>
             <p className="text-xs text-[var(--ink-secondary)]">
-              {activePaper.id === '18-nov-2022' || activePaper.id === '04-nov-2022'
+              {activePaper.id === '18-nov-2022' ||
+              activePaper.id === '04-nov-2022' ||
+              activePaper.id === '14-oct-2022'
                 ? 'These questions are synced into your Live MCQ Bank with explanations and can be launched right away.'
                 : 'These questions are synced into your BCS Question Bank with explanations and can be launched right away.'}
             </p>
