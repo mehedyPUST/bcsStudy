@@ -103,6 +103,7 @@ import { db } from '@/src/lib/firebase';
 import {
   LIVE_MCQ_01_APR_2022_JSON_PATH,
   LIVE_MCQ_01_JUL_2022_JSON_PATH,
+  LIVE_MCQ_04_NOV_2022_JSON_PATH,
   LIVE_MCQ_05_AUG_2022_JSON_PATH,
   LIVE_MCQ_06_MAY_2022_JSON_PATH,
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
@@ -1026,6 +1027,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             shortBatch: 'Live MCQ (05 Aug 2022)',
           }),
       },
+      {
+        key: 'live_nov04_2022',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_04_NOV_2022_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_04nov2022',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (04 Nov 2022)',
+          }),
+      },
     ];
 
     const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
@@ -1038,7 +1050,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 8,
-      'live-mcq': 22,
+      'live-mcq': 23,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,
