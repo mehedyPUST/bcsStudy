@@ -134,6 +134,7 @@ import {
   LIVE_MCQ_30_SEP_2022_JSON_PATH,
   LIVE_MCQ_44TH_BCS_JSON_PATH,
   LIVE_MCQ_49TH_SPECIAL_BCS_JSON_PATH,
+  LIVE_MCQ_50TH_BCS_JSON_PATH,
   normalizeExtractedLiveMcqJson,
 } from '@/src/lib/liveMcqAttachment';
 import {
@@ -1170,6 +1171,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             shortBatch: 'Live MCQ (49th Special BCS)',
           }),
       },
+      {
+        key: 'live_50th_bcs',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_50TH_BCS_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_50thbcs',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (50th BCS)',
+          }),
+      },
     ];
 
     const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
@@ -1182,7 +1194,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 8,
-      'live-mcq': 34,
+      'live-mcq': 35,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,
