@@ -13,8 +13,8 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
+import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { SiteFooter } from '@/src/components/SiteFooter';
-import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
 import { assertValidGmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
@@ -96,7 +96,7 @@ export function SignUpView() {
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <ThemeToggle variant="compact" />
+            <AppSettingsButton variant="compact" />
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-xs font-medium text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"

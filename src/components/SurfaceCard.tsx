@@ -16,17 +16,13 @@ export type CardHue =
 const HUE_SURFACE_CLASS: Record<CardHue, string> = {
   neutral:
     'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]',
-  emerald:
-    'bcs-card-emerald border-[#C5D4C8] hover:border-[#AEC5B3] dark:border-[#294A41] dark:hover:border-[#68BC95]/50',
-  'deep-emerald':
-    'bcs-card-emerald border-[#BDD0C1] hover:border-[#9EBCA5] dark:border-[#2D5B4E] dark:hover:border-[#68BC95]/55',
-  teal: 'bcs-card-teal border-[#C4D3CF] hover:border-[#ABC1BC] dark:border-[#2A3E48] dark:hover:border-[#67B8AE]/45',
-  violet:
-    'bcs-card-violet border-[#CFCAD8] hover:border-[#BBB4C8] dark:border-[#323B4B] dark:hover:border-[#AA94C8]/45',
-  amber:
-    'bcs-card-amber border-[#D7D0BE] hover:border-[#C5BC9F] dark:border-[#383B33] dark:hover:border-[#D6AA5E]/45',
-  sky: 'bcs-card-sky border-[#C6D2D8] hover:border-[#B0C2CB] dark:border-[#2A414E] dark:hover:border-[#74AFCB]/45',
-  rose: 'bcs-card-rose border-[#D8C6C8] hover:border-[#C5ADB0] dark:border-[#3F343B] dark:hover:border-[#D2838E]/45',
+  emerald: 'bcs-card-emerald',
+  'deep-emerald': 'bcs-card-emerald',
+  teal: 'bcs-card-teal',
+  violet: 'bcs-card-violet',
+  amber: 'bcs-card-amber',
+  sky: 'bcs-card-sky',
+  rose: 'bcs-card-rose',
 };
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];

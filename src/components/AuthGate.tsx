@@ -20,9 +20,9 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { SiteFooter } from '@/src/components/SiteFooter';
-import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
 
@@ -308,7 +308,7 @@ export function AuthGate() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
-              <ThemeToggle variant="compact" />
+              <AppSettingsButton variant="compact" />
               <PWAInstallButton variant="compact" />
 
               <Link
@@ -379,7 +379,7 @@ export function AuthGate() {
                     200-Mark Grid
                   </button>
                 </div>
-                <ThemeToggle variant="sidebar" />
+                <AppSettingsButton variant="menu" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Link
                     href="/signup"

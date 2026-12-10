@@ -16,7 +16,6 @@ import {
   Clock,
   CornerDownLeft,
   Database,
-  Download,
   ExternalLink,
   FileText,
   Globe,
@@ -27,26 +26,23 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
-  Maximize2,
   Menu,
   Minimize2,
   Newspaper,
   RefreshCw,
   Search,
-  Settings,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Target,
   Timer,
-  Upload,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AccessStatusGate } from '@/src/components/AccessStatusGate';
 import { AdminPanelView } from '@/src/components/AdminPanelView';
-import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
+import { AppSettingsModal, type AppSettingsTab } from '@/src/components/AppSettingsModal';
 import { AuthGate } from '@/src/components/AuthGate';
 import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
@@ -58,13 +54,11 @@ import { OverviewView } from '@/src/components/OverviewView';
 import { PracticeView } from '@/src/components/PracticeView';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { QuestionBankPanel } from '@/src/components/QuestionBankPanel';
-import { ReaderComfortControl } from '@/src/components/ReaderComfortControl';
 import { RecentView } from '@/src/components/RecentView';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { StudyLogView } from '@/src/components/StudyLogView';
 import { SubjectBlogsView } from '@/src/components/SubjectBlogsView';
 import { SyllabusView } from '@/src/components/SyllabusView';
-import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { TopicBankView } from '@/src/components/TopicBankView';
 import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
@@ -460,20 +454,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [quickJumpQuery, setQuickJumpQuery] = useState('');
   const [quickJumpCursor, setQuickJumpCursor] = useState(0);
   const quickJumpInputRef = useRef<HTMLInputElement | null>(null);
-  const [goalModalOpen, setGoalModalOpen] = useState(false);
-  const [goalDisplayName, setGoalDisplayName] = useState('');
-  const [goalTargetBcs, setGoalTargetBcs] = useState('47th BCS');
-  const [goalMinutes, setGoalMinutes] = useState('240');
-  const [goalExamDate, setGoalExamDate] = useState('');
-  const [savingGoal, setSavingGoal] = useState(false);
-  const [goalError, setGoalError] = useState<string | null>(null);
+  const [appSettingsOpen, setAppSettingsOpen] = useState(false);
+  const [appSettingsTab, setAppSettingsTab] = useState<AppSettingsTab>('appearance');
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupFeedback, setBackupFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [zenExitRevealed, setZenExitRevealed] = useState(false);
   const [zenExitPinned, setZenExitPinned] = useState(false);
   const zenExitRevealedRef = useRef(false);
@@ -483,35 +471,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   zenExitRevealedRef.current = zenExitRevealed;
   zenExitPinnedRef.current = zenExitPinned;
 
-  const openGoalEditor = React.useCallback(() => {
-    setGoalDisplayName(profile?.displayName ?? '');
-    setGoalTargetBcs(profile?.targetBcs ?? '47th BCS');
-    setGoalMinutes(String(profile?.dailyGoalMinutes ?? 240));
-    setGoalExamDate(profile?.examDate ?? '');
-    setGoalError(null);
+  const openAppSettings = React.useCallback((tab: AppSettingsTab = 'appearance') => {
     setBackupFeedback(null);
     setMobileNavOpen(false);
-    setGoalModalOpen(true);
-  }, [profile?.dailyGoalMinutes, profile?.displayName, profile?.examDate, profile?.targetBcs]);
+    setAppSettingsTab(tab);
+    setAppSettingsOpen(true);
+  }, []);
 
-  const handleSaveGoals = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingGoal(true);
-    setGoalError(null);
-    try {
-      await updateProfileSettings({
-        displayName: goalDisplayName,
-        targetBcs: goalTargetBcs,
-        dailyGoalMinutes: Number(goalMinutes) || 240,
-        examDate: goalExamDate,
-      });
-      setGoalModalOpen(false);
-    } catch (err) {
-      setGoalError(err instanceof Error ? err.message : 'Could not update profile.');
-    } finally {
-      setSavingGoal(false);
-    }
-  };
+  const openGoalEditor = React.useCallback(() => {
+    openAppSettings('goals');
+  }, [openAppSettings]);
 
   const [syllabusItems, setSyllabusItems] = useState<
     (SyllabusProgressRecord & { id: string })[]
@@ -3278,7 +3247,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
     const onZenKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (goalModalOpen || quickJumpOpen) return;
+      if (appSettingsOpen || quickJumpOpen) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       e.preventDefault();
       clearHideTimer();
@@ -3302,7 +3271,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('keydown', onZenKeyDown);
     };
-  }, [focusMode, goalModalOpen, quickJumpOpen, setFocusMode]);
+  }, [focusMode, appSettingsOpen, quickJumpOpen, setFocusMode]);
 
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
@@ -3329,9 +3298,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       } else if (e.key === 'Escape' && shortcutsModalOpen) {
         e.preventDefault();
         setShortcutsModalOpen(false);
-      } else if (e.key === 'Escape' && goalModalOpen && !savingGoal && !backupBusy) {
-        e.preventDefault();
-        setGoalModalOpen(false);
       } else if (e.key === 'Escape' && quickJumpOpen) {
         e.preventDefault();
         setQuickJumpOpen(false);
@@ -3339,7 +3305,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
     window.addEventListener('keydown', onGlobalKey);
     return () => window.removeEventListener('keydown', onGlobalKey);
-  }, [quickJumpOpen, goalModalOpen, savingGoal, shortcutsModalOpen, backupBusy]);
+  }, [quickJumpOpen, shortcutsModalOpen]);
 
   useEffect(() => {
     if (!quickJumpOpen) return;
@@ -3646,17 +3612,24 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           ]
         : []),
       {
+        id: 'action-app-settings',
+        title: 'Open Site & App Settings',
+        subtitle: 'Theme, Standard vs Eye Comfort palette, reading font size, AI engine, and study goals',
+        badge: 'Settings',
+        run: () => openAppSettings('appearance'),
+      },
+      {
         id: 'action-theme',
-        title: theme === 'dark' ? 'Switch to Warm Paper Light Mode' : 'Switch to Pine Night Dark Mode',
-        subtitle: 'Toggle glare-free reading theme',
+        title: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        subtitle: 'Toggle light and dark surface theme',
         badge: 'Theme',
         run: () => toggleTheme(),
       },
       {
         id: 'action-eye-shield',
-        title: eyeShield ? 'Turn Off Warm Eye-Shield' : 'Enable Warm Eye-Shield (Low Blue Light)',
-        subtitle: 'Soft Kindle-warm sepia filter for relaxed late-night reading',
-        badge: eyeShield ? 'ON' : 'Comfort',
+        title: eyeShield ? 'Switch to Enterprise Standard Colors' : 'Enable Eye Comfort Warm Colors',
+        subtitle: 'Switch between crisp neutral slate and low-blue-light warm reading colors',
+        badge: eyeShield ? 'Eye Comfort' : 'Standard',
         run: () => toggleEyeShield(),
       },
       {
@@ -3888,15 +3861,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               {renderGroupedNav(false)}
             </nav>
 
-            {/* Pinned Bottom Profile, Theme Switch & Sign Out */}
+            {/* Pinned Bottom Profile, App Settings & Sign Out */}
             <div className="border-t border-[var(--border-hairline)] p-2.5 space-y-2 shrink-0">
               <button
                 type="button"
                 onClick={openGoalEditor}
                 title={
                   sidebarCollapsed
-                    ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Goal Settings)`
-                    : 'Edit BCS Goal Settings'
+                    ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Profile & Goals)`
+                    : 'Profile & Daily Goals'
                 }
                 className={`w-full min-w-0 rounded-xl border flex items-center overflow-hidden transition-colors cursor-pointer ${
                   sidebarCollapsed
@@ -3923,7 +3896,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 )}
               </button>
 
-              <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
+              <button
+                type="button"
+                onClick={() => openAppSettings('appearance')}
+                title={sidebarCollapsed ? 'Site / App Settings' : undefined}
+                aria-label={sidebarCollapsed ? 'Site / App Settings' : undefined}
+                className={`w-full h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
+                  sidebarCollapsed ? 'px-0 justify-center' : 'px-3 justify-between gap-2'
+                }`}
+              >
+                <span className={`flex items-center min-w-0 ${sidebarCollapsed ? '' : 'gap-2.5'}`}>
+                  <SlidersHorizontal className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                  {!sidebarCollapsed && <span className="truncate">App Settings</span>}
+                </span>
+                {!sidebarCollapsed && (
+                  <span className="font-mono-tabular text-[10px] text-[var(--ink-muted)] shrink-0">
+                    {eyeShield ? 'Comfort' : theme === 'dark' ? 'Dark' : 'Std'}
+                  </span>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -4033,9 +4024,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <div className="lg:hidden">
-            <ReaderComfortControl variant="icon" />
-          </div>
+          <button
+            type="button"
+            onClick={() => openAppSettings('appearance')}
+            aria-label="Open Site and App Settings"
+            title="Site / App Settings"
+            className="lg:hidden w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+          </button>
 
           <button
             type="button"
@@ -4048,42 +4045,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </button>
 
           <div className="hidden lg:flex items-center gap-2">
-            <ReaderComfortControl variant="header" />
             <button
               type="button"
-              onClick={toggleFocusMode}
-              aria-pressed={focusMode}
-              title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode (Hide Sidebar)'}
-              className={`h-9 px-2.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                focusMode
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
-              }`}
+              onClick={() => openAppSettings('appearance')}
+              aria-label="Open Site and App Settings"
+              title="Site / App Settings (Theme, Eye Comfort, Reading, AI Engine & Goals)"
+              className="h-9 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {focusMode ? (
-                <>
-                  <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Exit Focus</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden xl:inline">Focus</span>
-                </>
-              )}
-            </button>
-            <AiProviderSwitcher variant="compact" />
-            <button
-              type="button"
-              onClick={openGoalEditor}
-              aria-label="Goal Settings"
-              title="Goal Settings"
-              className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+              <span>App Settings</span>
             </button>
             <PWAInstallButton variant="compact" />
-            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
@@ -4307,23 +4279,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              {/* Quick Preferences: Goal Settings, Theme Toggle & AI Engine */}
-              <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] grid grid-cols-2 gap-2 shrink-0">
+              {/* Consolidated Site / App Settings Trigger */}
+              <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] shrink-0">
                 <button
                   type="button"
-                  onClick={openGoalEditor}
-                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] flex items-center justify-start gap-2 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={() => openAppSettings('appearance')}
+                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] flex items-center justify-between gap-2 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Settings className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-                  <span className="truncate">Goal Settings</span>
-                </button>
-                <ThemeToggle variant="sidebar" />
-                <div className="col-span-2 flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[11px] font-medium text-[var(--ink-muted)]">
-                    AI Engine
+                  <span className="flex items-center gap-2 min-w-0">
+                    <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                    <span className="truncate">Site / App Settings</span>
                   </span>
-                  <AiProviderSwitcher variant="inline" />
-                </div>
+                  <span className="font-mono-tabular text-[11px] font-normal text-[var(--ink-muted)] shrink-0">
+                    {theme === 'dark' ? 'Dark' : 'Light'} · {eyeShield ? 'Comfort' : 'Standard'} · {aiProvider === 'gemini' ? 'Gemini' : 'Groq'}
+                  </span>
+                </button>
               </div>
 
               {/* Scrollable Navigation + Useful Links */}
@@ -5004,193 +4974,26 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
       </AnimatePresence>
 
-      {/* Personal BCS Target Settings Modal */}
-      <AnimatePresence>
-        {goalModalOpen && (
-          <div
-            data-no-question-swipe="true"
-            className="no-print fixed inset-0 z-[75] flex items-end sm:items-center justify-center p-0 sm:p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                if (!savingGoal) setGoalModalOpen(false);
-              }}
-              className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px]"
-            />
-            <motion.form
-              role="dialog"
-              aria-modal="true"
-              aria-label="Personal BCS Target Settings"
-              onSubmit={handleSaveGoals}
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.98 }}
-              transition={{ duration: 0.16 }}
-              className="relative z-10 w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl dark:shadow-black/50 space-y-4"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-                    <Settings className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
-                      Goal Settings
-                    </h3>
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      Personalize your BCS target &amp; daily study goal
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close goal settings"
-                  disabled={savingGoal || backupBusy}
-                  onClick={() => setGoalModalOpen(false)}
-                  className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <label className="block">
-                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                    Your Name
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={goalDisplayName}
-                    onChange={(e) => setGoalDisplayName(e.target.value)}
-                    className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                    Target BCS Cycle
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={goalTargetBcs}
-                    onChange={(e) => setGoalTargetBcs(e.target.value)}
-                    placeholder="e.g. 47th BCS"
-                    className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                    Daily Goal (minutes)
-                  </span>
-                  <input
-                    type="number"
-                    min={15}
-                    max={960}
-                    required
-                    value={goalMinutes}
-                    onChange={(e) => setGoalMinutes(e.target.value)}
-                    className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
-                    Target Exam Date
-                  </span>
-                  <input
-                    type="date"
-                    value={goalExamDate}
-                    onChange={(e) => setGoalExamDate(e.target.value)}
-                    className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
-                  />
-                </label>
-              </div>
-
-              {goalError && (
-                <p className="text-xs text-rose-700 dark:text-[#E09BA4]">{goalError}</p>
-              )}
-
-              {/* Workspace Backup & Restore */}
-              <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-xs font-semibold text-[var(--ink-primary)]">
-                      Workspace Backup &amp; Portability
-                    </h4>
-                    <p className="text-[11px] text-[var(--ink-muted)]">
-                      SHA-256 verified JSON snapshot of your notes, tasks, mock tests, and custom MCQs
-                    </p>
-                  </div>
-                </div>
-
-                <input
-                  ref={backupInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  className="sr-only"
-                  aria-label="Choose workspace backup JSON file"
-                  onChange={(e) => void handleRestoreBackupFile(e)}
-                />
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={backupBusy || savingGoal}
-                    onClick={() => void handleExportWorkspaceBackup()}
-                    className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{backupBusy ? 'Working...' : 'Export Backup'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={backupBusy || savingGoal}
-                    onClick={() => backupInputRef.current?.click()}
-                    className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Import &amp; Restore</span>
-                  </button>
-                </div>
-
-                {backupFeedback && (
-                  <p
-                    role="status"
-                    className={`text-xs rounded-lg border px-3 py-2 ${
-                      backupFeedback.type === 'success'
-                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                        : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
-                    }`}
-                  >
-                    {backupFeedback.text}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={savingGoal || backupBusy}
-                  onClick={() => setGoalModalOpen(false)}
-                  className="min-h-[40px] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] rounded-lg cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingGoal || backupBusy}
-                  className="min-h-[40px] px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
-                >
-                  {savingGoal ? 'Saving...' : 'Save Settings'}
-                </button>
-              </div>
-            </motion.form>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Unified Site & App Settings Modal */}
+      <AppSettingsModal
+        open={appSettingsOpen}
+        onClose={() => setAppSettingsOpen(false)}
+        initialTab={appSettingsTab}
+        workspace={{
+          displayName: profile?.displayName ?? displayName,
+          targetBcs: profile?.targetBcs ?? '47th BCS',
+          dailyGoalMinutes: profile?.dailyGoalMinutes ?? 240,
+          examDate: profile?.examDate ?? '',
+          onSaveProfile: async (settings) => {
+            await updateProfileSettings(settings);
+          },
+          onExportBackup: handleExportWorkspaceBackup,
+          onRestoreBackupEvent: handleRestoreBackupFile,
+          backupBusy,
+          backupFeedback,
+          onOpenShortcuts: () => setShortcutsModalOpen(true),
+        }}
+      />
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       <AnimatePresence>

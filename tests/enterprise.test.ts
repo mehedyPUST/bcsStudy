@@ -31,6 +31,11 @@ import {
   utf8ByteLength,
 } from '@/src/lib/validation';
 import {
+  DEFAULT_UI_PREFERENCES,
+  getMetaThemeColor,
+  sanitizeUiPreferences,
+} from '@/src/lib/uiPreferences';
+import {
   BACKUP_SCHEMA_VERSION,
   buildWorkspaceBackupEnvelope,
   escapeCsvCell,
@@ -262,4 +267,37 @@ test('mcqAlgorithms: sparse sampler and dual-key sort behave deterministically w
     sorted.map((x) => x.id),
     ['c', 'a', 'b']
   );
+});
+
+test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield flag, and validates bounds', () => {
+  assert.equal(DEFAULT_UI_PREFERENCES.colorProfile, 'standard');
+  assert.equal(DEFAULT_UI_PREFERENCES.theme, 'light');
+  assert.equal(getMetaThemeColor('light', 'standard'), '#0F6E4E');
+  assert.equal(getMetaThemeColor('dark', 'standard'), '#0B0F14');
+  assert.equal(getMetaThemeColor('light', 'eye-comfort'), '#276347');
+  assert.equal(getMetaThemeColor('dark', 'eye-comfort'), '#11100D');
+
+  const legacyEyeShield = sanitizeUiPreferences({
+    theme: 'dark',
+    eyeShield: true,
+    readingScale: 'large',
+    readingMeasure: 'wide',
+    reducedMotion: true,
+  });
+  assert.deepEqual(legacyEyeShield, {
+    theme: 'dark',
+    colorProfile: 'eye-comfort',
+    readingScale: 'large',
+    readingMeasure: 'wide',
+    reducedMotion: true,
+  });
+
+  const malformed = sanitizeUiPreferences({
+    theme: 'neon',
+    colorProfile: 'invalid',
+    readingScale: 'huge',
+    readingMeasure: 'narrow',
+    reducedMotion: 'yes',
+  });
+  assert.deepEqual(malformed, DEFAULT_UI_PREFERENCES);
 });

@@ -13,9 +13,9 @@ import {
   UserPlus,
   XCircle,
 } from 'lucide-react';
+import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
-import { ThemeToggle } from '@/src/components/ThemeToggle';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
 
@@ -92,7 +92,7 @@ export function AccessStatusGate() {
           </div>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle variant="compact" />
+            <AppSettingsButton variant="compact" />
             <button
               type="button"
               onClick={signOutUser}
