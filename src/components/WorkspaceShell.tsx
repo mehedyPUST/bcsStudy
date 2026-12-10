@@ -526,7 +526,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     bcs: { loaded: 0, total: 1 },
     psc: { loaded: 0, total: 1 },
     other: { loaded: 0, total: 8 },
-    'live-mcq': { loaded: 0, total: 34 },
+    'live-mcq': { loaded: 0, total: 35 },
   });
   const [archiveErrorsByScope, setArchiveErrorsByScope] = useState<
     Record<'bcs' | 'psc' | 'other' | 'live-mcq', string | null>

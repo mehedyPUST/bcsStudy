@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
       headlineContext,
     ].join('\n');
 
-    const { content, modelUsed, toolSources } =
+    let { content, modelUsed, toolSources } =
       selectedProvider === 'gemini'
         ? await callGeminiChat({
             systemPrompt,
@@ -298,7 +298,43 @@ export async function POST(req: NextRequest) {
             ],
           });
 
-    const parsed = extractJsonObject<RawDigestResponse>(content);
+    let parsed: RawDigestResponse;
+    try {
+      parsed = extractJsonObject<RawDigestResponse>(content);
+    } catch {
+      if (selectedProvider === 'gemini') {
+        const retryRes = await callGeminiChat({
+          systemPrompt,
+          userPrompt: `${userPrompt}\n\nPrior raw response to convert cleanly into valid JSON without unverified claims:\n${content.slice(0, 4000)}`,
+          preferWebSearch: false,
+          jsonMode: true,
+          deepReasoning: false,
+        });
+        content = retryRes.content;
+        modelUsed = retryRes.modelUsed;
+        if (retryRes.toolSources.length > 0) toolSources = retryRes.toolSources;
+      } else {
+        const repairRes = await callGroqChat({
+          preferWebSearch: false,
+          jsonMode: true,
+          temperature: 0.05,
+          maxTokens: 3200,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Convert the generated Bengali BCS recent affairs draft into strictly valid JSON matching the requested schema without adding unverified facts.',
+            },
+            {
+              role: 'user',
+              content: `${userPrompt}\n\nPrior raw response:\n${content.slice(0, 4000)}`,
+            },
+          ],
+        });
+        content = repairRes.content;
+      }
+      parsed = extractJsonObject<RawDigestResponse>(content);
+    }
     const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
 
     const fallbackSourceUrl =

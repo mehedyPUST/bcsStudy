@@ -147,7 +147,7 @@ export async function callGeminiChat(params: {
   });
 
   const attempts: Array<{
-    model: 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite';
+    model: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
     useSearch: boolean;
     useThinking: boolean;
   }> = [
@@ -157,7 +157,7 @@ export async function callGeminiChat(params: {
       useThinking: true,
     },
     {
-      model: 'gemini-3.1-flash-lite',
+      model: 'gemini-3.5-flash-lite',
       useSearch: false,
       useThinking: false,
     },
