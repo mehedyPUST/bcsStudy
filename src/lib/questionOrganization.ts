@@ -88,7 +88,7 @@ export function getBatchSortKey(batch?: string): number {
 
   // 3. Explicit 4-digit year (prefer the latest year mentioned)
   const yearMatches = norm.match(/\b(19[7-9]\d|20[0-3]\d)\b/g);
-  const ordMatch = norm.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:bcs|bjs|ntrca|বিসিএস|তম)\b/i)
+  const ordMatch = norm.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:(?:special\s+)?bcs|bjs|ntrca|বিসিএস|তম)\b/i)
     ?? norm.match(/^(\d{1,2})(?:st|nd|rd|th|তম)/i);
   const ordinal = ordMatch ? Number(ordMatch[1]) : 0;
 

@@ -123,8 +123,18 @@ export function WeeklyTestsView({
     [allQuestions]
   );
 
+  const extractedNov11Questions = useMemo(
+    () => allQuestions.filter((q) => q.id.startsWith('livemcq_11nov2022_')),
+    [allQuestions]
+  );
+
   const extractedNov18Questions = useMemo(
     () => allQuestions.filter((q) => q.id.startsWith('livemcq_18nov2022_')),
+    [allQuestions]
+  );
+
+  const extractedNov25Questions = useMemo(
+    () => allQuestions.filter((q) => q.id.startsWith('livemcq_25nov2022_')),
     [allQuestions]
   );
 
@@ -141,8 +151,14 @@ export function WeeklyTestsView({
     if (activePaper.id === '04-nov-2022') {
       return extractedNov04Questions;
     }
+    if (activePaper.id === '11-nov-2022') {
+      return extractedNov11Questions;
+    }
     if (activePaper.id === '18-nov-2022') {
       return extractedNov18Questions;
+    }
+    if (activePaper.id === '25-nov-2022') {
+      return extractedNov25Questions;
     }
     return [];
   }, [
@@ -151,7 +167,9 @@ export function WeeklyTestsView({
     extractedOct14Questions,
     extractedOct28Questions,
     extractedNov04Questions,
+    extractedNov11Questions,
     extractedNov18Questions,
+    extractedNov25Questions,
   ]);
 
   const currentSubjectId = useMemo(
@@ -343,9 +361,13 @@ export function WeeklyTestsView({
                         ? ` · ${extractedOct28Questions.length} interactive MCQs`
                         : paper.id === '04-nov-2022' && extractedNov04Questions.length > 0
                           ? ` · ${extractedNov04Questions.length} interactive MCQs`
-                          : paper.id === '18-nov-2022' && extractedNov18Questions.length > 0
-                            ? ` · ${extractedNov18Questions.length} interactive MCQs`
-                            : ''}
+                          : paper.id === '11-nov-2022' && extractedNov11Questions.length > 0
+                            ? ` · ${extractedNov11Questions.length} interactive MCQs`
+                            : paper.id === '18-nov-2022' && extractedNov18Questions.length > 0
+                              ? ` · ${extractedNov18Questions.length} interactive MCQs`
+                              : paper.id === '25-nov-2022' && extractedNov25Questions.length > 0
+                                ? ` · ${extractedNov25Questions.length} interactive MCQs`
+                                : ''}
                 </span>
                 <span className="font-semibold text-[var(--accent-ink)]">
                   {isSelected ? `Viewing p.${activePage}` : 'Open paper →'}
@@ -363,7 +385,9 @@ export function WeeklyTestsView({
               {activeExtractedQuestions.length} Extracted Interactive MCQs Ready ({activePaper.shortLabel})
             </h3>
             <p className="text-xs text-[var(--ink-secondary)]">
-              {activePaper.id === '18-nov-2022' ||
+              {activePaper.id === '25-nov-2022' ||
+              activePaper.id === '18-nov-2022' ||
+              activePaper.id === '11-nov-2022' ||
               activePaper.id === '04-nov-2022' ||
               activePaper.id === '28-oct-2022' ||
               activePaper.id === '14-oct-2022'
