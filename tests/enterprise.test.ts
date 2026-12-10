@@ -272,8 +272,8 @@ test('mcqAlgorithms: sparse sampler and dual-key sort behave deterministically w
 test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield flag, and validates bounds', () => {
   assert.equal(DEFAULT_UI_PREFERENCES.colorProfile, 'standard');
   assert.equal(DEFAULT_UI_PREFERENCES.theme, 'light');
-  assert.equal(getMetaThemeColor('light', 'standard'), '#0F6E4E');
-  assert.equal(getMetaThemeColor('dark', 'standard'), '#0B0F14');
+  assert.equal(getMetaThemeColor('light', 'standard'), '#2563EB');
+  assert.equal(getMetaThemeColor('dark', 'standard'), '#090D16');
   assert.equal(getMetaThemeColor('light', 'eye-comfort'), '#276347');
   assert.equal(getMetaThemeColor('dark', 'eye-comfort'), '#11100D');
 

@@ -34,7 +34,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'International Organizations & Treaties',
     description: 'SCO, রোম সংবিধি (ICC), প্যারিস চুক্তি, গুড ফ্রাইডে চুক্তি ও কমনওয়েলথের গুরুত্বপূর্ণ তথ্য।',
     subjectId: 'international',
-    accentText: 'text-sky-700 dark:text-[#38BDF8]',
+    accentText: 'text-sky-700 dark:text-sky-400',
   },
   {
     id: 'bangladesh-heritage',
@@ -43,7 +43,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'Bangladesh: History, Borders & Geography',
     description: 'সীমান্ত দৈর্ঘ্য, বীরশ্রেষ্ঠ, ইসিএ এলাকা, পাল বংশ, প্রথম বিশ্বকাপ ও আবহাওয়া রাডার।',
     subjectId: 'bangladesh',
-    accentText: 'text-emerald-700 dark:text-[#00ED64]',
+    accentText: 'text-emerald-700 dark:text-emerald-400',
   },
   {
     id: 'gk-science',
@@ -52,7 +52,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'General Science, Tech & Philosophy',
     description: 'ভৌগোলিক বিস্ময়, মানব মস্তিষ্ক, ক্লাউড কম্পিউটিং (SaaS) ও দর্শন-মূল্যবোধ।',
     subjectId: 'science',
-    accentText: 'text-violet-700 dark:text-[#C084FC]',
+    accentText: 'text-indigo-700 dark:text-indigo-400',
   },
   {
     id: 'bangla-grammar-lit',
@@ -61,7 +61,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'Bangla Grammar, Phonetics & Literature',
     description: 'সমধাতুজ কর্ম, বিপ্রকর্ষ, বাক্যের ৩ গুণ, পুঁথি সাহিত্য, প্রবাসী, আরবি শব্দ ও সমার্থক শব্দ।',
     subjectId: 'bangla',
-    accentText: 'text-amber-700 dark:text-[#FFC010]',
+    accentText: 'text-amber-700 dark:text-amber-400',
   },
   {
     id: 'english-grammar-lit',
@@ -70,7 +70,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'English Grammar, Idioms & Literature',
     description: 'Gerund, Predicative Adjective, হাই-ইয়েল্ড শব্দভাণ্ডার ও টি. এস. এলিয়টের রচনাবলি।',
     subjectId: 'english',
-    accentText: 'text-rose-700 dark:text-[#FB7185]',
+    accentText: 'text-rose-700 dark:text-rose-400',
   },
 ];
 

@@ -286,7 +286,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                 Add Log
               </button>
             </div>
-            {logError && <p role="alert" className="text-xs text-rose-700 dark:text-[#D2838E]">{logError}</p>}
+            {logError && <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">{logError}</p>}
           </form>
 
           <div className="pt-4 border-t border-[var(--border-hairline)]">
@@ -369,7 +369,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                       type="button"
                       aria-label="Delete study session"
                       onClick={() => setConfirmDeleteId(ses.id)}
-                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] shrink-0 cursor-pointer"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -428,7 +428,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                             type="button"
                             aria-label="Delete study session"
                             onClick={() => setConfirmDeleteId(ses.id)}
-                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] p-1 cursor-pointer"
+                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 p-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>

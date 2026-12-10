@@ -1138,7 +1138,7 @@ export function PracticeView({
                               `Practice Session Mistakes (${wrongPool.length} Qs)`
                             )
                           }
-                          className="text-amber-700 dark:text-[#D6AA5E] font-semibold hover:underline cursor-pointer"
+                          className="text-amber-700 dark:text-amber-400 font-semibold hover:underline cursor-pointer"
                         >
                           Retest {wrongPool.length} Wrong
                         </button>
@@ -1468,9 +1468,9 @@ export function PracticeView({
           {noteError && (
             <div
               role="alert"
-              className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 rounded-lg flex items-center gap-2"
+              className="order-2 sm:order-none px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:text-rose-100 bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 rounded-lg flex items-center gap-2"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-400" />
               <span>{noteError}</span>
             </div>
           )}
@@ -1522,7 +1522,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-[#FCE7EA] bg-[var(--bg-surface)] dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 hover:bg-rose-50 dark:hover:bg-[#342328] rounded-lg cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-rose-200 bg-[var(--bg-surface)] dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-50 dark:hover:bg-rose-500/25 rounded-lg cursor-pointer transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1557,7 +1557,7 @@ export function PracticeView({
                         'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
-                        'bg-rose-50/85 border-rose-500 text-rose-950 font-medium dark:bg-[#2A1D21] dark:border-2 dark:border-[#C97884] dark:text-[#FCE7EA]';
+                        'bg-rose-50/85 border-rose-500 text-rose-950 font-medium dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
                     } else {
                       styleClass =
                         'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -1578,7 +1578,7 @@ export function PracticeView({
                             revealed && isCorrect
                               ? 'text-[var(--accent-ink)]'
                               : revealed && isSelected && !isCorrect
-                                ? 'text-rose-700 dark:text-[#E598A3]'
+                                ? 'text-rose-700 dark:text-rose-400'
                                 : 'text-[var(--ink-muted)]'
                           }`}
                         >
@@ -1595,7 +1595,7 @@ export function PracticeView({
                         </span>
                       )}
                       {revealed && isSelected && !isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
                           <XCircle className="w-4 h-4" />
                           Wrong (-0.50)
                         </span>
@@ -1824,9 +1824,9 @@ export function PracticeView({
               {formError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2"
+                  className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 text-xs text-rose-900 dark:text-rose-100 flex items-center gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-400" />
                   <span>{formError}</span>
                 </div>
               )}
@@ -2004,9 +2004,9 @@ export function PracticeView({
               {editError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-rose-50 dark:bg-[#2A1D21] border border-rose-300 dark:border-[#C97884]/70 text-xs text-rose-900 dark:text-[#FCE7EA] flex items-center gap-2"
+                  className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 text-xs text-rose-900 dark:text-rose-100 flex items-center gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-400" />
                   <span>{editError}</span>
                 </div>
               )}
@@ -2049,7 +2049,7 @@ export function PracticeView({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-xl border border-rose-300 dark:border-[#C97884]/60 bg-rose-50 dark:bg-[#2A1D21] text-rose-700 dark:text-[#E598A3] flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-xl border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="space-y-1">
@@ -2096,7 +2096,7 @@ export function PracticeView({
                 type="button"
                 disabled={trashBusy}
                 onClick={() => void handleConfirmMoveToTrash()}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#C93B54] dark:hover:bg-[#E14A64] disabled:opacity-50 rounded-xl cursor-pointer transition-colors"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 disabled:opacity-50 rounded-xl cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{trashBusy ? 'Moving...' : 'Move to Trash'}</span>

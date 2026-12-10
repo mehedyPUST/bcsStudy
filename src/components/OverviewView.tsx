@@ -449,55 +449,50 @@ export function OverviewView({
       title: 'BCS 10th–50th',
       subtitle: 'Preliminary archives',
       countLabel: bcsBankCount > 0 ? `${bcsBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass:
-        'bcs-card-sky border-[#C6D2D8] hover:border-[#A8BCC6] dark:border-[#2A414E] dark:hover:border-[#74AFCB]/50',
+      tileClass: 'bcs-card-sky',
       icon: Database,
-      accentText: 'text-[#2D5A73] dark:text-[#74AFCB]',
-      iconWrap: 'bg-[#DAE5EB] border-[#C1D2DC] dark:bg-[#192F3B] dark:border-[#2A4A5B]',
+      accentText: 'text-sky-700 dark:text-sky-400',
+      iconWrap: 'bg-sky-50 border-sky-200 dark:bg-sky-500/15 dark:border-sky-500/30',
     },
     {
       id: 'psc-question-bank',
       title: 'PSC Non-Cadre',
       subtitle: 'ATEO, Teacher, SAE',
       countLabel: pscBankCount > 0 ? `${pscBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass:
-        'bcs-card-teal border-[#C4D3CF] hover:border-[#A6BEB8] dark:border-[#2A3E48] dark:hover:border-[#67B8AE]/50',
+      tileClass: 'bcs-card-teal',
       icon: Briefcase,
-      accentText: 'text-[#2A625B] dark:text-[#67B8AE]',
-      iconWrap: 'bg-[#D8E7E3] border-[#BCD3CD] dark:bg-[#193032] dark:border-[#294D4D]',
+      accentText: 'text-teal-700 dark:text-teal-400',
+      iconWrap: 'bg-teal-50 border-teal-200 dark:bg-teal-500/15 dark:border-teal-500/30',
     },
     {
       id: 'other-question-bank',
       title: 'Other Exams',
       subtitle: 'Bank, Bar, NTRCA',
       countLabel: otherBankCount > 0 ? `${otherBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass:
-        'bcs-card-violet border-[#CFCAD8] hover:border-[#B6AEC6] dark:border-[#323B4B] dark:hover:border-[#AA94C8]/50',
+      tileClass: 'bcs-card-violet',
       icon: Landmark,
-      accentText: 'text-[#574578] dark:text-[#AA94C8]',
-      iconWrap: 'bg-[#E3DFEC] border-[#C9C2D8] dark:bg-[#242336] dark:border-[#3D3959]',
+      accentText: 'text-indigo-700 dark:text-indigo-400',
+      iconWrap: 'bg-indigo-50 border-indigo-200 dark:bg-indigo-500/15 dark:border-indigo-500/30',
     },
     {
       id: 'live-mcq-bank',
       title: 'Live MCQ',
       subtitle: 'Topical & weekly sets',
       countLabel: liveMcqBankCount > 0 ? `${liveMcqBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass:
-        'bcs-card-amber border-[#D7D0BE] hover:border-[#C0B49A] dark:border-[#383B33] dark:hover:border-[#D6AA5E]/50',
+      tileClass: 'bcs-card-amber',
       icon: Layers,
-      accentText: 'text-[#7F5620] dark:text-[#D6AA5E]',
-      iconWrap: 'bg-[#EAE3D1] border-[#D3C7AC] dark:bg-[#2F2A1D] dark:border-[#4D422A]',
+      accentText: 'text-amber-700 dark:text-amber-400',
+      iconWrap: 'bg-amber-50 border-amber-200 dark:bg-amber-500/15 dark:border-amber-500/30',
     },
     {
       id: 'topic-bank',
       title: 'Topic Chapters',
       subtitle: '12 structured modules',
       countLabel: `${TOPIC_TOTAL_COUNT.toLocaleString()} MCQs`,
-      tileClass:
-        'bcs-card-emerald border-[#C5D4C8] hover:border-[#A5BFAB] dark:border-[#294A41] dark:hover:border-[#68BC95]/55',
+      tileClass: 'bcs-card-emerald',
       icon: BookMarked,
-      accentText: 'text-[#285E43] dark:text-[#68BC95]',
-      iconWrap: 'bg-[#D8E7DC] border-[#BCD2C2] dark:bg-[#1B3731] dark:border-[#2D5B4E]',
+      accentText: 'text-emerald-700 dark:text-emerald-400',
+      iconWrap: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-500/15 dark:border-emerald-500/30',
     },
   ];
 
@@ -513,35 +508,35 @@ export function OverviewView({
       title: 'Subject Blogs',
       detail: `${BLOG_TOTAL_COUNT.toLocaleString()} study notes`,
       icon: Newspaper,
-      iconColor: 'text-[#2A625B] dark:text-[#67B8AE]',
+      iconColor: 'text-teal-600 dark:text-teal-400',
     },
     {
       id: 'recent',
       title: 'Recent Affairs',
       detail: recentBankCount > 0 ? `Daily GK & ${recentBankCount} saved` : 'Daily current GK & quiz',
       icon: Globe,
-      iconColor: 'text-[#7F5620] dark:text-[#D6AA5E]',
+      iconColor: 'text-amber-600 dark:text-amber-400',
     },
     {
       id: 'misc-info',
       title: 'Miscellaneous Info',
       detail: `${MISC_CATEGORIES.length} sections · ${MISC_INFO_TOPICS.length} topics`,
       icon: Sparkles,
-      iconColor: 'text-[#574578] dark:text-[#AA94C8]',
+      iconColor: 'text-indigo-600 dark:text-indigo-400',
     },
     {
       id: 'notes',
       title: 'Notes & Mistakes',
       detail: `${stats.bookmarkedCount} saved · ${stats.mistakeCount} missed`,
       icon: FileText,
-      iconColor: 'text-[#87434D] dark:text-[#D2838E]',
+      iconColor: 'text-rose-600 dark:text-rose-400',
     },
     {
       id: 'study-log',
       title: 'Focus & Study Log',
       detail: `${stats.todayMinutes}m today · ${stats.activeWeekDays}/7d`,
       icon: Clock,
-      iconColor: 'text-[#2D5A73] dark:text-[#74AFCB]',
+      iconColor: 'text-sky-600 dark:text-sky-400',
     },
   ];
 
@@ -550,28 +545,28 @@ export function OverviewView({
     { box: string; icon: string }
   > = {
     emerald: {
-      box: 'bg-[#DCE9DF]/95 border-[#B7CEBD] group-hover:bg-[#CFE1D3] group-hover:border-[#97B8A0] dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:group-hover:bg-[#23483F] dark:group-hover:border-[#68BC95]/60',
-      icon: 'text-[#285E43] dark:text-[#68BC95]',
+      box: 'bg-emerald-50 border-emerald-200 group-hover:bg-emerald-100 group-hover:border-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:group-hover:bg-emerald-500/25',
+      icon: 'text-emerald-700 dark:text-emerald-400',
     },
     teal: {
-      box: 'bg-[#DCEAE7]/95 border-[#B6CECA] group-hover:bg-[#CEE2DE] group-hover:border-[#96B7B1] dark:bg-[#193032] dark:border-[#26524E] dark:group-hover:bg-[#224643] dark:group-hover:border-[#67B8AE]/60',
-      icon: 'text-[#2A625B] dark:text-[#67B8AE]',
+      box: 'bg-teal-50 border-teal-200 group-hover:bg-teal-100 group-hover:border-teal-300 dark:bg-teal-500/15 dark:border-teal-500/30 dark:group-hover:bg-teal-500/25',
+      icon: 'text-teal-700 dark:text-teal-400',
     },
     amber: {
-      box: 'bg-[#EFE8D5]/95 border-[#D6C8A6] group-hover:bg-[#E7DEC4] group-hover:border-[#C2B087] dark:bg-[#2F2A1D] dark:border-[#5C4924] dark:group-hover:bg-[#403521] dark:group-hover:border-[#D6AA5E]/60',
-      icon: 'text-[#7F5620] dark:text-[#D6AA5E]',
+      box: 'bg-amber-50 border-amber-200 group-hover:bg-amber-100 group-hover:border-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 dark:group-hover:bg-amber-500/25',
+      icon: 'text-amber-700 dark:text-amber-400',
     },
     sky: {
-      box: 'bg-[#DEE8EE]/95 border-[#BCCDD7] group-hover:bg-[#D1E0E8] group-hover:border-[#9EB7C5] dark:bg-[#192F3B] dark:border-[#2B4D61] dark:group-hover:bg-[#234153] dark:group-hover:border-[#74AFCB]/60',
-      icon: 'text-[#2D5A73] dark:text-[#74AFCB]',
+      box: 'bg-sky-50 border-sky-200 group-hover:bg-sky-100 group-hover:border-sky-300 dark:bg-sky-500/15 dark:border-sky-500/30 dark:group-hover:bg-sky-500/25',
+      icon: 'text-sky-700 dark:text-sky-400',
     },
     violet: {
-      box: 'bg-[#E5E1ED]/95 border-[#C7BFD6] group-hover:bg-[#DBD5E6] group-hover:border-[#B0A5C4] dark:bg-[#242336] dark:border-[#433C64] dark:group-hover:bg-[#312D4A] dark:group-hover:border-[#AA94C8]/60',
-      icon: 'text-[#574578] dark:text-[#AA94C8]',
+      box: 'bg-indigo-50 border-indigo-200 group-hover:bg-indigo-100 group-hover:border-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:group-hover:bg-indigo-500/25',
+      icon: 'text-indigo-700 dark:text-indigo-400',
     },
     rose: {
-      box: 'bg-[#EFE1E2]/95 border-[#D5B9BC] group-hover:bg-[#E6D4D6] group-hover:border-[#C19FA3] dark:bg-[#2E2024] dark:border-[#5B353E] dark:group-hover:bg-[#41282F] dark:group-hover:border-[#D2838E]/60',
-      icon: 'text-[#87434D] dark:text-[#D2838E]',
+      box: 'bg-rose-50 border-rose-200 group-hover:bg-rose-100 group-hover:border-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30 dark:group-hover:bg-rose-500/25',
+      icon: 'text-rose-700 dark:text-rose-400',
     },
   };
 
@@ -726,7 +721,7 @@ export function OverviewView({
                 <span aria-hidden="true" className="text-[var(--border-strong)]">
                   ·
                 </span>
-                <span className="font-mono-tabular font-semibold text-[#7F5620] dark:text-[#D6AA5E]">
+                <span className="font-mono-tabular font-semibold text-amber-700 dark:text-amber-400">
                   {stats.daysRemaining >= 0
                     ? `${stats.daysRemaining} days remaining`
                     : 'Target date passed'}
@@ -822,11 +817,11 @@ export function OverviewView({
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
               MCQ Practice Accuracy
             </span>
-            <span className="w-8 h-8 rounded-lg bg-[#D9E4EA] border border-[#C0D1DA] text-[#2D5A73] dark:bg-[#1B323E] dark:border-[#2C4B5C] dark:text-[#74AFCB] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#2D5A73] dark:text-[#74AFCB] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-400 leading-none">
             {stats.accuracyPct}%
           </div>
           <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -845,11 +840,11 @@ export function OverviewView({
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
               Mistake &amp; Gap Queue
             </span>
-            <span className="w-8 h-8 rounded-lg bg-[#EAE2CF] border border-[#D4C7AA] text-[#7F5620] dark:bg-[#2F2A1D] dark:border-[#4D422A] dark:text-[#D6AA5E] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400 flex items-center justify-center shrink-0">
               <AlertCircle className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#7F5620] dark:text-[#D6AA5E] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700 dark:text-amber-400 leading-none">
             {stats.mistakeCount}
           </div>
           <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -865,11 +860,11 @@ export function OverviewView({
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
               Total Question Library
             </span>
-            <span className="w-8 h-8 rounded-lg bg-[#E2DFEB] border border-[#CBC5DB] text-[#574578] dark:bg-[#252336] dark:border-[#3D3857] dark:text-[#AA94C8] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <Database className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[#574578] dark:text-[#AA94C8] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-indigo-700 dark:text-indigo-400 leading-none">
             {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
           <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -914,7 +909,7 @@ export function OverviewView({
             </button>
           </div>
           <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            <span className="text-[#7F5620] dark:text-[#D6AA5E]">{stats.masteredTopics}</span>{' '}
+            <span className="text-amber-700 dark:text-amber-400">{stats.masteredTopics}</span>{' '}
             <span className="text-xs font-medium text-[var(--ink-muted)]">
               / {stats.totalTopics} units
             </span>
@@ -930,7 +925,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="text-[11px] font-semibold text-[#2D5A73] dark:text-[#74AFCB] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
             >
               Mocks →
             </button>
@@ -994,7 +989,7 @@ export function OverviewView({
                     onClick={() => setTaskFilter('pending')}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'pending'
-                        ? 'bg-[#E5DDC5] dark:bg-[#1B3731] text-[#5B3E17] dark:text-[var(--accent-ink)]'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -1007,7 +1002,7 @@ export function OverviewView({
                     onClick={() => setTaskFilter('all')}
                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                       taskFilter === 'all'
-                        ? 'bg-[#E5DDC5] dark:bg-[#1B3731] text-[#5B3E17] dark:text-[var(--accent-ink)]'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -1019,7 +1014,7 @@ export function OverviewView({
                 type="button"
                 aria-expanded={showTaskComposer}
                 onClick={() => setShowTaskComposer((prev) => !prev)}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[11px] font-semibold text-[#6E4B1D] dark:text-[#D6AA5E] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[11px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" aria-hidden="true" />
                 <span>{showTaskComposer ? 'Close' : 'Add'}</span>
@@ -1053,13 +1048,13 @@ export function OverviewView({
                 <button
                   type="submit"
                   disabled={taskBusy || !newTaskTitle.trim()}
-                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-[#F6F7F3] dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-white dark:text-[#090D16] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Save</span>
                 </button>
               </div>
               {taskError && (
-                <p role="alert" className="text-xs text-[#87434D] dark:text-[#D2838E]">
+                <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
                   {taskError}
                 </p>
               )}
@@ -1076,7 +1071,7 @@ export function OverviewView({
                   <button
                     type="button"
                     onClick={() => setShowTaskComposer(true)}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[#6E4B1D] dark:text-[#D6AA5E] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Add Task</span>
@@ -1143,7 +1138,7 @@ export function OverviewView({
                       type="button"
                       aria-label="Delete task"
                       onClick={() => void handleDeleteTask(task.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[#87434D] dark:hover:text-[#D2838E] hover:bg-[#EFE2E3] dark:hover:bg-[#352429] transition-colors shrink-0 cursor-pointer"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1154,7 +1149,7 @@ export function OverviewView({
           </div>
         </SurfaceCard>
 
-        {/* Right Sage-Bordered Card: Subject Readiness Breakdown */}
+        {/* Right Card: Subject Readiness Breakdown */}
         <SurfaceCard
           hue="emerald"
           className="lg:col-span-6 rounded-2xl border p-5 flex flex-col gap-3"
@@ -1193,11 +1188,11 @@ export function OverviewView({
               const statusTone =
                 accNum !== null
                   ? accNum >= 75
-                    ? 'text-[var(--accent-ink)]'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : accNum >= 50
-                      ? 'text-[#7F5620] dark:text-[#D6AA5E]'
-                      : 'text-[#87434D] dark:text-[#D2838E]'
-                  : 'text-[#87434D] dark:text-[#D2838E]';
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-rose-700 dark:text-rose-400'
+                  : 'text-[var(--accent-ink)]';
 
               return (
                 <button
@@ -1306,7 +1301,7 @@ export function OverviewView({
                     : `${stats.masteredTopics}/${stats.totalTopics} units mastered`}
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-[#7F5620] dark:text-[#D6AA5E] shrink-0">
+              <span className="font-mono-tabular text-xs font-semibold text-amber-700 dark:text-amber-400 shrink-0">
                 {mistakePool.length >= 5 ? 'Quiz →' : 'Review →'}
               </span>
             </button>
@@ -1324,7 +1319,7 @@ export function OverviewView({
                   Daily Bangladesh &amp; international GK digest
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-[#2D5A73] dark:text-[#74AFCB] shrink-0">
+              <span className="font-mono-tabular text-xs font-semibold text-sky-700 dark:text-sky-400 shrink-0">
                 Read →
               </span>
             </button>

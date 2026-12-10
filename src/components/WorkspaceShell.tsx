@@ -327,28 +327,28 @@ const NAV_ITEMS: NavItemConfig[] = [
 
 const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
   emerald: {
-    box: 'bg-[#DCE9DF]/90 border-[#B7CEBD] group-hover:bg-[#CFE1D3] group-hover:border-[#97B8A0] dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:group-hover:bg-[#2D5B4E]/45 dark:group-hover:border-[#68BC95]/60',
-    icon: 'text-[#285E43] dark:text-[#68BC95]',
+    box: 'bg-emerald-50 border-emerald-200 group-hover:bg-emerald-100/80 group-hover:border-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:group-hover:bg-emerald-500/25 dark:group-hover:border-emerald-400/50',
+    icon: 'text-emerald-600 dark:text-emerald-400',
   },
   teal: {
-    box: 'bg-[#DCEAE7]/90 border-[#B6CECA] group-hover:bg-[#CEE2DE] group-hover:border-[#96B7B1] dark:bg-[#193032] dark:border-[#26524E] dark:group-hover:bg-[#224643]/55 dark:group-hover:border-[#67B8AE]/60',
-    icon: 'text-[#2A625B] dark:text-[#67B8AE]',
+    box: 'bg-teal-50 border-teal-200 group-hover:bg-teal-100/80 group-hover:border-teal-300 dark:bg-teal-500/15 dark:border-teal-500/30 dark:group-hover:bg-teal-500/25 dark:group-hover:border-teal-400/50',
+    icon: 'text-teal-600 dark:text-teal-400',
   },
   amber: {
-    box: 'bg-[#EFE8D5]/95 border-[#D6C8A6] group-hover:bg-[#E7DEC4] group-hover:border-[#C2B087] dark:bg-[#2F2A1D] dark:border-[#5C4924] dark:group-hover:bg-[#493A1D]/55 dark:group-hover:border-[#D6AA5E]/60',
-    icon: 'text-[#7F5620] dark:text-[#D6AA5E]',
+    box: 'bg-amber-50 border-amber-200 group-hover:bg-amber-100/80 group-hover:border-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 dark:group-hover:bg-amber-500/25 dark:group-hover:border-amber-400/50',
+    icon: 'text-amber-600 dark:text-amber-400',
   },
   sky: {
-    box: 'bg-[#DEE8EE]/95 border-[#BCCDD7] group-hover:bg-[#D1E0E8] group-hover:border-[#9EB7C5] dark:bg-[#192F3B] dark:border-[#2B4D61] dark:group-hover:bg-[#234153]/55 dark:group-hover:border-[#74AFCB]/60',
-    icon: 'text-[#2D5A73] dark:text-[#74AFCB]',
+    box: 'bg-sky-50 border-sky-200 group-hover:bg-sky-100/80 group-hover:border-sky-300 dark:bg-sky-500/15 dark:border-sky-500/30 dark:group-hover:bg-sky-500/25 dark:group-hover:border-sky-400/50',
+    icon: 'text-sky-600 dark:text-sky-400',
   },
   violet: {
-    box: 'bg-[#E5E1ED]/95 border-[#C7BFD6] group-hover:bg-[#DBD5E6] group-hover:border-[#B0A5C4] dark:bg-[#242336] dark:border-[#433C64] dark:group-hover:bg-[#352F52]/55 dark:group-hover:border-[#AA94C8]/60',
-    icon: 'text-[#574578] dark:text-[#AA94C8]',
+    box: 'bg-indigo-50 border-indigo-200 group-hover:bg-indigo-100/80 group-hover:border-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:group-hover:bg-indigo-500/25 dark:group-hover:border-indigo-400/50',
+    icon: 'text-indigo-600 dark:text-indigo-400',
   },
   rose: {
-    box: 'bg-[#EFE1E2]/95 border-[#D5B9BC] group-hover:bg-[#E6D4D6] group-hover:border-[#C19FA3] dark:bg-[#2E2024] dark:border-[#5B353E] dark:group-hover:bg-[#462931]/55 dark:group-hover:border-[#D2838E]/60',
-    icon: 'text-[#87434D] dark:text-[#D2838E]',
+    box: 'bg-rose-50 border-rose-200 group-hover:bg-rose-100/80 group-hover:border-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30 dark:group-hover:bg-rose-500/25 dark:group-hover:border-rose-400/50',
+    icon: 'text-rose-600 dark:text-rose-400',
   },
 };
 
@@ -3325,17 +3325,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           className="relative w-24 h-24 flex items-center justify-center"
         >
           <span
-            className="absolute inset-0 rounded-full border-[3px] border-emerald-500/15 dark:border-[#2D5B4E]/40"
+            className="absolute inset-0 rounded-full border-[3px] border-[var(--accent-primary)]/15"
             aria-hidden="true"
           />
           <span
-            className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-emerald-600 border-r-teal-500 dark:border-t-[#68BC95] dark:border-r-[#2D5B4E] animate-spin"
+            className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-[var(--accent-primary)] border-r-[var(--accent-ink)] animate-spin"
             aria-hidden="true"
           />
           <img
             src="/icon.svg"
             alt="BCS Prep Desk"
-            className="w-14 h-14 rounded-2xl shadow-md shadow-emerald-600/20 dark:shadow-none select-none"
+            className="w-14 h-14 rounded-2xl shadow-md shadow-slate-900/15 dark:shadow-none select-none"
           />
           <span className="sr-only">Loading your BCS study workspace...</span>
         </div>
@@ -3507,7 +3507,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <span
                 className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
                   item.id === 'notes'
-                    ? 'text-amber-800 dark:text-[#D6AA5E]'
+                    ? 'text-amber-700 dark:text-amber-400'
                     : isActive
                       ? 'text-[var(--accent-ink)]'
                       : 'text-[var(--ink-muted)]'
@@ -3922,7 +3922,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onClick={signOutUser}
                 title={sidebarCollapsed ? 'Sign Out' : undefined}
                 aria-label={sidebarCollapsed ? 'Sign Out' : undefined}
-                className={`w-full h-10 rounded-xl border border-rose-300/80 dark:border-[#6A2B38] bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-[#2E2024] hover:border-rose-400 dark:hover:border-rose-500/60 text-xs font-semibold text-rose-700 dark:text-[#E09BA4] flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
+                className={`w-full h-10 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
                   sidebarCollapsed ? 'px-0 justify-center' : 'px-3 justify-start gap-2.5'
                 }`}
               >
@@ -4259,7 +4259,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/50 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-[2px]"
               onClick={() => setMobileNavOpen(false)}
             />
             <motion.aside
@@ -4354,13 +4354,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     <button
                       type="button"
                       onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-                      className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-amber-800 dark:text-[#FEF3C7] hover:bg-amber-50/80 dark:hover:bg-[#2F2A1D] transition-colors cursor-pointer"
+                      className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-50/90 dark:hover:bg-amber-500/15 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-[#D6AA5E] shrink-0" aria-hidden="true" />
+                        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
                         <span className="truncate">Mistake Vault Drill</span>
                       </span>
-                      <span className="font-mono-tabular text-[11px] font-semibold text-amber-700 dark:text-[#D6AA5E] shrink-0">
+                      <span className="font-mono-tabular text-[11px] font-semibold text-amber-700 dark:text-amber-400 shrink-0">
                         {mistakeCount}
                       </span>
                     </button>
@@ -4381,7 +4381,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Sparkles className="w-4 h-4 text-teal-700 dark:text-[#67B8AE] shrink-0" aria-hidden="true" />
+                      <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
                       <span className="truncate">Study Infographics</span>
                     </span>
                     <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
@@ -4394,7 +4394,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={() => handleOpenTopicFromBlog('bd-constitution')}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <BookMarked className="w-4 h-4 text-sky-700 dark:text-[#74AFCB] shrink-0" aria-hidden="true" />
+                    <BookMarked className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
                     <span className="truncate">Bangladesh Constitution Bank</span>
                   </button>
 
@@ -4408,7 +4408,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     }}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <Search className="w-4 h-4 text-violet-700 dark:text-[#AA94C8] shrink-0" aria-hidden="true" />
+                    <Search className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
                     <span className="truncate">Quick Jump Search</span>
                   </button>
 
@@ -4437,7 +4437,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   type="button"
                   onClick={signOutUser}
                   aria-label="Sign out of workspace"
-                  className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-300/80 dark:border-[#6A2B38] bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-[#2E2024] text-xs font-semibold text-rose-700 dark:text-[#E09BA4] transition-colors cursor-pointer whitespace-nowrap"
+                  className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 text-xs font-semibold text-rose-700 dark:text-rose-400 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Sign out</span>

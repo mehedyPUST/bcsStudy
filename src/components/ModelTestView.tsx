@@ -1025,7 +1025,7 @@ export function ModelTestView({
       <div
         className={`pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 shadow-2xl px-5 py-4 space-y-3.5 ${
           submitToast.reason === 'timeout'
-            ? 'border-amber-500/80 dark:border-[#D6AA5E]'
+            ? 'border-amber-500/80 dark:border-amber-400'
             : 'border-[var(--accent-primary)]'
         }`}
       >
@@ -1033,7 +1033,7 @@ export function ModelTestView({
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               submitToast.reason === 'timeout'
-                ? 'bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E]'
+                ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
                 : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
             }`}
           >
@@ -1202,9 +1202,9 @@ export function ModelTestView({
               <div
                 className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
                   secondsLeft < 60
-                    ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884] dark:text-[#FCE7EA]'
+                    ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
                     : secondsLeft < 300
-                    ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-[#2E281B] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
+                    ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-100'
                     : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                 }`}
               >
@@ -1240,13 +1240,13 @@ export function ModelTestView({
             role={actionNotice.kind === 'error' ? 'alert' : 'status'}
             className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
               actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
                 : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
             }`}
           >
             <span className="inline-flex items-center gap-2">
               {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
               )}
@@ -1291,7 +1291,7 @@ export function ModelTestView({
                       isCurrent
                         ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2E281B] dark:text-[#FEF3C7]'
+                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
                         : isAnswered
                         ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
@@ -1362,7 +1362,7 @@ export function ModelTestView({
                         }}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isQFlagged
-                            ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-semibold dark:bg-[#2E281B] dark:border-[#D6AA5E] dark:text-[#FEF3C7]'
+                            ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-semibold dark:bg-amber-500/15 dark:border-amber-500/50 dark:text-amber-100'
                             : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
@@ -1463,7 +1463,7 @@ export function ModelTestView({
                       isCurrent
                         ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-[#D6AA5E] dark:bg-[#2E281B] dark:text-[#FEF3C7]'
+                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
                         : isAnswered
                         ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -1476,7 +1476,7 @@ export function ModelTestView({
             </div>
             <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--ink-secondary)] font-mono-tabular">
               <span>Locked: {answeredTotal}</span>
-              <span className="text-amber-700 dark:text-[#D6AA5E]">Flagged: {flaggedTotal}</span>
+              <span className="text-amber-700 dark:text-amber-400">Flagged: {flaggedTotal}</span>
               <span>Skipped: {skippedTotal}</span>
             </div>
           </div>
@@ -1500,7 +1500,7 @@ export function ModelTestView({
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       skippedTotal > 0
-                        ? 'bg-amber-100 text-amber-800 dark:bg-[#2E281B] dark:text-[#D6AA5E]'
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
                         : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                     }`}
                   >
@@ -1560,7 +1560,7 @@ export function ModelTestView({
                   <div
                     className={`mt-0.5 text-lg font-bold font-mono-tabular ${
                       skippedTotal > 0
-                        ? 'text-amber-700 dark:text-[#D6AA5E]'
+                        ? 'text-amber-700 dark:text-amber-400'
                         : 'text-[var(--ink-primary)]'
                     }`}
                   >
@@ -1651,13 +1651,13 @@ export function ModelTestView({
             role={actionNotice.kind === 'error' ? 'alert' : 'status'}
             className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
               actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
                 : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
             }`}
           >
             <span className="inline-flex items-center gap-2">
               {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
               )}
@@ -1700,7 +1700,7 @@ export function ModelTestView({
                       `Retake Wrong & Skipped (${wrongOrSkippedQuestions.length} Qs)`
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-950 dark:text-[#FEF3C7] bg-amber-50/90 dark:bg-[#2E281B] border border-amber-400 dark:border-[#D6AA5E]/60 hover:bg-amber-100 dark:hover:bg-[#3A311E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-950 dark:text-amber-100 bg-amber-50/90 dark:bg-amber-500/15 border border-amber-400 dark:border-amber-500/40 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Retake {wrongOrSkippedQuestions.length} Weak Qs</span>
@@ -1742,7 +1742,7 @@ export function ModelTestView({
                 className={`text-[11px] font-mono-tabular font-medium mt-1 ${
                   inPassZone
                     ? 'text-[var(--accent-ink)]'
-                    : 'text-amber-700 dark:text-[#D6AA5E]'
+                    : 'text-amber-700 dark:text-amber-400'
                 }`}
               >
                 {inPassZone
@@ -1758,7 +1758,7 @@ export function ModelTestView({
             </div>
             <div>
               <div className="text-xs text-[var(--ink-muted)] font-medium">Penalty Lost (-0.50)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-[#E598A3] mt-1">
+              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-rose-400 mt-1">
                 -{penalty} ({wrongCount})
               </div>
             </div>
@@ -1780,7 +1780,7 @@ export function ModelTestView({
             <div className="mt-5 pt-4 border-t border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] font-mono-tabular flex flex-wrap items-center justify-between gap-2">
               <span>
                 Negative-mark insight: Guessing {wrongCount} wrong option(s) deducted{' '}
-                <span className="font-semibold text-rose-700 dark:text-[#E598A3]">-{penalty}</span> marks.
+                <span className="font-semibold text-rose-700 dark:text-rose-400">-{penalty}</span> marks.
                 Skipping uncertain Qs would have preserved{' '}
                 <span className="font-semibold text-[var(--accent-ink)]">{correctCount}</span> net.
               </span>
@@ -1831,7 +1831,7 @@ export function ModelTestView({
                       <td className="py-3 px-4 text-right font-mono-tabular text-[var(--accent-ink)]">
                         {row.right}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-[#E598A3]">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-rose-400">
                         {row.wrong}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[var(--ink-muted)]">
@@ -1925,7 +1925,7 @@ export function ModelTestView({
                         {flaggedIds[q.id] && (
                           <>
                             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span className="text-amber-700 dark:text-[#D6AA5E] font-semibold">Flagged</span>
+                            <span className="text-amber-700 dark:text-amber-400 font-semibold">Flagged</span>
                           </>
                         )}
                       </div>
@@ -2018,7 +2018,7 @@ export function ModelTestView({
                             Correct (+1.00)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 whitespace-nowrap">
                             <XCircle className="w-3.5 h-3.5" />
                             Wrong (-0.50)
                           </span>
@@ -2040,8 +2040,8 @@ export function ModelTestView({
                             </span>
                           </p>
                           {!isSkipped && !isCorrect && (
-                            <p className="text-rose-800 dark:text-[#FCE7EA] reading-measure">
-                              <span className="font-semibold text-rose-700 dark:text-[#E598A3]">Your Answer:</span>{' '}
+                            <p className="text-rose-800 dark:text-rose-200 reading-measure">
+                              <span className="font-semibold text-rose-700 dark:text-rose-300">Your Answer:</span>{' '}
                               <span className="font-bangla-ui text-[15px] sm:text-[16px] font-medium">
                                 ({OPTION_LABELS[chosen]}) {q.options[chosen]}
                               </span>
@@ -2149,13 +2149,13 @@ export function ModelTestView({
           role={actionNotice.kind === 'error' ? 'alert' : 'status'}
           className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             actionNotice.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
               : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {actionNotice.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-[#E598A3]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
             ) : (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
             )}
@@ -2174,12 +2174,12 @@ export function ModelTestView({
 
       {/* Unfinished Exam Recovery Banner */}
       {savedSnapshot && !usingCustomLaunch && (
-        <div className="bg-amber-50/90 dark:bg-[#2E281B] border border-amber-400 dark:border-[#D6AA5E]/60 rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-amber-50/90 dark:bg-amber-500/15 border border-amber-400 dark:border-amber-500/40 rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-amber-800 dark:text-[#D6AA5E]">
+            <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
               Unfinished Exam Saved Locally
             </div>
-            <div className="text-xs text-amber-950/85 dark:text-[#FEF3C7] mt-0.5 font-mono-tabular">
+            <div className="text-xs text-amber-950/85 dark:text-amber-100 mt-0.5 font-mono-tabular">
               {savedSnapshot.titleHint || 'Saved Model Test'} ·{' '}
               {Object.keys(savedSnapshot.answers ?? {}).length}/{savedSnapshot.questionIds.length} answered ·{' '}
               {formatTimer(savedSnapshot.secondsLeft)} remaining
@@ -2189,7 +2189,7 @@ export function ModelTestView({
             <button
               type="button"
               onClick={clearSavedSnapshot}
-              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/40 hover:bg-[var(--bg-surface-soft)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
+              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-100 bg-[var(--bg-surface)] border border-amber-300 dark:border-amber-500/40 hover:bg-[var(--bg-surface-soft)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
             >
               Discard
             </button>
@@ -2561,7 +2561,7 @@ export function ModelTestView({
                   y2={cutoffY}
                   stroke="currentColor"
                   strokeDasharray="3 3"
-                  className="text-amber-600/70 dark:text-[#D6AA5E]/60"
+                  className="text-amber-600/70 dark:text-amber-400/60"
                   strokeWidth={1}
                 />
                 <polyline
@@ -2582,7 +2582,7 @@ export function ModelTestView({
                     className={
                       p.pct >= 60
                         ? 'fill-[var(--accent-primary)]'
-                        : 'fill-amber-600 dark:fill-[#D6AA5E]'
+                        : 'fill-amber-600 dark:fill-amber-400'
                     }
                   >
                     <title>{`${p.title}: ${p.pct}%`}</title>
@@ -2625,7 +2625,7 @@ export function ModelTestView({
                       <button
                         type="button"
                         onClick={() => void handleDeleteModelTest(mt.id)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#C93B54] rounded-lg cursor-pointer transition-colors"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg cursor-pointer transition-colors"
                       >
                         Confirm
                       </button>
@@ -2642,7 +2642,7 @@ export function ModelTestView({
                       type="button"
                       aria-label="Delete model test record"
                       onClick={() => setConfirmDeleteTestId(mt.id)}
-                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] cursor-pointer shrink-0 transition-colors"
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer shrink-0 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -2688,7 +2688,7 @@ export function ModelTestView({
                             <button
                               type="button"
                               onClick={() => void handleDeleteModelTest(mt.id)}
-                              className="px-2 py-1 text-[11px] font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#C93B54] rounded cursor-pointer transition-colors"
+                              className="px-2 py-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded cursor-pointer transition-colors"
                             >
                               Confirm
                             </button>
@@ -2705,7 +2705,7 @@ export function ModelTestView({
                             type="button"
                             aria-label="Delete model test record"
                             onClick={() => setConfirmDeleteTestId(mt.id)}
-                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#E598A3] p-1 cursor-pointer transition-colors"
+                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 p-1 cursor-pointer transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

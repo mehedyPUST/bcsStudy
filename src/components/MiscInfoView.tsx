@@ -658,7 +658,7 @@ export function MiscInfoView({
               {customEntries.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-violet-700 dark:text-[#AA94C8]">
+                  <span className="font-semibold text-indigo-700 dark:text-indigo-400">
                     {customEntries.length} Custom
                   </span>
                 </>
@@ -717,7 +717,7 @@ export function MiscInfoView({
               onClick={() => handleExpandAllExtras(!anyExtraExpanded)}
               className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-[#D6AA5E] shrink-0" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <span>{anyExtraExpanded ? 'Collapse Extra Notes' : 'Expand All Notes'}</span>
             </button>
 
@@ -828,7 +828,7 @@ export function MiscInfoView({
         {saveError && (
           <div
             role="alert"
-            className="text-xs text-rose-700 dark:text-[#D2838E] bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#881337] rounded-lg px-3 py-2"
+            className="text-xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg px-3 py-2"
           >
             {saveError}
           </div>
@@ -953,7 +953,7 @@ export function MiscInfoView({
           {aiError && (
             <div
               role="alert"
-              className="text-xs text-rose-700 dark:text-[#D2838E] bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#881337] rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
+              className="text-xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
             >
               <span className="leading-relaxed min-w-0 flex-1">{aiError}</span>
               <button
@@ -1055,7 +1055,7 @@ export function MiscInfoView({
                                 prev.filter((d) => d.localKey !== draft.localKey)
                               )
                             }
-                            className="min-h-[36px] w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] cursor-pointer"
+                            className="min-h-[36px] w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1217,7 +1217,7 @@ export function MiscInfoView({
                                   disabled={draft.facts.length <= 1}
                                   aria-label="Remove fact row"
                                   onClick={() => removeDraftFactRow(draft.localKey, factIdx)}
-                                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-rose-700 disabled:opacity-40 dark:hover:text-[#D2838E] cursor-pointer"
+                                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-rose-700 disabled:opacity-40 dark:hover:text-rose-400 cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -1290,10 +1290,10 @@ export function MiscInfoView({
 
       {/* Print-Only Sheet Title */}
       <div className="hidden print:block pb-3 border-b border-[var(--border-strong)]">
-        <h1 className="text-lg font-bold text-[#242B26]">
+        <h1 className="text-lg font-bold text-slate-900">
           BCS Prep Desk — Miscellaneous High-Yield Revision Info
         </h1>
-        <p className="text-xs text-[#525D56] mt-0.5">
+        <p className="text-xs text-slate-600 mt-0.5">
           {filteredTopics.length} topics · {totalFactsCount} key facts
         </p>
       </div>
@@ -1393,7 +1393,7 @@ export function MiscInfoView({
                               {topic.isCustom && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-semibold text-violet-700 dark:text-[#AA94C8]">
+                                  <span className="font-semibold text-indigo-700 dark:text-indigo-400">
                                     Custom
                                   </span>
                                 </>
@@ -1472,7 +1472,7 @@ export function MiscInfoView({
                                       type="button"
                                       aria-label={`Delete ${topic.title}`}
                                       onClick={() => setConfirmDeleteId(topic.id)}
-                                      className="min-h-[34px] w-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-rose-700 hover:border-rose-300 dark:hover:text-[#D2838E] shrink-0 cursor-pointer"
+                                      className="min-h-[34px] w-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-rose-700 hover:border-rose-300 dark:hover:text-rose-400 shrink-0 cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     </button>
@@ -1544,7 +1544,7 @@ export function MiscInfoView({
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 <Lightbulb
-                                  className="w-3.5 h-3.5 text-amber-600 dark:text-[#D6AA5E] shrink-0"
+                                  className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"
                                   aria-hidden="true"
                                 />
                                 <span>
@@ -1583,7 +1583,7 @@ export function MiscInfoView({
                                 </ul>
                               )}
                               {topic.examTip && (
-                                <p className="pt-1.5 border-t border-[var(--border-hairline)] text-amber-900 dark:text-[#FFD666] font-medium">
+                                <p className="pt-1.5 border-t border-[var(--border-hairline)] text-amber-800 dark:text-amber-300 font-medium">
                                   <span className="font-semibold">Exam Tip:</span>{' '}
                                   <ShonarBanglaText text={topic.examTip} />
                                 </p>

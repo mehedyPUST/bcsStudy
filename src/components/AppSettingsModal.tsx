@@ -164,9 +164,9 @@ export function AppSettingsModal({
       id: 'standard',
       name: 'Standard',
       badge: 'Enterprise',
-      description: 'Crisp neutral slate & obsidian surfaces with precision contrast.',
-      swatchesLight: ['#F4F6F9', '#FFFFFF', '#0F6E4E'],
-      swatchesDark: ['#0B0F14', '#151C24', '#2EB67D'],
+      description: 'Crisp neutral slate & obsidian surfaces with modern cobalt accents.',
+      swatchesLight: ['#F8FAFC', '#FFFFFF', '#2563EB'],
+      swatchesDark: ['#090D16', '#141B27', '#60A5FA'],
     },
     {
       id: 'eye-comfort',
@@ -699,7 +699,7 @@ export function AppSettingsModal({
                   </div>
 
                   {goalError && (
-                    <p role="alert" className="text-xs text-rose-700 dark:text-[#E09BA4]">
+                    <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
                       {goalError}
                     </p>
                   )}
@@ -773,7 +773,7 @@ export function AppSettingsModal({
                           className={`text-xs rounded-lg border px-3 py-2 ${
                             workspace.backupFeedback.type === 'success'
                               ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                              : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
+                              : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-100'
                           }`}
                         >
                           {workspace.backupFeedback.text}

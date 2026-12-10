@@ -124,7 +124,7 @@ export function McqEditorModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
       onClick={() => !busy && onClose()}
     >
       <div
@@ -161,7 +161,7 @@ export function McqEditorModal({
           </div>
 
           {error && (
-            <div role="alert" className="p-3 text-xs text-rose-800 dark:text-[#FFE4E6] bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/40 rounded-lg">
+            <div role="alert" className="p-3 text-xs text-rose-800 dark:text-rose-100 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg">
               {error}
             </div>
           )}

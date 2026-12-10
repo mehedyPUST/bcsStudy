@@ -192,9 +192,9 @@ export function AnswerFreshnessPanel({
 
   if (error && !activeResult) {
     return (
-      <div role="alert" className="p-3.5 rounded-xl border border-rose-200 dark:border-[#D2838E]/70 bg-rose-50/75 dark:bg-[#2E2024] flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
+      <div role="alert" className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/90 dark:bg-rose-500/15 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-rose-100">
         <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-[#D2838E] shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span className="leading-relaxed">{error}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -205,7 +205,7 @@ export function AnswerFreshnessPanel({
               invalidateVerificationCache(question, alternateProvider);
               onRetry();
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] font-semibold cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] font-semibold cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
@@ -213,7 +213,7 @@ export function AnswerFreshnessPanel({
           <button
             type="button"
             onClick={handleFreshRetry}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-rose-200 dark:border-[#D2838E]/60 text-rose-800 dark:text-[#FFE4E6] font-medium hover:bg-rose-100/60 dark:hover:bg-[#352429] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-rose-200 dark:border-rose-500/40 text-rose-800 dark:text-rose-100 font-medium hover:bg-rose-100/70 dark:hover:bg-rose-500/25 cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3 h-3" />
             আবার চেষ্টা করুন
@@ -239,12 +239,12 @@ export function AnswerFreshnessPanel({
   const isOutdated = activeResult.status === 'outdated';
 
   const containerStyle = !showVerifySection
-    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731]/70 dark:text-[#CBE0D7]'
+    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-100'
     : isUpToDate
-      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-[#2D5B4E] dark:bg-[#1B3731]/80 dark:text-[#CBE0D7]'
+      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-100'
       : isOutdated
-        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-[#D6AA5E]/70 dark:bg-[#2F2A1D] dark:text-[#FEF3C7]'
-        : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-[#324753] dark:bg-[#1E2E36] dark:text-[#D5DFDA]';
+        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-100'
+        : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-100';
 
   const badgeText = !showVerifySection
     ? 'শর্ট স্টাডি নোট ও সংশ্লিষ্ট টপিক'
@@ -382,7 +382,7 @@ export function AnswerFreshnessPanel({
       )}
 
       {error && (
-        <div role="alert" className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-[#FFE4E6]">
+        <div role="alert" className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-rose-100">
           <span>{error}</span>
           <button
             type="button"
@@ -402,9 +402,9 @@ export function AnswerFreshnessPanel({
           ) : isUpToDate ? (
             <CheckCircle2 className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
           ) : isOutdated ? (
-            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-[#D6AA5E] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
           ) : (
-            <Info className="w-4 h-4 text-sky-700 dark:text-[#74AFCB] shrink-0" />
+            <Info className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
           )}
           <span>{badgeText}</span>
           {showVerifySection && confidenceLabel && (
@@ -458,8 +458,8 @@ export function AnswerFreshnessPanel({
               {question.options[question.correctIndex]}
             </div>
           </div>
-          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-[#D6AA5E]/70 text-[var(--ink-primary)]">
-            <div className="text-[11px] font-semibold text-amber-900 dark:text-[#D6AA5E] mb-0.5">
+          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-amber-500/40 text-[var(--ink-primary)]">
+            <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-300 mb-0.5">
               যাচাইকৃত সঠিক উত্তর
             </div>
             <div className="font-bangla-ui text-[15px] sm:text-[15.5px] font-semibold">
@@ -582,8 +582,8 @@ export function AnswerFreshnessPanel({
           )}
 
           {activeResult.examTip && (
-            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/75 dark:bg-[#2F2A1D]/75 border border-amber-200/90 dark:border-[#D6AA5E]/40 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-[#FEF3C7]">
-              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-[#D6AA5E] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/80 dark:bg-amber-500/12 border border-amber-200/90 dark:border-amber-500/30 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-amber-100">
+              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <span className="font-semibold">পরীক্ষার টিপস: </span>
                 <RichTextWithLinks text={activeResult.examTip} kind="link" />
@@ -682,7 +682,7 @@ export function AnswerFreshnessPanel({
           />
 
           {feedbackError && (
-            <p role="alert" className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
+            <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
               {feedbackError}
             </p>
           )}
@@ -694,7 +694,7 @@ export function AnswerFreshnessPanel({
             <button
               type="submit"
               disabled={submittingFeedback || feedbackText.trim().length < 3}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {submittingFeedback ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -708,13 +708,13 @@ export function AnswerFreshnessPanel({
       )}
 
       {noteSaveError && (
-        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
+        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
           {noteSaveError}
         </p>
       )}
 
       {expandNoteError && (
-        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-[#D2838E] font-medium">
+        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
           {expandNoteError}
         </p>
       )}

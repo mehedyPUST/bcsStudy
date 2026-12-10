@@ -262,7 +262,7 @@ export function WeeklyTestsView({
       >
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-800 dark:text-[#74AFCB]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
               <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
               <span>BCS Weekly Full Model Test PDFs</span>
             </div>
@@ -326,7 +326,7 @@ export function WeeklyTestsView({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-[#74AFCB]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
                   <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{paper.examDateLabel}</span>
                 </div>
@@ -499,7 +499,7 @@ export function WeeklyTestsView({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs">
-              {noteError && <span className="text-rose-700 dark:text-[#FB7185]">{noteError}</span>}
+              {noteError && <span className="text-rose-700 dark:text-rose-400">{noteError}</span>}
               {noteSavedToast && (
                 <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />

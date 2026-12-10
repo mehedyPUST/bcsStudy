@@ -42,7 +42,7 @@ const HERO_METRICS: Array<{
     meta: '10th–50th BCS',
     value: '48,800+',
     sublabel: 'BCS, PSC Non-Cadre, Bank, Primary & topic-wise verified MCQs.',
-    accentClass: 'text-emerald-700 dark:text-[#68BC95]',
+    accentClass: 'text-emerald-600 dark:text-emerald-400',
   },
   {
     key: 'syllabus',
@@ -50,7 +50,7 @@ const HERO_METRICS: Array<{
     meta: '10 Subjects',
     value: '200 Marks',
     sublabel: 'Every PSC-prescribed subject mapped by official mark weight.',
-    accentClass: 'text-sky-700 dark:text-[#74AFCB]',
+    accentClass: 'text-sky-600 dark:text-sky-400',
   },
   {
     key: 'scoring',
@@ -58,7 +58,7 @@ const HERO_METRICS: Array<{
     meta: 'PSC Standard',
     value: '+1 / -0.50',
     sublabel: 'Real countdown pressure with negative-mark deduction and OMR grid.',
-    accentClass: 'text-amber-700 dark:text-[#D6AA5E]',
+    accentClass: 'text-amber-600 dark:text-amber-400',
   },
   {
     key: 'cloud',
@@ -66,7 +66,7 @@ const HERO_METRICS: Array<{
     meta: 'Firestore & MongoDB',
     value: 'Dual Cloud',
     sublabel: 'Mistake vault, custom MCQs, study notes, and daily focus logs.',
-    accentClass: 'text-violet-700 dark:text-[#AA94C8]',
+    accentClass: 'text-indigo-600 dark:text-indigo-400',
   },
 ];
 
@@ -85,7 +85,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '01',
     Icon: Database,
     iconBoxClass:
-      'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]',
+      'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
     title: 'Multi-Stream Question Bank',
     subtitle: 'BCS, PSC Non-Cadre & Competitive Exams',
     description:
@@ -97,7 +97,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '02',
     Icon: Timer,
     iconBoxClass:
-      'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#192F3B] dark:border-[#1E40AF]/60 dark:text-[#74AFCB]',
+      'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
     title: 'Negative-Marked Exam Engine',
     subtitle: 'Full 200-Mark & Past Paper Mocks',
     description:
@@ -109,7 +109,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '03',
     Icon: CheckSquare,
     iconBoxClass:
-      'bg-violet-50 border-violet-200 text-violet-700 dark:bg-[#242336] dark:border-[#5B21B6]/60 dark:text-[#AA94C8]',
+      'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
     title: 'Syllabus & Mistake Vault',
     subtitle: 'Targeted Weak-Area Conversion',
     description:
@@ -141,8 +141,8 @@ const WORKFLOW_GUIDES: Record<
         number: '01',
         Icon: Target,
         iconBoxClass:
-          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]',
-        hintClass: 'text-emerald-800 dark:text-[#68BC95]',
+          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
+        hintClass: 'text-emerald-700 dark:text-emerald-400',
         title: 'Set Target & Daily Checklist',
         summary:
           'Configure your target BCS cycle, exam date countdown, and daily study minute goal with subject-tagged tasks.',
@@ -152,8 +152,8 @@ const WORKFLOW_GUIDES: Record<
         number: '02',
         Icon: BookOpen,
         iconBoxClass:
-          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#192F3B] dark:border-[#1E40AF]/60 dark:text-[#74AFCB]',
-        hintClass: 'text-sky-800 dark:text-[#74AFCB]',
+          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
+        hintClass: 'text-sky-700 dark:text-sky-400',
         title: 'Drill MCQs or Flashcards',
         summary:
           'Switch between classic MCQ mode with keyboard shortcuts (1–4) and Flashcard rapid recall across filtered batches.',
@@ -163,8 +163,8 @@ const WORKFLOW_GUIDES: Record<
         number: '03',
         Icon: FileText,
         iconBoxClass:
-          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-[#242336] dark:border-[#5B21B6]/60 dark:text-[#AA94C8]',
-        hintClass: 'text-violet-800 dark:text-[#AA94C8]',
+          'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
+        hintClass: 'text-indigo-700 dark:text-indigo-400',
         title: 'Capture Mistakes & Notes',
         summary:
           'Save tricky questions directly to personal revision notes, search past wrong answers, and export clean Markdown.',
@@ -174,8 +174,8 @@ const WORKFLOW_GUIDES: Record<
         number: '04',
         Icon: Clock,
         iconBoxClass:
-          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-[#2F2A1D] dark:border-[#78350F] dark:text-[#D6AA5E]',
-        hintClass: 'text-amber-800 dark:text-[#D6AA5E]',
+          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
+        hintClass: 'text-amber-700 dark:text-amber-400',
         title: 'Log Focus Study Blocks',
         summary:
           'Record focused minutes per subject with a built-in Pomodoro timer to maintain 7-day consistency against your goal.',
@@ -191,8 +191,8 @@ const WORKFLOW_GUIDES: Record<
         number: '01',
         Icon: Layers,
         iconBoxClass:
-          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#68BC95]',
-        hintClass: 'text-emerald-800 dark:text-[#68BC95]',
+          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
+        hintClass: 'text-emerald-700 dark:text-emerald-400',
         title: 'Choose Paper or Preset',
         summary:
           'Select an exact 10th–50th BCS past paper, filtered archive subset, or a balanced 200-question full preliminary set.',
@@ -202,8 +202,8 @@ const WORKFLOW_GUIDES: Record<
         number: '02',
         Icon: Timer,
         iconBoxClass:
-          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-[#192F3B] dark:border-[#1E40AF]/60 dark:text-[#74AFCB]',
-        hintClass: 'text-sky-800 dark:text-[#74AFCB]',
+          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
+        hintClass: 'text-sky-700 dark:text-sky-400',
         title: 'Solve Under Countdown & OMR',
         summary:
           'Navigate questions cleanly with the live OMR grid, flag uncertain items for review, and manage your 120-minute clock.',
@@ -213,8 +213,8 @@ const WORKFLOW_GUIDES: Record<
         number: '03',
         Icon: ShieldCheck,
         iconBoxClass:
-          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-[#242336] dark:border-[#5B21B6]/60 dark:text-[#AA94C8]',
-        hintClass: 'text-violet-800 dark:text-[#AA94C8]',
+          'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
+        hintClass: 'text-indigo-700 dark:text-indigo-400',
         title: 'Inspect +1 / -0.50 Breakdown',
         summary:
           'Review exact negative-mark losses, subject-by-subject net marks, and filter wrong, skipped, or flagged answers.',
@@ -224,8 +224,8 @@ const WORKFLOW_GUIDES: Record<
         number: '04',
         Icon: CheckCircle2,
         iconBoxClass:
-          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-[#2F2A1D] dark:border-[#78350F] dark:text-[#D6AA5E]',
-        hintClass: 'text-amber-800 dark:text-[#D6AA5E]',
+          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
+        hintClass: 'text-amber-700 dark:text-amber-400',
         title: 'Update 200-Mark Readiness',
         summary:
           'Every submitted simulation feeds your weighted 200-mark readiness score and identifies the highest-value subject gap.',
@@ -470,7 +470,7 @@ export function AuthGate() {
 
                     {authError && (
                       <p
-                        className="text-sm text-rose-700 dark:text-[#FFE4E6] dark:border dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:px-3 dark:py-2 dark:rounded-lg font-medium"
+                        className="text-sm text-rose-700 dark:text-rose-200 dark:border dark:border-rose-500/40 dark:bg-rose-500/15 dark:px-3 dark:py-2 dark:rounded-lg font-medium"
                         role="alert"
                       >
                         {authError}
@@ -490,7 +490,7 @@ export function AuthGate() {
                           onError={() => setImgError(true)}
                           className="w-full h-full object-cover object-center dark:brightness-90"
                         />
-                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent dark:from-[#121C20] dark:via-[#121C20]/75 dark:to-transparent">
+                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent">
                           <div className="text-xs font-medium text-white/95 leading-snug">
                             Complete BCS &amp; PSC archive synced with your private syllabus and
                             mistake vault.

@@ -488,7 +488,7 @@ export function LearningSchoolDirectoryPanel({
               ) : papersError ? (
                 <div
                   role="alert"
-                  className="py-6 px-4 rounded-xl border border-rose-200 dark:border-[#D2838E]/40 bg-rose-50/70 dark:bg-[#2E2024] flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-[#FFE4E6]"
+                  className="py-6 px-4 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/15 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-rose-100"
                 >
                   <span>{papersError}</span>
                   <button
@@ -497,7 +497,7 @@ export function LearningSchoolDirectoryPanel({
                       setPapersLoaded(false);
                       setPapersRetryTick((t) => t + 1);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface)] border border-rose-300 dark:border-[#D2838E]/60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface)] border border-rose-300 dark:border-rose-500/40 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Retry</span>

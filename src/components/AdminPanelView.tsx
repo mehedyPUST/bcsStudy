@@ -389,7 +389,7 @@ export function AdminPanelView({
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <SurfaceCard hue="amber" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-[#D6AA5E]">
+          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-400">
             <span>Pending Review</span>
             <Clock className="w-4 h-4" aria-hidden="true" />
           </div>
@@ -411,7 +411,7 @@ export function AdminPanelView({
         </SurfaceCard>
 
         <SurfaceCard hue="rose" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-[#D2838E]">
+          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-400">
             <span>Declined</span>
             <UserX className="w-4 h-4" aria-hidden="true" />
           </div>
@@ -422,7 +422,7 @@ export function AdminPanelView({
         </SurfaceCard>
 
         <SurfaceCard hue="sky" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-[#74AFCB]">
+          <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400">
             <span>Total Requests</span>
             <Mail className="w-4 h-4" aria-hidden="true" />
           </div>
@@ -463,7 +463,7 @@ export function AdminPanelView({
         </div>
 
         {healthError ? (
-          <div className="px-4 sm:px-5 py-3 text-xs text-rose-700 dark:text-[#D2838E]">
+          <div className="px-4 sm:px-5 py-3 text-xs text-rose-700 dark:text-rose-400">
             {healthError}
           </div>
         ) : healthData ? (
@@ -517,7 +517,7 @@ export function AdminPanelView({
           className={`rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium ${
             actionFeedback.type === 'success'
               ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
+              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-100'
           }`}
         >
           {actionFeedback.text}
@@ -546,12 +546,12 @@ export function AdminPanelView({
               placeholder="aspirant@gmail.com"
               className={`w-full h-10 px-3 rounded-xl border bg-[var(--bg-surface)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 ${
                 preApproveInvalid
-                  ? 'border-rose-400 dark:border-[#D2838E] focus:ring-rose-500/25 dark:focus:ring-[#D2838E]/40'
+                  ? 'border-rose-400 dark:border-rose-500/60 focus:ring-rose-500/25 dark:focus:ring-rose-500/30'
                   : 'border-[var(--border-strong)] focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]'
               }`}
             />
             {preApproveInvalid && (
-              <p className="text-[11px] text-rose-600 dark:text-[#D2838E] mt-1">Only @gmail.com emails allowed.</p>
+              <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">Only @gmail.com emails allowed.</p>
             )}
           </div>
           <div className="sm:col-span-3">
@@ -650,8 +650,8 @@ export function AdminPanelView({
                 req.status === 'approved'
                   ? 'text-[var(--accent-ink)]'
                   : req.status === 'declined'
-                    ? 'text-rose-700 dark:text-[#D2838E]'
-                    : 'text-amber-700 dark:text-[#D6AA5E]';
+                    ? 'text-rose-700 dark:text-rose-400'
+                    : 'text-amber-700 dark:text-amber-400';
 
               return (
                 <div
@@ -724,7 +724,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleDecline(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-[#D2838E]/55 bg-rose-50 dark:bg-[#2E2024] hover:bg-rose-100 dark:hover:bg-[#7A3542] disabled:opacity-60 text-rose-800 dark:text-[#FFE4E6] dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-600 disabled:opacity-60 text-rose-800 dark:text-rose-200 dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Decline</span>
@@ -757,7 +757,7 @@ export function AdminPanelView({
                           title="Delete request log"
                           aria-label={`Delete request for ${req.email}`}
                           onClick={() => setConfirmAction({ type: 'delete-req', id: req.id })}
-                          className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-[#D2838E] dark:hover:border-[#D2838E]/60 inline-flex items-center justify-center transition-colors cursor-pointer"
+                          className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 dark:hover:border-rose-500/40 inline-flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -860,7 +860,7 @@ export function AdminPanelView({
                         type="button"
                         disabled={busyId === entry.id}
                         onClick={() => setConfirmAction({ type: 'revoke', id: entry.id })}
-                        className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-[#D2838E]/60 bg-[var(--bg-surface-soft)] dark:bg-[#2E2024] hover:bg-rose-50 dark:hover:bg-[#E11D48] text-xs font-medium text-rose-700 dark:text-[#FFE4E6] dark:hover:text-white transition-colors cursor-pointer"
+                        className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-[var(--bg-surface-soft)] dark:bg-rose-500/15 hover:bg-rose-50 dark:hover:bg-rose-600 text-xs font-medium text-rose-700 dark:text-rose-200 dark:hover:text-white transition-colors cursor-pointer"
                       >
                         Revoke Access
                       </button>
@@ -890,7 +890,7 @@ export function AdminPanelView({
         </div>
 
         {auditError ? (
-          <div className="px-5 py-4 text-xs text-rose-700 dark:text-[#D2838E]">
+          <div className="px-5 py-4 text-xs text-rose-700 dark:text-rose-400">
             {auditError}
           </div>
         ) : auditLogs.length === 0 ? (

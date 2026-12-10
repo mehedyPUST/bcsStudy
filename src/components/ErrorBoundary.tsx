@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-7 space-y-5"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3 text-rose-700 dark:text-[#D2838E]">
+              <div className="flex items-center gap-3 text-rose-700 dark:text-rose-400">
                 <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <h1 className="text-lg font-semibold text-[var(--ink-primary)]">
                   Something interrupted your study session

@@ -694,7 +694,7 @@ export function JobPrepView({
                 className={`text-xs font-mono-tabular font-semibold mt-0.5 ${
                   trackAnalysis.cutoffDelta >= 0
                     ? 'text-[var(--accent-ink)]'
-                    : 'text-amber-700 dark:text-[#D6AA5E]'
+                    : 'text-amber-700 dark:text-amber-400'
                 }`}
               >
                 {trackAnalysis.cutoffDelta >= 0
@@ -718,7 +718,7 @@ export function JobPrepView({
               <div className="mt-1 font-display text-lg font-bold text-[var(--ink-primary)] truncate">
                 {trackAnalysis.topPriority?.shortCode ?? '—'}
               </div>
-              <div className="text-xs font-mono-tabular text-amber-700 dark:text-[#D6AA5E] mt-0.5">
+              <div className="text-xs font-mono-tabular text-amber-700 dark:text-amber-400 mt-0.5">
                 {trackAnalysis.topPriority
                   ? `${trackAnalysis.topPriority.gapMarks} marks gainable`
                   : 'All caught up'}
@@ -756,7 +756,7 @@ export function JobPrepView({
             className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
               taskFeedback.type === 'success'
                 ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                : 'border-rose-200 dark:border-[#881337] bg-rose-50 dark:bg-[#2E2024] text-rose-800 dark:text-[#FFE4E6]'
+                : 'border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-100'
             }`}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -809,7 +809,7 @@ export function JobPrepView({
                       className={`font-semibold ${
                         row.readinessPct >= 60
                           ? 'text-[var(--accent-ink)]'
-                          : 'text-amber-700 dark:text-[#D6AA5E]'
+                          : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       {row.projectedMarks}
@@ -1024,7 +1024,7 @@ export function JobPrepView({
                 max={activeBlueprint.questionCount}
                 value={simMetrics.safeAttempted}
                 onChange={(e) => setSimAttempted(Number(e.target.value))}
-                className="w-full accent-emerald-700 dark:accent-[#5BB88F] cursor-pointer"
+                className="w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </label>
 
@@ -1041,7 +1041,7 @@ export function JobPrepView({
                 max={100}
                 value={simAccuracyPct}
                 onChange={(e) => setSimAccuracyPct(Number(e.target.value))}
-                className="w-full accent-emerald-700 dark:accent-[#5BB88F] cursor-pointer"
+                className="w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </label>
 
@@ -1075,7 +1075,7 @@ export function JobPrepView({
                 className={`mt-0.5 font-mono-tabular text-xl font-bold ${
                   simMetrics.margin >= 0
                     ? 'text-[var(--accent-ink)]'
-                    : 'text-rose-700 dark:text-[#D2838E]'
+                    : 'text-rose-700 dark:text-rose-400'
                 }`}
               >
                 {simMetrics.netScore}
@@ -1092,7 +1092,7 @@ export function JobPrepView({
               <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[var(--ink-primary)]">
                 {simMetrics.expectedCorrect}
                 <span className="text-sm font-normal text-[var(--ink-muted)]"> / </span>
-                <span className="text-rose-600 dark:text-[#D2838E]">{simMetrics.expectedWrong}</span>
+                <span className="text-rose-600 dark:text-rose-400">{simMetrics.expectedWrong}</span>
               </div>
               <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 {simMetrics.skipped} skipped
@@ -1101,7 +1101,7 @@ export function JobPrepView({
 
             <div>
               <div className="text-xs text-[var(--ink-muted)]">Penalty Lost</div>
-              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-amber-700 dark:text-[#D6AA5E]">
+              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-amber-700 dark:text-amber-400">
                 -{simMetrics.penaltyLost}
               </div>
               <div className="text-[11px] text-[var(--ink-muted)]">
@@ -1199,7 +1199,7 @@ export function JobPrepView({
 
           <div className="pt-3 border-t border-[var(--border-hairline)]">
             {!ageResult.valid ? (
-              <div role="alert" className="text-xs text-rose-700 dark:text-[#D2838E]">
+              <div role="alert" className="text-xs text-rose-700 dark:text-rose-400">
                 {ageResult.error}
               </div>
             ) : (
@@ -1214,7 +1214,7 @@ export function JobPrepView({
                   className={`flex items-center gap-1.5 text-xs font-semibold ${
                     ageResult.withinMaxLimit && ageResult.meetsMinAge
                       ? 'text-[var(--accent-ink)]'
-                      : 'text-rose-700 dark:text-[#D2838E]'
+                      : 'text-rose-700 dark:text-rose-400'
                   }`}
                 >
                   {ageResult.withinMaxLimit && ageResult.meetsMinAge ? (

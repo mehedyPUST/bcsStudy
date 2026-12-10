@@ -1202,7 +1202,7 @@ export function RecentView({
           <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-[#D6AA5E]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                   <FolderArchive className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>আলাদা সাম্প্রতিক আর্কাইভ (BCS-এর সাথে মার্জ করা নয়)</span>
                 </div>
@@ -1368,7 +1368,7 @@ export function RecentView({
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 text-xs text-rose-900 dark:text-[#FFE4E6]"
+              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100"
             >
               {error}
             </div>
@@ -1429,7 +1429,7 @@ export function RecentView({
                         {q.bcsBatch && (
                           <>
                             <span className="mx-2" aria-hidden="true">·</span>
-                            <span className="font-mono-tabular font-medium text-amber-800 dark:text-[#D6AA5E]">
+                            <span className="font-mono-tabular font-medium text-amber-700 dark:text-amber-400">
                               {q.bcsBatch}
                             </span>
                           </>
@@ -1592,7 +1592,7 @@ export function RecentView({
                               'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-medium';
                           } else if (isPicked && !isCorrect) {
                             optClass =
-                              'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]';
+                              'bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-rose-400 dark:text-rose-100';
                           } else {
                             optClass =
                               'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -1623,7 +1623,7 @@ export function RecentView({
                                   isRevealed && isCorrect
                                     ? 'text-[var(--accent-ink)]'
                                     : isRevealed && isPicked && !isCorrect
-                                      ? 'text-rose-700 dark:text-[#D2838E]'
+                                      ? 'text-rose-700 dark:text-rose-400'
                                       : 'text-[var(--ink-muted)]'
                                 }`}
                               >
@@ -1640,7 +1640,7 @@ export function RecentView({
                               </span>
                             )}
                             {isRevealed && isPicked && !isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
                                 <XCircle className="w-4 h-4" aria-hidden="true" />
                                 <span>ভুল</span>
                               </span>
@@ -1733,7 +1733,7 @@ export function RecentView({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--ink-muted)] font-medium">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-[#D6AA5E]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>সাম্প্রতিক তথ্য ও বিশ্লেষণ (বাংলা)</span>
               </span>
@@ -1846,9 +1846,9 @@ export function RecentView({
                 type="button"
                 disabled={collecting}
                 onClick={() => void loadForDate(selectedDate, true, focusArea)}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-[#D6AA5E]/60 bg-amber-50 dark:bg-[#2F2A1D] hover:bg-amber-100 dark:hover:bg-[#3A2D0E] disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-[#FEF3C7] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <RefreshCw className={`w-3.5 h-3.5 dark:text-[#D6AA5E] ${collecting ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <RefreshCw className={`w-3.5 h-3.5 dark:text-amber-400 ${collecting ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span>
                   {collecting
                     ? 'সংগ্রহ হচ্ছে…'
@@ -2030,12 +2030,12 @@ export function RecentView({
       {rulesNotice && (
         <div
           role="status"
-          className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-[#2F2A1D] border border-amber-200 dark:border-[#D6AA5E]/60 text-xs text-amber-950 dark:text-[#FEF3C7] space-y-1"
+          className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-xs text-amber-950 dark:text-amber-100 space-y-1"
         >
           <div className="font-semibold">
             তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট MongoDB Atlas-এ সংরক্ষিত হয়েছে
           </div>
-          <p className="text-amber-900 dark:text-[#FDE68A]/85 leading-relaxed">
+          <p className="text-amber-900 dark:text-amber-200/90 leading-relaxed">
             {selectedDate} তারিখের প্রশ্ন ও উত্তর ডাটাবেসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।
           </p>
         </div>
@@ -2054,11 +2054,11 @@ export function RecentView({
       {error && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 text-xs text-rose-900 dark:text-[#FFE4E6] flex flex-wrap items-center justify-between gap-3"
+          className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-1 min-w-0 flex-1">
             <p className="font-semibold">সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
-            <p className="text-rose-800 dark:text-[#FDA4AF] leading-relaxed">{error}</p>
+            <p className="text-rose-800 dark:text-rose-300 leading-relaxed">{error}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
@@ -2075,7 +2075,7 @@ export function RecentView({
             <button
               type="button"
               onClick={() => void loadForDate(selectedDate, false, focusArea)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-rose-800 dark:text-[#FFE4E6] border border-rose-200 dark:border-[#D2838E]/60 font-semibold hover:bg-rose-100/60 dark:hover:bg-[#352429] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40 font-semibold hover:bg-rose-100/60 dark:hover:bg-rose-500/20 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               আবার চেষ্টা করুন
@@ -2327,7 +2327,7 @@ export function RecentView({
                           'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-medium';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]';
+                          'bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-rose-400 dark:text-rose-100';
                       } else {
                         optClass =
                           'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -2349,7 +2349,7 @@ export function RecentView({
                               isAnswerRevealed && isCorrect
                                 ? 'text-[var(--accent-ink)]'
                                 : isAnswerRevealed && isPicked && !isCorrect
-                                  ? 'text-rose-700 dark:text-[#D2838E]'
+                                  ? 'text-rose-700 dark:text-rose-400'
                                   : 'text-[var(--ink-muted)]'
                             }`}
                           >
@@ -2366,7 +2366,7 @@ export function RecentView({
                           </span>
                         )}
                         {isAnswerRevealed && isPicked && !isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#D2838E] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
                             <XCircle className="w-4 h-4" aria-hidden="true" />
                             <span>ভুল</span>
                           </span>

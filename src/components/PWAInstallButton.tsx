@@ -112,7 +112,7 @@ export function PWAInstallButton({
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-900/50 dark:bg-[#0B1216]/80 backdrop-blur-[2px] p-3 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px] p-3 sm:p-4"
           onClick={() => setShowGuide(false)}
         >
           <div

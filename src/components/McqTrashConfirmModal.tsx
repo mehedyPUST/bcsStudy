@@ -67,7 +67,7 @@ export function McqTrashConfirmModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
       onClick={() => !busy && onClose()}
     >
       <div
@@ -82,8 +82,8 @@ export function McqTrashConfirmModal({
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 isPermanent
-                  ? 'bg-rose-100 text-rose-700 dark:bg-[#2E2024] dark:text-[#D2838E]'
-                  : 'bg-amber-100 text-amber-800 dark:bg-[#2B200B] dark:text-[#F59E0B]'
+                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
               }`}
             >
               {isPermanent ? <Trash2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
@@ -133,8 +133,8 @@ export function McqTrashConfirmModal({
             onClick={() => void onConfirm()}
             className={`px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 cursor-pointer ${
               isPermanent
-                ? 'bg-rose-700 hover:bg-rose-800 dark:bg-[#BE123C] dark:hover:bg-[#E11D48]'
-                : 'bg-amber-700 hover:bg-amber-800 dark:bg-[#B45309] dark:hover:bg-[#D97706]'
+                ? 'bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500'
+                : 'bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500'
             }`}
           >
             {busy ? 'Processing...' : confirmLabel}

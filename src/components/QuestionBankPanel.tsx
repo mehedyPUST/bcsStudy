@@ -2154,7 +2154,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('psc-question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-[#67B8AE] bg-teal-50 hover:bg-teal-100 dark:bg-[#193032] border border-teal-200 dark:border-[#134E4A] dark:hover:bg-[#0B3B42] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-teal-300 bg-teal-50 hover:bg-teal-100 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/35 dark:hover:bg-teal-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>PSC Bank ({pscNonCadreCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2162,7 +2162,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('other-question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-[#AA94C8] bg-violet-50 hover:bg-violet-100 dark:bg-[#242336] border border-violet-200 dark:border-[#5B21B6]/60 dark:hover:bg-[#2E2150] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-900 dark:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/35 dark:hover:bg-indigo-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2170,7 +2170,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('live-mcq-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-[#FDA4AF] bg-rose-50 hover:bg-rose-100 dark:bg-[#2E2024] border border-rose-200 dark:border-[#9F1239] dark:hover:bg-[#352429] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 dark:hover:bg-rose-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Live MCQ ({liveMcqCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2527,7 +2527,7 @@ export function QuestionBankPanel({
           role={actionError ? 'alert' : 'status'}
           className={`px-4 sm:px-6 py-2.5 text-xs border rounded-xl flex items-center justify-between ${
             actionError
-              ? 'border-rose-200 dark:border-[#C97884]/50 bg-rose-50 text-rose-800 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
+              ? 'border-rose-200 dark:border-rose-500/35 bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100'
               : 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
           }`}
         >
@@ -2563,7 +2563,7 @@ export function QuestionBankPanel({
                   count: scopedTrashedQuestions.length,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-white bg-[var(--bg-surface-elevated)] dark:bg-[#E11D48] border border-rose-200 dark:border-[#E11D48] hover:bg-rose-50 dark:hover:bg-[#F43F5E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-white bg-[var(--bg-surface-elevated)] dark:bg-rose-600 border border-rose-200 dark:border-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Empty Trash ({scopedTrashedQuestions.length})</span>
@@ -3037,13 +3037,13 @@ export function QuestionBankPanel({
       )}
 
       {!compact && !focusMode && archiveError && (
-        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-[#2F2A1D] border border-amber-200 dark:border-[#78350F] rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-[#FEF3C7]">
+        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-100">
           <span>{archiveError}</span>
           {onRetryArchives && (
             <button
               type="button"
               onClick={onRetryArchives}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] border border-amber-300 dark:border-[#D6AA5E]/60 text-amber-900 dark:text-[#D6AA5E] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Retry</span>
@@ -3219,7 +3219,7 @@ export function QuestionBankPanel({
                           'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-[#2A1D21] dark:border-2 dark:border-[#C97884] dark:text-[#FCE7EA]';
+                          'bg-rose-50/90 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
                       } else {
                         optClass =
                           'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -3239,7 +3239,7 @@ export function QuestionBankPanel({
                               isAnswerRevealed && isCorrect
                                 ? 'text-[var(--accent-ink)]'
                                 : isAnswerRevealed && isPicked && !isCorrect
-                                  ? 'text-rose-700 dark:text-[#E598A3]'
+                                  ? 'text-rose-700 dark:text-rose-300'
                                   : 'text-[var(--ink-muted)]'
                             }`}
                           >
@@ -3256,7 +3256,7 @@ export function QuestionBankPanel({
                           </span>
                         )}
                         {isAnswerRevealed && isPicked && !isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#E598A3] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 shrink-0">
                             <XCircle className="w-4 h-4" />
                             <span>Wrong</span>
                           </span>
@@ -3282,7 +3282,7 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-[#FFE4E6] bg-[var(--bg-surface-elevated)] dark:bg-[#2E2024] border border-rose-300 dark:border-[#C97884]/60 hover:bg-rose-50 dark:hover:bg-[#352429] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-200 bg-[var(--bg-surface-elevated)] dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-50 dark:hover:bg-rose-500/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete Forever</span>
@@ -3519,7 +3519,7 @@ export function QuestionBankPanel({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#C97884]/50 text-rose-700 dark:text-[#E598A3] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <h4
@@ -3581,7 +3581,7 @@ export function QuestionBankPanel({
                 type="button"
                 disabled={confirmBusy}
                 onClick={() => void handleConfirmDialogAction()}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 dark:bg-[#E11D48] dark:hover:bg-[#F43F5E] dark:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 dark:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 {confirmBusy
                   ? 'Processing...'
@@ -3635,7 +3635,7 @@ export function QuestionBankPanel({
             {actionError && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-[#2E2024] dark:text-[#FFE4E6] dark:border-[#C97884]/60"
+                className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-100 dark:border-rose-500/35"
               >
                 {actionError}
               </div>
@@ -4149,15 +4149,15 @@ export function QuestionBankPanel({
               : 'bottom-20 lg:bottom-6'
           } right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
-              ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-[#2E2024] dark:border-[#C97884] dark:text-[#FFE4E6]'
-              : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:bg-[#1B3731] dark:border-[var(--accent-border)] dark:text-[#DCE6E0]'
+              ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-rose-950 dark:border-rose-500/60 dark:text-rose-100'
+              : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:bg-slate-900 dark:border-[var(--accent-border)] dark:text-slate-100'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             {floatingToast.type === 'ok' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[var(--accent-ink)]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[var(--accent-primary)]" />
             ) : (
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#E598A3]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-rose-300" />
             )}
             <span className="truncate">{floatingToast.text}</span>
           </div>

@@ -206,7 +206,7 @@ export function SyllabusView({
       {syllabusError && (
         <div
           role="alert"
-          className="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-[#2E2024] border border-rose-200 dark:border-[#D2838E]/60 text-xs text-rose-800 dark:text-[#FFE4E6]"
+          className="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-800 dark:text-rose-100"
         >
           {syllabusError}
         </div>
@@ -463,9 +463,9 @@ export function SyllabusView({
                         status === 'mastered'
                           ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
                           : status === 'revised'
-                          ? 'bg-sky-50 border-sky-300 text-sky-950 dark:bg-[#192F3B] dark:border-[#74AFCB]/60 dark:text-[#74AFCB]'
+                          ? 'bg-sky-50 border-sky-300 text-sky-900 dark:bg-sky-500/15 dark:border-sky-500/35 dark:text-sky-300'
                           : status === 'in_progress'
-                          ? 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-[#2F2A1D] dark:border-[#D6AA5E]/60 dark:text-[#D6AA5E]'
+                          ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-500/15 dark:border-amber-500/35 dark:text-amber-300'
                           : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                       }`}
                     >
@@ -494,7 +494,7 @@ export function SyllabusView({
                         onClick={() => onOpenTopicChapter(drillTarget.topicModuleId!)}
                         className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-canvas)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <BookMarked className="w-3.5 h-3.5 text-sky-600 dark:text-[#74AFCB]" aria-hidden="true" />
+                        <BookMarked className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                         <span>Chapters</span>
                       </button>
                     )}

@@ -25,42 +25,42 @@
     --font-sans: 'Roboto', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     --font-mono: 'IBM Plex Mono', 'Roboto', 'Baloo Da 2 Numerals', monospace;
 
-    /* Enterprise Standard Light (Crisp Neutral Slate & Precision Emerald) */
-    --bg-canvas: #F4F6F9;
+    /* Enterprise Standard Light (Modern Neutral Slate & Royal Cobalt) */
+    --bg-canvas: #F8FAFC;
     --bg-shell: #FFFFFF;
     --bg-surface: #FFFFFF;
-    --bg-surface-soft: #F1F4F8;
+    --bg-surface-soft: #F1F5F9;
     --bg-surface-elevated: #FFFFFF;
     --border-hairline: #E2E8F0;
     --border-strong: #CBD5E1;
     --ink-primary: #0F172A;
     --ink-secondary: #334155;
-    --ink-muted: #526071;
-    --accent-primary: #0F6E4E;
-    --accent-hover: #0B583E;
-    --accent-soft: #E9F6F0;
-    --accent-border: #A4D8C1;
-    --accent-ink: #0B553C;
+    --ink-muted: #64748B;
+    --accent-primary: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --accent-border: #BFDBFE;
+    --accent-ink: #1D4ED8;
 
-    /* Enterprise Semantic Surface Tokens */
-    --card-emerald-bg: #EFF8F3;
-    --card-emerald-border: #C5E2D3;
-    --card-emerald-border-hover: #8FC4AA;
-    --card-teal-bg: #EEF7F7;
-    --card-teal-border: #C2E0DE;
-    --card-teal-border-hover: #89C4BF;
-    --card-amber-bg: #FCF8ED;
-    --card-amber-border: #EADAB4;
-    --card-amber-border-hover: #D4B572;
-    --card-sky-bg: #EFF5FB;
-    --card-sky-border: #C7DCEE;
-    --card-sky-border-hover: #90B8DC;
-    --card-violet-bg: #F5F2FB;
-    --card-violet-border: #D8CEF0;
-    --card-violet-border-hover: #B19FD9;
-    --card-rose-bg: #FDF2F4;
-    --card-rose-border: #EECAD0;
-    --card-rose-border-hover: #D798A3;
+    /* Enterprise Standard Card Tokens (Clean Neutral Surfaces with Subtle Semantic Borders) */
+    --card-emerald-bg: #FFFFFF;
+    --card-emerald-border: #E2E8F0;
+    --card-emerald-border-hover: #A7F3D0;
+    --card-teal-bg: #FFFFFF;
+    --card-teal-border: #E2E8F0;
+    --card-teal-border-hover: #99F6E4;
+    --card-amber-bg: #FFFFFF;
+    --card-amber-border: #E2E8F0;
+    --card-amber-border-hover: #FDE68A;
+    --card-sky-bg: #FFFFFF;
+    --card-sky-border: #E2E8F0;
+    --card-sky-border-hover: #BFDBFE;
+    --card-violet-bg: #FFFFFF;
+    --card-violet-border: #E2E8F0;
+    --card-violet-border-hover: #C7D2FE;
+    --card-rose-bg: #FFFFFF;
+    --card-rose-border: #E2E8F0;
+    --card-rose-border-hover: #FECDD3;
 
     /* Reader Typography & Measure Defaults */
     --read-q-size: clamp(1.0625rem, 1.02rem + 0.22vw, 1.15rem);
@@ -71,41 +71,41 @@
   }
 
   .dark {
-    /* Enterprise Standard Dark (Deep Obsidian Slate & Precision Emerald) */
-    --bg-canvas: #0B0F14;
-    --bg-shell: #10161D;
-    --bg-surface: #151C24;
-    --bg-surface-soft: #1B2430;
-    --bg-surface-elevated: #212B38;
-    --border-hairline: #232F3D;
+    /* Enterprise Standard Dark (Modern Obsidian Slate & Electric Cobalt) */
+    --bg-canvas: #090D16;
+    --bg-shell: #0F1520;
+    --bg-surface: #141B27;
+    --bg-surface-soft: #1B2433;
+    --bg-surface-elevated: #222D3F;
+    --border-hairline: #1E293B;
     --border-strong: #334155;
-    --ink-primary: #F1F5F9;
+    --ink-primary: #F8FAFC;
     --ink-secondary: #CBD5E1;
     --ink-muted: #94A3B8;
-    --accent-primary: #2EB67D;
-    --accent-hover: #3BC88C;
-    --accent-soft: #122B22;
-    --accent-border: #235743;
-    --accent-ink: #5ED39F;
+    --accent-primary: #60A5FA;
+    --accent-hover: #93C5FD;
+    --accent-soft: #15243E;
+    --accent-border: #254B8A;
+    --accent-ink: #93C5FD;
 
-    --card-emerald-bg: #12231E;
-    --card-emerald-border: #224538;
-    --card-emerald-border-hover: rgba(94, 211, 159, 0.48);
-    --card-teal-bg: #122126;
-    --card-teal-border: #223F48;
-    --card-teal-border-hover: rgba(94, 198, 190, 0.45);
-    --card-amber-bg: #201C14;
-    --card-amber-border: #403622;
-    --card-amber-border-hover: rgba(214, 170, 94, 0.45);
-    --card-sky-bg: #131F2C;
-    --card-sky-border: #243A50;
-    --card-sky-border-hover: rgba(116, 175, 203, 0.45);
-    --card-violet-bg: #1A1928;
-    --card-violet-border: #332E4C;
-    --card-violet-border-hover: rgba(170, 148, 200, 0.45);
-    --card-rose-bg: #23181C;
-    --card-rose-border: #472B33;
-    --card-rose-border-hover: rgba(210, 131, 142, 0.45);
+    --card-emerald-bg: #141B27;
+    --card-emerald-border: #1E293B;
+    --card-emerald-border-hover: rgba(52, 211, 153, 0.45);
+    --card-teal-bg: #141B27;
+    --card-teal-border: #1E293B;
+    --card-teal-border-hover: rgba(45, 212, 191, 0.45);
+    --card-amber-bg: #141B27;
+    --card-amber-border: #1E293B;
+    --card-amber-border-hover: rgba(251, 191, 36, 0.45);
+    --card-sky-bg: #141B27;
+    --card-sky-border: #1E293B;
+    --card-sky-border-hover: rgba(96, 165, 250, 0.45);
+    --card-violet-bg: #141B27;
+    --card-violet-border: #1E293B;
+    --card-violet-border-hover: rgba(129, 140, 248, 0.45);
+    --card-rose-bg: #141B27;
+    --card-rose-border: #1E293B;
+    --card-rose-border-hover: rgba(251, 113, 133, 0.45);
   }
 
   /* Eye Comfort Palette (Previous App Warm Paper / Reduced Blue-Light Reading Tone) */

@@ -568,13 +568,13 @@ export function NotesView({
           role={actionFeedback.kind === 'error' ? 'alert' : 'status'}
           className={`no-print px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             actionFeedback.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/35 dark:text-rose-100'
               : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {actionFeedback.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
             ) : (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
             )}
@@ -739,7 +739,7 @@ export function NotesView({
                         {note.pinned && (
                           <>
                             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span className="text-[var(--accent-ink)] dark:text-[#D6AA5E] font-semibold">Pinned</span>
+                            <span className="text-amber-700 dark:text-amber-400 font-semibold">Pinned</span>
                           </>
                         )}
                       </div>
@@ -752,7 +752,7 @@ export function NotesView({
                           onClick={() => void handleTogglePin(note)}
                           className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
                             note.pinned
-                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] dark:text-[#FEF3C7] dark:bg-[#2F2A1D] dark:border-[#D6AA5E]'
+                              ? 'bg-amber-50/90 border-amber-300 text-amber-900 dark:text-amber-200 dark:bg-amber-500/15 dark:border-amber-500/40'
                               : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)]'
                           }`}
                         >
@@ -773,7 +773,7 @@ export function NotesView({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleDeleteNote(note)}
-                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-700 hover:bg-rose-800 text-white dark:bg-[#BE123C] dark:hover:bg-[#E11D48] transition-colors cursor-pointer disabled:opacity-50"
+                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-600 dark:hover:bg-rose-500 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               {isBusy ? 'Deleting...' : 'Confirm'}
                             </button>
@@ -792,7 +792,7 @@ export function NotesView({
                             disabled={isBusy}
                             aria-label="Delete note"
                             onClick={() => setConfirmDeleteNoteId(note.id)}
-                            className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-[#D2838E] dark:hover:border-[#D2838E]/60 dark:hover:bg-[#2E2024] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                            className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-rose-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -896,7 +896,7 @@ export function NotesView({
                       title="Generate job-exam short note and related topics"
                       className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-emerald-700 dark:text-[#68BC95]" />
+                      <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
                       <span>
                         {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                       </span>
@@ -997,7 +997,7 @@ export function NotesView({
       {/* Note Create / Edit Modal Dialog */}
       {showEditor && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-[#121C20]/80 backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
           onClick={() => !saving && setShowEditor(false)}
         >
           <div
@@ -1077,8 +1077,8 @@ export function NotesView({
               </div>
 
               {noteError && (
-                <div role="alert" className="p-3 rounded-lg bg-rose-50 dark:bg-[#2E2024] border border-rose-300 dark:border-[#D2838E]/70 text-xs text-rose-900 dark:text-[#FFE4E6] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+                <div role="alert" className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>{noteError}</span>
                 </div>
               )}
@@ -1156,14 +1156,14 @@ export function NotesView({
           role={actionFeedback.kind === 'error' ? 'alert' : 'status'}
           className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2.5 ${
             actionFeedback.kind === 'error'
-              ? 'bg-rose-900 border-rose-700 text-white dark:bg-[#2E2024] dark:border-[#D2838E] dark:text-[#FFE4E6]'
-              : 'bg-slate-900 border-slate-700 text-white dark:bg-[#1B3731] dark:border-[#2D5B4E] dark:text-[#CBE0D7]'
+              ? 'bg-rose-900 border-rose-700 text-white dark:bg-rose-950 dark:border-rose-500/60 dark:text-rose-100'
+              : 'bg-slate-900 border-slate-700 text-white dark:bg-slate-900 dark:border-[var(--accent-border)] dark:text-slate-100'
           }`}
         >
           {actionFeedback.kind === 'error' ? (
-            <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300 dark:text-rose-400" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 dark:text-[#68BC95]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 dark:text-[var(--accent-primary)]" />
           )}
           <span className="leading-snug">{actionFeedback.text}</span>
         </div>

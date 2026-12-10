@@ -441,8 +441,8 @@ function BlogInlineQuiz({
               labelCls = 'text-[var(--accent-ink)]';
             } else if (isPicked && !isCorrectOption) {
               optionBtnCls =
-                'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-[#2A1D21] dark:border-2 dark:border-[#C97884] dark:text-[#FCE7EA]';
-              labelCls = 'text-rose-700 dark:text-[#E598A3]';
+                'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
+              labelCls = 'text-rose-700 dark:text-rose-400';
             } else {
               optionBtnCls =
                 'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -1182,7 +1182,7 @@ export function SubjectBlogsView({
               aria-pressed={isBookmarked}
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isBookmarked
-                  ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-[#2E281B] dark:border-[#D6AA5E] dark:text-[#FEF3C7] font-semibold'
+                  ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-200 font-semibold'
                   : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
               }`}
             >
@@ -1256,7 +1256,7 @@ export function SubjectBlogsView({
           </div>
         ) : loadError ? (
           <div role="alert" className="p-10 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
-            <p className="text-sm font-medium text-rose-700 dark:text-[#E598A3]">{loadError}</p>
+            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">{loadError}</p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
@@ -1624,7 +1624,7 @@ export function SubjectBlogsView({
             className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
               toast.type === 'ok'
                 ? 'bg-[var(--accent-primary)] border-[var(--accent-border)] text-white dark:text-[#0E1519]'
-                : 'bg-rose-700 border-rose-600 text-white dark:bg-[#2A1D21] dark:border-[#C97884]/70 dark:text-[#FCE7EA]'
+                : 'bg-rose-700 border-rose-600 text-white dark:bg-rose-950 dark:border-rose-500/40 dark:text-rose-100'
             }`}
           >
             {toast.text}
@@ -2524,7 +2524,7 @@ export function SubjectBlogsView({
                                 title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
                                 className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                                   isBookmarked
-                                    ? 'text-amber-600 dark:text-[#D6AA5E]'
+                                    ? 'text-amber-600 dark:text-amber-400'
                                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                                 }`}
                               >
@@ -2602,7 +2602,7 @@ export function SubjectBlogsView({
                                     title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
                                     className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                                       isBookmarked
-                                        ? 'text-amber-600 dark:text-[#D6AA5E]'
+                                        ? 'text-amber-600 dark:text-amber-400'
                                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                                     }`}
                                   >

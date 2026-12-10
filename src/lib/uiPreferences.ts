@@ -25,7 +25,7 @@ export function getMetaThemeColor(theme: ThemeMode, colorProfile: ColorProfile):
   if (colorProfile === 'eye-comfort') {
     return theme === 'dark' ? '#11100D' : '#276347';
   }
-  return theme === 'dark' ? '#0B0F14' : '#0F6E4E';
+  return theme === 'dark' ? '#090D16' : '#2563EB';
 }
 
 export function sanitizeUiPreferences(

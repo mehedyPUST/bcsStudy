@@ -289,13 +289,13 @@ export function StudyInfographicPanel({
           role={sheetNotice.kind === 'error' ? 'alert' : 'status'}
           className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
             sheetNotice.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-[#2E2024] dark:border-[#D2838E]/70 dark:text-[#FFE4E6]'
+              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/35 dark:text-rose-100'
               : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2">
             {sheetNotice.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-[#D2838E]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
             ) : (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
             )}
@@ -654,7 +654,7 @@ export function StudyInfographicPanel({
                                 className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                                   isCorrect
                                     ? 'text-[var(--accent-ink)]'
-                                    : 'text-rose-700 dark:text-[#D2838E]'
+                                    : 'text-rose-700 dark:text-rose-400'
                                 }`}
                               >
                                 {isCorrect ? (
@@ -685,7 +685,7 @@ export function StudyInfographicPanel({
                                     'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-semibold';
                                 } else if (selectedThis) {
                                   optionCls =
-                                    'bg-rose-50 border-rose-500 text-rose-950 dark:bg-[#2E2024] dark:border-2 dark:border-[#D2838E] dark:text-[#FFE4E6]';
+                                    'bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
                                 } else {
                                   optionCls =
                                     'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
@@ -751,7 +751,7 @@ export function StudyInfographicPanel({
                               title="Generate job-exam short note and related topics"
                               className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                             >
-                              <BookOpen className="w-3 h-3 text-emerald-700 dark:text-[#68BC95]" />
+                              <BookOpen className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                               <span>
                                 {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                               </span>

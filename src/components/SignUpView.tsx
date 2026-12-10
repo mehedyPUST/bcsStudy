@@ -142,7 +142,7 @@ export function SignUpView() {
         {authError && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 dark:border-[#D2838E]/60 bg-rose-50/95 dark:bg-[#2E2024] p-3.5 text-xs sm:text-sm text-rose-800 dark:text-[#FFE4E6] font-medium"
+            className="rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/95 dark:bg-rose-500/15 p-3.5 text-xs sm:text-sm text-rose-800 dark:text-rose-100 font-medium"
           >
             {authError}
           </div>
@@ -185,7 +185,7 @@ export function SignUpView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 dark:bg-[#192F3B] dark:border-[#1E40AF]/60 dark:text-[#74AFCB] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/35 dark:text-sky-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     2
                   </span>
                   <div>
@@ -199,7 +199,7 @@ export function SignUpView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 text-violet-800 dark:bg-[#242336] dark:border-[#5B21B6]/60 dark:text-[#AA94C8] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/35 dark:text-indigo-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <div>
@@ -225,7 +225,7 @@ export function SignUpView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-[#D6AA5E]">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Pending Admin Approval</span>
                     </div>
@@ -281,7 +281,7 @@ export function SignUpView() {
                   {alreadyRequestedMsg && (
                     <div
                       role="status"
-                      className="rounded-lg border border-amber-200 dark:border-[#D6AA5E]/60 bg-amber-50/90 dark:bg-[#2F2A1D] p-3.5 text-xs sm:text-sm text-amber-900 dark:text-[#FEF3C7] space-y-2"
+                      className="rounded-lg border border-amber-200 dark:border-amber-500/35 bg-amber-50/90 dark:bg-amber-500/15 p-3.5 text-xs sm:text-sm text-amber-900 dark:text-amber-100 space-y-2"
                     >
                       <p className="font-medium">{alreadyRequestedMsg}</p>
                       <button
@@ -303,7 +303,7 @@ export function SignUpView() {
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="rounded-lg border border-rose-200 dark:border-[#D2838E]/60 bg-rose-50/90 dark:bg-[#2E2024] p-3.5 text-xs sm:text-sm text-rose-800 dark:text-[#FFE4E6] font-medium"
+                      className="rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/90 dark:bg-rose-500/15 p-3.5 text-xs sm:text-sm text-rose-800 dark:text-rose-100 font-medium"
                     >
                       {errorMsg}
                     </div>
@@ -315,7 +315,7 @@ export function SignUpView() {
                         htmlFor="signup-name"
                         className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                       >
-                        Full Name <span className="text-rose-600 dark:text-[#D2838E]">*</span>
+                        Full Name <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
                       <input
                         id="signup-name"
@@ -335,7 +335,7 @@ export function SignUpView() {
                         htmlFor="signup-email"
                         className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                       >
-                        Gmail Address <span className="text-rose-600 dark:text-[#D2838E]">*</span>
+                        Gmail Address <span className="text-rose-600 dark:text-rose-400">*</span>
                       </label>
                       <div className="relative">
                         <Mail
@@ -352,13 +352,13 @@ export function SignUpView() {
                           placeholder="yourname@gmail.com"
                           className={`w-full h-11 pl-10 pr-3.5 rounded-lg border bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 ${
                             liveGmailInvalid
-                              ? 'border-rose-300 dark:border-[#D2838E] focus:ring-rose-500/25 dark:focus:ring-[#D2838E]/40 focus:border-rose-500 dark:focus:border-[#D2838E]'
+                              ? 'border-rose-300 dark:border-rose-500/60 focus:ring-rose-500/25 dark:focus:ring-rose-500/30 focus:border-rose-500 dark:focus:border-rose-400'
                               : 'border-[var(--border-strong)] focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]'
                           }`}
                         />
                       </div>
                       {liveGmailInvalid ? (
-                        <p role="alert" className="text-xs text-rose-600 dark:text-[#D2838E] mt-1 font-medium">
+                        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">
                           Only valid @gmail.com email addresses are allowed for sign up.
                         </p>
                       ) : (
