@@ -5,6 +5,12 @@ import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClien
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { researchQuestionContext } from '@/src/lib/server/newsFeeds';
 import {
+  applyStandardApiHeaders,
+  consumeRateLimit,
+  createRateLimitedResponse,
+  getOrCreateRequestId,
+} from '@/src/lib/server/rateLimit';
+import {
   InvalidJsonBodyError,
   PAYLOAD_LIMITS,
   PayloadTooLargeError,
@@ -157,8 +163,11 @@ function sanitizeOptionNotes(raw: unknown): Array<{ index: number; note: string 
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = getOrCreateRequestId(req);
+  let callerUid = 'anonymous';
   try {
-    await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    callerUid = caller.uid;
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unauthorized';
     const status = msg.startsWith('FORBIDDEN')
@@ -166,7 +175,23 @@ export async function POST(req: NextRequest) {
       : msg.startsWith('SERVICE_UNAVAILABLE')
         ? 503
         : 401;
-    return NextResponse.json({ error: msg }, { status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: msg, requestId }, { status }),
+      requestId
+    );
+  }
+
+  const rateLimit = consumeRateLimit(callerUid, {
+    bucket: 'ai-verify-answer',
+    limit: 30,
+    windowMs: 60_000,
+  });
+  if (!rateLimit.allowed) {
+    return createRateLimitedResponse(
+      rateLimit,
+      requestId,
+      'Verification rate limit reached (30 requests/minute). Please wait a few seconds.'
+    );
   }
 
   let body: VerifyAnswerBody;
@@ -669,10 +694,14 @@ export async function POST(req: NextRequest) {
       userFeedback: followUpComment || undefined,
     };
 
-    return NextResponse.json(result);
+    return applyStandardApiHeaders(NextResponse.json(result), requestId, rateLimit);
   } catch (error) {
     const requestedProvider = isValidAiProvider(body.provider) ? body.provider : null;
     const formatted = formatAiRouteError(error, requestedProvider);
-    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: formatted.message, requestId }, { status: formatted.status }),
+      requestId,
+      rateLimit
+    );
   }
 }

@@ -7,6 +7,12 @@ import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClien
 import { callGroqChat, extractJsonObject, isSafeHttpUrl } from '@/src/lib/server/groqClient';
 import { fetchDailyBcsHeadlines } from '@/src/lib/server/newsFeeds';
 import {
+  applyStandardApiHeaders,
+  consumeRateLimit,
+  createRateLimitedResponse,
+  getOrCreateRequestId,
+} from '@/src/lib/server/rateLimit';
+import {
   PAYLOAD_LIMITS,
   PayloadTooLargeError,
   readJsonBodyWithLimit,
@@ -151,8 +157,11 @@ async function writePersistentServerCache(
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = getOrCreateRequestId(req);
+  let callerUid = 'anonymous';
   try {
-    await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    callerUid = caller.uid;
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unauthorized';
     const status = msg.startsWith('FORBIDDEN')
@@ -160,7 +169,23 @@ export async function POST(req: NextRequest) {
       : msg.startsWith('SERVICE_UNAVAILABLE')
         ? 503
         : 401;
-    return NextResponse.json({ error: msg }, { status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: msg, requestId }, { status }),
+      requestId
+    );
+  }
+
+  const rateLimit = consumeRateLimit(callerUid, {
+    bucket: 'ai-daily-recent',
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (!rateLimit.allowed) {
+    return createRateLimitedResponse(
+      rateLimit,
+      requestId,
+      'Daily affairs generation limit reached (20 requests/minute). Please wait a few seconds.'
+    );
   }
 
   let forceRefresh = false;
@@ -228,7 +253,7 @@ export async function POST(req: NextRequest) {
   if (!forceRefresh) {
     const cached = await readPersistentServerCache(targetDateKey, focusArea, selectedProvider);
     if (cached) {
-      return NextResponse.json(cached);
+      return applyStandardApiHeaders(NextResponse.json(cached), requestId, rateLimit);
     }
   }
 
@@ -237,10 +262,14 @@ export async function POST(req: NextRequest) {
   if (existingFlight) {
     try {
       const result = await existingFlight;
-      return NextResponse.json(result);
+      return applyStandardApiHeaders(NextResponse.json(result), requestId, rateLimit);
     } catch (error) {
       const formatted = formatAiRouteError(error, selectedProvider);
-      return NextResponse.json({ error: formatted.message }, { status: formatted.status });
+      return applyStandardApiHeaders(
+        NextResponse.json({ error: formatted.message, requestId }, { status: formatted.status }),
+        requestId,
+        rateLimit
+      );
     }
   }
 
@@ -440,10 +469,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await collectPromise;
-    return NextResponse.json(result);
+    return applyStandardApiHeaders(NextResponse.json(result), requestId, rateLimit);
   } catch (error) {
     const formatted = formatAiRouteError(error, selectedProvider);
-    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: formatted.message, requestId }, { status: formatted.status }),
+      requestId,
+      rateLimit
+    );
   } finally {
     if (serverInFlight.get(flightKey) === collectPromise) {
       serverInFlight.delete(flightKey);

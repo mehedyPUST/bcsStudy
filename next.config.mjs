@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = (phase) => ({
   output: 'standalone',
+  poweredByHeader: false,
   distDir: phase === 'phase-development-server' ? '.next-dev' : '.next',
   ...(phase !== 'phase-development-server'
     ? { typescript: { tsconfigPath: 'tsconfig.build.json' } }
@@ -18,6 +19,40 @@ const nextConfig = (phase) => ({
   },
   async headers() {
     return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=()',
+          },
+          {
+            key: 'X-DNS-Prefetch-Control',
+            value: 'off',
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains',
+          },
+        ],
+      },
+      {
+        source: '/api/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, max-age=0',
+          },
+        ],
+      },
       {
         source: '/data/:path*',
         headers: [

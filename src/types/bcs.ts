@@ -196,6 +196,24 @@ export interface ApprovedUserRecord {
   updatedAt?: Timestamp | null;
 }
 
+export type AdminAuditAction =
+  | 'approve_user'
+  | 'decline_user'
+  | 'pre_approve_user'
+  | 'revoke_user'
+  | 'delete_request';
+
+export interface AdminAuditLogRecord {
+  id: string;
+  actorUid: string;
+  actorEmail: string;
+  action: AdminAuditAction;
+  targetEmail: string;
+  targetId: string;
+  summary: string;
+  createdAt?: Timestamp | null;
+}
+
 export type RecentFocusArea =
   | 'mixed'
   | 'bangladesh_economy'

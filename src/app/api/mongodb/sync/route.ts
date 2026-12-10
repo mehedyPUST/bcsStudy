@@ -17,6 +17,13 @@ import {
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
 import {
+  applyStandardApiHeaders,
+  consumeRateLimit,
+  createRateLimitedResponse,
+  getOrCreateRequestId,
+  type RateLimitDecision,
+} from '@/src/lib/server/rateLimit';
+import {
   PAYLOAD_LIMITS,
   readJsonBodyWithLimit,
   resolveApiErrorResponse,
@@ -41,8 +48,19 @@ function cleanQuizEntries(raw: unknown): string[] {
 }
 
 export async function POST(req: Request) {
+  const requestId = getOrCreateRequestId(req);
+  let rateLimit: RateLimitDecision | undefined;
   try {
     const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    rateLimit = consumeRateLimit(caller.uid, {
+      bucket: 'mongo-sync',
+      limit: 240,
+      windowMs: 60_000,
+    });
+    if (!rateLimit.allowed) {
+      return createRateLimitedResponse(rateLimit, requestId);
+    }
+
     const body = asPlainRecord(
       await readJsonBodyWithLimit(req, PAYLOAD_LIMITS.mongoSyncBatchBytes)
     );
@@ -52,16 +70,22 @@ export async function POST(req: Request) {
     }
 
     if (!isMongoConfigured()) {
-      return NextResponse.json({
-        ok: true,
-        configured: false,
-        action,
-      });
+      return applyStandardApiHeaders(
+        NextResponse.json({
+          ok: true,
+          configured: false,
+          action,
+        }),
+        requestId,
+        rateLimit
+      );
     }
 
     const db = await getMongoDb();
     const nowIso = new Date().toISOString();
     const userId = caller.uid;
+    const okJson = (payload: Record<string, unknown>) =>
+      applyStandardApiHeaders(NextResponse.json(payload), requestId, rateLimit);
 
     switch (action) {
       case 'upsertProfile': {
@@ -108,7 +132,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'updateTheme': {
@@ -135,7 +159,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveSyllabusProgress': {
@@ -158,7 +182,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'recordQuestionAttempt': {
@@ -207,7 +231,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'toggleBookmark': {
@@ -238,7 +262,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'toggleRead': {
@@ -268,7 +292,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'moveToTrash': {
@@ -296,7 +320,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'restoreFromTrash': {
@@ -324,7 +348,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'purgeQuestion': {
@@ -362,7 +386,7 @@ export async function POST(req: Request) {
             { upsert: true }
           );
         }
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveBankQuestion': {
@@ -381,20 +405,20 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteBankQuestion': {
         const questionId = requireDocId(body.questionId, FIELD_LIMITS.questionIdMaxBytes);
         await db.collection('question_bank').deleteOne({ userId, questionId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'seedQuestionBank':
       case 'importQuestions': {
         const rawItems = Array.isArray(body.items) ? body.items.slice(0, 500) : [];
         if (rawItems.length === 0) {
-          return NextResponse.json({ ok: true, configured: true, count: 0 });
+          return okJson({ ok: true, configured: true, count: 0 });
         }
 
         const ops = [];
@@ -420,7 +444,7 @@ export async function POST(req: Request) {
         if (ops.length > 0) {
           await db.collection('question_bank').bulkWrite(ops, { ordered: false });
         }
-        return NextResponse.json({ ok: true, configured: true, count: ops.length });
+        return okJson({ ok: true, configured: true, count: ops.length });
       }
 
       case 'saveCustomQuestion': {
@@ -465,13 +489,13 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteCustomQuestion': {
         const questionId = requireDocId(body.questionId, 128);
         await db.collection('custom_questions').deleteOne({ userId, questionId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveStudyNote': {
@@ -508,7 +532,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'toggleNotePin': {
@@ -554,13 +578,13 @@ export async function POST(req: Request) {
             }
           );
         }
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteStudyNote': {
         const noteId = requireDocId(body.noteId, 128);
         await db.collection('study_notes').deleteOne({ userId, noteId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'createStudyTask': {
@@ -597,7 +621,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'toggleStudyTask': {
@@ -612,13 +636,13 @@ export async function POST(req: Request) {
             },
           }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteStudyTask': {
         const taskId = requireDocId(body.taskId, 128);
         await db.collection('study_tasks').deleteOne({ userId, taskId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'logStudySession': {
@@ -648,13 +672,13 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteStudySession': {
         const sessionId = requireDocId(body.sessionId, 128);
         await db.collection('study_sessions').deleteOne({ userId, sessionId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveModelTestResult': {
@@ -703,13 +727,13 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteModelTestResult': {
         const resultId = requireDocId(body.resultId, 128);
         await db.collection('model_test_results').deleteOne({ userId, resultId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveBlogProgress': {
@@ -730,7 +754,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'saveDailyDigest': {
@@ -748,7 +772,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteDailyDigest': {
@@ -759,7 +783,7 @@ export async function POST(req: Request) {
         const focusArea = requireFocusArea(body.focusArea, 'mixed');
         const digestId = `${dateKey}__${focusArea}`;
         await db.collection('user_daily_digests').deleteOne({ userId, digestId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'getDailyDigest': {
@@ -772,7 +796,7 @@ export async function POST(req: Request) {
         const doc = await db
           .collection('user_daily_digests')
           .findOne({ userId, digestId }, { projection: { _id: 0 } });
-        return NextResponse.json({
+        return okJson({
           ok: true,
           configured: true,
           digest: doc ?? null,
@@ -802,7 +826,7 @@ export async function POST(req: Request) {
           .sort({ dateKey: -1 })
           .limit(90)
           .toArray();
-        return NextResponse.json({
+        return okJson({
           ok: true,
           configured: true,
           digests: docs,
@@ -834,7 +858,7 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'getRecentQuizProgress': {
@@ -847,7 +871,7 @@ export async function POST(req: Request) {
         const doc = await db
           .collection('recent_quiz_progress')
           .findOne({ userId, quizId }, { projection: { _id: 0 } });
-        return NextResponse.json({
+        return okJson({
           ok: true,
           configured: true,
           quizProgress: doc ?? null,
@@ -870,13 +894,13 @@ export async function POST(req: Request) {
           },
           { upsert: true }
         );
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       case 'deleteMiscInfoEntry': {
         const entryId = requireDocId(body.entryId, 128);
         await db.collection('misc_info').deleteOne({ userId, entryId });
-        return NextResponse.json({ ok: true, configured: true });
+        return okJson({ ok: true, configured: true });
       }
 
       default:
@@ -886,7 +910,8 @@ export async function POST(req: Request) {
     return resolveApiErrorResponse(
       err,
       'MongoDB sync failed. Please try again.',
-      'MongoDB Sync API'
+      'MongoDB Sync API',
+      { requestId, rateLimit }
     );
   }
 }

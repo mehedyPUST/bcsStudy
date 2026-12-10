@@ -4,6 +4,12 @@ import { verifyFirebaseBearerToken } from '@/src/lib/server/firebaseTokenVerify'
 import { callGeminiChat, formatAiRouteError } from '@/src/lib/server/geminiClient';
 import { callGroqChat, extractJsonObject } from '@/src/lib/server/groqClient';
 import {
+  applyStandardApiHeaders,
+  consumeRateLimit,
+  createRateLimitedResponse,
+  getOrCreateRequestId,
+} from '@/src/lib/server/rateLimit';
+import {
   InvalidJsonBodyError,
   PAYLOAD_LIMITS,
   PayloadTooLargeError,
@@ -161,8 +167,11 @@ function sanitizeStringList(
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = getOrCreateRequestId(req);
+  let callerUid = 'anonymous';
   try {
-    await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    callerUid = caller.uid;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unauthorized';
     const status = message.startsWith('FORBIDDEN')
@@ -170,7 +179,23 @@ export async function POST(req: NextRequest) {
       : message.startsWith('SERVICE_UNAVAILABLE')
         ? 503
         : 401;
-    return NextResponse.json({ error: message }, { status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: message, requestId }, { status }),
+      requestId
+    );
+  }
+
+  const rateLimit = consumeRateLimit(callerUid, {
+    bucket: 'ai-organize-misc',
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (!rateLimit.allowed) {
+    return createRateLimitedResponse(
+      rateLimit,
+      requestId,
+      'Note organizer rate limit reached (20 requests/minute). Please wait a few seconds.'
+    );
   }
 
   let requestedProviderForError: 'gemini' | 'groq' | null = null;
@@ -395,16 +420,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ topics, modelUsed });
+    return applyStandardApiHeaders(
+      NextResponse.json({ topics, modelUsed }),
+      requestId,
+      rateLimit
+    );
   } catch (error) {
     if (error instanceof PayloadTooLargeError) {
-      return NextResponse.json({ error: error.message }, { status: 413 });
+      return applyStandardApiHeaders(
+        NextResponse.json({ error: error.message, requestId }, { status: 413 }),
+        requestId,
+        rateLimit
+      );
     }
     if (error instanceof InvalidJsonBodyError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      return applyStandardApiHeaders(
+        NextResponse.json({ error: error.message, requestId }, { status: 400 }),
+        requestId,
+        rateLimit
+      );
     }
-    console.error('[AI Organize Misc API]', error);
+    console.error(`[AI Organize Misc API · ${requestId}]`, error);
     const formatted = formatAiRouteError(error, requestedProviderForError);
-    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
+    return applyStandardApiHeaders(
+      NextResponse.json({ error: formatted.message, requestId }, { status: formatted.status }),
+      requestId,
+      rateLimit
+    );
   }
 }

@@ -419,6 +419,20 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidAdminAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetEmail', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetEmail', 'targetId', 'summary', 'createdAt'])
+        && isValidId(data.actorUid)
+        && data.actorUid == request.auth.uid
+        && isValidGmail(data.actorEmail)
+        && data.actorEmail == request.auth.token.email.lower()
+        && data.action in ['approve_user', 'decline_user', 'pre_approve_user', 'revoke_user', 'delete_request']
+        && data.targetEmail is string && data.targetEmail.size() <= 120
+        && isValidEmailDocId(data.targetId)
+        && data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
     // Gmail-only sign-up access requests
     match /signupRequests/{requestId} {
       allow get: if isValidEmailDocId(requestId)
@@ -464,6 +478,17 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetBcs', 'status', 'approvedBy', 'updatedAt']);
       allow delete: if isAdmin() && isValidEmailDocId(emailId);
+    }
+
+    // Immutable admin governance audit log
+    match /adminAuditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidAdminAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
     }
 
     // User profile document

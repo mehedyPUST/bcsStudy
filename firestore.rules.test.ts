@@ -205,4 +205,20 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expectedOutcome: 'PERMISSION_DENIED',
     enforcedBy: 'isValidMiscInfoEntry enforces categoryId enum, 1..20 valid fact maps, and bounded strings',
   },
+  {
+    id: 25,
+    name: 'Non-admin attempting to read or forge adminAuditLogs',
+    targetPath: '/adminAuditLogs/audit_1',
+    operation: 'create',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'adminAuditLogs get/list/create strictly require isAdmin() and actorEmail == token.email',
+  },
+  {
+    id: 26,
+    name: 'Admin attempting to tamper with or delete immutable audit logs',
+    targetPath: '/adminAuditLogs/audit_1',
+    operation: 'update',
+    expectedOutcome: 'PERMISSION_DENIED',
+    enforcedBy: 'adminAuditLogs enforces allow update, delete: if false',
+  },
 ];

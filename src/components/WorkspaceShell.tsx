@@ -16,11 +16,13 @@ import {
   Clock,
   CornerDownLeft,
   Database,
+  Download,
   ExternalLink,
   FileText,
   Globe,
   GraduationCap,
   Home,
+  Keyboard,
   Landmark,
   Layers,
   LayoutDashboard,
@@ -37,6 +39,7 @@ import {
   Sparkles,
   Target,
   Timer,
+  Upload,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -100,6 +103,11 @@ import {
 } from '@/src/lib/bcsStore';
 import { fetchJsonData } from '@/src/lib/dataSource';
 import { db } from '@/src/lib/firebase';
+import {
+  buildWorkspaceBackupEnvelope,
+  parseAndVerifyBackupEnvelope,
+  restoreWorkspaceBackupData,
+} from '@/src/lib/workspaceBackup';
 import {
   LIVE_MCQ_01_APR_2022_JSON_PATH,
   LIVE_MCQ_01_JUL_2022_JSON_PATH,
@@ -459,6 +467,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [goalExamDate, setGoalExamDate] = useState('');
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalError, setGoalError] = useState<string | null>(null);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupFeedback, setBackupFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [zenExitRevealed, setZenExitRevealed] = useState(false);
   const [zenExitPinned, setZenExitPinned] = useState(false);
   const zenExitRevealedRef = useRef(false);
@@ -474,6 +489,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     setGoalMinutes(String(profile?.dailyGoalMinutes ?? 240));
     setGoalExamDate(profile?.examDate ?? '');
     setGoalError(null);
+    setBackupFeedback(null);
     setMobileNavOpen(false);
     setGoalModalOpen(true);
   }, [profile?.dailyGoalMinutes, profile?.displayName, profile?.examDate, profile?.targetBcs]);
@@ -3290,8 +3306,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTextInput =
+        Boolean(target?.closest('input, textarea, select')) ||
+        Boolean(target?.isContentEditable);
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setShortcutsModalOpen(false);
         setQuickJumpOpen((prev) => {
           const next = !prev;
           if (next) {
@@ -3300,7 +3322,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           }
           return next;
         });
-      } else if (e.key === 'Escape' && goalModalOpen && !savingGoal) {
+      } else if (e.key === '?' && !isTextInput && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setQuickJumpOpen(false);
+        setShortcutsModalOpen((prev) => !prev);
+      } else if (e.key === 'Escape' && shortcutsModalOpen) {
+        e.preventDefault();
+        setShortcutsModalOpen(false);
+      } else if (e.key === 'Escape' && goalModalOpen && !savingGoal && !backupBusy) {
         e.preventDefault();
         setGoalModalOpen(false);
       } else if (e.key === 'Escape' && quickJumpOpen) {
@@ -3310,7 +3339,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
     window.addEventListener('keydown', onGlobalKey);
     return () => window.removeEventListener('keydown', onGlobalKey);
-  }, [quickJumpOpen, goalModalOpen, savingGoal]);
+  }, [quickJumpOpen, goalModalOpen, savingGoal, shortcutsModalOpen, backupBusy]);
 
   useEffect(() => {
     if (!quickJumpOpen) return;
@@ -3354,6 +3383,78 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   if (accessStatus !== 'approved') {
     return <AccessStatusGate />;
   }
+
+  const handleExportWorkspaceBackup = async () => {
+    setBackupBusy(true);
+    setBackupFeedback(null);
+    try {
+      const envelope = await buildWorkspaceBackupEnvelope({
+        profile,
+        syllabusMap,
+        notes: mergedNotes,
+        tasks: mergedTasks,
+        sessions: mergedSessions,
+        modelTests: mergedModelTests,
+        customQuestions: mergedCustomQuestions,
+        miscInfo: mergedMiscInfo,
+      });
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `bcs-prep-desk-backup-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setBackupFeedback({
+        type: 'success',
+        text: `Exported verified backup (${envelope.stats.notes} notes, ${envelope.stats.modelTests} tests, ${envelope.stats.customQuestions} custom MCQs · SHA-256 ${envelope.sha256.slice(0, 10)}).`,
+      });
+    } catch (err) {
+      setBackupFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to export workspace backup.',
+      });
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleRestoreBackupFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBackupBusy(true);
+    setBackupFeedback(null);
+    try {
+      const rawText = await file.text();
+      const envelope = await parseAndVerifyBackupEnvelope(rawText);
+      const summary = await restoreWorkspaceBackupData({
+        userId: user.uid,
+        envelope,
+        existingNotes: mergedNotes,
+        existingTasks: mergedTasks,
+        existingCustomQuestions: mergedCustomQuestions,
+        existingMiscInfo: mergedMiscInfo,
+        updateProfileSettings,
+      });
+      setBackupFeedback({
+        type: 'success',
+        text: `Restored ${summary.notes} notes, ${summary.tasks} tasks, ${summary.syllabusTopics} syllabus topics, ${summary.modelTests} mock tests, and ${summary.customQuestions} custom MCQs (${summary.skippedDuplicates} duplicates skipped).`,
+      });
+    } catch (err) {
+      setBackupFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not restore workspace backup.',
+      });
+    } finally {
+      setBackupBusy(false);
+    }
+  };
 
   const activeNavConfig = NAV_ITEMS.find((n) => n.id === activeView);
   const activeNavLabel = activeNavConfig?.label ?? 'Overview';
@@ -3588,6 +3689,22 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         subtitle: 'Toggle Groq ↔ Gemini across answer checks, short notes, recent digest & note organizer',
         badge: aiProvider === 'gemini' ? 'Gemini' : 'Groq',
         run: () => toggleAiProvider(),
+      },
+      {
+        id: 'action-export-backup',
+        title: 'Export Verified Workspace Backup (JSON)',
+        subtitle: 'Download notes, tasks, study logs, mock tests & syllabus progress with SHA-256 checksum',
+        badge: 'Backup',
+        run: () => {
+          void handleExportWorkspaceBackup();
+        },
+      },
+      {
+        id: 'action-shortcuts',
+        title: 'Keyboard Shortcuts & Navigation',
+        subtitle: 'View quick navigation and Zen reading hotkeys',
+        badge: '?',
+        run: () => setShortcutsModalOpen(true),
       },
       ...NAV_ITEMS.filter((n) => n.group !== 'admin' || isAdmin).map((item) => ({
         id: `nav-${item.id}`,
@@ -4912,7 +5029,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.98 }}
               transition={{ duration: 0.16 }}
-              className="relative z-10 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl dark:shadow-black/50 space-y-4"
+              className="relative z-10 w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl dark:shadow-black/50 space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -4931,7 +5048,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <button
                   type="button"
                   aria-label="Close goal settings"
-                  disabled={savingGoal}
+                  disabled={savingGoal || backupBusy}
                   onClick={() => setGoalModalOpen(false)}
                   className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center cursor-pointer shrink-0"
                 >
@@ -4996,10 +5113,67 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <p className="text-xs text-rose-700 dark:text-[#E09BA4]">{goalError}</p>
               )}
 
+              {/* Workspace Backup & Restore */}
+              <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-semibold text-[var(--ink-primary)]">
+                      Workspace Backup &amp; Portability
+                    </h4>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      SHA-256 verified JSON snapshot of your notes, tasks, mock tests, and custom MCQs
+                    </p>
+                  </div>
+                </div>
+
+                <input
+                  ref={backupInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="sr-only"
+                  aria-label="Choose workspace backup JSON file"
+                  onChange={(e) => void handleRestoreBackupFile(e)}
+                />
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={backupBusy || savingGoal}
+                    onClick={() => void handleExportWorkspaceBackup()}
+                    className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{backupBusy ? 'Working...' : 'Export Backup'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={backupBusy || savingGoal}
+                    onClick={() => backupInputRef.current?.click()}
+                    className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Import &amp; Restore</span>
+                  </button>
+                </div>
+
+                {backupFeedback && (
+                  <p
+                    role="status"
+                    className={`text-xs rounded-lg border px-3 py-2 ${
+                      backupFeedback.type === 'success'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-[#D2838E]/60 dark:bg-[#2E2024] dark:text-[#FFE4E6]'
+                    }`}
+                  >
+                    {backupFeedback.text}
+                  </p>
+                )}
+              </div>
+
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
-                  disabled={savingGoal}
+                  disabled={savingGoal || backupBusy}
                   onClick={() => setGoalModalOpen(false)}
                   className="min-h-[40px] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] rounded-lg cursor-pointer"
                 >
@@ -5007,13 +5181,84 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 </button>
                 <button
                   type="submit"
-                  disabled={savingGoal}
+                  disabled={savingGoal || backupBusy}
                   className="min-h-[40px] px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   {savingGoal ? 'Saving...' : 'Save Settings'}
                 </button>
               </div>
             </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Keyboard Shortcuts Reference Modal (?) */}
+      <AnimatePresence>
+        {shortcutsModalOpen && (
+          <div
+            data-no-question-swipe="true"
+            className="no-print fixed inset-0 z-[75] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShortcutsModalOpen(false)}
+              className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px]"
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Keyboard Shortcuts"
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.15 }}
+              className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl dark:shadow-black/50 space-y-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+                    <Keyboard className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
+                      Keyboard Shortcuts
+                    </h3>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Fast navigation across your study workspace
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close keyboard shortcuts"
+                  onClick={() => setShortcutsModalOpen(false)}
+                  className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+                {[
+                  { keys: '⌘K / Ctrl+K', label: 'Open Quick Jump palette' },
+                  { keys: '?', label: 'Toggle Keyboard Shortcuts reference' },
+                  { keys: '↑ / ↓ + Enter', label: 'Navigate and launch inside Quick Jump' },
+                  { keys: 'Esc', label: 'Close dialog or reveal Zen Focus exit bar' },
+                ].map((item) => (
+                  <div
+                    key={item.keys}
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 bg-[var(--bg-surface)]"
+                  >
+                    <span className="text-xs text-[var(--ink-secondary)]">{item.label}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] font-mono-tabular text-[11px] font-semibold text-[var(--ink-primary)] shrink-0">
+                      {item.keys}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>

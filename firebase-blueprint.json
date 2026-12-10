@@ -1185,6 +1185,70 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable administrative governance audit event for access-control actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the administrator performing the action."
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9][a-z0-9.+_-]{0,63}@gmail\\.com$",
+          "description": "Administrator Gmail address."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "approve_user",
+            "decline_user",
+            "pre_approve_user",
+            "revoke_user",
+            "delete_request"
+          ],
+          "description": "Governance action type."
+        },
+        "targetEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Affected user Gmail address or empty string."
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target request or approved user document ID."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "Human-readable audit summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp of the event."
+        }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "action",
+        "targetEmail",
+        "targetId",
+        "summary",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -1295,6 +1359,12 @@
         "$ref": "#/entities/MiscInfoEntry"
       },
       "description": "Per-user custom Miscellaneous Info cards organized via AI or manual entry."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AdminAuditLog"
+      },
+      "description": "Immutable administrative governance audit trail for allowlist and sign-up moderation actions."
     }
   }
 }

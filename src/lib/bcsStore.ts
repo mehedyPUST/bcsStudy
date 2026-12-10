@@ -15,7 +15,7 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { syncMongoAction } from '@/src/lib/mongoSync';
 import {
   assertValidGmail,
@@ -30,6 +30,8 @@ import {
   utf8ByteLength,
 } from '@/src/lib/validation';
 import type {
+  AdminAuditAction,
+  AdminAuditLogRecord,
   AnswerVerificationResult,
   ApprovedUserRecord,
   BankQuestionRecord,
@@ -1647,6 +1649,13 @@ export async function approveSignupRequest(
       reqSnap.exists() ? reqPath : approvedPath
     );
   }
+  await logAdminAuditEvent({
+    actorEmail: cleanAdmin,
+    action: 'approve_user',
+    targetEmail: cleanEmail,
+    targetId: docId,
+    summary: `Approved Gmail access for ${cleanEmail} (${cleanTarget})${cleanReviewNote ? ` — ${cleanReviewNote}` : ''}`,
+  });
 }
 
 export async function declineSignupRequest(
@@ -1679,6 +1688,13 @@ export async function declineSignupRequest(
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+  await logAdminAuditEvent({
+    actorEmail: cleanAdmin,
+    action: 'decline_user',
+    targetEmail: typeof reqRef === 'object' ? requestId.replace(/__at__/g, '@').replace(/__dot__/g, '.').replace(/__plus__/g, '+') : '',
+    targetId: requestId,
+    summary: `Declined sign-up request (${requestId})${cleanReviewNote ? ` — ${cleanReviewNote}` : ''}`,
+  });
 }
 
 export async function preApproveGmailUser(
@@ -1753,6 +1769,14 @@ export async function preApproveGmailUser(
   } catch {
     // Allowlist entry in approvedUsers is already saved and grants Google sign-in access.
   }
+
+  await logAdminAuditEvent({
+    actorEmail: cleanAdmin,
+    action: 'pre_approve_user',
+    targetEmail: cleanEmail,
+    targetId: docId,
+    summary: `Pre-approved Gmail ${cleanEmail} (${cleanName} · ${cleanTarget})`,
+  });
 }
 
 export async function revokeApprovedUser(
@@ -1783,9 +1807,21 @@ export async function revokeApprovedUser(
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+
+  await logAdminAuditEvent({
+    actorEmail: cleanAdmin,
+    action: 'revoke_user',
+    targetEmail: emailId.replace(/__at__/g, '@').replace(/__dot__/g, '.').replace(/__plus__/g, '+'),
+    targetId: emailId,
+    summary: `Revoked Google workspace access for ${emailId.replace(/__at__/g, '@').replace(/__dot__/g, '.').replace(/__plus__/g, '+')}`,
+  });
 }
 
-export async function deleteSignupRequest(requestId: string): Promise<void> {
+export async function deleteSignupRequest(
+  requestId: string,
+  actorEmail?: string,
+  targetEmail?: string
+): Promise<void> {
   if (!isValidEmailDocId(requestId)) {
     throw new Error('Invalid signup request identifier.');
   }
@@ -1795,6 +1831,71 @@ export async function deleteSignupRequest(requestId: string): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+  if (actorEmail) {
+    await logAdminAuditEvent({
+      actorEmail,
+      action: 'delete_request',
+      targetEmail: targetEmail || '',
+      targetId: requestId,
+      summary: `Removed signup request log for ${targetEmail || requestId}`,
+    });
+  }
+}
+
+export async function logAdminAuditEvent(input: {
+  actorEmail: string;
+  action: AdminAuditAction;
+  targetEmail: string;
+  targetId: string;
+  summary: string;
+}): Promise<void> {
+  try {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !isValidDocumentId(uid, FIELD_LIMITS.uidMaxBytes)) return;
+    if (!isValidEmailDocId(input.targetId)) return;
+    const cleanActor = assertValidGmail(input.actorEmail);
+    const logId = generateSafeId('aud');
+    const cleanTargetEmail = truncateUtf8(input.targetEmail || '', FIELD_LIMITS.emailMaxBytes);
+    const cleanSummary =
+      truncateUtf8(input.summary || input.action, 400) || `Admin action: ${input.action}`;
+
+    await setDoc(doc(db, 'adminAuditLogs', logId), {
+      actorUid: uid,
+      actorEmail: cleanActor,
+      action: input.action,
+      targetEmail: cleanTargetEmail,
+      targetId: input.targetId,
+      summary: cleanSummary,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn('[Admin Audit Log Skipped]', err);
+  }
+}
+
+export function subscribeAdminAuditLogs(
+  onData: (items: AdminAuditLogRecord[]) => void,
+  onError?: (error: Error) => void
+): Unsubscribe {
+  const path = 'adminAuditLogs';
+  const q = query(collection(db, 'adminAuditLogs'), orderBy('createdAt', 'desc'), limit(60));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<AdminAuditLogRecord, 'id'>),
+      }));
+      onData(items);
+    },
+    (error) => {
+      if (onError) {
+        onError(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
 }
 
 export async function fetchDailyDigestByDate(dateKey: string): Promise<{
@@ -2384,6 +2485,8 @@ export async function deleteMiscInfoEntry(
 }
 
 export type {
+  AdminAuditAction,
+  AdminAuditLogRecord,
   ApprovedUserRecord,
   BankQuestionRecord,
   CustomQuestionRecord,

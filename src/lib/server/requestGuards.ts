@@ -57,32 +57,41 @@ export async function readJsonBodyWithLimit<T = Record<string, unknown>>(
   }
 }
 
+import {
+  applyStandardApiHeaders,
+  type RateLimitDecision,
+} from '@/src/lib/server/rateLimit';
+
 export function resolveApiErrorResponse(
   err: unknown,
   fallbackMessage: string,
-  logScope: string
+  logScope: string,
+  meta?: { requestId?: string; rateLimit?: RateLimitDecision }
 ): NextResponse {
+  const wrap = (res: NextResponse) =>
+    meta?.requestId ? applyStandardApiHeaders(res, meta.requestId, meta.rateLimit) : res;
+
   if (err instanceof PayloadTooLargeError) {
-    return NextResponse.json({ error: err.message }, { status: 413 });
+    return wrap(NextResponse.json({ error: err.message, requestId: meta?.requestId }, { status: 413 }));
   }
   if (err instanceof InvalidJsonBodyError) {
-    return NextResponse.json({ error: err.message }, { status: 400 });
+    return wrap(NextResponse.json({ error: err.message, requestId: meta?.requestId }, { status: 400 }));
   }
 
   const message = err instanceof Error ? err.message : '';
   if (message.startsWith('UNAUTHORIZED:')) {
-    return NextResponse.json({ error: message }, { status: 401 });
+    return wrap(NextResponse.json({ error: message, requestId: meta?.requestId }, { status: 401 }));
   }
   if (message.startsWith('FORBIDDEN:')) {
-    return NextResponse.json({ error: message }, { status: 403 });
+    return wrap(NextResponse.json({ error: message, requestId: meta?.requestId }, { status: 403 }));
   }
   if (message.startsWith('SERVICE_UNAVAILABLE:')) {
-    return NextResponse.json({ error: message }, { status: 503 });
+    return wrap(NextResponse.json({ error: message, requestId: meta?.requestId }, { status: 503 }));
   }
   if (message.startsWith('INVALID_PAYLOAD:')) {
-    return NextResponse.json({ error: message }, { status: 400 });
+    return wrap(NextResponse.json({ error: message, requestId: meta?.requestId }, { status: 400 }));
   }
 
-  console.error(`[${logScope}]`, err);
-  return NextResponse.json({ error: fallbackMessage }, { status: 500 });
+  console.error(`[${logScope}${meta?.requestId ? ` · ${meta.requestId}` : ''}]`, err);
+  return wrap(NextResponse.json({ error: fallbackMessage, requestId: meta?.requestId }, { status: 500 }));
 }

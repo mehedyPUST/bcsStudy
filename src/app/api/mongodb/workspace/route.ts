@@ -15,6 +15,13 @@ import {
   VALID_THEMES,
 } from '@/src/lib/server/mongodb';
 import {
+  applyStandardApiHeaders,
+  consumeRateLimit,
+  createRateLimitedResponse,
+  getOrCreateRequestId,
+  type RateLimitDecision,
+} from '@/src/lib/server/rateLimit';
+import {
   PAYLOAD_LIMITS,
   readJsonBodyWithLimit,
   resolveApiErrorResponse,
@@ -30,12 +37,27 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  const requestId = getOrCreateRequestId(req);
+  let rateLimit: RateLimitDecision | undefined;
   try {
     const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    rateLimit = consumeRateLimit(caller.uid, {
+      bucket: 'mongo-workspace-get',
+      limit: 40,
+      windowMs: 60_000,
+    });
+    if (!rateLimit.allowed) {
+      return createRateLimitedResponse(rateLimit, requestId);
+    }
+
     if (!isMongoConfigured()) {
-      return NextResponse.json({
-        configured: false,
-      });
+      return applyStandardApiHeaders(
+        NextResponse.json({
+          configured: false,
+        }),
+        requestId,
+        rateLimit
+      );
     }
 
     const db = await getMongoDb();
@@ -59,43 +81,52 @@ export async function GET(req: Request) {
       db
         .collection('syllabus_progress')
         .find({ userId }, { projection: { _id: 0 } })
+        .limit(1000)
         .toArray(),
       db
         .collection('question_progress')
         .find({ userId }, { projection: { _id: 0 } })
+        .limit(15000)
         .toArray(),
       db
         .collection('question_bank')
         .find({ userId }, { projection: { _id: 0 } })
+        .limit(10000)
         .toArray(),
       db
         .collection('custom_questions')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ createdAt: -1 })
+        .limit(5000)
         .toArray(),
       db
         .collection('model_test_results')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ createdAt: -1 })
+        .limit(1000)
         .toArray(),
       db
         .collection('study_notes')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ updatedAt: -1 })
+        .limit(2000)
         .toArray(),
       db
         .collection('study_tasks')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ createdAt: -1 })
+        .limit(2000)
         .toArray(),
       db
         .collection('study_sessions')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ createdAt: -1 })
+        .limit(3000)
         .toArray(),
       db
         .collection('blog_progress')
         .find({ userId }, { projection: { _id: 0 } })
+        .limit(2000)
         .toArray(),
       db
         .collection('user_daily_digests')
@@ -123,45 +154,65 @@ export async function GET(req: Request) {
         .collection('misc_info')
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ updatedAt: -1 })
+        .limit(1000)
         .toArray(),
     ]);
 
-    return NextResponse.json({
-      configured: true,
-      profile: profile ?? null,
-      syllabusProgress,
-      questionProgress,
-      bankQuestions,
-      customQuestions,
-      modelTests,
-      studyNotes,
-      studyTasks,
-      studySessions,
-      blogProgress,
-      dailyDigests,
-      miscInfo,
-    });
+    return applyStandardApiHeaders(
+      NextResponse.json({
+        configured: true,
+        profile: profile ?? null,
+        syllabusProgress,
+        questionProgress,
+        bankQuestions,
+        customQuestions,
+        modelTests,
+        studyNotes,
+        studyTasks,
+        studySessions,
+        blogProgress,
+        dailyDigests,
+        miscInfo,
+      }),
+      requestId,
+      rateLimit
+    );
   } catch (err) {
     return resolveApiErrorResponse(
       err,
       'Failed to load MongoDB workspace.',
-      'MongoDB Workspace GET'
+      'MongoDB Workspace GET',
+      { requestId, rateLimit }
     );
   }
 }
 
 export async function POST(req: Request) {
+  const requestId = getOrCreateRequestId(req);
+  let rateLimit: RateLimitDecision | undefined;
   try {
     const caller = await verifyFirebaseBearerToken(req.headers.get('authorization'));
+    rateLimit = consumeRateLimit(caller.uid, {
+      bucket: 'mongo-workspace-post',
+      limit: 20,
+      windowMs: 60_000,
+    });
+    if (!rateLimit.allowed) {
+      return createRateLimitedResponse(rateLimit, requestId);
+    }
     const body = asPlainRecord(
       await readJsonBodyWithLimit(req, PAYLOAD_LIMITS.mongoWorkspaceBytes)
     );
 
     if (!isMongoConfigured()) {
-      return NextResponse.json({
-        ok: true,
-        configured: false,
-      });
+      return applyStandardApiHeaders(
+        NextResponse.json({
+          ok: true,
+          configured: false,
+        }),
+        requestId,
+        rateLimit
+      );
     }
 
     const db = await getMongoDb();
@@ -516,15 +567,20 @@ export async function POST(req: Request) {
       await db.collection('misc_info').bulkWrite(ops, { ordered: false });
     }
 
-    return NextResponse.json({
-      ok: true,
-      configured: true,
-    });
+    return applyStandardApiHeaders(
+      NextResponse.json({
+        ok: true,
+        configured: true,
+      }),
+      requestId,
+      rateLimit
+    );
   } catch (err) {
     return resolveApiErrorResponse(
       err,
       'Failed to backfill MongoDB workspace.',
-      'MongoDB Workspace POST'
+      'MongoDB Workspace POST',
+      { requestId, rateLimit }
     );
   }
 }

@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   CheckCircle2,
   Clock,
+  Download,
+  History,
   Mail,
+  RefreshCw,
   Search,
   ShieldCheck,
   Trash2,
@@ -21,9 +25,18 @@ import {
   deleteSignupRequest,
   preApproveGmailUser,
   revokeApprovedUser,
+  subscribeAdminAuditLogs,
 } from '@/src/lib/bcsStore';
+import { auth } from '@/src/lib/firebase';
 import { ADMIN_EMAIL, assertValidGmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
-import type { ApprovedUserRecord, SignupRequestRecord, SignupRequestStatus } from '@/src/types/bcs';
+import { escapeCsvCell } from '@/src/lib/workspaceBackup';
+import type {
+  AdminAuditAction,
+  AdminAuditLogRecord,
+  ApprovedUserRecord,
+  SignupRequestRecord,
+  SignupRequestStatus,
+} from '@/src/types/bcs';
 
 interface AdminPanelViewProps {
   signupRequests: SignupRequestRecord[];
@@ -57,6 +70,76 @@ export function AdminPanelView({
   const [newName, setNewName] = useState('');
   const [newTargetBcs, setNewTargetBcs] = useState('47th BCS');
   const [preApproving, setPreApproving] = useState(false);
+
+  // Enterprise System Health & Governance Audit Log
+  interface DetailedHealthPayload {
+    ok: boolean;
+    status: string;
+    timestamp: string;
+    checks?: {
+      firebaseAuth?: { configured: boolean };
+      geminiAi?: { configured: boolean };
+      groqAi?: { configured: boolean };
+      mongodb?: { configured: boolean; connected: boolean; latencyMs: number | null };
+    };
+    runtime?: {
+      nodeVersion?: string;
+      uptimeSeconds?: number;
+      memoryRssMb?: number;
+      heapUsedMb?: number;
+    };
+  }
+  const [healthData, setHealthData] = useState<DetailedHealthPayload | null>(null);
+  const [healthRequestId, setHealthRequestId] = useState<string>('');
+  const [healthLoading, setHealthLoading] = useState(false);
+  const [healthError, setHealthError] = useState<string | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLogRecord[]>([]);
+  const [auditError, setAuditError] = useState<string | null>(null);
+
+  const loadHealthDiagnostics = useCallback(async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) return;
+    setHealthLoading(true);
+    setHealthError(null);
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch('/api/health?detail=1', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: 'no-store',
+      });
+      const reqId = res.headers.get('x-request-id') ?? '';
+      setHealthRequestId(reqId);
+      const data = (await res.json()) as DetailedHealthPayload & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Diagnostics returned HTTP ${res.status}`);
+      }
+      setHealthData(data);
+    } catch (err) {
+      setHealthError(
+        err instanceof Error ? err.message : 'Unable to load runtime health diagnostics.'
+      );
+    } finally {
+      setHealthLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHealthDiagnostics();
+    const unsubAudit = subscribeAdminAuditLogs(
+      (logs) => {
+        setAuditLogs(logs);
+        setAuditError(null);
+      },
+      (err) => {
+        setAuditError(err.message);
+      }
+    );
+    return () => {
+      unsubAudit();
+    };
+  }, [loadHealthDiagnostics]);
 
   const counts = useMemo(() => {
     const pending = signupRequests.filter((r) => r.status === 'pending').length;
@@ -156,7 +239,7 @@ export function AdminPanelView({
     setConfirmAction(null);
     setActionFeedback(null);
     try {
-      await deleteSignupRequest(req.id);
+      await deleteSignupRequest(req.id, adminEmail, req.email);
       setActionFeedback({
         type: 'success',
         text: `Removed request record for ${req.email}.`,
@@ -220,6 +303,69 @@ export function AdminPanelView({
 
   const preApproveInvalid =
     newEmail.includes('@') && !isValidGmailAddress(normalizeEmail(newEmail));
+
+  const formatAuditActionLabel = (action: AdminAuditAction): string => {
+    switch (action) {
+      case 'approve_user':
+        return 'Approved';
+      case 'pre_approve_user':
+        return 'Pre-Approved';
+      case 'decline_user':
+        return 'Declined';
+      case 'revoke_user':
+        return 'Revoked';
+      case 'delete_request':
+        return 'Deleted Log';
+      default:
+        return action;
+    }
+  };
+
+  const triggerDownload = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportAllowlistCsv = () => {
+    const header = ['Email', 'Display Name', 'Target BCS', 'Approved By', 'Updated At'];
+    const rows = approvedUsers.map((u) => [
+      escapeCsvCell(u.email),
+      escapeCsvCell(u.displayName),
+      escapeCsvCell(u.targetBcs),
+      escapeCsvCell(u.approvedBy),
+      escapeCsvCell(formatTimestamp(u.updatedAt)),
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const dateTag = new Date().toISOString().slice(0, 10);
+    triggerDownload(`bcs-allowlist-${dateTag}.csv`, csv, 'text/csv;charset=utf-8');
+  };
+
+  const handleExportAllowlistJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      exportedBy: adminEmail,
+      totalApproved: approvedUsers.length,
+      users: approvedUsers.map((u) => ({
+        email: u.email,
+        displayName: u.displayName,
+        targetBcs: u.targetBcs,
+        approvedBy: u.approvedBy,
+      })),
+    };
+    const dateTag = new Date().toISOString().slice(0, 10);
+    triggerDownload(
+      `bcs-allowlist-${dateTag}.json`,
+      JSON.stringify(payload, null, 2),
+      'application/json;charset=utf-8'
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -286,6 +432,84 @@ export function AdminPanelView({
           <p className="text-[11px] text-[var(--ink-muted)]">All Gmail onboarding logs</p>
         </SurfaceCard>
       </div>
+
+      {/* System Health & Runtime Diagnostics */}
+      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                System Health &amp; Service Readiness
+              </h3>
+              <p className="text-[11px] text-[var(--ink-muted)]">
+                Verified server integration probes
+                {healthRequestId ? ` · Req ${healthRequestId.slice(0, 12)}` : ''}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={healthLoading}
+            onClick={() => void loadHealthDiagnostics()}
+            className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{healthLoading ? 'Checking...' : 'Run Probe'}</span>
+          </button>
+        </div>
+
+        {healthError ? (
+          <div className="px-4 sm:px-5 py-3 text-xs text-rose-700 dark:text-[#D2838E]">
+            {healthError}
+          </div>
+        ) : healthData ? (
+          <div className="p-4 sm:p-5 grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] text-[var(--ink-muted)]">Firebase Auth</div>
+              <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                {healthData.checks?.firebaseAuth?.configured ? 'Verified' : 'Fallback'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] text-[var(--ink-muted)]">MongoDB Mirror</div>
+              <div className="text-xs font-semibold font-mono-tabular text-[var(--ink-primary)]">
+                {healthData.checks?.mongodb?.connected
+                  ? `Connected (${healthData.checks.mongodb.latencyMs ?? 0} ms)`
+                  : healthData.checks?.mongodb?.configured
+                    ? 'Unreachable'
+                    : 'Not Configured'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] text-[var(--ink-muted)]">Gemini AI</div>
+              <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                {healthData.checks?.geminiAi?.configured ? 'Configured' : 'Unconfigured'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] text-[var(--ink-muted)]">Groq AI</div>
+              <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                {healthData.checks?.groqAi?.configured ? 'Configured' : 'Unconfigured'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1 col-span-2 md:col-span-1">
+              <div className="text-[11px] text-[var(--ink-muted)]">Server Memory</div>
+              <div className="text-xs font-semibold font-mono-tabular text-[var(--ink-primary)]">
+                {healthData.runtime?.heapUsedMb ?? 0} MB heap ·{' '}
+                {Math.floor((healthData.runtime?.uptimeSeconds ?? 0) / 60)}m up
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="px-4 sm:px-5 py-4 text-xs text-[var(--ink-muted)]">
+            Running system diagnostics...
+          </div>
+        )}
+      </section>
 
       {actionFeedback && (
         <div
@@ -549,7 +773,7 @@ export function AdminPanelView({
 
       {/* Approved Users Whitelist */}
       <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
               Approved Google Login Allowlist ({filteredApproved.length})
@@ -558,6 +782,26 @@ export function AdminPanelView({
               These Gmail accounts can connect with Google Sign-In and use the BCS workspace.
             </p>
           </div>
+          {approvedUsers.length > 0 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportAllowlistCsv}
+                className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Export CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportAllowlistJson}
+                className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>JSON</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="divide-y divide-[var(--border-hairline)]">
@@ -627,6 +871,59 @@ export function AdminPanelView({
             })
           )}
         </div>
+      </section>
+
+      {/* Immutable Governance Audit Trail */}
+      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <History className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                Governance Audit Trail ({auditLogs.length})
+              </h3>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Append-only history of administrative access decisions (protected against modification or deletion).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {auditError ? (
+          <div className="px-5 py-4 text-xs text-rose-700 dark:text-[#D2838E]">
+            {auditError}
+          </div>
+        ) : auditLogs.length === 0 ? (
+          <div className="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
+            No administrative audit events recorded yet. Future approvals, revocations, and declines appear here automatically.
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--border-hairline)] max-h-80 overflow-y-auto">
+            {auditLogs.map((log) => (
+              <div
+                key={log.id}
+                className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--bg-surface-soft)]/60"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                    <span className="font-semibold text-[var(--accent-ink)]">
+                      {formatAuditActionLabel(log.action)}
+                    </span>
+                    <span className="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--ink-primary)] break-words">{log.summary}</span>
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                    By {log.actorEmail}
+                    {log.targetEmail ? ` · Target ${log.targetEmail}` : ''}
+                  </div>
+                </div>
+                <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
+                  {formatTimestamp(log.createdAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
