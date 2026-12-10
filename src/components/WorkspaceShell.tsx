@@ -26,6 +26,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Maximize2,
   Menu,
   Minimize2,
   Newspaper,
@@ -4026,6 +4027,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
           <button
             type="button"
+            onClick={toggleFocusMode}
+            aria-pressed={focusMode}
+            aria-label={focusMode ? 'Exit Zen Focus Reading Mode' : 'Enter Zen Focus Reading Mode'}
+            title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}
+            className={`lg:hidden w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+              focusMode
+                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            {focusMode ? (
+              <Minimize2 className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => openAppSettings('appearance')}
             aria-label="Open Site and App Settings"
             title="Site / App Settings"
@@ -4045,6 +4065,29 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </button>
 
           <div className="hidden lg:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleFocusMode}
+              aria-pressed={focusMode}
+              title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode (Hide Sidebar & Top Bar)'}
+              className={`h-9 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                focusMode
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              {focusMode ? (
+                <>
+                  <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Exit Focus</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                  <span>Zen Focus</span>
+                </>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => openAppSettings('appearance')}
