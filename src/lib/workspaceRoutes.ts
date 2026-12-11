@@ -594,8 +594,8 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       const subName =
         route.recent.subject !== 'all' ? SUBJECT_MAP[route.recent.subject]?.nameBn : null;
       const meta = [route.recent.date, subName].filter(Boolean).join(' · ');
-      pageTitle = meta ? `Recent Affairs · ${meta}` : 'Recent Current Affairs';
-      description = 'Daily curated Bangladesh and international current affairs MCQs for BCS and PSC preparation.';
+      pageTitle = meta ? `Recent Affairs · ${meta}` : 'Recent Affairs Bank';
+      description = 'Manually collected Bangladesh and international current affairs MCQs for BCS and PSC preparation.';
       break;
     }
 

@@ -536,7 +536,7 @@ export function OverviewView({
     {
       id: 'recent',
       title: 'Recent Affairs',
-      detail: recentBankCount > 0 ? `Daily GK & ${recentBankCount} saved` : 'Daily current GK & quiz',
+      detail: recentBankCount > 0 ? `${recentBankCount} saved MCQs` : 'Manual recent GK bank',
       icon: Globe,
       iconColor: 'text-amber-600 dark:text-amber-400',
     },
@@ -1423,10 +1423,10 @@ export function OverviewView({
             >
               <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
-                  Today&apos;s Recent Affairs &amp; Daily Quiz
+                  Recent Affairs Question Bank
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  Daily Bangladesh &amp; international GK digest
+                  Manually collected Bangladesh &amp; international GK MCQs
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">

@@ -17,7 +17,7 @@ import {
   Globe,
   Loader2,
   Play,
-  RefreshCw,
+  Plus,
   RotateCcw,
   Save,
   Search,
@@ -26,7 +26,6 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import {
   McqEditorModal,
@@ -43,7 +42,6 @@ import {
   ShonarBanglaText,
 } from '@/src/components/ShonarBanglaText';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
-import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import {
@@ -72,7 +70,6 @@ import {
   writeQuizAnswersForDate,
   type RecentFocusArea,
 } from '@/src/lib/dailyDigestSync';
-import { getStoredAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import {
   appendMcqVerificationExplanation,
   applyMcqVerificationToBank,
@@ -100,13 +97,6 @@ interface RecentViewProps {
   onLaunchModelTest: (questions: McqQuestion[], label: string) => void;
 }
 
-const FOCUS_AREA_OPTIONS: Array<{ id: RecentFocusArea; label: string }> = [
-  { id: 'mixed', label: 'সমন্বিত (সব বিষয়)' },
-  { id: 'bangladesh_economy', label: 'বাংলাদেশ ও অর্থনীতি' },
-  { id: 'international_diplomacy', label: 'আন্তর্জাতিক ও কূটনীতি' },
-  { id: 'science_environment', label: 'বিজ্ঞান, প্রযুক্তি ও জলবায়ু' },
-];
-
 function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
   return {
     id: `recent_${item.digestDate}_${item.id}`,
@@ -115,7 +105,7 @@ function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
     options: item.options,
     correctIndex: item.correctIndex,
     explanation: item.explanation,
-    source: item.sourceTitle || 'সাম্প্রতিক সংবাদ বিশ্লেষণ',
+    source: item.sourceTitle || 'সাম্প্রতিক বিষয়াবলি',
     bcsBatch: `Recent (${item.digestDate})`,
     batchGroup: 'recent-affairs',
     updatedNote: item.topicTag ? `টপিক: ${item.topicTag}` : undefined,
@@ -139,9 +129,8 @@ export function RecentView({
 }: RecentViewProps) {
   const { user, isAdmin } = useAuth();
   const { focusMode } = useTheme();
-  const { provider: aiProvider, setProvider: setAiProvider } = useAiProvider();
-  const alternateAiProvider: AiProvider = aiProvider === 'gemini' ? 'groq' : 'gemini';
   const todayKey = getDhakaDateKey();
+  const hasExplicitInitialDate = Boolean(initialDate && isValidDateKey(initialDate));
   const resolvedInitialDate =
     initialDate && isValidDateKey(initialDate) ? initialDate : todayKey;
 
@@ -180,8 +169,7 @@ export function RecentView({
     setSubjectFilter(initialSubject);
   }, [initialSubject]);
 
-  const [loading, setLoading] = useState(!initialCachedToday);
-  const [collecting, setCollecting] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [savingDateDigest, setSavingDateDigest] = useState(false);
   const [bulkSavingBank, setBulkSavingBank] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -217,15 +205,18 @@ export function RecentView({
   const [deletingItem, setDeletingItem] = useState<DailyDigestItemRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
-  // Separate Saved Recent Affairs Bank state (isolated from BCS Question Bank)
-  const [activeTab, setActiveTab] = useState<RecentSubTab>('digest');
+  // Manual Recent Affairs Question Bank state (primary view)
+  const [activeTab, setActiveTab] = useState<RecentSubTab>(
+    hasExplicitInitialDate ? 'digest' : 'saved'
+  );
   const [savedFilterMode, setSavedFilterMode] = useState<SavedRecentFilterMode>('active');
-  const [savedSubjectFilter, setSavedSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [savedSubjectFilter, setSavedSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
   const [savedBatchFilter, setSavedBatchFilter] = useState<string>('all');
   const [savedSearchQuery, setSavedSearchQuery] = useState<string>('');
   const [savedShowAnswers, setSavedShowAnswers] = useState<boolean>(false);
   const [savedPickedOptions, setSavedPickedOptions] = useState<Record<string, number>>({});
   const [savedRevealedIds, setSavedRevealedIds] = useState<Record<string, boolean>>({});
+  const [creatingSavedQuestion, setCreatingSavedQuestion] = useState<boolean>(false);
   const [editingSavedQuestion, setEditingSavedQuestion] = useState<McqQuestion | null>(null);
   const [savedEditBusy, setSavedEditBusy] = useState(false);
   const [savedEditError, setSavedEditError] = useState<string | null>(null);
@@ -346,60 +337,40 @@ export function RecentView({
   const loadForDate = useCallback(
     async (
       dateKey: string,
-      manualReload = false,
       targetFocus: RecentFocusArea = 'mixed',
-      allowFocusFallback = false,
-      overrideProvider?: AiProvider
+      allowFocusFallback = false
     ) => {
       if (!user) return;
       setError(null);
       setStatusNotice(null);
 
-      if (!manualReload) {
-        const cachedSync = allowFocusFallback
-          ? findAnyCachedDailyDigestForDate(dateKey, targetFocus)
-          : getCachedDailyDigestSync(dateKey, targetFocus);
+      const cachedSync = allowFocusFallback
+        ? findAnyCachedDailyDigestForDate(dateKey, targetFocus)
+        : getCachedDailyDigestSync(dateKey, targetFocus);
 
-        if (cachedSync && cachedSync.items.length > 0) {
-          const resolvedFocus = cachedSync.resolvedFocusArea ?? targetFocus;
-          if (resolvedFocus !== targetFocus) {
-            setFocusArea(resolvedFocus);
-          }
-          setDigest(cachedSync.digest);
-          setItems(cachedSync.items);
-          setIsFirestoreSynced(Boolean(cachedSync.firestoreSynced || cachedSync.mongoSynced));
-          setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
-          setLoading(false);
-          setCollecting(false);
-          return;
+      if (cachedSync && cachedSync.items.length > 0) {
+        const resolvedFocus = cachedSync.resolvedFocusArea ?? targetFocus;
+        if (resolvedFocus !== targetFocus) {
+          setFocusArea(resolvedFocus);
         }
+        setDigest(cachedSync.digest);
+        setItems(cachedSync.items);
+        setIsFirestoreSynced(Boolean(cachedSync.firestoreSynced || cachedSync.mongoSynced));
+        setRulesNotice(Boolean(cachedSync.rulesPendingDeploy));
+        setLoading(false);
+        return;
       }
 
-      if (!manualReload) {
-        setLoading(true);
-      }
-
-      const willGenerate = manualReload || dateKey === todayKey;
-      const activeProvider = overrideProvider ?? getStoredAiProvider();
-      setCollecting(willGenerate);
-
+      setLoading(true);
       try {
         let result = await ensureDailyDigestForDate(user.uid, () => user.getIdToken(), {
           dateKey,
-          forceReload: manualReload,
+          forceReload: false,
           isAdmin,
           focusArea: targetFocus,
-          generateIfMissing: willGenerate,
-          provider: activeProvider,
         });
 
-        // When opening an archived date and the active focus mode wasn't saved for that date, fall back to mixed
-        if (
-          !manualReload &&
-          allowFocusFallback &&
-          result.items.length === 0 &&
-          targetFocus !== 'mixed'
-        ) {
+        if (allowFocusFallback && result.items.length === 0 && targetFocus !== 'mixed') {
           const mixedFallback = await ensureDailyDigestForDate(
             user.uid,
             () => user.getIdToken(),
@@ -408,7 +379,6 @@ export function RecentView({
               forceReload: false,
               isAdmin,
               focusArea: 'mixed',
-              generateIfMissing: false,
             }
           );
           if (mixedFallback.items.length > 0) {
@@ -422,46 +392,25 @@ export function RecentView({
         setTopicFilter('all');
         setIsFirestoreSynced(Boolean(result.firestoreSynced || result.mongoSynced));
         setRulesNotice(Boolean(result.rulesPendingDeploy));
-
-        if (manualReload) {
-          const quizKey = `${user.uid}:${dateKey}:${targetFocus}`;
-          lastSavedQuizSigRef.current = buildQuizSignature(quizKey, {}, {});
-          hydratedQuizKeyRef.current = quizKey;
-          setSelectedOptions({});
-          setRevealedIds({});
-          setExplanationOpenIds({});
-          void writeQuizAnswersForDate(user.uid, dateKey, targetFocus, {}, {});
-          setStatusNotice(
-            `${dateKey} তারিখের জন্য নতুন বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও ডাটাবেসে সেভ হয়েছে।`
-          );
-        } else if (result.collectedNow) {
-          setStatusNotice(
-            `${dateKey} তারিখের বাংলা সাম্প্রতিক প্রশ্ন সংকলিত ও তারিখ অনুযায়ী ডাটাবেসে সেভ হয়েছে।`
-          );
-        }
-
-        if (result.firestoreSynced || result.mongoSynced) {
-          await loadHistory();
-        }
       } catch (err) {
         setError(
           err instanceof Error
             ? err.message
-            : 'সাম্প্রতিক বিষয়াবলি লোড বা সংকলন করা যায়নি।'
+            : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন লোড করা যায়নি।'
         );
       } finally {
         setLoading(false);
-        setCollecting(false);
       }
     },
-    [user, todayKey, isAdmin, loadHistory]
+    [user, isAdmin]
   );
 
   useEffect(() => {
+    if (activeTab !== 'digest') return;
     const dateChanged = prevDateRef.current !== selectedDate;
     prevDateRef.current = selectedDate;
-    void loadForDate(selectedDate, false, focusArea, dateChanged);
-  }, [selectedDate, focusArea, loadForDate]);
+    void loadForDate(selectedDate, focusArea, dateChanged);
+  }, [activeTab, selectedDate, focusArea, loadForDate]);
 
   const availableSubjects = useMemo(() => {
     const ids = new Set<SubjectId>();
@@ -656,10 +605,7 @@ export function RecentView({
         'বাংলাদেশ ও আন্তর্জাতিক অঙ্গনের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলি বিসিএস প্রিলিমিনারি উপযোগী বাংলা MCQ ও ব্যাখ্যাসহ সংকলিত হয়েছে।',
       itemCount: nextItems.length,
       collectedByUid: user.uid,
-      modelUsed:
-        getStoredAiProvider() === 'gemini'
-          ? 'gemini-4-hydrogen + Google Search'
-          : 'groq/compound',
+      modelUsed: 'manual',
       createdAt: null,
       updatedAt: null,
     };
@@ -904,8 +850,6 @@ export function RecentView({
 
   const dateChoices = useMemo(() => {
     const keys = new Set<string>([
-      todayKey,
-      selectedDate,
       ...recentDigests.map((d) => d.dateKey),
       ...userDigests.map((d) => d.dateKey),
       ...mongoDigests.map((d) => d.dateKey),
@@ -913,12 +857,23 @@ export function RecentView({
     return Array.from(keys)
       .filter((k) => isValidDateKey(k) && k <= todayKey)
       .sort((a, b) => b.localeCompare(a));
-  }, [todayKey, selectedDate, recentDigests, userDigests, mongoDigests]);
+  }, [todayKey, recentDigests, userDigests, mongoDigests]);
+
+  useEffect(() => {
+    if (
+      activeTab === 'digest' &&
+      dateChoices.length > 0 &&
+      !dateChoices.includes(selectedDate) &&
+      !hasExplicitInitialDate
+    ) {
+      setSelectedDate(dateChoices[0]);
+    }
+  }, [activeTab, dateChoices, selectedDate, hasExplicitInitialDate]);
 
   const summaryLines = useMemo(() => {
     const raw =
       digest?.summary ||
-      'বাংলাদেশ ও আন্তর্জাতিক অঙ্গনের গুরুত্বপূর্ণ সাম্প্রতিক ঘটনাবলি বিসিএস প্রিলিমিনারি উপযোগী বাংলা MCQ ও ব্যাখ্যাসহ সংকলিত হয়েছে।';
+      'সংরক্ষিত সাম্প্রতিক প্রশ্ন ও ব্যাখ্যা।';
     return raw
       .split(/\n+/)
       .map((line) => line.trim())
@@ -1106,15 +1061,26 @@ export function RecentView({
     }
   };
 
-  const handleSaveEditedSavedQuestion = async (payload: McqEditorSavePayload) => {
-    if (!user || !editingSavedQuestion) return;
+  const openAddSavedQuestionModal = () => {
+    setSavedEditError(null);
+    setEditingSavedQuestion(null);
+    setCreatingSavedQuestion(true);
+  };
+
+  const handleSaveModalSavedQuestion = async (payload: McqEditorSavePayload) => {
+    if (!user) return;
+    if (!creatingSavedQuestion && !editingSavedQuestion) return;
     setSavedEditBusy(true);
     setSavedEditError(null);
     try {
+      const targetId = creatingSavedQuestion
+        ? `recent_${getDhakaDateKey()}_${Date.now().toString(36)}`
+        : editingSavedQuestion!.id;
+      const defaultBatch = `Recent (${getDhakaDateKey()})`;
       await saveBankQuestion(user.uid, {
-        id: editingSavedQuestion.id,
+        id: targetId,
         subjectId: payload.subjectId,
-        bcsBatch: payload.bcsBatch || editingSavedQuestion.bcsBatch || 'Recent Affairs',
+        bcsBatch: payload.bcsBatch.trim() || editingSavedQuestion?.bcsBatch || defaultBatch,
         batchGroup: 'recent-affairs',
         question: payload.question,
         options: payload.options,
@@ -1123,12 +1089,17 @@ export function RecentView({
         source: payload.source || 'সাম্প্রতিক বিষয়াবলি',
         updatedNote: payload.updatedNote,
         isCustom: true,
-        existsInDb: Boolean(editingSavedQuestion.inDatabase),
+        existsInDb: !creatingSavedQuestion && Boolean(editingSavedQuestion?.inDatabase),
       });
+      setCreatingSavedQuestion(false);
       setEditingSavedQuestion(null);
-      setStatusNotice('সংরক্ষিত সাম্প্রতিক প্রশ্ন আপডেট হয়েছে।');
+      setStatusNotice(
+        creatingSavedQuestion
+          ? 'নতুন সাম্প্রতিক প্রশ্ন সফলভাবে সংরক্ষিত হয়েছে।'
+          : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন আপডেট হয়েছে।'
+      );
     } catch (err) {
-      setSavedEditError(err instanceof Error ? err.message : 'প্রশ্ন আপডেট করা যায়নি।');
+      setSavedEditError(err instanceof Error ? err.message : 'প্রশ্ন সংরক্ষণ করা যায়নি।');
     } finally {
       setSavedEditBusy(false);
     }
@@ -1155,26 +1126,14 @@ export function RecentView({
     }
   };
 
+  const hasArchivedDigests = dateChoices.length > 0 || activeTab === 'digest';
+
   return (
     <div className="space-y-5">
-      {/* Separate Recent Affairs Navigation Bar (Daily Digest vs Saved Recent Archive) */}
-      {!focusMode && (
+      {/* Recent Affairs Navigation Bar (shown when saved date archives exist) */}
+      {!focusMode && hasArchivedDigests && (
       <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Recent affairs mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'digest'}
-            onClick={() => setActiveTab('digest')}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'digest'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>দৈনিক সাম্প্রতিক ডাইজেস্ট</span>
-          </button>
           <button
             type="button"
             role="tab"
@@ -1187,7 +1146,21 @@ export function RecentView({
             }`}
           >
             <FolderArchive className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>সংরক্ষিত সাম্প্রতিক ভান্ডার ({savedRecentQuestions.length})</span>
+            <span>সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'digest'}
+            onClick={() => setActiveTab('digest')}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'digest'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>পূর্বের সংরক্ষিত ডাইজেস্ট ({dateChoices.length})</span>
           </button>
         </div>
       </div>
@@ -1199,41 +1172,55 @@ export function RecentView({
           <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1 min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Recent Affairs · Manual Question Bank</span>
+                </div>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
-                  সংরক্ষিত সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
+                  সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
                 </h2>
               </div>
 
-              {filteredSavedQuestions.length > 0 && savedFilterMode !== 'trash' && (
-                <div className="bcs-slide-bar sm:flex-wrap gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLaunchPracticeSet(
-                        filteredSavedQuestions,
-                        `সংরক্ষিত সাম্প্রতিক প্র্যাকটিস (${filteredSavedQuestions.length})`
-                      )
-                    }
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-                    <span>প্র্যাকটিস সেট</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLaunchModelTest(
-                        filteredSavedQuestions,
-                        `সংরক্ষিত সাম্প্রতিক মক টেস্ট (${filteredSavedQuestions.length})`
-                      )
-                    }
-                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Timer className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>মক টেস্ট</span>
-                  </button>
-                </div>
-              )}
+              <div className="bcs-slide-bar sm:flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={openAddSavedQuestionModal}
+                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Question</span>
+                </button>
+                {filteredSavedQuestions.length > 0 && savedFilterMode !== 'trash' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onLaunchPracticeSet(
+                          filteredSavedQuestions,
+                          `সংরক্ষিত সাম্প্রতিক প্র্যাকটিস (${filteredSavedQuestions.length})`
+                        )
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Play className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+                      <span>প্র্যাকটিস সেট</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onLaunchModelTest(
+                          filteredSavedQuestions,
+                          `সংরক্ষিত সাম্প্রতিক মক টেস্ট (${filteredSavedQuestions.length})`
+                        )
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-xs font-semibold text-[var(--accent-ink)] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>মক টেস্ট</span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Sub-filter & Search */}
@@ -1369,20 +1356,22 @@ export function RecentView({
               <FolderArchive className="w-8 h-8 mx-auto text-[var(--ink-muted)]" aria-hidden="true" />
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
-                  ? 'এখনো কোনো সাম্প্রতিক প্রশ্ন আলাদাভাবে সংরক্ষণ করা হয়নি'
+                  ? 'এখনো কোনো সাম্প্রতিক প্রশ্ন যোগ করা হয়নি'
                   : 'এই ফিল্টারে কোনো সংরক্ষিত সাম্প্রতিক প্রশ্ন পাওয়া যায়নি'}
               </p>
               <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
-                দৈনিক সাম্প্রতিক ডাইজেস্ট ট্যাব থেকে যেকোনো প্রশ্নে &ldquo;আলাদা সেভ&rdquo; অথবা &ldquo;সব আলাদা সেভ&rdquo; চাপলে তা এখানে যুক্ত হবে।
+                {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
+                  ? 'অন্যান্য প্রশ্ন ভান্ডারের মতোই নিচের বাটন থেকে নিজের সাম্প্রতিক প্রশ্ন হাতে-কলমে যোগ করে সংরক্ষণ ও প্র্যাকটিস করুন।'
+                  : 'সার্চ বা ফিল্টার পরিবর্তন করে আবার দেখুন অথবা নতুন সাম্প্রতিক প্রশ্ন যোগ করুন।'}
               </p>
-              {savedRecentQuestions.length === 0 && (
+              {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash' && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab('digest')}
+                  onClick={openAddSavedQuestionModal}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] cursor-pointer"
                 >
-                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>দৈনিক ডাইজেস্টে যান</span>
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Question</span>
                 </button>
               )}
             </div>
@@ -1682,28 +1671,49 @@ export function RecentView({
           )}
 
           <McqEditorModal
-            open={Boolean(editingSavedQuestion)}
-            title="সংরক্ষিত সাম্প্রতিক প্রশ্ন সম্পাদনা করুন"
+            open={creatingSavedQuestion || Boolean(editingSavedQuestion)}
+            title={
+              creatingSavedQuestion
+                ? 'নতুন সাম্প্রতিক প্রশ্ন যোগ করুন'
+                : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন সম্পাদনা করুন'
+            }
             initialValues={
-              editingSavedQuestion
+              creatingSavedQuestion
                 ? {
-                    id: editingSavedQuestion.id,
-                    subjectId: editingSavedQuestion.subjectId,
-                    bcsBatch: editingSavedQuestion.bcsBatch,
+                    id: `recent_${getDhakaDateKey()}_draft`,
+                    subjectId: savedSubjectFilter !== 'all' ? savedSubjectFilter : 'bangladesh',
+                    bcsBatch: `Recent (${getDhakaDateKey()})`,
                     batchGroup: 'recent-affairs',
-                    question: editingSavedQuestion.question,
-                    options: editingSavedQuestion.options,
-                    correctIndex: editingSavedQuestion.correctIndex,
-                    explanation: editingSavedQuestion.explanation,
-                    source: editingSavedQuestion.source,
-                    updatedNote: editingSavedQuestion.updatedNote ?? '',
+                    question: '',
+                    options: ['', '', '', ''],
+                    correctIndex: 0,
+                    explanation: '',
+                    source: 'সাম্প্রতিক বিষয়াবলি',
+                    updatedNote: '',
                   }
-                : null
+                : editingSavedQuestion
+                  ? {
+                      id: editingSavedQuestion.id,
+                      subjectId: editingSavedQuestion.subjectId,
+                      bcsBatch: editingSavedQuestion.bcsBatch,
+                      batchGroup: 'recent-affairs',
+                      question: editingSavedQuestion.question,
+                      options: editingSavedQuestion.options,
+                      correctIndex: editingSavedQuestion.correctIndex,
+                      explanation: editingSavedQuestion.explanation,
+                      source: editingSavedQuestion.source,
+                      updatedNote: editingSavedQuestion.updatedNote ?? '',
+                    }
+                  : null
             }
             busy={savedEditBusy}
             error={savedEditError}
-            onClose={() => !savedEditBusy && setEditingSavedQuestion(null)}
-            onSave={handleSaveEditedSavedQuestion}
+            onClose={() => {
+              if (savedEditBusy) return;
+              setCreatingSavedQuestion(false);
+              setEditingSavedQuestion(null);
+            }}
+            onSave={handleSaveModalSavedQuestion}
           />
 
           <McqTrashConfirmModal
@@ -1739,15 +1749,6 @@ export function RecentView({
                       <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
                         <Database className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>সংরক্ষিত</span>
-                      </span>
-                    </>
-                  )}
-                  {digest?.modelUsed && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1 text-[var(--ink-secondary)]">
-                        <Sparkles className="w-3 h-3 text-[var(--accent-ink)]" aria-hidden="true" />
-                        <span>{digest.modelUsed}</span>
                       </span>
                     </>
                   )}
@@ -1812,41 +1813,6 @@ export function RecentView({
                   </button>
                 </>
               )}
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
-              <AiProviderSwitcher variant="segmented" disabled={collecting} />
-              <select
-                value={focusArea}
-                onChange={(e) => {
-                  const nextFocus = e.target.value as RecentFocusArea;
-                  setFocusArea(nextFocus);
-                }}
-                aria-label="সাম্প্রতিক প্রশ্নের ফোকাস বিষয় নির্বাচন করুন"
-                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-              >
-                {FOCUS_AREA_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                disabled={collecting}
-                onClick={() => void loadForDate(selectedDate, true, focusArea)}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:opacity-50 text-xs font-semibold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 dark:text-amber-400 ${collecting ? 'animate-spin' : ''}`} aria-hidden="true" />
-                <span>
-                  {collecting
-                    ? 'সংগ্রহ হচ্ছে…'
-                    : items.length > 0
-                      ? 'নতুন বাংলা প্রশ্ন'
-                      : 'প্রশ্ন তৈরি ও সেভ করুন'}
-                </span>
-              </button>
             </div>
           </div>
         </div>
@@ -2047,47 +2013,26 @@ export function RecentView({
           className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="space-y-1 min-w-0 flex-1">
-            <p className="font-semibold">সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
+            <p className="font-semibold">সংরক্ষিত সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
             <p className="text-rose-800 dark:text-rose-300 leading-relaxed">{error}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setAiProvider(alternateAiProvider);
-                void loadForDate(selectedDate, false, focusArea, false, alternateAiProvider);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              {alternateAiProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadForDate(selectedDate, false, focusArea)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40 font-semibold hover:bg-rose-100/60 dark:hover:bg-rose-500/20 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              আবার চেষ্টা করুন
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void loadForDate(selectedDate, focusArea, true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40 font-semibold hover:bg-rose-100/60 dark:hover:bg-rose-500/20 cursor-pointer shrink-0"
+          >
+            আবার চেষ্টা করুন
+          </button>
         </div>
       )}
 
-      {/* Loading / Collecting State */}
+      {/* Loading State */}
       {loading ? (
         <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
           <Loader2 className="w-7 h-7 animate-spin text-[var(--accent-ink)] mx-auto" aria-hidden="true" />
           <div className="text-sm font-semibold text-[var(--ink-primary)]">
-            {collecting
-              ? `${selectedDate} তারিখের সাম্প্রতিক সংবাদ বিশ্লেষণ করে বাংলায় বিসিএস প্রশ্ন তৈরি হচ্ছে…`
-              : 'সাম্প্রতিক বাংলা প্রশ্ন লোড হচ্ছে…'}
+            সংরক্ষিত সাম্প্রতিক প্রশ্ন লোড হচ্ছে…
           </div>
-          <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
-            {collecting
-              ? 'বাংলাদেশ, অর্থনীতি, আন্তর্জাতিক, বিজ্ঞান ও সূচক থেকে ১৫টি সমৃদ্ধ বাংলা MCQ প্রস্তুত করে তারিখ অনুযায়ী সেভ করা হচ্ছে।'
-              : 'সংরক্ষিত ডাইজেস্ট আনা হচ্ছে।'}
-          </p>
         </div>
       ) : filteredItems.length === 0 && !error ? (
         <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
@@ -2114,19 +2059,21 @@ export function RecentView({
           ) : (
             <>
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                {selectedDate} তারিখের ({FOCUS_AREA_OPTIONS.find((f) => f.id === focusArea)?.label}) কোনো সেভ করা প্রশ্ন এখনো নেই
+                {selectedDate} তারিখের কোনো সংরক্ষিত ডাইজেস্ট নেই
               </p>
               <p className="text-xs text-[var(--ink-muted)]">
-                নিচের বাটনে ক্লিক করে এই তারিখের জন্য বাংলা বিসিএস প্রশ্ন তৈরি ও সেভ করতে পারেন।
+                আপনি সাম্প্রতিক প্রশ্ন ভান্ডার থেকে নিজেই নতুন প্রশ্ন যোগ করতে পারেন।
               </p>
               <button
                 type="button"
-                disabled={collecting}
-                onClick={() => void loadForDate(selectedDate, true, focusArea)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] cursor-pointer disabled:opacity-50"
+                onClick={() => {
+                  setActiveTab('saved');
+                  openAddSavedQuestionModal();
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{selectedDate} তারিখের বাংলা প্রশ্ন তৈরি ও সেভ করুন</span>
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Add Question</span>
               </button>
             </>
           )}

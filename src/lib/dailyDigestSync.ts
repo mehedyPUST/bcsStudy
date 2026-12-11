@@ -15,7 +15,6 @@ import {
   type DailyDigestItemRecord,
   type DailyDigestRecord,
 } from '@/src/lib/bcsStore';
-import { getStoredAiProvider, type AiProvider } from '@/src/lib/aiProvider';
 import { db } from '@/src/lib/firebase';
 import { isoToFirestoreLikeTimestamp, syncMongoAction } from '@/src/lib/mongoSync';
 import { getDhakaDateKey, isValidDateKey, truncateUtf8 } from '@/src/lib/validation';
@@ -555,14 +554,12 @@ export async function deleteDigestForDate(
 
 export async function ensureDailyDigestForDate(
   userId: string,
-  getIdToken: () => Promise<string>,
+  _getIdToken: () => Promise<string>,
   options: {
     dateKey?: string;
     forceReload?: boolean;
     isAdmin?: boolean;
     focusArea?: RecentFocusArea;
-    generateIfMissing?: boolean;
-    provider?: AiProvider;
   } = {}
 ): Promise<DailyDigestPayload> {
   const todayKey = getDhakaDateKey();
@@ -570,9 +567,7 @@ export async function ensureDailyDigestForDate(
     options.dateKey && isValidDateKey(options.dateKey) ? options.dateKey : todayKey;
   const focusArea: RecentFocusArea = options.focusArea ?? 'mixed';
   const forceReload = Boolean(options.forceReload);
-  const generateIfMissing = options.generateIfMissing ?? dateKey === todayKey;
-  const provider: AiProvider = options.provider ?? getStoredAiProvider();
-  const lockKey = `${dateKey}:${focusArea}:${provider}:${forceReload ? 'manual' : 'auto'}:${generateIfMissing ? 'gen' : 'read'}`;
+  const lockKey = `${dateKey}:${focusArea}:${forceReload ? 'refresh' : 'read'}`;
 
   if (!forceReload) {
     const syncCached = getCachedDailyDigestSync(dateKey, focusArea);
@@ -588,23 +583,90 @@ export async function ensureDailyDigestForDate(
 
   const task = (async (): Promise<DailyDigestPayload> => {
     let canAccessFirestore = true;
-    let shouldOverwriteShared = Boolean(forceReload && options.isAdmin);
 
-    if (!forceReload) {
-      // 1. Check user's personal date+focus Firestore collection
+    // 1. Check user's personal date+focus Firestore collection
+    try {
+      const userSaved = await fetchUserDailyDigest(userId, dateKey, focusArea);
+      if (
+        userSaved.digest &&
+        userSaved.items.length > 0 &&
+        hasBengaliDigestContent(userSaved.digest.title, userSaved.items)
+      ) {
+        const payload: DailyDigestPayload = {
+          digest: userSaved.digest,
+          items: userSaved.items,
+          collectedNow: false,
+          firestoreSynced: true,
+          resolvedFocusArea: focusArea,
+        };
+        writeMemoryDigestCache(dateKey, focusArea, payload);
+        return payload;
+      }
+    } catch (err) {
+      if (isFirestorePermissionDenied(err)) {
+        canAccessFirestore = false;
+      } else {
+        throw err;
+      }
+    }
+
+    // 2. Check MongoDB Atlas personal date+focus digest archive
+    const mongoSaved = await syncMongoAction<{ digest?: MongoDigestRecordShape | null }>(
+      'getDailyDigest',
+      { dateKey, focusArea }
+    );
+    if (
+      mongoSaved.ok &&
+      mongoSaved.data?.digest &&
+      Array.isArray(mongoSaved.data.digest.items) &&
+      mongoSaved.data.digest.items.length > 0 &&
+      hasBengaliDigestContent(mongoSaved.data.digest.title, mongoSaved.data.digest.items)
+    ) {
+      const m = mongoSaved.data.digest;
+      const payload = toPayload(
+        {
+          dateKey: m.dateKey,
+          focusArea: m.focusArea,
+          title: m.title,
+          summary: m.summary,
+          modelUsed: m.modelUsed,
+          items: m.items!.map((it) => ({
+            subjectId: it.subjectId,
+            topicTag: it.topicTag,
+            question: it.question,
+            options: it.options,
+            correctIndex: it.correctIndex,
+            explanation: it.explanation,
+            sourceTitle: it.sourceTitle,
+            sourceUrl: it.sourceUrl,
+          })),
+        },
+        {
+          collectedNow: false,
+          firestoreSynced: false,
+          mongoSynced: true,
+          resolvedFocusArea: focusArea,
+        }
+      );
+      writeMemoryDigestCache(dateKey, focusArea, payload);
+      return payload;
+    }
+
+    // 3. Check shared canonical dailyDigests/{dateKey} for mixed mode
+    if (canAccessFirestore && focusArea === 'mixed') {
       try {
-        const userSaved = await fetchUserDailyDigest(userId, dateKey, focusArea);
+        const sharedSaved = await fetchDailyDigestByDate(dateKey);
         if (
-          userSaved.digest &&
-          userSaved.items.length > 0 &&
-          hasBengaliDigestContent(userSaved.digest.title, userSaved.items)
+          sharedSaved.digest &&
+          sharedSaved.items.length > 0 &&
+          hasBengaliDigestContent(sharedSaved.digest.title, sharedSaved.items)
         ) {
           const payload: DailyDigestPayload = {
-            digest: userSaved.digest,
-            items: userSaved.items,
+            digest: { ...sharedSaved.digest, focusArea: 'mixed' },
+            items: sharedSaved.items,
             collectedNow: false,
             firestoreSynced: true,
-            resolvedFocusArea: focusArea,
+            resolvedFocusArea: 'mixed',
           };
           writeMemoryDigestCache(dateKey, focusArea, payload);
           return payload;
@@ -616,214 +678,21 @@ export async function ensureDailyDigestForDate(
           throw err;
         }
       }
-
-      // 2. Check MongoDB Atlas personal date+focus digest archive
-      const mongoSaved = await syncMongoAction<{ digest?: MongoDigestRecordShape | null }>(
-        'getDailyDigest',
-        { dateKey, focusArea }
-      );
-      if (
-        mongoSaved.ok &&
-        mongoSaved.data?.digest &&
-        Array.isArray(mongoSaved.data.digest.items) &&
-        mongoSaved.data.digest.items.length > 0 &&
-        hasBengaliDigestContent(mongoSaved.data.digest.title, mongoSaved.data.digest.items)
-      ) {
-        const m = mongoSaved.data.digest;
-        const payload = toPayload(
-          {
-            dateKey: m.dateKey,
-            focusArea: m.focusArea,
-            title: m.title,
-            summary: m.summary,
-            modelUsed: m.modelUsed,
-            items: m.items!.map((it) => ({
-              subjectId: it.subjectId,
-              topicTag: it.topicTag,
-              question: it.question,
-              options: it.options,
-              correctIndex: it.correctIndex,
-              explanation: it.explanation,
-              sourceTitle: it.sourceTitle,
-              sourceUrl: it.sourceUrl,
-            })),
-          },
-          {
-            collectedNow: false,
-            firestoreSynced: false,
-            mongoSynced: true,
-            resolvedFocusArea: focusArea,
-          }
-        );
-        writeMemoryDigestCache(dateKey, focusArea, payload);
-        return payload;
-      }
-
-      // 3. Check shared canonical dailyDigests/{dateKey} for mixed mode
-      if (canAccessFirestore && focusArea === 'mixed') {
-        try {
-          const sharedSaved = await fetchDailyDigestByDate(dateKey);
-          if (sharedSaved.digest && sharedSaved.items.length > 0) {
-            if (hasBengaliDigestContent(sharedSaved.digest.title, sharedSaved.items)) {
-              const payload: DailyDigestPayload = {
-                digest: { ...sharedSaved.digest, focusArea: 'mixed' },
-                items: sharedSaved.items,
-                collectedNow: false,
-                firestoreSynced: true,
-                resolvedFocusArea: 'mixed',
-              };
-              writeMemoryDigestCache(dateKey, focusArea, payload);
-              // Best-effort mirror to personal date archive in Firestore + MongoDB
-              const mappedItems = sharedSaved.items.map((item) => ({
-                subjectId: item.subjectId,
-                topicTag: item.topicTag,
-                question: item.question,
-                options: item.options,
-                correctIndex: item.correctIndex,
-                explanation: item.explanation,
-                sourceTitle: item.sourceTitle,
-                sourceUrl: item.sourceUrl,
-              }));
-              void saveUserDailyDigestToFirestore(userId, {
-                dateKey,
-                focusArea: 'mixed',
-                title: sharedSaved.digest.title,
-                summary: sharedSaved.digest.summary,
-                modelUsed: sharedSaved.digest.modelUsed,
-                items: mappedItems,
-              }).catch(() => {});
-              void syncMongoAction('saveDailyDigest', {
-                dateKey,
-                focusArea: 'mixed',
-                title: sharedSaved.digest.title,
-                summary: sharedSaved.digest.summary,
-                modelUsed: sharedSaved.digest.modelUsed,
-                items: mappedItems,
-              });
-              return payload;
-            }
-            shouldOverwriteShared = Boolean(options.isAdmin);
-          }
-        } catch (err) {
-          if (isFirestorePermissionDenied(err)) {
-            canAccessFirestore = false;
-          } else {
-            throw err;
-          }
-        }
-      }
-
-      // 4. If not found and generation is disabled for past date browsing, return empty cleanly
-      if (!generateIfMissing) {
-        return {
-          digest: null,
-          items: [],
-          collectedNow: false,
-          firestoreSynced: canAccessFirestore,
-          rulesPendingDeploy: !canAccessFirestore,
-          resolvedFocusArea: focusArea,
-        };
-      }
     }
 
-    // 5. Generate via API route and save for this specific date + focusArea
-    const token = await getIdToken();
-    const res = await fetch('/api/groq/daily-recent', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        dateKey,
-        forceRefresh: forceReload,
-        focusArea,
-        provider,
-      }),
-    });
-
-    const data = (await res.json()) as DailyRecentApiResponse;
-    if (!res.ok) {
-      throw new Error(data.error || `Failed to collect daily digest (HTTP ${res.status}).`);
-    }
-
-    const resolvedDateKey = data.dateKey || dateKey;
-    let syncResult = {
-      userSynced: false,
-      sharedSynced: false,
-      mongoSynced: false,
+    // No AI collection: return empty cleanly when no saved archive exists for this date
+    return {
+      digest: null,
+      items: [],
+      collectedNow: false,
+      firestoreSynced: canAccessFirestore,
       rulesPendingDeploy: !canAccessFirestore,
+      resolvedFocusArea: focusArea,
     };
-
-    if (canAccessFirestore) {
-      syncResult = await persistDigestToStores(
-        userId,
-        {
-          dateKey: resolvedDateKey,
-          focusArea,
-          title: data.title,
-          summary: data.summary,
-          modelUsed: data.modelUsed,
-          items: data.items,
-        },
-        { overwriteSharedAsAdmin: shouldOverwriteShared }
-      );
-    } else {
-      const mongoOnly = await syncMongoAction('saveDailyDigest', {
-        dateKey: resolvedDateKey,
-        focusArea,
-        title: data.title,
-        summary: data.summary,
-        modelUsed: data.modelUsed,
-        items: data.items,
-      });
-      syncResult.mongoSynced = mongoOnly.ok && mongoOnly.configured;
-    }
-
-    const syncedPayload = toPayload(
-      {
-        dateKey: resolvedDateKey,
-        focusArea,
-        title: data.title,
-        summary: data.summary,
-        modelUsed: data.modelUsed,
-        items: data.items,
-      },
-      {
-        collectedNow: true,
-        firestoreSynced: syncResult.userSynced || syncResult.sharedSynced,
-        mongoSynced: syncResult.mongoSynced,
-        rulesPendingDeploy: syncResult.rulesPendingDeploy && !syncResult.mongoSynced,
-        resolvedFocusArea: focusArea,
-      }
-    );
-
-    writeMemoryDigestCache(resolvedDateKey, focusArea, syncedPayload);
-    return syncedPayload;
   })().finally(() => {
     inFlightRequests.delete(lockKey);
   });
 
   inFlightRequests.set(lockKey, task);
   return task;
-}
-
-export async function ensureDailyDigestForToday(
-  userId: string,
-  getIdToken: () => Promise<string>,
-  options: {
-    forceReload?: boolean;
-    isAdmin?: boolean;
-    focusArea?: RecentFocusArea;
-    provider?: AiProvider;
-  } = {}
-): Promise<DailyDigestPayload> {
-  return ensureDailyDigestForDate(userId, getIdToken, {
-    dateKey: getDhakaDateKey(),
-    forceReload: options.forceReload,
-    isAdmin: options.isAdmin,
-    focusArea: options.focusArea,
-    generateIfMissing: true,
-    provider: options.provider,
-  });
 }

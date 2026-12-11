@@ -3,7 +3,6 @@ import { NextResponse } from 'next/server';
 export const PAYLOAD_LIMITS = {
   aiVerifyBytes: 64 * 1024,
   aiOrganizeBytes: 64 * 1024,
-  dailyRecentBytes: 32 * 1024,
   mongoSyncDefaultBytes: 256 * 1024,
   mongoSyncBatchBytes: 2 * 1024 * 1024,
   mongoWorkspaceBytes: 4 * 1024 * 1024,
