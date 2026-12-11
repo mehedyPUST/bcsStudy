@@ -56,8 +56,8 @@
     --danger-ink: #BE123C;
 
     /* Subtle Elevation Shadows */
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
-    --shadow-elevated: 0 10px 28px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.025);
+    --shadow-elevated: 0 12px 30px -12px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.05);
 
     /* Enterprise Standard Semantic Card Surfaces (Refined Low-Saturation Tints & Borders) */
     --card-emerald-bg: #F4FBF7;
@@ -291,6 +291,11 @@
     transition: background-color 180ms ease, color 180ms ease;
   }
 
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink-primary);
+  }
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -495,6 +500,12 @@
 }
 .dark .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+}
+:root[data-eye-shield="warm"] .scrollbar-subtle::-webkit-scrollbar-thumb {
+  background-color: rgba(88, 102, 94, 0.25);
+}
+:root[data-eye-shield="warm"] .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(88, 102, 94, 0.42);
 }
 
 .no-scrollbar::-webkit-scrollbar {

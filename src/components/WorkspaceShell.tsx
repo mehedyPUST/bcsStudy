@@ -17,6 +17,7 @@ import {
   CornerDownLeft,
   Database,
   ExternalLink,
+  Eye,
   FileText,
   Globe,
   GraduationCap,
@@ -3480,16 +3481,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
         } ${
           isActive
-            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold shadow-[var(--shadow-card)]'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold'
             : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
         }`}
       >
-        {isActive && !collapsed && (
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--accent-primary)]"
-          />
-        )}
         {collapsed ? (
           <Icon
             className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
@@ -3499,7 +3494,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           />
         ) : (
           <>
-            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
+            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
               <Icon
                 className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
                   isActive ? 'text-[var(--accent-ink)]' : chip.icon
@@ -3884,7 +3879,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     : 'px-2.5 py-2 justify-start gap-2.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
-                <span className="w-8 h-8 rounded-full bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
                   {initials}
                 </span>
                 {!sidebarCollapsed && (
@@ -3964,7 +3959,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
           <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
             <span className="hidden lg:inline text-xs font-medium text-[var(--ink-muted)] whitespace-nowrap">
-              {activeView === 'overview' ? 'BCS Prep Desk' : activeGroupLabel}
+              {activeView === 'overview' ? 'Workspace' : activeGroupLabel}
             </span>
             <span className="hidden lg:inline text-xs text-[var(--border-strong)]" aria-hidden="true">
               /
@@ -4105,10 +4100,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <span>App Settings</span>
             </button>
             <PWAInstallButton variant="compact" />
+            <span className="h-5 w-px bg-[var(--border-hairline)] mx-0.5 shrink-0" aria-hidden="true" />
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
-              className="h-9 px-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:brightness-95 text-[var(--accent-ink)] text-xs font-semibold transition-colors active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold shadow-2xs transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
             >
               Start Model Test
             </button>
@@ -4931,7 +4927,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               onClick={onClick}
               aria-label={ariaLabel}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 px-0.5 min-w-0 transition-colors active:scale-95 cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-1 px-0.5 min-w-0 transition-colors active:scale-95 active:bg-[var(--bg-surface-soft)]/70 cursor-pointer ${
                 active
                   ? 'text-[var(--accent-ink)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -4989,8 +4985,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             className="no-print fixed top-3 left-1/2 -translate-x-1/2 z-[85] flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-xl dark:shadow-black/50"
           >
-            <span className="hidden sm:inline-flex items-center gap-1.5 pl-1 text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 pl-1.5 text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+              <Eye className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span>Zen Focus Reading</span>
             </span>
 

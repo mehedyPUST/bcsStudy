@@ -989,7 +989,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ subject: next });
                 }}
                 aria-label="Filter questions by subject"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1007,7 +1007,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ batchGroup: next });
                 }}
                 aria-label="Filter questions by BCS cycle"
-                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -1064,7 +1064,7 @@ export function PracticeView({
                   setCurrentIndex(0);
                 }}
                 aria-label="Queue priority order"
-                className="px-2.5 py-2 text-xs border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="h-10 sm:h-9 px-2.5 py-1.5 text-xs border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="unattempted">Unattempted First</option>
                 <option value="weakest">Weakest First</option>
@@ -1083,7 +1083,7 @@ export function PracticeView({
                   }}
                   placeholder="Search question..."
                   aria-label="Search practice questions"
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className="w-full h-10 sm:h-9 pl-9 pr-3 py-1.5 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                 />
               </div>
 
@@ -1095,7 +1095,7 @@ export function PracticeView({
                   setFlashcardRevealed(false);
                 }}
                 title="Shuffle question order"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="h-10 sm:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Shuffle</span>
@@ -1550,17 +1550,25 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                    'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                  let badgeClass =
+                    'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
                         'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold shadow-2xs';
+                      badgeClass =
+                        'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
                         'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
+                      badgeClass =
+                        'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
                     } else {
                       styleClass =
-                        'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                        'bg-[var(--bg-surface-soft)]/65 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                      badgeClass =
+                        'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
                     }
                   }
 
@@ -1570,19 +1578,13 @@ export function PracticeView({
                       type="button"
                       disabled={revealed}
                       onClick={() => handleSelectOption(idx)}
-                      className={`min-h-[56px] w-full px-4 py-3.5 sm:px-5 sm:py-4 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                      className={`group/opt min-h-[56px] w-full px-4 py-3 sm:px-5 sm:py-3.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      <div className="flex items-baseline gap-3.5">
+                      <div className="flex items-center gap-3">
                         <span
-                          className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
-                            revealed && isCorrect
-                              ? 'text-[var(--success-ink)]'
-                              : revealed && isSelected && !isCorrect
-                                ? 'text-[var(--danger-ink)]'
-                                : 'text-[var(--ink-muted)]'
-                          }`}
+                          className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${badgeClass}`}
                         >
-                          ({OPTION_LABELS[idx]})
+                          {OPTION_LABELS[idx]}
                         </span>
                         <span className="reading-option">
                           <ShonarBanglaText text={opt} />

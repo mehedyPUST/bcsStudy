@@ -1390,23 +1390,25 @@ export function ModelTestView({
                                 return { ...prev, [q.id]: idx };
                               });
                             }}
-                            className={`min-h-[54px] w-full px-4 py-3 text-left border rounded-xl transition-all flex items-center justify-between gap-3 ${
+                            className={`group/opt min-h-[54px] w-full px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all flex items-center justify-between gap-3 ${
                               selected
                                 ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold cursor-default'
                                 : hasAnswered
                                 ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)] cursor-default'
-                                : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]/45 active:scale-[0.99] cursor-pointer'
+                                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 active:scale-[0.99] cursor-pointer'
                             }`}
                           >
-                            <div className="flex items-baseline gap-3 min-w-0">
+                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                               <span
-                                className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
+                                className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${
                                   selected
-                                    ? 'text-[var(--accent-ink)]'
-                                    : 'text-[var(--ink-muted)]'
+                                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                                    : hasAnswered
+                                    ? 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]'
+                                    : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]'
                                 }`}
                               >
-                                ({OPTION_LABELS[idx]})
+                                {OPTION_LABELS[idx]}
                               </span>
                               <span className="reading-option">
                                 <ShonarBanglaText text={opt} />

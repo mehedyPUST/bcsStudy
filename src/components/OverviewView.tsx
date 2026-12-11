@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   Bookmark,
   BookMarked,
@@ -897,9 +898,9 @@ export function OverviewView({
       {/* ROW 3: Full-Width 4-Cell Divided Progress Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] overflow-hidden"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 overflow-hidden"
       >
-        <div className="p-4 flex flex-col justify-between gap-2.5">
+        <div className="p-4 flex flex-col justify-between gap-2.5 border-b xl:border-b-0 sm:border-r border-[var(--border-hairline)]">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Today&apos;s Study Focus</span>
             <Clock className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
@@ -918,15 +919,16 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-4 flex flex-col justify-between gap-2">
+        <div className="p-4 flex flex-col justify-between gap-2 border-b xl:border-b-0 xl:border-r border-[var(--border-hairline)]">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Syllabus Units Mastered</span>
             <button
               type="button"
               onClick={() => onNavigate('syllabus')}
-              className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+              className="group/link inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
             >
-              Tracker →
+              <span>Tracker</span>
+              <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
           <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
@@ -940,15 +942,16 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-4 flex flex-col justify-between gap-2">
+        <div className="p-4 flex flex-col justify-between gap-2 border-b sm:border-b-0 sm:border-r border-[var(--border-hairline)]">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
             <span>Model Test Best Score</span>
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+              className="group/link inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
             >
-              Mocks →
+              <span>Mocks</span>
+              <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
           <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
@@ -1082,7 +1085,7 @@ export function OverviewView({
             </form>
           )}
 
-          <div className="flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/80 divide-y divide-[var(--border-hairline)] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
+          <div className="flex-1 border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
             {tasks.length === 0 ? (
               <div className="p-6 sm:p-8 text-center space-y-3">
                 <p className="text-xs text-[var(--ink-muted)]">
@@ -1127,7 +1130,7 @@ export function OverviewView({
                 return (
                   <div
                     key={task.id}
-                    className="px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-[var(--bg-surface-elevated)]/75 transition-colors"
+                    className="px-1.5 -mx-1.5 py-2 flex items-center justify-between gap-2 hover:bg-[var(--bg-surface)]/70 rounded-lg transition-colors"
                   >
                     <button
                       type="button"
@@ -1306,7 +1309,7 @@ export function OverviewView({
                   onNavigate('practice', stats.prioritySubject.id, 'all');
                 }
               }}
-              className="w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="group/item w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-2 -mx-2 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
@@ -1316,8 +1319,9 @@ export function OverviewView({
                   {stats.prioritySubject.marks} marks weight
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
-                {prioritySprintPool.length > 0 ? `${prioritySprintPool.length} Qs →` : 'Start →'}
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
+                <span>{prioritySprintPool.length > 0 ? `${prioritySprintPool.length} Qs` : 'Start'}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
               </span>
             </button>
 
@@ -1332,7 +1336,7 @@ export function OverviewView({
                   onNavigate('syllabus', stats.prioritySubject.id);
                 }
               }}
-              className="w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="group/item w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-2 -mx-2 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
@@ -1344,15 +1348,16 @@ export function OverviewView({
                     : `${stats.masteredTopics}/${stats.totalTopics} units mastered`}
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-amber-700 dark:text-amber-400 shrink-0">
-                {mistakePool.length >= 5 ? 'Quiz →' : 'Review →'}
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-amber-700 dark:text-amber-400 shrink-0">
+                <span>{mistakePool.length >= 5 ? 'Quiz' : 'Review'}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('recent')}
-              className="w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-1.5 -mx-1.5 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="group/item w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-2 -mx-2 transition-colors flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
@@ -1362,8 +1367,9 @@ export function OverviewView({
                   Daily Bangladesh &amp; international GK digest
                 </div>
               </div>
-              <span className="font-mono-tabular text-xs font-semibold text-sky-700 dark:text-sky-400 shrink-0">
-                Read →
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-sky-700 dark:text-sky-400 shrink-0">
+                <span>Read</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
               </span>
             </button>
           </div>
@@ -1391,7 +1397,7 @@ export function OverviewView({
                   key={stream.id}
                   type="button"
                   onClick={() => onNavigate(stream.id)}
-                  className={`rounded-xl border p-3.5 text-left transition-all hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-card)] flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
+                  className={`group/tile rounded-xl border p-3.5 text-left transition-all hover:border-[var(--accent-border)] flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-xs font-semibold truncate ${stream.accentText}`}>
@@ -1406,8 +1412,9 @@ export function OverviewView({
                   <div className="text-lg font-bold font-mono-tabular text-[var(--ink-primary)] truncate">
                     {stream.countLabel}
                   </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                    {stream.subtitle} →
+                  <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--ink-muted)]">
+                    <span className="truncate">{stream.subtitle}</span>
+                    <ArrowRight className="w-3 h-3 shrink-0 transition-transform group-hover/tile:translate-x-0.5" aria-hidden="true" />
                   </div>
                 </button>
               );

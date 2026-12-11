@@ -1758,11 +1758,7 @@ export function TopicBankView({
                 return (
                   <article
                     key={q.id}
-                    className={`group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--border-strong)] shadow-[0_1px_2px_rgba(31,39,34,0.03)] dark:shadow-none transition-colors ${
-                      idx % 2 === 0
-                        ? 'bg-[var(--bg-surface)]'
-                        : 'bg-[var(--bg-surface-soft)]/85'
-                    }`}
+                    className="group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors"
                   >
                     {/* Unboxed Metadata Line */}
                     <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">
@@ -1824,16 +1820,24 @@ export function TopicBankView({
 
                         let optClass =
                           'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                        let badgeClass =
+                          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]';
                         if (isAnswerRevealed) {
                           if (isCorrect) {
                             optClass =
                               'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium';
+                            badgeClass =
+                              'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                           } else if (isPicked && !isCorrect) {
                             optClass =
                               'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
+                            badgeClass =
+                              'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
                           } else {
                             optClass =
-                              'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                              'bg-[var(--bg-surface-soft)]/65 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                            badgeClass =
+                              'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
                           }
                         }
 
@@ -1842,19 +1846,13 @@ export function TopicBankView({
                             key={optIdx}
                             type="button"
                             onClick={() => void handleSelectOption(q, optIdx)}
-                            className={`min-h-[54px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                            className={`group/opt min-h-[54px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                           >
-                            <div className="flex items-baseline gap-3 min-w-0">
+                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                               <span
-                                className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
-                                  isAnswerRevealed && isCorrect
-                                    ? 'text-[var(--success-ink)]'
-                                    : isAnswerRevealed && isPicked && !isCorrect
-                                      ? 'text-[var(--danger-ink)]'
-                                      : 'text-[var(--ink-muted)]'
-                                }`}
+                                className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${badgeClass}`}
                               >
-                                ({BANGLA_OPTION_LABELS[optIdx]})
+                                {BANGLA_OPTION_LABELS[optIdx]}
                               </span>
                               <span className="reading-option">
                                 <ShonarBanglaText text={opt} />

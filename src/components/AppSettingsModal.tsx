@@ -554,8 +554,19 @@ export function AppSettingsModal({
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
-                        {focusMode ? 'ON' : 'OFF'}
+                      <span
+                        aria-hidden="true"
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+                          focusMode
+                            ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]'
+                            : 'bg-[var(--border-strong)] border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+                            focusMode ? 'translate-x-[18px]' : 'translate-x-[2px]'
+                          }`}
+                        />
                       </span>
                     </button>
                   </section>

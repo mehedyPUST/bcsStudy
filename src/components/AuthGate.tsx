@@ -515,11 +515,15 @@ export function AuthGate() {
             </div>
 
             {/* Unified 4-Column Hairline Telemetry Strip (Single Elevation) */}
-            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden divide-y xl:divide-y-0 divide-x divide-[var(--border-hairline)]">
-              {HERO_METRICS.map((metric) => (
+            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+              {HERO_METRICS.map((metric, idx) => (
                 <div
                   key={metric.key}
-                  className="p-4 sm:p-5 flex flex-col justify-between gap-2"
+                  className={`p-4 sm:p-5 flex flex-col justify-between gap-2 border-[var(--border-hairline)] ${
+                    idx < 2 ? 'border-b xl:border-b-0' : ''
+                  } ${
+                    idx % 2 === 0 ? 'border-r' : idx === 1 ? 'xl:border-r' : ''
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                     <span className={`font-semibold truncate ${metric.accentClass}`}>

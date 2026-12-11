@@ -2207,7 +2207,7 @@ export function QuestionBankPanel({
                               : 'Search BCS, PSC, Other Exams & Live MCQ...'
                     }
                     aria-label="Search question bank"
-                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3 py-2.5 sm:py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className="w-full min-h-[42px] md:min-h-[38px] md:h-[38px] pl-9 pr-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                   />
                 </div>
 
@@ -2251,7 +2251,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ subject: next });
                   }}
                   aria-label="Filter question bank by subject"
-                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[42px] md:min-h-[38px] md:h-[38px] px-3 py-1.5 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="all">All 10 Subjects</option>
                   {BCS_SUBJECTS.map((s) => (
@@ -2273,7 +2273,7 @@ export function QuestionBankPanel({
                     emitBankUrlSync({ batch: next });
                   }}
                   aria-label="Filter question bank by exam batch"
-                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[42px] md:min-h-[38px] md:h-[38px] px-3 py-1.5 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="all">
                     {bankScope === 'psc' || activeTab === 'psc-non-cadre'
@@ -2304,7 +2304,7 @@ export function QuestionBankPanel({
                     setPage(0);
                   }}
                   aria-label="Sort questions"
-                  className="w-full md:w-auto max-w-full min-w-0 min-h-[44px] md:min-h-0 px-3 py-2.5 sm:py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                  className="w-full md:w-auto max-w-full min-w-0 min-h-[42px] md:min-h-[38px] md:h-[38px] px-3 py-1.5 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="default">Sort: Default Order</option>
                   <option value="newest">Sort: Newest Exam / Year</option>
@@ -3059,9 +3059,7 @@ export function QuestionBankPanel({
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className={`px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 animate-pulse rounded-xl border border-[var(--border-hairline)] ${
-                  idx % 2 === 0 ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface-soft)]/85'
-                }`}
+                className="px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
               >
                 <div className="flex items-center gap-2">
                   <div className="h-3.5 w-8 rounded bg-[var(--bg-surface-soft)]" />
@@ -3140,11 +3138,7 @@ export function QuestionBankPanel({
             return (
               <article
                 key={q.id}
-                className={`group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--border-strong)] shadow-[0_1px_2px_rgba(31,39,34,0.03)] dark:shadow-none transition-colors ${
-                  idx % 2 === 0
-                    ? 'bg-[var(--bg-surface)]'
-                    : 'bg-[var(--bg-surface-soft)]/85'
-                }`}
+                className="group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors"
               >
                 {/* Unboxed Metadata Line */}
                 <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1 min-w-0 w-full">
@@ -3213,16 +3207,24 @@ export function QuestionBankPanel({
 
                     let optClass =
                       'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                    let badgeClass =
+                      'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]';
                     if (isAnswerRevealed) {
                       if (isCorrect) {
                         optClass =
                           'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium';
+                        badgeClass =
+                          'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                       } else if (isPicked && !isCorrect) {
                         optClass =
                           'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
+                        badgeClass =
+                          'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
                       } else {
                         optClass =
-                          'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                          'bg-[var(--bg-surface-soft)]/65 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
+                        badgeClass =
+                          'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
                       }
                     }
 
@@ -3231,19 +3233,13 @@ export function QuestionBankPanel({
                         key={optIdx}
                         type="button"
                         onClick={() => handleSelectOption(q, optIdx)}
-                        className={`h-full min-h-[52px] px-4 py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
+                        className={`group/opt h-full min-h-[52px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
-                        <div className="flex items-baseline gap-2.5 min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                           <span
-                            className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
-                              isAnswerRevealed && isCorrect
-                                ? 'text-[var(--success-ink)]'
-                                : isAnswerRevealed && isPicked && !isCorrect
-                                  ? 'text-[var(--danger-ink)]'
-                                  : 'text-[var(--ink-muted)]'
-                            }`}
+                            className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${badgeClass}`}
                           >
-                            ({BANGLA_OPTION_LABELS[optIdx]})
+                            {BANGLA_OPTION_LABELS[optIdx]}
                           </span>
                           <span className="reading-option min-w-0 break-words">
                             <ShonarBanglaText text={opt} />
@@ -3326,6 +3322,26 @@ export function QuestionBankPanel({
 
                       <button
                         type="button"
+                        onClick={() => handleBookmark(q)}
+                        aria-pressed={Boolean(progress?.bookmarked)}
+                        aria-label={progress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                          progress?.bookmarked
+                            ? MCQ_ACTION_THEME.activeAmber
+                            : MCQ_ACTION_THEME.neutral
+                        }`}
+                      >
+                        <Bookmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                      </button>
+
+                      <span
+                        aria-hidden="true"
+                        className="hidden sm:inline-block w-px h-4 bg-[var(--border-hairline)] mx-0.5 shrink-0"
+                      />
+
+                      <button
+                        type="button"
                         onClick={() => void handleCheckLatest(q, 'verify')}
                         disabled={Boolean(verifyLoading[q.id])}
                         title="Verify latest accuracy against web sources"
@@ -3381,21 +3397,6 @@ export function QuestionBankPanel({
                       >
                         <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Edit</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleBookmark(q)}
-                        aria-pressed={Boolean(progress?.bookmarked)}
-                        aria-label={progress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                          progress?.bookmarked
-                            ? MCQ_ACTION_THEME.activeAmber
-                            : MCQ_ACTION_THEME.neutral
-                        }`}
-                      >
-                        <Bookmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
                       </button>
 
                       <button
