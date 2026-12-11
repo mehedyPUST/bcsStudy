@@ -488,3 +488,64 @@ test('spacedRepetition: Leitner schedule, review ordering, 7-day momentum, and e
   assert.deepEqual(diag.timeSinkErrors.map((q) => q.id), ['q3']);
   assert.equal(diag.slowestQuestion?.question.id, 'q3');
 });
+
+test('recentAffairsArchive: 2026 compressed dataset contains 830 clean Q&As and no PDFs exist in repo', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const zlib = await import('node:zlib');
+
+  const gzPath = path.resolve(process.cwd(), 'public/data/recent_affairs_2026.json.gz');
+  assert.equal(fs.existsSync(gzPath), true);
+
+  const rawJson = zlib.gunzipSync(fs.readFileSync(gzPath)).toString('utf8');
+  const payload = JSON.parse(rawJson) as {
+    version: number;
+    total: number;
+    collections: Array<{ id: string; count: number }>;
+    items: Array<{
+      id: string;
+      collectionId: string;
+      serial: number;
+      monthId: string;
+      monthLabelBn: string;
+      subjectId: string;
+      question: string;
+      answer: string;
+    }>;
+  };
+
+  assert.equal(payload.total, 830);
+  assert.equal(payload.items.length, 830);
+  assert.equal(new Set(payload.items.map((x) => x.id)).size, 830);
+
+  const special51Count = payload.items.filter(
+    (x) => x.collectionId === 'special-bcs-51-2026'
+  ).length;
+  const julSepCount = payload.items.filter(
+    (x) => x.collectionId === 'bcs-jul-sep-2026'
+  ).length;
+  assert.equal(special51Count, 630);
+  assert.equal(julSepCount, 200);
+
+  for (const item of payload.items) {
+    assert.ok(item.question.trim().length > 0);
+    assert.ok(item.answer.trim().length > 0);
+  }
+
+  const walkForPdfs = (dir: string): string[] => {
+    if (!fs.existsSync(dir)) return [];
+    const found: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        found.push(...walkForPdfs(full));
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.pdf')) {
+        found.push(full);
+      }
+    }
+    return found;
+  };
+
+  assert.deepEqual(walkForPdfs(path.resolve(process.cwd(), 'public')), []);
+  assert.deepEqual(walkForPdfs(path.resolve(process.cwd(), 'src')), []);
+});

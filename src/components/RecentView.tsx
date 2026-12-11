@@ -29,9 +29,11 @@ import {
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import {
   McqEditorModal,
+  type McqEditorInitialValues,
   type McqEditorSavePayload,
 } from '@/src/components/McqEditorModal';
 import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
+import { RecentCuratedPanel } from '@/src/components/RecentCuratedPanel';
 import {
   formatShortUrlLabel,
   LinkButton,
@@ -77,6 +79,11 @@ import {
 } from '@/src/lib/mcqAiVerification';
 import { getDhakaDateKey, isValidDateKey } from '@/src/lib/validation';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import {
+  RECENT_2026_TOTAL_COUNT,
+  getCuratedCollectionShortLabel,
+  type RecentCuratedQuestion,
+} from '@/src/lib/recentAffairsArchive';
 import type { RecentRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -114,7 +121,7 @@ function toMcqQuestion(item: DailyDigestItemRecord): McqQuestion {
   };
 }
 
-type RecentSubTab = 'digest' | 'saved';
+type RecentSubTab = 'curated' | 'saved' | 'digest';
 type SavedRecentFilterMode = 'active' | 'bookmarked' | 'mistakes' | 'trash';
 
 export function RecentView({
@@ -205,9 +212,9 @@ export function RecentView({
   const [deletingItem, setDeletingItem] = useState<DailyDigestItemRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
-  // Manual Recent Affairs Question Bank state (primary view)
+  // Recent Affairs sub-tab state (curated 2026 archive default, plus manual saved bank & archived digests)
   const [activeTab, setActiveTab] = useState<RecentSubTab>(
-    hasExplicitInitialDate ? 'digest' : 'saved'
+    hasExplicitInitialDate ? 'digest' : 'curated'
   );
   const [savedFilterMode, setSavedFilterMode] = useState<SavedRecentFilterMode>('active');
   const [savedSubjectFilter, setSavedSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
@@ -217,6 +224,7 @@ export function RecentView({
   const [savedPickedOptions, setSavedPickedOptions] = useState<Record<string, number>>({});
   const [savedRevealedIds, setSavedRevealedIds] = useState<Record<string, boolean>>({});
   const [creatingSavedQuestion, setCreatingSavedQuestion] = useState<boolean>(false);
+  const [prefillSavedDraft, setPrefillSavedDraft] = useState<McqEditorInitialValues | null>(null);
   const [editingSavedQuestion, setEditingSavedQuestion] = useState<McqQuestion | null>(null);
   const [savedEditBusy, setSavedEditBusy] = useState(false);
   const [savedEditError, setSavedEditError] = useState<string | null>(null);
@@ -1063,17 +1071,51 @@ export function RecentView({
 
   const openAddSavedQuestionModal = () => {
     setSavedEditError(null);
+    setPrefillSavedDraft(null);
     setEditingSavedQuestion(null);
     setCreatingSavedQuestion(true);
   };
 
+  const openConvertCuratedToBankModal = (item: RecentCuratedQuestion) => {
+    setSavedEditError(null);
+    setEditingSavedQuestion(null);
+    setCreatingSavedQuestion(false);
+
+    const letterIdx =
+      item.answerLetter === 'ক'
+        ? 0
+        : item.answerLetter === 'খ'
+          ? 1
+          : item.answerLetter === 'গ'
+            ? 2
+            : item.answerLetter === 'ঘ'
+              ? 3
+              : 0;
+    const options: [string, string, string, string] = ['', '', '', ''];
+    options[letterIdx] = item.answer;
+
+    setPrefillSavedDraft({
+      id: `recent_${getDhakaDateKey()}_draft`,
+      subjectId: item.subjectId,
+      bcsBatch: `Recent (${item.monthLabelBn})`,
+      batchGroup: 'recent-affairs',
+      question: item.question,
+      options,
+      correctIndex: letterIdx,
+      explanation: `সূত্র: ${getCuratedCollectionShortLabel(item.collectionId)} (${item.monthLabelBn})`,
+      source: getCuratedCollectionShortLabel(item.collectionId),
+      updatedNote: item.monthLabelBn,
+    });
+  };
+
   const handleSaveModalSavedQuestion = async (payload: McqEditorSavePayload) => {
     if (!user) return;
-    if (!creatingSavedQuestion && !editingSavedQuestion) return;
+    const isCreate = creatingSavedQuestion || Boolean(prefillSavedDraft);
+    if (!isCreate && !editingSavedQuestion) return;
     setSavedEditBusy(true);
     setSavedEditError(null);
     try {
-      const targetId = creatingSavedQuestion
+      const targetId = isCreate
         ? `recent_${getDhakaDateKey()}_${Date.now().toString(36)}`
         : editingSavedQuestion!.id;
       const defaultBatch = `Recent (${getDhakaDateKey()})`;
@@ -1089,13 +1131,14 @@ export function RecentView({
         source: payload.source || 'সাম্প্রতিক বিষয়াবলি',
         updatedNote: payload.updatedNote,
         isCustom: true,
-        existsInDb: !creatingSavedQuestion && Boolean(editingSavedQuestion?.inDatabase),
+        existsInDb: !isCreate && Boolean(editingSavedQuestion?.inDatabase),
       });
       setCreatingSavedQuestion(false);
+      setPrefillSavedDraft(null);
       setEditingSavedQuestion(null);
       setStatusNotice(
-        creatingSavedQuestion
-          ? 'নতুন সাম্প্রতিক প্রশ্ন সফলভাবে সংরক্ষিত হয়েছে।'
+        isCreate
+          ? 'নতুন সাম্প্রতিক প্রশ্ন সংগৃহীত প্রশ্ন ভান্ডারে সংরক্ষিত হয়েছে।'
           : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন আপডেট হয়েছে।'
       );
     } catch (err) {
@@ -1130,10 +1173,24 @@ export function RecentView({
 
   return (
     <div className="space-y-5">
-      {/* Recent Affairs Navigation Bar (shown when saved date archives exist) */}
-      {!focusMode && hasArchivedDigests && (
+      {/* Recent Affairs Navigation Bar */}
+      {!focusMode && (
       <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Recent affairs mode">
+        <div className="bcs-slide-bar sm:flex-wrap items-center gap-1.5" role="tablist" aria-label="Recent affairs mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'curated'}
+            onClick={() => setActiveTab('curated')}
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'curated'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>সাম্প্রতিক সংকলন ২০২৬ ({RECENT_2026_TOTAL_COUNT})</span>
+          </button>
           <button
             type="button"
             role="tab"
@@ -1146,27 +1203,61 @@ export function RecentView({
             }`}
           >
             <FolderArchive className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})</span>
+            <span>সংগৃহীত প্রশ্ন ভান্ডার ({savedRecentQuestions.length})</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'digest'}
-            onClick={() => setActiveTab('digest')}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'digest'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>পূর্বের সংরক্ষিত ডাইজেস্ট ({dateChoices.length})</span>
-          </button>
+          {hasArchivedDigests && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'digest'}
+              onClick={() => setActiveTab('digest')}
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === 'digest'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                  : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>পূর্বের সংরক্ষিত ডাইজেস্ট ({dateChoices.length})</span>
+            </button>
+          )}
         </div>
       </div>
       )}
 
-      {activeTab === 'saved' ? (
+      {activeTab === 'curated' ? (
+        <div className="space-y-4">
+          {statusNotice && (
+            <div
+              role="status"
+              className="px-4 py-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--accent-ink)] flex items-center gap-2"
+            >
+              <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{statusNotice}</span>
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100"
+            >
+              {error}
+            </div>
+          )}
+
+          <RecentCuratedPanel
+            initialSubject={initialSubject}
+            onAddManualQuestion={openAddSavedQuestionModal}
+            onConvertToBankMcq={openConvertCuratedToBankModal}
+            onStatusNotice={(msg) => {
+              setError(null);
+              setStatusNotice(msg);
+            }}
+            onErrorNotice={(msg) => setError(msg)}
+          />
+        </div>
+      ) : activeTab === 'saved' ? (
         <div className="space-y-5">
           {!focusMode && (
           <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
@@ -1670,60 +1761,6 @@ export function RecentView({
             </div>
           )}
 
-          <McqEditorModal
-            open={creatingSavedQuestion || Boolean(editingSavedQuestion)}
-            title={
-              creatingSavedQuestion
-                ? 'নতুন সাম্প্রতিক প্রশ্ন যোগ করুন'
-                : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন সম্পাদনা করুন'
-            }
-            initialValues={
-              creatingSavedQuestion
-                ? {
-                    id: `recent_${getDhakaDateKey()}_draft`,
-                    subjectId: savedSubjectFilter !== 'all' ? savedSubjectFilter : 'bangladesh',
-                    bcsBatch: `Recent (${getDhakaDateKey()})`,
-                    batchGroup: 'recent-affairs',
-                    question: '',
-                    options: ['', '', '', ''],
-                    correctIndex: 0,
-                    explanation: '',
-                    source: 'সাম্প্রতিক বিষয়াবলি',
-                    updatedNote: '',
-                  }
-                : editingSavedQuestion
-                  ? {
-                      id: editingSavedQuestion.id,
-                      subjectId: editingSavedQuestion.subjectId,
-                      bcsBatch: editingSavedQuestion.bcsBatch,
-                      batchGroup: 'recent-affairs',
-                      question: editingSavedQuestion.question,
-                      options: editingSavedQuestion.options,
-                      correctIndex: editingSavedQuestion.correctIndex,
-                      explanation: editingSavedQuestion.explanation,
-                      source: editingSavedQuestion.source,
-                      updatedNote: editingSavedQuestion.updatedNote ?? '',
-                    }
-                  : null
-            }
-            busy={savedEditBusy}
-            error={savedEditError}
-            onClose={() => {
-              if (savedEditBusy) return;
-              setCreatingSavedQuestion(false);
-              setEditingSavedQuestion(null);
-            }}
-            onSave={handleSaveModalSavedQuestion}
-          />
-
-          <McqTrashConfirmModal
-            open={Boolean(trashTargetSaved)}
-            mode={trashTargetSaved?.mode ?? 'trash'}
-            questionText={trashTargetSaved?.question.question}
-            busy={savedTrashBusy}
-            onClose={() => !savedTrashBusy && setTrashTargetSaved(null)}
-            onConfirm={handleConfirmSavedTrash}
-          />
         </div>
       ) : (
         <div className="space-y-5">
@@ -2390,6 +2427,66 @@ export function RecentView({
       />
         </div>
       )}
+
+      <McqEditorModal
+        open={creatingSavedQuestion || Boolean(prefillSavedDraft) || Boolean(editingSavedQuestion)}
+        title={
+          prefillSavedDraft
+            ? 'সংকলন থেকে সাম্প্রতিক MCQ সংরক্ষণ করুন'
+            : creatingSavedQuestion
+              ? 'নতুন সাম্প্রতিক প্রশ্ন যোগ করুন'
+              : 'সংরক্ষিত সাম্প্রতিক প্রশ্ন সম্পাদনা করুন'
+        }
+        initialValues={
+          prefillSavedDraft
+            ? prefillSavedDraft
+            : creatingSavedQuestion
+              ? {
+                  id: `recent_${getDhakaDateKey()}_draft`,
+                  subjectId: savedSubjectFilter !== 'all' ? savedSubjectFilter : 'bangladesh',
+                  bcsBatch: `Recent (${getDhakaDateKey()})`,
+                  batchGroup: 'recent-affairs',
+                  question: '',
+                  options: ['', '', '', ''],
+                  correctIndex: 0,
+                  explanation: '',
+                  source: 'সাম্প্রতিক বিষয়াবলি',
+                  updatedNote: '',
+                }
+              : editingSavedQuestion
+                ? {
+                    id: editingSavedQuestion.id,
+                    subjectId: editingSavedQuestion.subjectId,
+                    bcsBatch: editingSavedQuestion.bcsBatch,
+                    batchGroup: 'recent-affairs',
+                    question: editingSavedQuestion.question,
+                    options: editingSavedQuestion.options,
+                    correctIndex: editingSavedQuestion.correctIndex,
+                    explanation: editingSavedQuestion.explanation,
+                    source: editingSavedQuestion.source,
+                    updatedNote: editingSavedQuestion.updatedNote ?? '',
+                  }
+                : null
+        }
+        busy={savedEditBusy}
+        error={savedEditError}
+        onClose={() => {
+          if (savedEditBusy) return;
+          setCreatingSavedQuestion(false);
+          setPrefillSavedDraft(null);
+          setEditingSavedQuestion(null);
+        }}
+        onSave={handleSaveModalSavedQuestion}
+      />
+
+      <McqTrashConfirmModal
+        open={Boolean(trashTargetSaved)}
+        mode={trashTargetSaved?.mode ?? 'trash'}
+        questionText={trashTargetSaved?.question.question}
+        busy={savedTrashBusy}
+        onClose={() => !savedTrashBusy && setTrashTargetSaved(null)}
+        onConfirm={handleConfirmSavedTrash}
+      />
     </div>
   );
 }

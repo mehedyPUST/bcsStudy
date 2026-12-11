@@ -154,6 +154,7 @@ import {
   type MongoWorkspacePayload,
 } from '@/src/lib/mongoSync';
 import { EXAM_BLUEPRINTS } from '@/src/lib/examBlueprints';
+import { RECENT_2026_TOTAL_COUNT } from '@/src/lib/recentAffairsArchive';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import {
   buildWorkspacePathAndTitle,
@@ -3432,7 +3433,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
-    if (id === 'recent' && savedRecentQuestions.length > 0) return savedRecentQuestions.length;
+    if (id === 'recent') return RECENT_2026_TOTAL_COUNT + savedRecentQuestions.length;
     if (id === 'question-bank' && bcsQuestionCount > 0) return bcsQuestionCount;
     if (id === 'psc-question-bank' && pscQuestionCount > 0) return pscQuestionCount;
     if (id === 'other-question-bank' && otherQuestionCount > 0) return otherQuestionCount;

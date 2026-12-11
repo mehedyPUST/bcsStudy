@@ -38,6 +38,7 @@ import {
   isQuestionDueForReview,
   sortQuestionsBySpacedReview,
 } from '@/src/lib/spacedRepetition';
+import { RECENT_2026_TOTAL_COUNT } from '@/src/lib/recentAffairsArchive';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import type { PracticeFilterMode } from '@/src/lib/workspaceRoutes';
 import type {
@@ -536,7 +537,10 @@ export function OverviewView({
     {
       id: 'recent',
       title: 'Recent Affairs',
-      detail: recentBankCount > 0 ? `${recentBankCount} saved MCQs` : 'Manual recent GK bank',
+      detail:
+        recentBankCount > 0
+          ? `${RECENT_2026_TOTAL_COUNT} curated + ${recentBankCount} saved`
+          : `${RECENT_2026_TOTAL_COUNT} curated 2026 Q&As`,
       icon: Globe,
       iconColor: 'text-amber-600 dark:text-amber-400',
     },
@@ -1426,7 +1430,7 @@ export function OverviewView({
                   Recent Affairs Question Bank
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  Manually collected Bangladesh &amp; international GK MCQs
+                  {RECENT_2026_TOTAL_COUNT} curated 2026 GK Q&amp;As + manual MCQ bank
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
