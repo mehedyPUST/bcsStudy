@@ -3995,7 +3995,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             </nav>
 
             {/* Pinned Bottom Profile, App Settings & Sign Out */}
-            <div className="border-t border-[var(--border-hairline)] p-2.5 space-y-2 shrink-0">
+            <div className="border-t border-[var(--border-hairline)] p-2.5 space-y-1.5 shrink-0">
               <button
                 type="button"
                 onClick={openGoalEditor}
@@ -4006,7 +4006,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 }
                 className={`w-full min-w-0 rounded-xl border flex items-center overflow-hidden transition-colors cursor-pointer ${
                   sidebarCollapsed
-                    ? 'h-10 px-0 justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
+                    ? 'h-9 px-0 justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
                     : 'px-2.5 py-2 justify-start gap-2.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
@@ -4029,44 +4029,61 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => openAppSettings('appearance')}
-                title={sidebarCollapsed ? 'Site / App Settings' : undefined}
-                aria-label={sidebarCollapsed ? 'Site / App Settings' : undefined}
-                className={`w-full h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
-                  sidebarCollapsed ? 'px-0 justify-center' : 'px-3 justify-between gap-2'
-                }`}
-              >
-                <span className={`flex items-center min-w-0 ${sidebarCollapsed ? '' : 'gap-2.5'}`}>
-                  <SlidersHorizontal className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-                  {!sidebarCollapsed && <span className="truncate">App Settings</span>}
-                </span>
-                {!sidebarCollapsed && (
-                  <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
-                    {colorProfile === 'daraz'
-                      ? 'Daraz'
-                      : eyeShield
-                        ? 'Comfort'
-                        : theme === 'dark'
-                          ? 'Dark'
-                          : 'Std'}
-                  </span>
-                )}
-              </button>
+              {sidebarCollapsed ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openAppSettings('appearance')}
+                    title="Site / App Settings"
+                    aria-label="Site / App Settings"
+                    className="w-full h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={signOutUser}
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                    className="w-full h-9 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-rose-700 dark:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openAppSettings('appearance')}
+                    className="flex-1 min-w-0 h-9 px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-between gap-1.5 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+                      <span className="truncate">Settings</span>
+                    </span>
+                    <span className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
+                      {colorProfile === 'daraz'
+                        ? 'Daraz'
+                        : eyeShield
+                          ? 'Warm'
+                          : theme === 'dark'
+                            ? 'Dark'
+                            : 'Std'}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={signOutUser}
-                title={sidebarCollapsed ? 'Sign Out' : undefined}
-                aria-label={sidebarCollapsed ? 'Sign Out' : undefined}
-                className={`w-full h-10 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center overflow-hidden transition-colors cursor-pointer whitespace-nowrap ${
-                  sidebarCollapsed ? 'px-0 justify-center' : 'px-3 justify-start gap-2.5'
-                }`}
-              >
-                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {!sidebarCollapsed && <span className="truncate">Sign Out</span>}
-              </button>
+                  <button
+                    type="button"
+                    onClick={signOutUser}
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                    className="h-9 px-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Exit</span>
+                  </button>
+                </div>
+              )}
             </div>
           </aside>
         </div>
@@ -4134,11 +4151,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump to subject, bank, or action"
             title="Quick Jump (Ctrl+K)"
-            className="hidden md:inline-flex items-center justify-center gap-2 w-9 xl:w-auto h-9 xl:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden md:inline-flex items-center justify-center lg:justify-between gap-2 w-9 lg:w-[204px] xl:w-[244px] h-9 lg:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/70 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Search className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-            <span className="hidden xl:inline">Quick jump</span>
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <Search className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline truncate text-[var(--ink-muted)]">Search or jump...</span>
+            </span>
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
               ⌘K
             </kbd>
           </button>
@@ -4201,13 +4220,23 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
             </button>
             <span className="h-5 w-px bg-[var(--border-hairline)] mx-0.5 shrink-0" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => handleNavigate('model-test')}
-              className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Start Model Test
-            </button>
+            {activeView === 'model-test' ? (
+              <button
+                type="button"
+                onClick={() => handleNavigate('practice')}
+                className="h-9 px-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent-ink)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Practice Drill
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleNavigate('model-test')}
+                className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Start Model Test
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -5055,6 +5084,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   activeView === 'practice' &&
                   routeState.practice.mode === 'mistakes' &&
                   !mobileNavOpen,
+                badge: mistakeCount > 0 ? mistakeCount : undefined,
                 onClick: () => handleNavigate('practice', 'all', 'mistakes'),
               },
             ] as Array<{
@@ -5063,9 +5093,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               ariaLabel: string;
               icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
               active: boolean;
+              badge?: number;
               onClick: () => void;
             }>
-          ).map(({ key, label, ariaLabel, icon: Icon, active, onClick }) => (
+          ).map(({ key, label, ariaLabel, icon: Icon, active, badge, onClick }) => (
             <button
               key={key}
               type="button"
@@ -5079,7 +5110,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               }`}
             >
               <span
-                className={`w-10 h-7 rounded-full flex items-center justify-center transition-colors ${
+                className={`relative w-11 h-7 rounded-xl flex items-center justify-center transition-colors ${
                   active ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'bg-transparent'
                 }`}
               >
@@ -5088,6 +5119,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   strokeWidth={active ? 2.25 : 1.75}
                   aria-hidden="true"
                 />
+                {badge !== undefined && badge > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[15px] px-1 rounded-md bg-amber-500 text-white text-[9px] font-mono-tabular font-bold leading-none flex items-center justify-center">
+                    {badge > 99 ? '99+' : badge}
+                  </span>
+                )}
               </span>
               <span
                 className={`text-[10.5px] leading-none whitespace-nowrap max-w-full truncate ${

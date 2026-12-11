@@ -98,6 +98,7 @@ export function OverviewView({
   const [taskError, setTaskError] = useState<string | null>(null);
   const [taskFilter, setTaskFilter] = useState<'pending' | 'all'>('pending');
   const [showTaskComposer, setShowTaskComposer] = useState(false);
+  const [showAllMobileModules, setShowAllMobileModules] = useState(false);
 
   useEffect(() => {
     const updateGreeting = () => setGreeting(getTimeGreeting());
@@ -724,10 +725,10 @@ export function OverviewView({
       <SurfaceCard
         as="section"
         hue="neutral"
-        className="no-print border rounded-2xl px-4 sm:px-5 py-4"
+        className="no-print border rounded-2xl px-4 sm:px-6 py-4 sm:py-5"
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-          <div className="space-y-1 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-secondary)]">
               <span className="font-semibold text-[var(--accent-ink)]">
                 {profile?.targetBcs ?? '47th BCS'}
@@ -744,25 +745,51 @@ export function OverviewView({
                   </span>
                 </>
               )}
+              <span aria-hidden="true" className="text-[var(--border-strong)]">
+                ·
+              </span>
+              <span className="font-mono-tabular text-[var(--ink-muted)]">
+                Today {stats.todayMinutes}m / {dailyGoal}m ({dailyProgressPct}%)
+              </span>
             </div>
-            <h2 className="font-display text-lg sm:text-[20px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
+            <h2 className="font-display text-lg sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
               {greeting}, {profile?.displayName ?? 'Aspirant'}
             </h2>
           </div>
 
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
-              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">Practice {stats.prioritySubject.shortCode}</span>
-            </button>
+            {dueReviewPool.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onLaunchPracticeSet) {
+                    onLaunchPracticeSet(
+                      dueReviewPool.slice(0, 30),
+                      `Spaced Review Due (${Math.min(30, dueReviewPool.length)} Qs)`
+                    );
+                  } else {
+                    onNavigate('practice', 'all', 'due');
+                  }
+                }}
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Review Due ({dueReviewPool.length})</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Practice {stats.prioritySubject.shortCode}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Timer className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span>200-Mark Mock</span>
@@ -771,20 +798,33 @@ export function OverviewView({
         </div>
       </SurfaceCard>
 
-      {/* MOBILE ICONIC WORKSPACE: 4x4 Quick-Access Module Launcher */}
+      {/* MOBILE ICONIC WORKSPACE: Compact Quick-Access Module Launcher */}
       <SurfaceCard
         as="section"
         hue="neutral"
         aria-label="Mobile workspace modules"
         className="no-print lg:hidden rounded-2xl border p-3.5 sm:p-4 space-y-2.5"
       >
-        <div className="flex items-baseline justify-between gap-2 px-1">
+        <div className="flex items-center justify-between gap-2 px-1">
           <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
-            Modules
+            Quick Modules
           </h3>
+          {mobileWorkspaceShortcuts.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllMobileModules((prev) => !prev)}
+              aria-expanded={showAllMobileModules}
+              className="text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+            >
+              {showAllMobileModules ? 'Show less' : `All ${mobileWorkspaceShortcuts.length}`}
+            </button>
+          )}
         </div>
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-1.5 gap-y-2 sm:gap-2">
-          {mobileWorkspaceShortcuts.map((shortcut) => {
+          {(showAllMobileModules
+            ? mobileWorkspaceShortcuts
+            : mobileWorkspaceShortcuts.slice(0, 8)
+          ).map((shortcut) => {
             const Icon = shortcut.icon;
             const toneStyle = chipToneStyles[shortcut.tone];
             return (
@@ -792,13 +832,13 @@ export function OverviewView({
                 key={shortcut.id}
                 type="button"
                 onClick={shortcut.onClick}
-                className="group min-h-[68px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[var(--bg-surface-soft)] active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                className="group min-h-[64px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[var(--bg-surface-soft)] active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
                 <span
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
                 >
                   <Icon
-                    className={`w-[19px] h-[19px] ${toneStyle.icon}`}
+                    className={`w-[18px] h-[18px] ${toneStyle.icon}`}
                     strokeWidth={1.9}
                     aria-hidden="true"
                   />
@@ -812,7 +852,7 @@ export function OverviewView({
         </div>
       </SurfaceCard>
 
-      {/* ROW 2: 2x2 Mobile / 4-Column Desktop Enterprise KPI Cards */}
+      {/* ROW 2: 2x2 Mobile / 4-Column Desktop Primary KPI Cards */}
       <section
         aria-label="Primary Preparation KPIs"
         className="no-print grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5"
@@ -835,10 +875,23 @@ export function OverviewView({
               / 200
             </span>
           </div>
-          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.projectedScore200 >= 120
-              ? `120+ pass zone · ${stats.syllabusPct}% syllabus`
-              : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 · ${stats.syllabusPct}% syllabus`}
+          <div className="space-y-1.5">
+            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
+              />
+              <span
+                title="120-mark preliminary pass benchmark"
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 left-[60%] w-px bg-[var(--border-strong)]"
+              />
+            </div>
+            <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+              {stats.projectedScore200 >= 120
+                ? `120+ pass zone · ${stats.syllabusPct}% syllabus`
+                : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 · ${stats.syllabusPct}% syllabus`}
+            </div>
           </div>
         </SurfaceCard>
 
@@ -857,11 +910,19 @@ export function OverviewView({
           <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--success-ink)] leading-none">
             {stats.accuracyPct}%
           </div>
-          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.totalAttempts.toLocaleString()} answered
-            {stats.avgMockPct !== null
-              ? ` · ${stats.avgMockPct}% mock avg`
-              : ` · ${modelTests.length} mocks taken`}
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--success-solid)] transition-all duration-300"
+                style={{ width: `${Math.min(100, stats.accuracyPct)}%` }}
+              />
+            </div>
+            <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+              {stats.totalAttempts.toLocaleString()} answered
+              {stats.avgMockPct !== null
+                ? ` · ${stats.avgMockPct}% mock avg`
+                : ` · ${modelTests.length} mocks taken`}
+            </div>
           </div>
         </SurfaceCard>
 
@@ -908,10 +969,10 @@ export function OverviewView({
         </SurfaceCard>
       </section>
 
-      {/* ROW 3: Full-Width 2x2 Mobile / 4-Cell Desktop Divided Progress Strip */}
+      {/* ROW 3: Quiet Secondary Daily Pace & Momentum Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/55 grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
       >
         <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-b border-r xl:border-b-0 border-[var(--border-hairline)]">
           <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
@@ -1122,7 +1183,11 @@ export function OverviewView({
             </form>
           )}
 
-          <div className="flex-1 border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] max-h-[300px] overflow-y-auto scrollbar-subtle flex flex-col justify-center">
+          <div
+            className={`flex-1 border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] max-h-[300px] overflow-y-auto scrollbar-subtle ${
+              tasks.length === 0 || visibleTasks.length === 0 ? 'flex flex-col justify-center' : ''
+            }`}
+          >
             {tasks.length === 0 ? (
               <div className="p-6 sm:p-8 text-center space-y-3">
                 <p className="text-xs text-[var(--ink-muted)]">
@@ -1314,9 +1379,8 @@ export function OverviewView({
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{profile?.targetBcs ?? '47th BCS'} · Smart Daily Sprint</span>
+              <div className="text-xs font-semibold text-[var(--accent-ink)]">
+                {profile?.targetBcs ?? '47th BCS'} · Guided Study Mix
               </div>
               <h3 className="font-display text-base font-bold text-[var(--ink-primary)] mt-1">
                 Today&apos;s Guided Study Mix

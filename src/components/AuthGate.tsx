@@ -277,28 +277,28 @@ export function AuthGate() {
               <button
                 type="button"
                 onClick={() => scrollToSection('overview')}
-                className="hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Overview
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('highlights')}
-                className="hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Modules
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('workflow')}
-                className="hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Exam Engine
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('marks')}
-                className="hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 200-Mark Grid
               </button>
@@ -515,7 +515,7 @@ export function AuthGate() {
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <div className="font-display font-mono-tabular text-xl sm:text-2xl font-bold tracking-tight text-[var(--ink-primary)] leading-tight">
+                    <div className="font-mono-tabular text-xl sm:text-2xl font-bold tracking-tight text-[var(--ink-primary)] leading-tight">
                       {metric.value}
                     </div>
                     <p className="text-[11px] sm:text-xs text-[var(--ink-secondary)] leading-relaxed">
@@ -728,11 +728,20 @@ export function AuthGate() {
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-5 text-sm pl-9 sm:pl-0 shrink-0">
+                  <div className="flex items-center gap-4 text-sm pl-9 sm:pl-0 shrink-0">
                     <span className="text-xs text-[var(--ink-muted)] hidden lg:inline max-w-md truncate">
                       {subject.focusSummary}
                     </span>
-                    <span className="font-mono-tabular font-semibold text-[var(--accent-ink)] whitespace-nowrap">
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:block w-20 h-1.5 rounded-full bg-[var(--bg-surface-soft)] overflow-hidden shrink-0"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-[var(--accent-primary)]/75"
+                        style={{ width: `${Math.round((subject.marks / 35) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="font-mono-tabular font-semibold text-[var(--accent-ink)] whitespace-nowrap w-[72px] text-right">
                       {subject.marks} Marks
                     </span>
                   </div>

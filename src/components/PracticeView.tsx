@@ -1374,7 +1374,7 @@ export function PracticeView({
           onTouchCancel={() => {
             touchStartRef.current = null;
           }}
-          className="group/mcq bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
+          className="group/mcq bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
           {/* Metadata & Action Bar (top-right on sm+, actions move below question on mobile) */}
           <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
@@ -1431,7 +1431,7 @@ export function PracticeView({
 
             <div
               data-no-question-swipe="true"
-              className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity"
+              className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity"
             >
               <button
                 type="button"
@@ -1514,7 +1514,7 @@ export function PracticeView({
                 }`}
               >
                 <Bookmark className="w-3.5 h-3.5" />
-                {activeProgress?.bookmarked ? 'Saved' : 'Save'}
+                <span>{activeProgress?.bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
               </button>
 
               <button
@@ -1690,7 +1690,7 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="order-6 sm:order-none p-4 sm:p-5 bg-[var(--bg-surface-soft)]/80 border border-[var(--border-strong)] rounded-xl space-y-2.5">
+                <div className="order-6 sm:order-none p-4 sm:p-5 bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5">
                   <div className="reading-measure">
                     <div className="text-xs font-semibold text-[var(--accent-ink)] mb-1">
                       Explanation &amp; Context

@@ -25,7 +25,7 @@
     --font-sans: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     --font-mono: 'IBM Plex Mono', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', monospace;
 
-    /* Enterprise Standard Light (Crisp Cool Slate & Royal Cobalt) */
+    /* Enterprise Standard Light (Crisp Cool Slate & Emerald) */
     --bg-canvas: #F5F7FB;
     --bg-shell: #FFFFFF;
     --bg-surface: #FFFFFF;
@@ -56,8 +56,8 @@
     --danger-ink: #BE123C;
 
     /* Subtle Elevation Shadows */
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.025);
-    --shadow-elevated: 0 12px 30px -12px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.16);
+    --shadow-elevated: 0 18px 42px -22px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.045);
 
     /* Enterprise Standard Semantic Card Surfaces (Refined Low-Saturation Tints & Borders) */
     --card-emerald-bg: #F4FBF7;
@@ -386,6 +386,7 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   .font-mono-tabular {
@@ -672,14 +673,8 @@
 }
 
 
-/* Enterprise UI refinement layer — visual-only, preserves application behavior. */
+/* Enterprise UI refinement layer — preserves dark, warm eye-shield, and accent theme overrides. */
 @layer components {
-  :root {
-    --radius-enterprise: 1rem;
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.18);
-    --shadow-elevated: 0 18px 42px -22px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.045);
-  }
-
   body {
     background: var(--bg-canvas);
     color: var(--ink-primary);
@@ -692,7 +687,7 @@
     border-color: color-mix(in srgb, var(--border-hairline) 88%, transparent);
   }
 
-  button, [role="button"], a, input, select, textarea {
+  :where(button, [role="button"], a, input, select, textarea) {
     transition-property: color, background-color, border-color, box-shadow, opacity, transform;
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -704,12 +699,12 @@
     outline-offset: 2px;
   }
 
-  input, select, textarea {
+  :where(input, select, textarea) {
     border-color: var(--border-strong);
   }
 
-  input:hover, select:hover, textarea:hover {
-    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-strong));
+  :where(input, select, textarea):hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-strong));
   }
 
   .bcs-ambient-canvas {

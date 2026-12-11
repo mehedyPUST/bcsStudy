@@ -3143,7 +3143,7 @@ export function QuestionBankPanel({
               <article
                 key={q.id}
                 ref={idx === 0 ? firstQuestionRef : undefined}
-                className={`group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
+                className={`group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
                   idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
                 }`}
               >
@@ -3340,7 +3340,7 @@ export function QuestionBankPanel({
                         }`}
                       >
                         <Bookmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{progress?.bookmarked ? 'Saved' : 'Save'}</span>
+                        <span>{progress?.bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
                       </button>
 
                       <span
@@ -3424,7 +3424,7 @@ export function QuestionBankPanel({
                 {/* Explanation & Updated Note + Freshness */}
                 <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full">
                   {isExplanationOpen && (
-                    <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
+                    <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                       <div>
                         <span className="font-semibold text-[var(--accent-ink)]">Explanation: </span>
                         <span className="whitespace-pre-line">
@@ -3475,7 +3475,7 @@ export function QuestionBankPanel({
 
       {/* Pagination Footer */}
       {filteredQuestions.length > pageSize && (
-        <div className="no-print px-3.5 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="no-print px-3.5 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-2xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
