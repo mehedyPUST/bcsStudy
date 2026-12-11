@@ -21,7 +21,6 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { BrandLogoMark } from '@/src/components/BrandLogo';
-import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
@@ -41,32 +40,32 @@ const HERO_METRICS: Array<{
     kicker: 'Question Archive',
     meta: '10th–50th BCS',
     value: '48,800+',
-    sublabel: 'BCS, PSC Non-Cadre, Bank, Primary & topic-wise verified MCQs.',
-    accentClass: 'text-emerald-600 dark:text-emerald-400',
+    sublabel: 'BCS, PSC Non-Cadre, Bank, Primary & topical MCQs.',
+    accentClass: 'text-[var(--accent-ink)]',
   },
   {
     key: 'syllabus',
     kicker: 'Official Blueprint',
     meta: '10 Subjects',
     value: '200 Marks',
-    sublabel: 'Every PSC-prescribed subject mapped by official mark weight.',
-    accentClass: 'text-sky-600 dark:text-sky-400',
+    sublabel: 'PSC-prescribed subjects mapped by mark weight.',
+    accentClass: 'text-[var(--accent-ink)]',
   },
   {
     key: 'scoring',
     kicker: 'Exam Scoring',
     meta: 'PSC Standard',
     value: '+1 / -0.50',
-    sublabel: 'Real countdown pressure with negative-mark deduction and OMR grid.',
-    accentClass: 'text-amber-600 dark:text-amber-400',
+    sublabel: 'Timed simulations with negative-mark deduction and OMR grid.',
+    accentClass: 'text-[var(--accent-ink)]',
   },
   {
     key: 'cloud',
-    kicker: 'Private Sync',
-    meta: 'Firestore & MongoDB',
-    value: 'Dual Cloud',
-    sublabel: 'Mistake vault, custom MCQs, study notes, and daily focus logs.',
-    accentClass: 'text-violet-600 dark:text-violet-400',
+    kicker: 'Study Records',
+    meta: 'Auto Sync',
+    value: 'Synced',
+    sublabel: 'Mistake vault, custom MCQs, revision notes & logs.',
+    accentClass: 'text-[var(--accent-ink)]',
   },
 ];
 
@@ -85,11 +84,11 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '01',
     Icon: Database,
     iconBoxClass:
-      'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
+      'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
     title: 'Multi-Stream Question Bank',
     subtitle: 'BCS, PSC Non-Cadre & Competitive Exams',
     description:
-      'Filter across 10th–50th BCS, PSC Non-Cadre papers, Bank & Primary sets, and subject blogs. Inspect updated statutory keys, add personal MCQs, or export offline sheets.',
+      'Filter across 10th–50th BCS, PSC Non-Cadre papers, Bank & Primary sets, and subject blogs with updated statutory keys.',
     actionLabel: 'Browse in Workspace',
   },
   {
@@ -97,11 +96,11 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '02',
     Icon: Timer,
     iconBoxClass:
-      'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
+      'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
     title: 'Negative-Marked Exam Engine',
     subtitle: 'Full 200-Mark & Past Paper Mocks',
     description:
-      'Take 15-question sprints, subject drills, full 200-question 120-minute simulations, or exact past BCS papers with an interactive OMR flag palette and post-exam analytics.',
+      'Take quick sprints, subject drills, 120-minute 200-question simulations, or past BCS papers with an interactive OMR grid.',
     actionLabel: 'Launch Exam Desk',
   },
   {
@@ -109,11 +108,11 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '03',
     Icon: CheckSquare,
     iconBoxClass:
-      'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
+      'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
     title: 'Syllabus & Mistake Vault',
     subtitle: 'Targeted Weak-Area Conversion',
     description:
-      'Track mastery and confidence scores across every official syllabus unit while automatically capturing wrong MCQ attempts into a searchable mistake vault and revision notes.',
+      'Track mastery across official syllabus units while automatically capturing missed MCQs into your searchable mistake vault.',
     actionLabel: 'Open Mastery Tracker',
   },
 ];
@@ -135,101 +134,101 @@ const WORKFLOW_GUIDES: Record<
 > = {
   daily: {
     headline:
-      'A disciplined four-step daily cycle connecting syllabus planning, rapid recall, mistake isolation, and focused time logging.',
+      'Syllabus planning, rapid recall, mistake isolation, and focused time logging.',
     steps: [
       {
         number: '01',
         Icon: Target,
         iconBoxClass:
-          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
-        hintClass: 'text-emerald-700 dark:text-emerald-400',
-        title: 'Set Target & Daily Checklist',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'Target & Daily Checklist',
         summary:
-          'Configure your target BCS cycle, exam date countdown, and daily study minute goal with subject-tagged tasks.',
-        actionHint: 'Overview · Daily Checklist',
+          'Set your target BCS cycle, exam countdown, and subject-tagged daily study tasks.',
+        actionHint: 'Overview · Checklist',
       },
       {
         number: '02',
         Icon: BookOpen,
         iconBoxClass:
-          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
-        hintClass: 'text-sky-700 dark:text-sky-400',
-        title: 'Drill MCQs or Flashcards',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'MCQs & Flashcards',
         summary:
-          'Switch between classic MCQ mode with keyboard shortcuts (1–4) and Flashcard rapid recall across filtered batches.',
-        actionHint: 'Practice · MCQ & Flashcards',
+          'Switch between keyboard-driven MCQ mode (1–4) and Flashcard rapid recall.',
+        actionHint: 'Practice · Drills',
       },
       {
         number: '03',
         Icon: FileText,
         iconBoxClass:
-          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
-        hintClass: 'text-violet-700 dark:text-violet-400',
-        title: 'Capture Mistakes & Notes',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'Mistakes & Notes',
         summary:
-          'Save tricky questions directly to personal revision notes, search past wrong answers, and export clean Markdown.',
+          'Save tricky questions to personal revision notes and review missed items.',
         actionHint: 'Notes & Mistakes Vault',
       },
       {
         number: '04',
         Icon: Clock,
         iconBoxClass:
-          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
-        hintClass: 'text-amber-700 dark:text-amber-400',
-        title: 'Log Focus Study Blocks',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'Focus Study Blocks',
         summary:
-          'Record focused minutes per subject with a built-in Pomodoro timer to maintain 7-day consistency against your goal.',
+          'Log focused minutes per subject with a built-in Pomodoro timer.',
         actionHint: 'Focus & Study Log',
       },
     ],
   },
   exam: {
     headline:
-      'Replicate authentic Bangladesh Public Service Commission preliminary conditions before exam day.',
+      'Authentic PSC preliminary scoring and timing before exam day.',
     steps: [
       {
         number: '01',
         Icon: Layers,
         iconBoxClass:
-          'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
-        hintClass: 'text-emerald-700 dark:text-emerald-400',
-        title: 'Choose Paper or Preset',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'Select Paper or Preset',
         summary:
-          'Select an exact 10th–50th BCS past paper, filtered archive subset, or a balanced 200-question full preliminary set.',
+          'Run a past 10th–50th BCS paper, filtered subset, or balanced 200-question mock.',
         actionHint: 'Model Test · Setup',
       },
       {
         number: '02',
         Icon: Timer,
         iconBoxClass:
-          'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400',
-        hintClass: 'text-sky-700 dark:text-sky-400',
-        title: 'Solve Under Countdown & OMR',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: 'Countdown & OMR Grid',
         summary:
-          'Navigate questions cleanly with the live OMR grid, flag uncertain items for review, and manage your 120-minute clock.',
+          'Flag uncertain items and manage pacing across your 120-minute exam window.',
         actionHint: 'Live Exam Session',
       },
       {
         number: '03',
         Icon: ShieldCheck,
         iconBoxClass:
-          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
-        hintClass: 'text-violet-700 dark:text-violet-400',
-        title: 'Inspect +1 / -0.50 Breakdown',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: '+1 / -0.50 Analytics',
         summary:
-          'Review exact negative-mark losses, subject-by-subject net marks, and filter wrong, skipped, or flagged answers.',
-        actionHint: 'Post-Exam Analytics',
+          'Inspect negative-mark losses, subject net marks, and flagged items.',
+        actionHint: 'Post-Exam Breakdown',
       },
       {
         number: '04',
         Icon: CheckCircle2,
         iconBoxClass:
-          'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
-        hintClass: 'text-amber-700 dark:text-amber-400',
-        title: 'Update 200-Mark Readiness',
+          'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
+        hintClass: 'text-[var(--accent-ink)]',
+        title: '200-Mark Readiness',
         summary:
-          'Every submitted simulation feeds your weighted 200-mark readiness score and identifies the highest-value subject gap.',
-        actionHint: 'Export Readiness JSON',
+          'Completed mocks update your weighted score projection and priority gaps.',
+        actionHint: 'Readiness Score',
       },
     ],
   },
@@ -307,7 +306,6 @@ export function AuthGate() {
 
             <div className="flex items-center gap-2 shrink-0">
               <AppSettingsButton variant="compact" />
-              <PWAInstallButton variant="compact" />
 
               <Link
                 href="/signup"
@@ -415,10 +413,6 @@ export function AuthGate() {
                         ·
                       </span>
                       <span>10th–50th BCS &amp; PSC Archive</span>
-                      <span aria-hidden="true" className="text-[var(--border-strong)]">
-                        ·
-                      </span>
-                      <span>Personal Study Desk</span>
                     </div>
 
                     <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--ink-primary)] leading-[1.12] tracking-[-0.02em] text-balance">
@@ -426,9 +420,7 @@ export function AuthGate() {
                     </h1>
 
                     <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
-                      An integrated preparation workspace combining 48,800+ verified MCQs across
-                      BCS, PSC Non-Cadre, and competitive job exams with updated statutory keys,
-                      negative-scored simulations, and private cloud revision notes.
+                      48,800+ BCS &amp; PSC MCQs, updated statutory keys, negative-scored mocks, and private revision notes in one workspace.
                     </p>
                   </div>
 
@@ -480,21 +472,13 @@ export function AuthGate() {
                 <div className="lg:col-span-5 flex">
                   <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]">
                     {!imgError ? (
-                      <>
-                        <img
-                          src="/images/bcs_study_desk.jpg"
-                          alt="BCS preparation study desk with books, notebook, and pen"
-                          referrerPolicy="no-referrer"
-                          onError={() => setImgError(true)}
-                          className="w-full h-full object-cover object-center dark:brightness-90"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
-                          <div className="text-xs font-medium text-white/95 leading-snug">
-                            Complete BCS &amp; PSC archive synced with your private syllabus and
-                            mistake vault.
-                          </div>
-                        </div>
-                      </>
+                      <img
+                        src="/images/bcs_study_desk.jpg"
+                        alt="BCS preparation study desk with books, notebook, and pen"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover object-center dark:brightness-90"
+                      />
                     ) : (
                       <div className="w-full h-full p-8 bg-[var(--bg-surface-soft)] flex flex-col items-center justify-center text-center gap-3">
                         <BookOpen className="w-10 h-10 text-[var(--accent-primary)]" aria-hidden="true" />
@@ -502,8 +486,7 @@ export function AuthGate() {
                           BCS Preliminary &amp; Revision Desk
                         </div>
                         <div className="text-xs text-[var(--ink-muted)] max-w-xs">
-                          10 official subjects, 48,800+ MCQs, negative-marked timed tests, and cloud
-                          study logs.
+                          10 subjects, 48,800+ MCQs, timed mocks &amp; study logs.
                         </div>
                       </div>
                     )}
@@ -714,15 +697,9 @@ export function AuthGate() {
           >
             <div className="px-5 sm:px-7 py-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-[var(--accent-ink)]">
-                  PSC Curriculum Map
-                </div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] mt-1">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
                   Official BCS Preliminary Mark Distribution
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-1">
-                  All 10 official subjects weighted across 200 marks inside the workspace tracker.
-                </p>
               </div>
               <div className="font-mono-tabular text-sm font-semibold text-[var(--accent-ink)] whitespace-nowrap">
                 Total: 200 Marks

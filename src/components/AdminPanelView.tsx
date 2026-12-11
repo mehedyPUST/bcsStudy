@@ -374,21 +374,17 @@ export function AdminPanelView({
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>Administrator Console · {adminEmail}</span>
+            <span>Administrator · {adminEmail}</span>
           </div>
           <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)] mt-1">
-            Sign-Up Requests &amp; Access Control
+            Access Control &amp; Requests
           </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
-            Approve or decline Gmail sign-up requests. Approved users can immediately sign in with
-            their Google account.
-          </p>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <SurfaceCard hue="amber" className="rounded-xl border p-4 space-y-1.5">
+        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-400">
             <span>Pending Review</span>
             <Clock className="w-4 h-4" aria-hidden="true" />
@@ -396,10 +392,10 @@ export function AdminPanelView({
           <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
             {counts.pending}
           </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Awaiting your decision</p>
+          <p className="text-[11px] text-[var(--ink-muted)]">Awaiting decision</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="emerald" className="rounded-xl border p-4 space-y-1.5">
+        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-ink)]">
             <span>Approved Users</span>
             <UserCheck className="w-4 h-4" aria-hidden="true" />
@@ -407,10 +403,10 @@ export function AdminPanelView({
           <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
             {counts.approved}
           </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Active Google login whitelist</p>
+          <p className="text-[11px] text-[var(--ink-muted)]">Allowlisted accounts</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="rose" className="rounded-xl border p-4 space-y-1.5">
+        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-400">
             <span>Declined</span>
             <UserX className="w-4 h-4" aria-hidden="true" />
@@ -418,10 +414,10 @@ export function AdminPanelView({
           <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
             {counts.declined}
           </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Blocked from workspace</p>
+          <p className="text-[11px] text-[var(--ink-muted)]">Blocked requests</p>
         </SurfaceCard>
 
-        <SurfaceCard hue="sky" className="rounded-xl border p-4 space-y-1.5">
+        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400">
             <span>Total Requests</span>
             <Mail className="w-4 h-4" aria-hidden="true" />
@@ -429,7 +425,7 @@ export function AdminPanelView({
           <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
             {counts.total}
           </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">All Gmail onboarding logs</p>
+          <p className="text-[11px] text-[var(--ink-muted)]">All sign-up records</p>
         </SurfaceCard>
       </div>
 
@@ -525,11 +521,11 @@ export function AdminPanelView({
       )}
 
       {/* Pre-Approve Gmail Form */}
-      <SurfaceCard hue="teal" className="rounded-xl border p-4 sm:p-5 space-y-3.5">
+      <SurfaceCard hue="neutral" className="rounded-xl border p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2">
           <UserPlus className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-            Pre-Approve a Gmail Address Directly
+            Pre-Approve a Gmail Address
           </h3>
         </div>
         <form
@@ -690,7 +686,7 @@ export function AdminPanelView({
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2 shrink-0">
                     <input
                       type="text"
                       maxLength={400}
@@ -702,8 +698,8 @@ export function AdminPanelView({
                           [req.id]: e.target.value,
                         }))
                       }
-                      placeholder="Optional review note..."
-                      className="h-10 sm:h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 sm:w-44"
+                      placeholder="Review note..."
+                      className="h-10 sm:h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 sm:flex-1 sm:min-w-[160px] lg:w-44"
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -778,9 +774,6 @@ export function AdminPanelView({
             <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
               Approved Google Login Allowlist ({filteredApproved.length})
             </h3>
-            <p className="text-xs text-[var(--ink-muted)]">
-              These Gmail accounts can connect with Google Sign-In and use the BCS workspace.
-            </p>
           </div>
           {approvedUsers.length > 0 && (
             <div className="flex items-center gap-2 shrink-0">
@@ -883,7 +876,7 @@ export function AdminPanelView({
                 Governance Audit Trail ({auditLogs.length})
               </h3>
               <p className="text-xs text-[var(--ink-muted)]">
-                Append-only history of administrative access decisions (protected against modification or deletion).
+                Append-only log of access decisions
               </p>
             </div>
           </div>
@@ -895,7 +888,7 @@ export function AdminPanelView({
           </div>
         ) : auditLogs.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
-            No administrative audit events recorded yet. Future approvals, revocations, and declines appear here automatically.
+            No administrative audit events recorded yet.
           </div>
         ) : (
           <div className="divide-y divide-[var(--border-hairline)] max-h-80 overflow-y-auto">

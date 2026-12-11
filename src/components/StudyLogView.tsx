@@ -133,11 +133,8 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
     <div className="space-y-5 sm:space-y-8">
       <div className="hidden lg:block">
         <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
-          Focus Timer & Study Log
+          Focus Timer &amp; Study Log
         </h2>
-        <p className="text-sm text-[var(--ink-secondary)] mt-1">
-          Time your deep study blocks and track cumulative hours per BCS subject.
-        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
@@ -154,7 +151,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                   onClick={() => selectPreset(m)}
                   className={`px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-mono-tabular rounded-md transition-colors cursor-pointer ${
                     timerPresetMinutes === m
-                      ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold shadow-sm dark:shadow-none'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
                       : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -234,12 +231,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
 
         {/* Manual Log & Subject Distribution */}
         <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Log Completed Study Session</h3>
-            <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-              Already finished reading offline? Record your minutes directly.
-            </p>
-          </div>
+          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Log Completed Study Session</h3>
 
           <form onSubmit={handleManualLog} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

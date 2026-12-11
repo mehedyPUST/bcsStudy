@@ -49,20 +49,6 @@ const PRELIMINARY_WEIGHTS: Array<{ label: string; marks: string }> = [
   { label: 'Ethics & Good Gov.', marks: '10' },
 ];
 
-const WORKSPACE_LINKS: Array<{ id: AppView; label: string }> = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'job-prep', label: 'Job Prep Hub' },
-  { id: 'question-bank', label: 'BCS Bank' },
-  { id: 'psc-question-bank', label: 'PSC Bank' },
-  { id: 'topic-bank', label: 'Topic Bank' },
-  { id: 'subject-blogs', label: 'Subject Blogs' },
-  { id: 'recent', label: 'Daily Recent' },
-  { id: 'misc-info', label: 'Miscellaneous Info' },
-  { id: 'model-test', label: 'Model Test' },
-  { id: 'notes', label: 'Notes & Mistakes' },
-  { id: 'study-log', label: 'Study Log' },
-];
-
 export function SiteFooter(props: SiteFooterProps) {
   const handleScrollTop = () => {
     if (typeof window !== 'undefined') {
@@ -72,69 +58,33 @@ export function SiteFooter(props: SiteFooterProps) {
 
   if (props.variant === 'workspace') {
     const {
-      activeView,
       targetBcs,
       totalQuestions,
-      onNavigate,
       onScrollTop,
     } = props;
 
     return (
-      <footer className="no-print mt-4 sm:mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
-        <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <BrandLogoMark size={34} className="rounded-lg shrink-0" />
-              <div className="min-w-0">
-                <div className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
-                  Job Assistant
-                </div>
-                <div className="text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate">
-                  200 Marks · 120 Min · +1.00 / -0.50 PSC Standard
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={onScrollTop}
-              className="self-start sm:self-auto min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to top</span>
-            </button>
-          </div>
-
-          <nav
-            aria-label="Workspace footer quick navigation"
-            className="bcs-slide-bar md:flex-wrap gap-1 py-1.5 border-y border-[var(--border-hairline)]"
-          >
-            {WORKSPACE_LINKS.map((item) => {
-              const isActive = activeView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)]'
-                      : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:bg-[var(--bg-surface-soft)]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] sm:text-xs text-[var(--ink-muted)]">
-            <span className="font-mono-tabular">
-              {targetBcs} Target · {totalQuestions.toLocaleString()} Archive MCQs
-            </span>
-            <span>Synced to Firestore &amp; MongoDB Atlas</span>
-          </div>
+      <footer className="no-print mt-5 pt-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-[var(--ink-muted)]">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-tabular">
+          <span className="font-sans font-semibold text-[var(--ink-secondary)]">
+            Job Assistant
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{targetBcs}</span>
+          <span aria-hidden="true">·</span>
+          <span>{totalQuestions.toLocaleString()} MCQs</span>
+          <span aria-hidden="true" className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline">200 Marks (+1.00 / -0.50)</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onScrollTop}
+          className="self-start sm:self-auto min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to top</span>
+        </button>
       </footer>
     );
   }
@@ -146,13 +96,13 @@ export function SiteFooter(props: SiteFooterProps) {
       <footer className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogoMark size={34} className="rounded-lg shrink-0" />
+            <BrandLogoMark size={32} className="rounded-lg shrink-0" />
             <div className="min-w-0">
               <div className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
                 Job Assistant
               </div>
               <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                10th–50th BCS &amp; PSC Study Workspace · +1.00 / -0.50 Standard
+                10th–50th BCS &amp; PSC Study Workspace
               </div>
             </div>
           </div>
@@ -171,14 +121,14 @@ export function SiteFooter(props: SiteFooterProps) {
                 href="/signup"
                 className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 whitespace-nowrap"
               >
-                Request Gmail Access
+                Request Access
               </Link>
             )}
             <span className="text-[var(--border-strong)]" aria-hidden="true">
               ·
             </span>
-            <span className="text-[var(--ink-muted)] whitespace-nowrap">
-              Firestore &amp; MongoDB Atlas
+            <span className="text-[var(--ink-muted)] font-mono-tabular whitespace-nowrap">
+              200-Mark Standard
             </span>
           </div>
         </div>
@@ -321,12 +271,9 @@ export function SiteFooter(props: SiteFooterProps) {
 
       <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] px-4 sm:px-7 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-[var(--ink-muted)]">
         <span className="text-center sm:text-left">
-          Job Assistant · BCS, PSC &amp; Career Preparation Workspace
+          Job Assistant · BCS &amp; PSC Preparation Workspace
         </span>
         <div className="flex items-center gap-3">
-          <span className="hidden md:inline">
-            Firestore &amp; MongoDB Atlas Sync
-          </span>
           <button
             type="button"
             onClick={handleScrollTop}

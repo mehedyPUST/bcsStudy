@@ -648,17 +648,13 @@ export function MiscInfoView({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-tabular text-[var(--ink-muted)]">
-              <span className="font-semibold text-[var(--accent-ink)]">
-                HIGH-YIELD REVISION SHEET
-              </span>
-              <span aria-hidden="true">·</span>
               <span>{MISC_CATEGORIES.length} Categories</span>
               <span aria-hidden="true">·</span>
               <span>{allTopics.length} Topics</span>
               {customEntries.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-violet-700 dark:text-violet-400">
+                  <span className="font-semibold text-[var(--accent-ink)]">
                     {customEntries.length} Custom
                   </span>
                 </>
@@ -669,11 +665,8 @@ export function MiscInfoView({
               </span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight">
-              Miscellaneous Info · গুরুত্বপূর্ণ বিবিধ তথ্যভাণ্ডার
+              Miscellaneous Info &amp; Quick Facts
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] max-w-3xl leading-relaxed">
-              বিসিএস প্রিলিমিনারি ও সরকারি চাকরির পরীক্ষায় বারবার আসা আন্তর্জাতিক চুক্তি, বাংলাদেশ পরিচিতি, বিজ্ঞান ও প্রযুক্তি, বাংলা-ইংরেজি ব্যাকরণ ও আপনার নিজস্ব AI-সাজানো তথ্যভাণ্ডার।
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -846,7 +839,7 @@ export function MiscInfoView({
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-xs font-mono-tabular font-semibold text-[var(--accent-ink)]">
                 <Wand2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>AI NOTE ORGANIZER</span>
+                <span>AI Note Organizer</span>
                 {aiModelUsed && (
                   <span className="text-[var(--ink-muted)] font-normal">
                     · {aiModelUsed}
@@ -856,9 +849,6 @@ export function MiscInfoView({
               <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
                 নতুন তথ্য যোগ করুন ও AI দিয়ে সাজান
               </h3>
-              <p className="text-xs text-[var(--ink-muted)]">
-                এলোমেলো নোট, লেকচার বা পড়াশোনার যেকোনো তথ্য পেস্ট করুন বা লিখুন — AI সেগুলোকে উপযুক্ত ক্যাটাগরি, Key Facts ও Exam Tip-সহ গোছানো কার্ডে রূপান্তর করবে।
-              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">

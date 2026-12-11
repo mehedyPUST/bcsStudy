@@ -161,29 +161,26 @@ export function SignUpView() {
               </h1>
 
               <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                Job Assistant is a private preparation workspace. Submit your{' '}
-                <span className="font-semibold text-[var(--ink-primary)]">@gmail.com</span> address below for
-                administrator review.
+                Submit your personal <span className="font-semibold text-[var(--ink-primary)]">@gmail.com</span> address for administrator review.
               </p>
 
               <div className="space-y-3 pt-3 border-t border-[var(--border-hairline)]">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--accent-ink)] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     1
                   </span>
                   <div>
                     <div className="text-xs font-semibold text-[var(--ink-primary)]">
-                      Submit Gmail Sign-Up Request
+                      Submit Sign-Up Request
                     </div>
                     <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                      Only personal <span className="font-mono">@gmail.com</span> addresses are
-                      accepted.
+                      Enter your full name and <span className="font-mono">@gmail.com</span> address.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/35 dark:text-sky-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--accent-ink)] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     2
                   </span>
                   <div>
@@ -191,21 +188,21 @@ export function SignUpView() {
                       Admin Approval Check
                     </div>
                     <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                      The workspace admin reviews and approves or declines each request.
+                      Requests are reviewed by the workspace administrator.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/35 dark:text-violet-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--accent-ink)] text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <div>
                     <div className="text-xs font-semibold text-[var(--ink-primary)]">
-                      Connect Google Account &amp; Sign In
+                      Sign In with Google
                     </div>
                     <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                      Once approved, sign in effortlessly with that same Google account.
+                      Use the approved Google account to open your workspace.
                     </p>
                   </div>
                 </div>
@@ -266,14 +263,10 @@ export function SignUpView() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="border-b border-[var(--border-hairline)] pb-4">
+                  <div className="border-b border-[var(--border-hairline)] pb-3.5">
                     <h2 className="font-display text-xl font-bold text-[var(--ink-primary)]">
                       Create Sign-Up Request
                     </h2>
-                    <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
-                      Only <span className="font-mono font-medium text-[var(--accent-ink)]">@gmail.com</span>{' '}
-                      addresses are permitted.
-                    </p>
                   </div>
 
                   {alreadyRequestedMsg && (
@@ -355,13 +348,9 @@ export function SignUpView() {
                           }`}
                         />
                       </div>
-                      {liveGmailInvalid ? (
+                      {liveGmailInvalid && (
                         <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">
                           Only valid @gmail.com email addresses are allowed for sign up.
-                        </p>
-                      ) : (
-                        <p className="text-[11px] text-[var(--ink-muted)] mt-1">
-                          Use the exact Gmail address you will connect via Google Sign-In.
                         </p>
                       )}
                     </div>
@@ -409,7 +398,7 @@ export function SignUpView() {
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
                       <ShieldCheck className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
-                      <span>Admin reviews requests before Google login is enabled.</span>
+                      <span>Pending administrator approval.</span>
                     </div>
 
                     <button

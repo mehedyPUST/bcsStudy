@@ -177,10 +177,6 @@ export function SyllabusView({
           <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
             BCS Preliminary Syllabus Tracker
           </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Update mastery stages and confidence levels across every PSC syllabus unit, or jump into
-            subject MCQs directly.
-          </p>
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-[var(--ink-muted)]">
           <span>
@@ -313,8 +309,8 @@ export function SyllabusView({
               }}
               className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-[var(--bg-surface)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-sm dark:shadow-none'
-                  : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                  : 'border border-transparent font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               All
@@ -330,8 +326,8 @@ export function SyllabusView({
                 }}
                 className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.value
-                    ? 'bg-[var(--bg-surface)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-sm dark:shadow-none'
-                    : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                    : 'border border-transparent font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {opt.label}

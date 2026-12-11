@@ -1023,7 +1023,7 @@ export function ModelTestView({
       className="no-print fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4"
     >
       <div
-        className={`pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 shadow-2xl px-5 py-4 space-y-3.5 ${
+        className={`pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 shadow-[var(--shadow-elevated)] px-5 py-4 space-y-3.5 ${
           submitToast.reason === 'timeout'
             ? 'border-amber-500/80 dark:border-amber-400'
             : 'border-[var(--accent-primary)]'
@@ -1164,7 +1164,7 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-5">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2 shadow-xs">
+        <div className="sticky top-0 z-20 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
               <div className="hidden sm:block text-xs text-[var(--ink-muted)] font-medium">
@@ -1495,7 +1495,7 @@ export function ModelTestView({
               aria-modal="true"
               aria-labelledby="model-test-submit-confirm-title"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+              className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -1888,7 +1888,7 @@ export function ModelTestView({
                   onClick={() => setReviewFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     reviewFilter === tab.id
-                      ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                      ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                       : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
                   }`}
                 >
@@ -2494,7 +2494,7 @@ export function ModelTestView({
             type="button"
             disabled={availablePool.length === 0}
             onClick={handleStartTest}
-            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors whitespace-nowrap cursor-pointer"
           >
             <Play className="w-4 h-4" />
             Start Model Test
@@ -2591,8 +2591,8 @@ export function ModelTestView({
                   </circle>
                 ))}
               </svg>
-              <div className="text-[10px] font-mono-tabular text-[var(--ink-muted)]">
-                Dashed line = 60% BCS Preliminary pass-zone benchmark
+              <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                Dashed line: 60% benchmark
               </div>
             </div>
           );
@@ -2627,14 +2627,14 @@ export function ModelTestView({
                       <button
                         type="button"
                         onClick={() => void handleDeleteModelTest(mt.id)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg cursor-pointer transition-colors"
+                        className="min-h-[36px] px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg cursor-pointer transition-colors"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteTestId(null)}
-                        className="px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                        className="min-h-[36px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -2661,7 +2661,7 @@ export function ModelTestView({
                     <th className="py-2.5 px-4 font-semibold text-right">Right / Wrong</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Net Score</th>
                     <th className="py-2.5 px-4 font-semibold text-right">Time</th>
-                    <th className="py-2.5 px-6 font-semibold text-right">Remove</th>
+                    <th className="py-2.5 px-6 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
@@ -2690,14 +2690,14 @@ export function ModelTestView({
                             <button
                               type="button"
                               onClick={() => void handleDeleteModelTest(mt.id)}
-                              className="px-2 py-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded cursor-pointer transition-colors"
+                              className="min-h-[32px] px-2.5 py-1 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-md cursor-pointer transition-colors"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteTestId(null)}
-                              className="px-1.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                              className="min-h-[32px] px-2 py-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -2707,7 +2707,7 @@ export function ModelTestView({
                             type="button"
                             aria-label="Delete model test record"
                             onClick={() => setConfirmDeleteTestId(mt.id)}
-                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 p-1 cursor-pointer transition-colors"
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-[var(--bg-surface-soft)] cursor-pointer transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

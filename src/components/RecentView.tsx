@@ -1190,9 +1190,6 @@ export function RecentView({
             <span>সংরক্ষিত সাম্প্রতিক ভান্ডার ({savedRecentQuestions.length})</span>
           </button>
         </div>
-        <span className="text-[11px] font-medium text-[var(--ink-muted)] px-2">
-          বিসিএস প্রশ্ন ব্যাংক থেকে সম্পূর্ণ আলাদা সংরক্ষণাগার
-        </span>
       </div>
       )}
 
@@ -1201,17 +1198,10 @@ export function RecentView({
           {!focusMode && (
           <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-              <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                  <FolderArchive className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>আলাদা সাম্প্রতিক আর্কাইভ (BCS-এর সাথে মার্জ করা নয়)</span>
-                </div>
+              <div className="space-y-1 min-w-0">
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
                   সংরক্ষিত সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed max-w-3xl">
-                  দৈনিক সাম্প্রতিক ডাইজেস্ট থেকে সেভ করা সব প্রশ্ন এখানে তারিখ ও বিষয় অনুযায়ী আলাদাভাবে সংরক্ষিত থাকে, যাতে বিসিএস প্রিলিমিনারি ব্যাংকের সাথে মিশে না যায়।
-                </p>
               </div>
 
               {filteredSavedQuestions.length > 0 && savedFilterMode !== 'trash' && (
@@ -1743,15 +1733,15 @@ export function RecentView({
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">{items.length}টি বিসিএস MCQ</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
-                    <Database className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {isFirestoreSynced
-                        ? 'তারিখ অনুযায়ী সেভড (Firestore ও MongoDB Atlas)'
-                        : 'তারিখ অনুযায়ী সেভড (ডাটাবেস সিঙ্ক)'}
-                    </span>
-                  </span>
+                  {isFirestoreSynced && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
+                        <Database className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>সংরক্ষিত</span>
+                      </span>
+                    </>
+                  )}
                   {digest?.modelUsed && (
                     <>
                       <span aria-hidden="true">·</span>

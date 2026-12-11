@@ -1003,7 +1003,7 @@ export function TopicBankView({
               onClick={() => setChapterSort('order')}
               className={`px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'order'
-                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold shadow-xs dark:shadow-none'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -1015,7 +1015,7 @@ export function TopicBankView({
               title="বেশি প্রশ্নের অধ্যায় আগে দেখুন"
               className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 chapterSort === 'count'
-                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold shadow-xs dark:shadow-none'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -1215,7 +1215,7 @@ export function TopicBankView({
           <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {TOPIC_DOMAIN_GROUPS.map((group) => (
               <div key={group.id} className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--border-hairline)] pb-1">
+                <div className="text-xs font-semibold text-[var(--ink-muted)] border-b border-[var(--border-hairline)] pb-1">
                   {group.shortBn}
                 </div>
                 <div className="space-y-1.5">
@@ -1294,7 +1294,7 @@ export function TopicBankView({
                 }}
                 className={`min-h-[38px] md:min-h-[34px] px-3 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   isActiveDomain
-                    ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                    ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                     : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                 }`}
               >
@@ -1626,7 +1626,7 @@ export function TopicBankView({
                     }}
                     className={`min-h-[34px] md:min-h-[30px] px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                       readFilter === item.id
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                     }`}
                   >
@@ -2151,7 +2151,7 @@ export function TopicBankView({
       <aside
         id="topic-bank-chapter-drawer"
         aria-label="Chapter directory"
-        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+        className={`no-print lg:hidden fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[340px] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
           mobileChapterDrawerOpen
             ? 'translate-x-0 pointer-events-auto'
             : '-translate-x-full pointer-events-none'

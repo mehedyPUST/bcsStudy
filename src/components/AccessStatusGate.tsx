@@ -128,10 +128,10 @@ export function AccessStatusGate() {
 
         {accessStatus === 'pending' && (
           <SurfaceCard
-            hue="amber"
+            hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-amber-700 dark:text-amber-400 flex items-center justify-center">
               <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -142,8 +142,7 @@ export function AccessStatusGate() {
               <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
                 Signed in as{' '}
                 <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">{email}</span>.
-                Your sign-up request is waiting for administrator approval. This screen unlocks
-                automatically as soon as your request is approved.
+                Your request is awaiting administrator approval.
               </p>
             </div>
 
@@ -186,10 +185,10 @@ export function AccessStatusGate() {
 
         {accessStatus === 'declined' && (
           <SurfaceCard
-            hue="rose"
+            hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-rose-700 dark:text-rose-400 flex items-center justify-center">
               <XCircle className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -222,10 +221,10 @@ export function AccessStatusGate() {
 
         {accessStatus === 'not_gmail' && (
           <SurfaceCard
-            hue="rose"
+            hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-rose-700 dark:text-rose-400 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -234,12 +233,12 @@ export function AccessStatusGate() {
                 Only @gmail.com Accounts Allowed
               </h1>
               <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                You signed in with{' '}
+                Signed in with{' '}
                 <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                   {email || 'an unsupported account'}
                 </span>
-                . Only verified <span className="font-mono font-semibold text-[var(--accent-ink)]">@gmail.com</span>{' '}
-                accounts can request access and enter this workspace.
+                . Only <span className="font-mono font-semibold text-[var(--accent-ink)]">@gmail.com</span>{' '}
+                accounts are permitted.
               </p>
             </div>
 
@@ -263,9 +262,9 @@ export function AccessStatusGate() {
         )}
 
         {accessStatus === 'unregistered' && (
-          <div className="bg-[var(--bg-surface)] backdrop-blur-xl rounded-2xl border border-[var(--border-hairline)] shadow-[0_6px_28px_-14px_rgba(15,23,42,0.09)] dark:shadow-none p-6 space-y-4">
+          <SurfaceCard hue="neutral" className="rounded-2xl border p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
                 <UserPlus className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
@@ -274,7 +273,7 @@ export function AccessStatusGate() {
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-0.5">
                   <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">{email}</span>{' '}
-                  is not approved yet. Place a quick request below for admin review.
+                  requires administrator approval.
                 </p>
               </div>
             </div>
@@ -363,7 +362,7 @@ export function AccessStatusGate() {
                 </button>
               </div>
             </form>
-          </div>
+          </SurfaceCard>
         )}
         </div>
       </div>

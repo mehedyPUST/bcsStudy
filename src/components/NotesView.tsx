@@ -524,10 +524,6 @@ export function NotesView({
           <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
             Revision Notes &amp; Mistake Vault
           </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Store concise BCS mnemonics, constitutional notes, convert mistakes into permanent notes,
-            and export or print revision sheets.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-auto">
@@ -610,8 +606,8 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
-                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
-                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
               }`}
             >
               Personal Notes ({notes.length})
@@ -627,8 +623,8 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
-                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
-                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
               }`}
             >
               Mistake Vault ({mistakeQuestions.length})
@@ -643,8 +639,8 @@ export function NotesView({
               }}
               className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'infographics'
-                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm border border-[var(--border-hairline)] dark:bg-[var(--accent-soft)] dark:border-[var(--accent-border)] dark:text-[var(--accent-ink)] dark:shadow-none'
-                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
+                  : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
               }`}
             >
               Study Infographics ({STUDY_INFOGRAPHICS.length})
@@ -716,9 +712,8 @@ export function NotesView({
         filteredNotes.length === 0 ? (
           <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
             <p className="text-sm font-semibold text-[var(--ink-primary)]">No revision notes yet</p>
-            <p className="text-xs text-[var(--ink-muted)] mt-1.5 max-w-md mx-auto leading-relaxed">
-              Capture high-yield Bangla literature facts, English idioms, or save tricky MCQs from
-              the Question Bank.
+            <p className="text-xs text-[var(--ink-muted)] mt-1">
+              Add personal notes or save items from the Question Bank.
             </p>
           </div>
         ) : (
@@ -814,9 +809,8 @@ export function NotesView({
       ) : mistakeQuestions.length === 0 ? (
         <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
           <p className="text-sm font-semibold text-[var(--ink-primary)]">Your Mistake Vault is clear</p>
-          <p className="text-xs text-[var(--ink-muted)] mt-1.5">
-            Any MCQ you answer incorrectly during Practice or Model Tests will appear here for
-            focused revision.
+          <p className="text-xs text-[var(--ink-muted)] mt-1">
+            Missed MCQs from Practice and Model Tests appear here.
           </p>
         </div>
       ) : (

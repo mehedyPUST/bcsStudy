@@ -597,14 +597,9 @@ export function JobPrepView({
     <div className="space-y-5 sm:space-y-6">
       {/* Desktop Page Title */}
       <div className="hidden lg:flex items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Job Prep Hub &amp; Exam Readiness
-          </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Compare your live readiness across BCS, PSC Non-Cadre, Bank, Primary, and NTRCA tracks, drill priority queues, and plan exam-day attempts.
-          </p>
-        </div>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          Job Prep Hub &amp; Exam Readiness
+        </h2>
         <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
           {activeQuestions.length.toLocaleString()} Active MCQs
           {recentMockSummary ? ` · ${recentMockSummary.count} Mocks Logged` : ''}
@@ -620,14 +615,9 @@ export function JobPrepView({
       >
         <div className="flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
-                01. Target Job Exam Readiness
-              </h3>
-              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                Select a Bangladesh government or bank exam track to measure projected marks against its safe cut-off.
-              </p>
-            </div>
+            <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
+              Target Exam Readiness
+            </h3>
             {recentMockSummary && (
               <div className="text-xs font-mono-tabular text-[var(--ink-secondary)] shrink-0">
                 Latest Mock: {recentMockSummary.latestScore}/{recentMockSummary.latestTotal} ({recentMockSummary.latestPct}%)
@@ -652,7 +642,7 @@ export function JobPrepView({
                   onClick={() => handleSelectTrack(bp.id)}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] shadow-xs dark:shadow-none'
+                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)]'
                       : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -847,57 +837,46 @@ export function JobPrepView({
       </SurfaceCard>
 
       {/* SECTION 2: Smart Daily Revision Queues */}
-      <section aria-label="Smart daily revision queues" className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
-              02. Smart Daily Revision Queues
-            </h3>
-            <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-              High-yield study decks generated live from your question progress, bookmarks, and amended statutory notes.
-            </p>
-          </div>
-        </div>
+      <section aria-label="Daily revision queues" className="space-y-3">
+        <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
+          Daily Revision Queues
+        </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {[
             {
               id: 'weak-sprint',
-              hue: 'emerald' as const,
               icon: Target,
               title: `${activeBlueprint.title} Sprint`,
               meta: `${revisionQueues.weakSprint.length} unseen-first Qs`,
-              desc: 'Weighted sample focused on your selected job exam subjects and unattempted items.',
+              desc: 'Weighted unseen sample for your selected track.',
               questions: revisionQueues.weakSprint,
               drillLabel: `${activeBlueprint.title} · 25-Q Sprint`,
             },
             {
               id: 'mistakes',
-              hue: 'amber' as const,
               icon: AlertCircle,
               title: 'Mistake Recovery Deck',
               meta: `${revisionQueues.mistakes.length} active mistakes`,
-              desc: 'Questions you answered incorrectly on your last attempt and need to clear.',
+              desc: 'Questions answered incorrectly on recent attempts.',
               questions: revisionQueues.mistakes,
               drillLabel: 'Smart Mistake Recovery Drill',
             },
             {
               id: 'amended',
-              hue: 'sky' as const,
               icon: FileCheck2,
               title: 'Updated & Amended Notes',
               meta: `${revisionQueues.amended.length} verified updates`,
-              desc: 'Past BCS/PSC questions whose legal, constitutional, or global facts were updated.',
+              desc: 'Questions with updated legal or global facts.',
               questions: revisionQueues.amended,
               drillLabel: 'Updated & Amended Answers Drill',
             },
             {
               id: 'bookmarks',
-              hue: 'teal' as const,
               icon: BookmarkCheck,
               title: 'Saved Bookmarks Queue',
               meta: `${revisionQueues.bookmarked.length} saved items`,
-              desc: 'Your personal starred questions ready for rapid pre-exam active recall.',
+              desc: 'Starred questions saved for quick active recall.',
               questions: revisionQueues.bookmarked,
               drillLabel: 'Saved Bookmarks Drill',
             },
@@ -909,13 +888,13 @@ export function JobPrepView({
             return (
               <SurfaceCard
                 key={deck.id}
-                hue={deck.hue}
+                hue="neutral"
                 className="rounded-xl border p-4 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
                     <span className="font-mono-tabular font-semibold">{deck.meta}</span>
-                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <Icon className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                   </div>
                   <h4 className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)]">
                     {deck.title}
@@ -960,18 +939,11 @@ export function JobPrepView({
           aria-label="Negative marking strategy simulator"
           className="lg:col-span-7 rounded-xl border p-4 sm:p-5 space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-start gap-2.5">
-              <Calculator className="w-4 h-4 text-[var(--accent-ink)] mt-1 shrink-0" aria-hidden="true" />
-              <div>
-                <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
-                  03. Negative-Marking &amp; Safe-Attempt Simulator
-                </h3>
-                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                  Plan how many questions to attempt vs skip in {activeBlueprint.title} ({activeBlueprint.questionCount} marks) without dropping below cut-off.
-                </p>
-              </div>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <Calculator className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+            <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
+              Negative-Marking Simulator
+            </h3>
           </div>
 
           {/* Penalty Rule Segmented Toggle */}
@@ -998,7 +970,7 @@ export function JobPrepView({
                     onClick={() => setPenaltyPerWrong(opt.value)}
                     className={`min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)]'
                         : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -1131,16 +1103,11 @@ export function JobPrepView({
           className="lg:col-span-5 rounded-xl border p-4 sm:p-5 space-y-4 flex flex-col justify-between"
         >
           <div className="space-y-4">
-            <div className="flex items-start gap-2.5">
-              <CalendarCheck className="w-4 h-4 text-[var(--accent-ink)] mt-1 shrink-0" aria-hidden="true" />
-              <div>
-                <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
-                  04. Circular Age Eligibility Checker
-                </h3>
-                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                  Compute exact calendar age on any job circular&apos;s cut-off date against the 32-year limit.
-                </p>
-              </div>
+            <div className="flex items-center gap-2.5">
+              <CalendarCheck className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+              <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
+                Circular Age Eligibility
+              </h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1186,7 +1153,7 @@ export function JobPrepView({
                     onClick={() => setAgeLimitYears(yr)}
                     className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-mono-tabular font-semibold transition-colors cursor-pointer ${
                       ageLimitYears === yr
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] border border-[var(--accent-border)]'
                         : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >

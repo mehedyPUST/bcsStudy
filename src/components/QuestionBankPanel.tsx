@@ -1605,7 +1605,7 @@ export function QuestionBankPanel({
               <PanelLeftOpen className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span>Filters &amp; Tools</span>
               {mobileFilterBadgeCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[10px] font-mono-tabular">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[11px] font-mono-tabular">
                   {mobileFilterBadgeCount}
                 </span>
               )}
@@ -1737,7 +1737,7 @@ export function QuestionBankPanel({
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Tools</span>
                 {activeFilterCount > 0 && (
-                  <span className="xl:hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[10px] font-mono-tabular">
+                  <span className="xl:hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[11px] font-mono-tabular">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1903,7 +1903,7 @@ export function QuestionBankPanel({
         aria-labelledby={!compact ? 'question-bank-modal-title' : undefined}
         className={
           !compact
-            ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] shadow-2xl dark:shadow-none flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
+            ? `no-print fixed inset-y-0 left-0 z-[60] w-[86vw] max-w-[360px] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out ${
                 mobileSidebarOpen
                   ? 'translate-x-0 pointer-events-auto'
                   : '-translate-x-full pointer-events-none'
@@ -2225,7 +2225,7 @@ export function QuestionBankPanel({
                     <SlidersHorizontal className="w-4 h-4" />
                     <span>Filter</span>
                     {activeFilterCount > 0 && (
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
+                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[11px] font-mono-tabular font-bold">
                         {activeFilterCount}
                       </span>
                     )}
@@ -2338,7 +2338,7 @@ export function QuestionBankPanel({
                     }}
                     className={`min-h-[38px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       activeTab === tab.id
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                     }`}
                   >
@@ -2364,7 +2364,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                         readFilter === 'all'
-                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                           : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                       }`}
                     >
@@ -2379,7 +2379,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                         readFilter === 'unread'
-                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                           : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                       }`}
                     >
@@ -2394,7 +2394,7 @@ export function QuestionBankPanel({
                       }}
                       className={`min-h-[36px] md:min-h-0 px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap font-mono-tabular cursor-pointer ${
                         readFilter === 'read'
-                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs dark:shadow-none'
+                          ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                           : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent'
                       }`}
                     >
@@ -3516,7 +3516,7 @@ export function QuestionBankPanel({
             aria-labelledby="bank-confirm-title"
             aria-describedby="bank-confirm-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6 shadow-[var(--shadow-elevated)] space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -3611,7 +3611,7 @@ export function QuestionBankPanel({
             aria-labelledby="bank-editor-title"
             onSubmit={handleSaveQuestion}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-4 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-4 sm:p-6 shadow-[var(--shadow-elevated)] space-y-4"
           >
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
               <h4
@@ -3802,7 +3802,7 @@ export function QuestionBankPanel({
               <div
                 role="dialog"
                 aria-label={`${bankHeadingTitle} quick controls`}
-                className="pointer-events-auto w-[min(92vw,460px)] max-h-[72dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-2xl dark:shadow-none p-4 space-y-3.5"
+                className="pointer-events-auto w-[min(92vw,460px)] max-h-[60dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-[var(--shadow-elevated)] p-4 space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
                   <div className="min-w-0">
@@ -4088,7 +4088,7 @@ export function QuestionBankPanel({
                 type="button"
                 onClick={() => setStickyPanelOpen((prev) => !prev)}
                 aria-expanded={stickyPanelOpen}
-                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg dark:shadow-none backdrop-blur-md transition-colors cursor-pointer ${
+                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] backdrop-blur-md transition-colors cursor-pointer ${
                   stickyPanelOpen
                     ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                     : 'bg-[var(--bg-surface)]/95 border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]'
@@ -4114,7 +4114,7 @@ export function QuestionBankPanel({
                 </span>
                 {mobileFilterBadgeCount > 0 && (
                   <span
-                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-mono-tabular font-bold ${
+                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[11px] font-mono-tabular font-bold ${
                       stickyPanelOpen
                         ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[var(--accent-on-primary)]'
                         : 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
@@ -4130,7 +4130,7 @@ export function QuestionBankPanel({
                 onClick={scrollToTopOfBank}
                 aria-label="Scroll to top of question bank"
                 title="Back to top"
-                className="min-h-[44px] w-11 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-lg dark:shadow-none text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="min-h-[44px] w-11 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[var(--shadow-elevated)] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ArrowUp className="w-4 h-4" aria-hidden="true" />
               </button>

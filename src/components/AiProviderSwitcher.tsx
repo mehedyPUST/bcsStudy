@@ -74,7 +74,7 @@ export function AiProviderSwitcher({
         aria-label="Switch AI engine between Groq and Gemini"
         className={`inline-flex items-center h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-0.5 shrink-0 ${className}`}
       >
-        <span className="hidden xl:inline-flex items-center px-2 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] select-none">
+        <span className="hidden xl:inline-flex items-center px-2 text-[11px] font-semibold text-[var(--ink-muted)] select-none">
           AI
         </span>
         {ENGINE_OPTIONS.map((opt) => {
@@ -89,7 +89,7 @@ export function AiProviderSwitcher({
               onClick={() => setProvider(opt.id)}
               className={`h-full inline-flex items-center gap-1 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-xs'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >

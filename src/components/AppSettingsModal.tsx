@@ -216,7 +216,7 @@ export function AppSettingsModal({
                     App Settings
                   </h2>
                   <p className="text-xs text-[var(--ink-muted)] truncate">
-                    Theme, eye comfort, reading display, AI engine{workspace ? ', and study goals' : ''}
+                    Theme, palette, display &amp; AI engine
                   </p>
                 </div>
               </div>
@@ -266,14 +266,9 @@ export function AppSettingsModal({
                 <div className="space-y-6">
                   {/* Theme Mode */}
                   <section className="space-y-2.5">
-                    <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                        Theme Mode
-                      </h3>
-                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                        Synced automatically across your workspace sessions.
-                      </p>
-                    </div>
+                    <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      Theme Mode
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {(
                         [
@@ -343,14 +338,9 @@ export function AppSettingsModal({
 
                   {/* Color Profile: Standard vs Eye Comfort */}
                   <section className="space-y-2.5 pt-4 border-t border-[var(--border-hairline)]">
-                    <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                        Color Palette
-                      </h3>
-                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                        Choose crisp enterprise neutral colors or the warm Eye Comfort reading palette.
-                      </p>
-                    </div>
+                    <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      Color Palette
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {colorProfiles.map((cp) => {
                         const active = colorProfile === cp.id;
@@ -368,12 +358,12 @@ export function AppSettingsModal({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
+                              <div className="flex items-center gap-1.5 min-w-0">
                                 <span className="text-sm font-semibold text-[var(--ink-primary)]">
                                   {cp.name}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10.5px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
-                                  {cp.badge}
+                                <span className="text-[11px] font-medium text-[var(--ink-muted)] whitespace-nowrap">
+                                  · {cp.badge}
                                 </span>
                               </div>
                               {active && (
@@ -446,9 +436,9 @@ export function AppSettingsModal({
                 <div className="space-y-6">
                   {/* Text Comfort Scale */}
                   <section className="space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
                       <Type className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Question &amp; Option Text Size</span>
+                      <span>Text Size</span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
                       {(
@@ -493,9 +483,9 @@ export function AppSettingsModal({
 
                   {/* Reading Column Measure */}
                   <section className="space-y-2.5 pt-4 border-t border-[var(--border-hairline)]">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
                       <AlignLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Reading Column Width</span>
+                      <span>Reading Width</span>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
                       {(
@@ -573,14 +563,9 @@ export function AppSettingsModal({
 
                   {/* AI Provider Engine */}
                   <section className="space-y-2.5 pt-4 border-t border-[var(--border-hairline)]">
-                    <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                        Default AI Engine
-                      </h3>
-                      <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                        Used for answer verification, short notes, recent affairs digestion, and note organization.
-                      </p>
-                    </div>
+                    <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      Default AI Engine
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {(
                         [
@@ -647,14 +632,9 @@ export function AppSettingsModal({
 
               {activeTab === 'goals' && workspace && (
                 <form id="app-settings-goals-form" onSubmit={handleSaveGoals} className="space-y-4">
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                      Study Target &amp; Profile
-                    </h3>
-                    <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                      Personalize your candidate display name, target BCS batch, and daily study quota.
-                    </p>
-                  </div>
+                  <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                    Study Target &amp; Profile
+                  </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <label className="block">
@@ -739,14 +719,9 @@ export function AppSettingsModal({
                 <div className="space-y-6">
                   {workspace && (
                     <section className="space-y-2.5">
-                      <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                          Workspace Backup &amp; Portability
-                        </h3>
-                        <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                          SHA-256 verified JSON snapshot of your notes, tasks, mock tests, and custom MCQs.
-                        </p>
-                      </div>
+                      <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                        Workspace Backup
+                      </h3>
 
                       <input
                         ref={backupInputRef}
@@ -794,52 +769,31 @@ export function AppSettingsModal({
                   )}
 
                   {/* Keyboard Shortcuts & Quick Help */}
-                  <section
-                    className={`space-y-2.5 ${
-                      workspace ? 'pt-4 border-t border-[var(--border-hairline)]' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
+                  {workspace?.onOpenShortcuts && (
+                    <section
+                      className={`pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3`}
+                    >
                       <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                          Keyboard Navigation
+                        <h3 className="text-xs font-semibold text-[var(--ink-primary)]">
+                          Keyboard Shortcuts
                         </h3>
-                        <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-                          Speed up workspace navigation with keyboard shortcuts.
+                        <p className="text-[11px] text-[var(--ink-muted)]">
+                          Quick Jump (⌘K), Shortcuts (?), and Zen Focus (Esc)
                         </p>
                       </div>
-                      {workspace?.onOpenShortcuts && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onClose();
-                            workspace.onOpenShortcuts?.();
-                          }}
-                          className="h-8 px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-                        >
-                          <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Full List</span>
-                        </button>
-                      )}
-                    </div>
-                    <div className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
-                      {[
-                        { keys: '⌘K / Ctrl+K', label: 'Open Quick Jump palette' },
-                        { keys: '?', label: 'Open Keyboard Shortcuts dialog' },
-                        { keys: 'Esc', label: 'Close modal or reveal Zen Focus exit bar' },
-                      ].map((row) => (
-                        <div
-                          key={row.keys}
-                          className="px-3.5 py-2 flex items-center justify-between gap-3 bg-[var(--bg-surface-soft)]/50"
-                        >
-                          <span className="text-xs text-[var(--ink-secondary)]">{row.label}</span>
-                          <kbd className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-strong)] font-mono-tabular text-[11px] font-semibold text-[var(--ink-primary)] shrink-0">
-                            {row.keys}
-                          </kbd>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          workspace.onOpenShortcuts?.();
+                        }}
+                        className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>View Shortcuts</span>
+                      </button>
+                    </section>
+                  )}
 
                   {/* Reset Display Preferences */}
                   <section className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
@@ -848,7 +802,7 @@ export function AppSettingsModal({
                         Reset Display Preferences
                       </h3>
                       <p className="text-[11px] text-[var(--ink-muted)]">
-                        Restore Enterprise Standard light palette, default text size, and focused reading width.
+                        Restore standard palette, default font size, and focused column width.
                       </p>
                     </div>
                     <button

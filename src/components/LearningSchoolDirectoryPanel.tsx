@@ -477,7 +477,7 @@ export function LearningSchoolDirectoryPanel({
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-[104px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 animate-pulse space-y-2.5"
+                      className="h-[104px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 space-y-2.5"
                     >
                       <div className="h-3 w-28 rounded bg-[var(--bg-surface-soft)]" />
                       <div className="h-4 w-4/5 rounded bg-[var(--bg-surface-soft)]" />
@@ -608,7 +608,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage === 0}
                           onClick={() => setPaperPage((p) => Math.max(0, p - 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
                           aria-label="Previous exam papers page"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -620,7 +620,7 @@ export function LearningSchoolDirectoryPanel({
                           type="button"
                           disabled={safePage >= totalPages - 1}
                           onClick={() => setPaperPage((p) => Math.min(totalPages - 1, p + 1))}
-                          className="w-10 h-10 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
                           aria-label="Next exam papers page"
                         >
                           <ChevronRight className="w-4 h-4" />

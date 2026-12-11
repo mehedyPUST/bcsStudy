@@ -522,8 +522,8 @@ export function AnswerFreshnessPanel({
                 {activeResult.topicTitle || 'টপিক স্টাডি শর্ট নোট'}
               </span>
             </div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]">
-              Job Exam Short Note
+            <span className="text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
+              Short Note
             </span>
           </div>
 

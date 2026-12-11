@@ -43,7 +43,7 @@ export interface SurfaceCardProps {
 export function SurfaceCard({
   as = 'div',
   id,
-  hue = 'emerald',
+  hue = 'neutral',
   delay = 0,
   inView = false,
   interactive = false,

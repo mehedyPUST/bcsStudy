@@ -113,7 +113,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
 
           {/* 1. Light / Dark + Warm Eye-Shield */}
           <div className="space-y-2">
-            <div className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
+            <div className="text-xs font-semibold text-[var(--ink-muted)]">
               Paper &amp; Light
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -168,8 +168,8 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
 
           {/* 2. Text Comfort Scale */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
-              <Type className="w-3 h-3" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)]">
+              <Type className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Question &amp; Option Size</span>
             </div>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
@@ -189,7 +189,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                     onClick={() => setReadingScale(item.id)}
                     className={`py-1.5 px-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-1 ${
                       active
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-2xs'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium border border-transparent'
                     }`}
                   >
@@ -203,8 +203,8 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
 
           {/* 3. Line Width & Zen Focus */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider">
-              <AlignLeft className="w-3 h-3" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)]">
+              <AlignLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reading Column</span>
             </div>
             <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
@@ -223,7 +223,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                     onClick={() => setReadingMeasure(item.id)}
                     className={`py-1.5 px-2 rounded-lg text-xs transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-2xs'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium border border-transparent'
                     }`}
                   >
@@ -256,7 +256,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                 )}
                 <span>{focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}</span>
               </span>
-              <span className="font-mono-tabular text-[10px] text-[var(--ink-muted)]">
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
                 {focusMode ? 'ON' : 'OFF'}
               </span>
             </button>

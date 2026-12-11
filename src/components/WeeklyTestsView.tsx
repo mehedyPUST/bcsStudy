@@ -257,22 +257,18 @@ export function WeeklyTestsView({
       {/* Section Hero Header */}
       <SurfaceCard
         as="section"
-        hue="sky"
-        className="border ring-1 ring-inset ring-white/50 dark:ring-0 rounded-2xl p-4 sm:p-5"
+        hue="neutral"
+        className="border rounded-xl p-4 sm:p-5"
       >
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-              <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>BCS Weekly Full Model Test PDFs</span>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+              <span>{WEEKLY_MODEL_TESTS.length} Full 200-Mark Tests · Solutions &amp; References</span>
             </div>
-            <h2 className="font-display text-lg sm:text-2xl font-bold text-[var(--ink-primary)] tracking-tight">
-              Live MCQ 200-Mark Full Model Test Archive
+            <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight">
+              Weekly Full Model Test Archive
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] max-w-3xl">
-              Read all {WEEKLY_MODEL_TESTS.length} full-length 200-MCQ BCS Preliminary model tests with complete solutions and
-              book references. Jump straight to any subject section or save takeaways to Revision Notes.
-            </p>
           </div>
 
           <div className="bcs-slide-bar sm:flex-wrap gap-2 w-full sm:w-auto shrink-0">
@@ -319,14 +315,14 @@ export function WeeklyTestsView({
               type="button"
               onClick={() => navigatePaper(paper.id, 1)}
               aria-pressed={isSelected}
-              className={`text-left rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+              className={`text-left rounded-xl border p-4 transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
                 isSelected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] ring-2 ring-[var(--accent-primary)]/20'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
                   <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{paper.examDateLabel}</span>
                 </div>

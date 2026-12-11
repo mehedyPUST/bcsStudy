@@ -851,10 +851,6 @@ export function PracticeView({
           <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
             BCS MCQ Practice &amp; Rapid Flashcards
           </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Practice subject-wise questions, flip rapid recall flashcards, and save key explanations
-            to your revision notes.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto min-w-0">
@@ -873,7 +869,7 @@ export function PracticeView({
               }}
               className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
-                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
               }`}
             >
@@ -889,7 +885,7 @@ export function PracticeView({
               }}
               className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
-                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                  ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
               }`}
             >
@@ -913,7 +909,7 @@ export function PracticeView({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Filter</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[11px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1045,7 +1041,7 @@ export function PracticeView({
                     }}
                     className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
-                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
                     }`}
                   >
@@ -1556,7 +1552,7 @@ export function PracticeView({
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
-                        'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold shadow-2xs';
+                        'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold';
                       badgeClass =
                         'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                     } else if (isSelected && !isCorrect) {
@@ -1712,7 +1708,7 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-add-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)]"
           >
             <form onSubmit={handleCreateQuestion} className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
@@ -1866,21 +1862,16 @@ export function PracticeView({
             aria-modal="true"
             aria-labelledby="practice-edit-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)]"
           >
             <form onSubmit={handleSaveEditQuestion} className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
-                <div>
-                  <h3
-                    id="practice-edit-title"
-                    className="text-base sm:text-lg font-bold text-[var(--ink-primary)]"
-                  >
-                    Edit Question &amp; Answer
-                  </h3>
-                  <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                    Update the question text, answer key, or explanation note in your bank.
-                  </p>
-                </div>
+                <h3
+                  id="practice-edit-title"
+                  className="text-base sm:text-lg font-bold text-[var(--ink-primary)]"
+                >
+                  Edit Question &amp; Answer
+                </h3>
                 <button
                   type="button"
                   disabled={editBusy}
@@ -2047,7 +2038,7 @@ export function PracticeView({
             aria-labelledby="practice-delete-title"
             aria-describedby="practice-delete-desc"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">

@@ -20,7 +20,6 @@ import {
   Eye,
   FileText,
   Globe,
-  Home,
   Keyboard,
   Landmark,
   Layers,
@@ -373,26 +372,22 @@ const BANK_STREAM_HEADERS: Record<
   'question-bank': {
     scope: 'bcs',
     title: 'BCS Question Bank',
-    subtitle:
-      '10th–50th BCS Preliminary archives with statutory updates, read tracking, and instant drills.',
+    subtitle: '10th–50th BCS Preliminary archives',
   },
   'psc-question-bank': {
     scope: 'psc',
     title: 'PSC Non-Cadre Question Bank',
-    subtitle:
-      'BPSC Non-Cadre papers across ATEO, Teacher, Senior Staff Nurse, SAE, Sub-Registrar, and Officer tracks.',
+    subtitle: 'BPSC Non-Cadre recruitment papers',
   },
   'other-question-bank': {
     scope: 'other',
     title: 'Other Competitive Exams Bank',
-    subtitle:
-      'Bank & Bima, Primary (DPE), NTRCA, Judicial & Law, Ministries, and Global GK Digest.',
+    subtitle: 'Bank, Primary (DPE), NTRCA, Judicial & GK',
   },
   'live-mcq-bank': {
     scope: 'live-mcq',
     title: 'Live MCQ Question Bank',
-    subtitle:
-      'Live MCQ weekly full model tests (07 Oct & 18 Nov) and topical archives with detailed explanations.',
+    subtitle: 'Weekly model tests & topical archives',
   },
 };
 
@@ -3890,7 +3885,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   {!sidebarCollapsed && <span className="truncate">App Settings</span>}
                 </span>
                 {!sidebarCollapsed && (
-                  <span className="font-mono-tabular text-[10px] text-[var(--ink-muted)] shrink-0">
+                  <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
                     {eyeShield ? 'Comfort' : theme === 'dark' ? 'Dark' : 'Std'}
                   </span>
                 )}
@@ -3966,17 +3961,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {activeView !== 'overview' && (
-            <button
-              type="button"
-              onClick={() => handleNavigate('overview')}
-              className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Home className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
-              <span>Overview</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => {
@@ -3990,7 +3974,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           >
             <Search className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
             <span className="hidden xl:inline">Quick jump</span>
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10px] text-[var(--ink-muted)]">
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[11px] text-[var(--ink-muted)]">
               ⌘K
             </kbd>
           </button>
@@ -4019,12 +4003,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <Menu className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <div className="hidden lg:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-1.5">
             <button
               type="button"
               onClick={toggleFocusMode}
               aria-pressed={focusMode}
-              title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode (Hide Sidebar & Top Bar)'}
+              title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}
               className={`h-9 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 focusMode
                   ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
@@ -4047,18 +4031,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               type="button"
               onClick={() => openAppSettings('appearance')}
               aria-label="Open Site and App Settings"
-              title="Site / App Settings (Theme, Eye Comfort, Reading, AI Engine & Goals)"
-              className="h-9 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              title="Site / App Settings"
+              className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-              <span>App Settings</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
             </button>
-            <PWAInstallButton variant="compact" />
             <span className="h-5 w-px bg-[var(--border-hairline)] mx-0.5 shrink-0" aria-hidden="true" />
             <button
               type="button"
               onClick={() => handleNavigate('model-test')}
-              className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold shadow-2xs transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
             >
               Start Model Test
             </button>
@@ -4193,10 +4175,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               </div>
 
               <div className="px-4 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-                  <span>Fast student navigation across all banks &amp; subjects</span>
-                </span>
+                <span>Quick Jump</span>
                 <span className="hidden sm:inline font-mono-tabular">↑↓ Navigate · ↵ Open</span>
               </div>
             </motion.div>
@@ -4481,14 +4460,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 ${
             focusMode
               ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-6'
-              : 'pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-5'
+              : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5'
           } print:overflow-visible print:p-0`}
         >
           <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             {workspaceDbError && (
               <div
                 role="alert"
-                className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-300/70 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 shadow-xs dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-100 print:hidden"
+                className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-300/70 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-100 print:hidden"
               >
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
@@ -4506,7 +4485,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           setDbRetryToken((t) => t + 1);
                         });
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700"
+                    className="min-h-[30px] inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700 cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" />
                     Retry sync
@@ -4515,7 +4494,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     type="button"
                     aria-label="Dismiss sync warning"
                     onClick={() => setWorkspaceDbError(null)}
-                    className="rounded-lg p-1 text-rose-700 hover:bg-rose-200/60 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-200/60 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -4650,7 +4629,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           {bankControlsExpanded ? 'Hide Filters & Streams' : 'Filters & Streams'}
                         </span>
                         {!bankControlsExpanded && activeBankFilterCount > 0 && (
-                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
+                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[11px] font-mono-tabular font-bold">
                             {activeBankFilterCount}
                           </span>
                         )}
@@ -4966,7 +4945,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 }, 360);
               }
             }}
-            className="no-print fixed top-3 left-1/2 -translate-x-1/2 z-[85] flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-xl dark:shadow-black/50"
+            className="no-print fixed top-3 left-1/2 -translate-x-1/2 z-[85] flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[var(--shadow-elevated)]"
           >
             <span className="hidden sm:inline-flex items-center gap-1.5 pl-1.5 text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">
               <Eye className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
@@ -4982,7 +4961,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <span>Exit Zen Mode</span>
             </button>
 
-            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10px] text-[var(--ink-muted)]">
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[11px] text-[var(--ink-muted)]">
               ESC
             </kbd>
 
