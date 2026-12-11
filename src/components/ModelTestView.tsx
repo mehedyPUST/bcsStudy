@@ -57,6 +57,12 @@ import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormat
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import {
+  hapticSelect,
+  hapticSuccess,
+  hapticToggle,
+  hapticWarning,
+} from '@/src/lib/haptics';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import { analyzeExamTimePerformance } from '@/src/lib/spacedRepetition';
@@ -671,8 +677,10 @@ export function ModelTestView({
         answeredCount,
         skippedCount,
       });
+      hapticSuccess();
       setPhase('summary');
     } catch (err) {
+      hapticWarning();
       setSubmitToast(null);
       setActionNotice({
         kind: 'error',
@@ -1379,8 +1387,10 @@ export function ModelTestView({
 
                       <button
                         type="button"
+                        data-haptic="custom"
                         aria-pressed={isQFlagged}
                         onClick={() => {
+                          hapticToggle();
                           setActiveIdx(globalIdx);
                           setFlaggedIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
                         }}
@@ -1406,9 +1416,13 @@ export function ModelTestView({
                           <button
                             key={idx}
                             type="button"
+                            data-haptic="custom"
                             disabled={hasAnswered}
                             onClick={() => {
                               setActiveIdx(globalIdx);
+                              if (answers[q.id] === undefined) {
+                                hapticSelect();
+                              }
                               setAnswers((prev) => {
                                 if (prev[q.id] !== undefined) return prev;
                                 return { ...prev, [q.id]: idx };
@@ -1606,6 +1620,7 @@ export function ModelTestView({
                 </button>
                 <button
                   type="button"
+                  data-haptic="custom"
                   disabled={submitting}
                   onClick={() => void handleSubmitExam('manual')}
                   className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer transition-colors"

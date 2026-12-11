@@ -44,6 +44,12 @@ import {
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import {
+  hapticCorrect,
+  hapticSwipe,
+  hapticToggle,
+  hapticWrong,
+} from '@/src/lib/haptics';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   getQuestionSearchText,
@@ -451,6 +457,11 @@ export function PracticeView({
       }
       const qId = activeQuestion.id;
       const isCorrect = optionIdx === activeQuestion.correctIndex;
+      if (isCorrect) {
+        hapticCorrect();
+      } else {
+        hapticWrong();
+      }
       retainQuestionId(qId);
       setSessionAnswersById((prev) => ({ ...prev, [qId]: optionIdx }));
       if (!isCorrect) {
@@ -502,6 +513,7 @@ export function PracticeView({
 
   const handleBookmark = useCallback(async () => {
     if (!user || !activeQuestion) return;
+    hapticToggle();
     retainQuestionId(activeQuestion.id);
     setNoteError(null);
     try {
@@ -519,6 +531,7 @@ export function PracticeView({
 
   const handleToggleRead = useCallback(async () => {
     if (!user || !activeQuestion || readBusyId === activeQuestion.id) return;
+    hapticToggle();
     retainQuestionId(activeQuestion.id);
     setReadBusyId(activeQuestion.id);
     setNoteError(null);
@@ -543,6 +556,7 @@ export function PracticeView({
       autoAdvanceTimerRef.current = null;
     }
     if (safeIndex < filteredQuestions.length - 1) {
+      hapticSwipe();
       setCurrentIndex(safeIndex + 1);
       setFlashcardRevealed(false);
       setNoteStatus(null);
@@ -556,6 +570,7 @@ export function PracticeView({
       autoAdvanceTimerRef.current = null;
     }
     if (safeIndex > 0) {
+      hapticSwipe();
       setCurrentIndex(safeIndex - 1);
       setFlashcardRevealed(false);
       setNoteStatus(null);
@@ -565,6 +580,11 @@ export function PracticeView({
 
   const handleFlashcardGrade = async (known: boolean) => {
     if (!user || !activeQuestion || savingAttempt) return;
+    if (known) {
+      hapticCorrect();
+    } else {
+      hapticWrong();
+    }
     const qId = activeQuestion.id;
     retainQuestionId(qId);
     setNoteError(null);
@@ -1483,6 +1503,7 @@ export function PracticeView({
 
               <button
                 type="button"
+                data-haptic="custom"
                 onClick={handleBookmark}
                 aria-pressed={Boolean(activeProgress?.bookmarked)}
                 aria-label={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
@@ -1538,7 +1559,11 @@ export function PracticeView({
               {!flashcardRevealed ? (
                 <button
                   type="button"
-                  onClick={() => setFlashcardRevealed(true)}
+                  data-haptic="custom"
+                  onClick={() => {
+                    hapticToggle();
+                    setFlashcardRevealed(true);
+                  }}
                   className="w-full py-10 px-6 border border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-surface-soft)]/70 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] text-center transition-colors cursor-pointer"
                 >
                   <span className="block text-sm font-semibold text-[var(--ink-primary)]">
@@ -1573,6 +1598,7 @@ export function PracticeView({
                   <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
                     <button
                       type="button"
+                      data-haptic="custom"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--danger-ink)] bg-[var(--danger-bg)] border border-[var(--danger-border)]/50 hover:brightness-95 rounded-lg cursor-pointer transition-colors"
@@ -1582,6 +1608,7 @@ export function PracticeView({
                     </button>
                     <button
                       type="button"
+                      data-haptic="custom"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(true)}
                       className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
@@ -1629,6 +1656,7 @@ export function PracticeView({
                     <button
                       key={idx}
                       type="button"
+                      data-haptic="custom"
                       disabled={revealed}
                       onClick={() => handleSelectOption(idx)}
                       className={`group/opt min-h-[56px] w-full px-4 py-3 sm:px-5 sm:py-3.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
@@ -1724,6 +1752,7 @@ export function PracticeView({
           >
             <button
               type="button"
+              data-haptic="custom"
               onClick={handlePrev}
               disabled={safeIndex === 0}
               className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
@@ -1740,6 +1769,7 @@ export function PracticeView({
 
             <button
               type="button"
+              data-haptic="custom"
               onClick={handleNext}
               disabled={safeIndex >= filteredQuestions.length - 1}
               className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"

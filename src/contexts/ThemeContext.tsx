@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { saveUserThemeToDatabases } from '@/src/lib/bcsStore';
 import { auth } from '@/src/lib/firebase';
+import { hapticTap, hapticToggle, setHapticsEnabled } from '@/src/lib/haptics';
 import {
   DEFAULT_UI_PREFERENCES,
   getMetaThemeColor,
@@ -35,6 +36,9 @@ interface ThemeContextValue {
   toggleFocusMode: () => void;
   reducedMotion: boolean;
   setReducedMotion: (next: boolean) => void;
+  hapticFeedback: boolean;
+  setHapticFeedback: (next: boolean) => void;
+  toggleHapticFeedback: () => void;
   resetAppearanceDefaults: () => void;
 }
 
@@ -71,6 +75,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [reducedMotion, setReducedMotionState] = useState<boolean>(
     DEFAULT_UI_PREFERENCES.reducedMotion
   );
+  const [hapticFeedback, setHapticFeedbackState] = useState<boolean>(
+    DEFAULT_UI_PREFERENCES.hapticFeedback
+  );
   const [focusMode, setFocusMode] = useState<boolean>(false);
 
   const eyeShield = colorProfile === 'eye-comfort';
@@ -83,6 +90,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setReadingScaleState(stored.readingScale);
     setReadingMeasureState(stored.readingMeasure);
     setReducedMotionState(stored.reducedMotion);
+    setHapticFeedbackState(stored.hapticFeedback);
+    setHapticsEnabled(stored.hapticFeedback);
     applyThemeToDocument(stored.theme, stored.colorProfile);
     setPrefsHydrated(true);
   }, []);
@@ -97,6 +106,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.dataset.readMeasure = readingMeasure;
     root.dataset.focusMode = focusMode ? 'on' : 'off';
     root.dataset.reducedMotion = reducedMotion ? 'on' : 'off';
+    root.dataset.haptics = hapticFeedback ? 'on' : 'off';
+    setHapticsEnabled(hapticFeedback);
     applyThemeToDocument(theme, colorProfile);
 
     if (prefsHydrated) {
@@ -106,9 +117,66 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         readingScale,
         readingMeasure,
         reducedMotion,
+        hapticFeedback,
       });
     }
-  }, [theme, colorProfile, eyeShield, readingScale, readingMeasure, focusMode, reducedMotion, prefsHydrated]);
+  }, [
+    theme,
+    colorProfile,
+    eyeShield,
+    readingScale,
+    readingMeasure,
+    focusMode,
+    reducedMotion,
+    hapticFeedback,
+    prefsHydrated,
+  ]);
+
+  // Global delegated tactile micro-tap for touch controls without explicit custom haptics
+  useEffect(() => {
+    if (typeof document === 'undefined' || !hapticFeedback) return;
+    let lastTouchPointerAt = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        lastTouchPointerAt = Date.now();
+      }
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const isCoarseDevice =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+      const fromRecentTouch = Date.now() - lastTouchPointerAt < 750;
+      if (!fromRecentTouch && !isCoarseDevice) return;
+
+      const rawTarget = e.target as Node | null;
+      const el = rawTarget instanceof HTMLElement ? rawTarget : rawTarget?.parentElement ?? null;
+      if (!el) return;
+
+      const trigger = el.closest(
+        'button, [role="button"], [role="tab"], [role="switch"], a[href]'
+      ) as HTMLElement | null;
+      if (!trigger) return;
+      if (
+        trigger.hasAttribute('disabled') ||
+        trigger.getAttribute('aria-disabled') === 'true' ||
+        trigger.closest('[data-haptic="custom"], [data-haptic="off"]')
+      ) {
+        return;
+      }
+
+      hapticTap();
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true });
+    document.addEventListener('click', onClick, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+      document.removeEventListener('click', onClick);
+    };
+  }, [hapticFeedback]);
 
   const hydrateThemeFromDb = useCallback((mode?: ThemeMode | null) => {
     if (mode !== 'light' && mode !== 'dark') return;
@@ -161,6 +229,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setReducedMotionState(next);
   }, []);
 
+  const setHapticFeedback = useCallback((next: boolean) => {
+    setHapticFeedbackState(next);
+    setHapticsEnabled(next);
+    if (next) {
+      hapticToggle();
+    }
+  }, []);
+
+  const toggleHapticFeedback = useCallback(() => {
+    setHapticFeedbackState((prev) => {
+      const next = !prev;
+      setHapticsEnabled(next);
+      if (next) {
+        hapticToggle();
+      }
+      return next;
+    });
+  }, []);
+
   const toggleFocusMode = useCallback(() => {
     setFocusMode((prev) => !prev);
   }, []);
@@ -172,6 +259,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setReadingScaleState(DEFAULT_UI_PREFERENCES.readingScale);
     setReadingMeasureState(DEFAULT_UI_PREFERENCES.readingMeasure);
     setReducedMotionState(DEFAULT_UI_PREFERENCES.reducedMotion);
+    setHapticFeedbackState(DEFAULT_UI_PREFERENCES.hapticFeedback);
+    setHapticsEnabled(DEFAULT_UI_PREFERENCES.hapticFeedback);
     setFocusMode(false);
   }, [persistTheme]);
 
@@ -196,6 +285,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         toggleFocusMode,
         reducedMotion,
         setReducedMotion,
+        hapticFeedback,
+        setHapticFeedback,
+        toggleHapticFeedback,
         resetAppearanceDefaults,
       }}
     >

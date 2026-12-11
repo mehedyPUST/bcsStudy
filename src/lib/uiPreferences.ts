@@ -9,6 +9,7 @@ export interface UiPreferences {
   readingScale: ReadingScale;
   readingMeasure: ReadingMeasure;
   reducedMotion: boolean;
+  hapticFeedback: boolean;
 }
 
 export const UI_PREFS_STORAGE_KEY = 'bcs_ui_prefs_v1';
@@ -19,6 +20,7 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   readingScale: 'default',
   readingMeasure: 'focused',
   reducedMotion: false,
+  hapticFeedback: true,
 };
 
 export function getMetaThemeColor(theme: ThemeMode, colorProfile: ColorProfile): string {
@@ -65,12 +67,16 @@ export function sanitizeUiPreferences(
   const reducedMotion =
     typeof obj.reducedMotion === 'boolean' ? obj.reducedMotion : fallback.reducedMotion;
 
+  const hapticFeedback =
+    typeof obj.hapticFeedback === 'boolean' ? obj.hapticFeedback : fallback.hapticFeedback;
+
   return {
     theme,
     colorProfile,
     readingScale,
     readingMeasure,
     reducedMotion,
+    hapticFeedback,
   };
 }
 

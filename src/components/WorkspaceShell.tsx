@@ -38,6 +38,7 @@ import {
   Sun,
   Target,
   Timer,
+  Vibrate,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -67,6 +68,7 @@ import { TopicBankView } from '@/src/components/TopicBankView';
 import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import { hapticSuccess, hapticTap } from '@/src/lib/haptics';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK } from '@/src/data/bcsData';
 import { MISC_CATEGORIES, MISC_INFO_TOPICS } from '@/src/data/miscInfoData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
@@ -434,6 +436,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     focusMode,
     setFocusMode,
     toggleFocusMode,
+    hapticFeedback,
+    toggleHapticFeedback,
   } = useTheme();
   const { provider: aiProvider, toggleProvider: toggleAiProvider } = useAiProvider();
   const initialResolvedRoute = initialRoute ?? createDefaultWorkspaceRoute('overview');
@@ -734,7 +738,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     const pull = Math.min(MAX_PULL, Math.max(0, Math.round((dy - 12) * 0.48)));
     g.currentPull = pull;
     applyPullVisual(pull, false);
-    setPullStageSafe(pull >= PULL_THRESHOLD ? 'ready' : 'pulling');
+    const nextStage = pull >= PULL_THRESHOLD ? 'ready' : 'pulling';
+    if (nextStage === 'ready' && pullStageRef.current !== 'ready') {
+      hapticTap();
+    }
+    setPullStageSafe(nextStage);
   };
 
   const handleMainTouchEnd = () => {
@@ -745,6 +753,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     }
 
     if (g.currentPull >= PULL_THRESHOLD) {
+      hapticSuccess();
       setPullStageSafe('refreshing');
       applyPullVisual(56, true);
       window.setTimeout(() => {
@@ -4295,21 +4304,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              {/* Quick Controls Strip: Theme, Zen Focus & App Settings */}
+              {/* Quick Controls Strip: Theme, Zen Focus, Haptics & App Settings */}
               <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] shrink-0">
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     onClick={toggleTheme}
                     aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {theme === 'dark' ? (
                       <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
                     ) : (
                       <Moon className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                     )}
-                    <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                    <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                   </button>
 
                   <button
@@ -4319,7 +4328,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       toggleFocusMode();
                     }}
                     aria-pressed={focusMode}
-                    className={`min-h-[40px] px-2 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                       focusMode
                         ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)]'
@@ -4330,13 +4339,28 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     ) : (
                       <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                     )}
-                    <span>{focusMode ? 'Unfocus' : 'Focus'}</span>
+                    <span>{focusMode ? 'Exit Focus' : 'Zen Focus'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-haptic="custom"
+                    onClick={toggleHapticFeedback}
+                    aria-pressed={hapticFeedback}
+                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                      hapticFeedback
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    <Vibrate className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{hapticFeedback ? 'Haptics On' : 'Haptics Off'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => openAppSettings('appearance')}
-                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                     <span>Settings</span>

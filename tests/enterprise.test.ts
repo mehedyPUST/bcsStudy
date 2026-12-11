@@ -36,6 +36,15 @@ import {
   sanitizeUiPreferences,
 } from '@/src/lib/uiPreferences';
 import {
+  HAPTIC_PATTERNS,
+  getHapticsEnabled,
+  hapticCorrect,
+  hapticTap,
+  resetHapticStateForTest,
+  setHapticsEnabled,
+  triggerHaptic,
+} from '@/src/lib/haptics';
+import {
   analyzeExamTimePerformance,
   buildWeeklyStudyMomentum,
   computeQuestionSchedule,
@@ -291,6 +300,7 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     readingScale: 'large',
     readingMeasure: 'wide',
     reducedMotion: true,
+    hapticFeedback: false,
   });
   assert.deepEqual(legacyEyeShield, {
     theme: 'dark',
@@ -298,6 +308,7 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     readingScale: 'large',
     readingMeasure: 'wide',
     reducedMotion: true,
+    hapticFeedback: false,
   });
 
   const darazPrefs = sanitizeUiPreferences({
@@ -305,6 +316,7 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     colorProfile: 'daraz',
   });
   assert.equal(darazPrefs.colorProfile, 'daraz');
+  assert.equal(darazPrefs.hapticFeedback, true);
 
   const malformed = sanitizeUiPreferences({
     theme: 'neon',
@@ -312,8 +324,47 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     readingScale: 'huge',
     readingMeasure: 'narrow',
     reducedMotion: 'yes',
+    hapticFeedback: 'sometimes',
   });
   assert.deepEqual(malformed, DEFAULT_UI_PREFERENCES);
+});
+
+test('haptics: validates semantic patterns, enable toggle, priority cooldown, and safe fallback', () => {
+  resetHapticStateForTest();
+  assert.equal(getHapticsEnabled(), true);
+  assert.deepEqual(HAPTIC_PATTERNS.correct, [12, 32, 18]);
+  assert.deepEqual(HAPTIC_PATTERNS.wrong, [26, 36, 26]);
+
+  const originalNavigator = globalThis.navigator;
+  const calls: Array<number | number[]> = [];
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      vibrate: (pattern: number | number[]) => {
+        calls.push(pattern);
+        return true;
+      },
+    },
+  });
+
+  try {
+    assert.equal(hapticCorrect(), true);
+    // Trailing generic tap immediately after priority feedback should be suppressed
+    assert.equal(hapticTap(), false);
+    assert.equal(calls.length, 1);
+
+    setHapticsEnabled(false);
+    assert.equal(getHapticsEnabled(), false);
+    assert.equal(hapticCorrect(), false);
+    assert.equal(triggerHaptic('correct', { force: true }), true);
+    assert.equal(calls.length, 3); // vibrate(0) on disable + forced pulse
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: originalNavigator,
+    });
+    resetHapticStateForTest();
+  }
 });
 
 test('spacedRepetition: Leitner schedule, review ordering, 7-day momentum, and exam timing diagnostics', () => {

@@ -57,6 +57,7 @@ import {
 } from '@/src/data/topicQuestions';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import { hapticCorrect, hapticToggle, hapticWrong } from '@/src/lib/haptics';
 import {
   getQuestionSearchText,
   sortByKeyDesc,
@@ -671,6 +672,11 @@ export function TopicBankView({
 
   const handleSelectOption = async (q: TopicMcqItem, optIdx: number) => {
     if (selectedOptions[q.id] !== undefined) return;
+    if (optIdx === q.correctIndex) {
+      hapticCorrect();
+    } else {
+      hapticWrong();
+    }
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
     if (user) {
       try {
@@ -692,6 +698,7 @@ export function TopicBankView({
 
   const handleToggleRead = async (q: TopicMcqItem) => {
     if (!user) return;
+    hapticToggle();
     try {
       const nextRead = !(questionProgress[q.id]?.isRead ?? false);
       await toggleQuestionRead(
@@ -711,6 +718,7 @@ export function TopicBankView({
 
   const handleBookmark = async (q: TopicMcqItem) => {
     if (!user) return;
+    hapticToggle();
     try {
       await toggleQuestionBookmark(
         user.uid,
@@ -1845,6 +1853,7 @@ export function TopicBankView({
                           <button
                             key={optIdx}
                             type="button"
+                            data-haptic="custom"
                             onClick={() => void handleSelectOption(q, optIdx)}
                             className={`group/opt min-h-[54px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                           >

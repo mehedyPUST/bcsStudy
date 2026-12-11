@@ -20,6 +20,7 @@ import {
   Target,
   Type,
   Upload,
+  Vibrate,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -31,6 +32,7 @@ import {
   type ReadingScale,
   type ThemeMode,
 } from '@/src/contexts/ThemeContext';
+import { isHapticSupported, triggerHaptic } from '@/src/lib/haptics';
 
 export type AppSettingsTab = 'appearance' | 'reading' | 'goals' | 'data';
 
@@ -78,6 +80,8 @@ export function AppSettingsModal({
     setFocusMode,
     reducedMotion,
     setReducedMotion,
+    hapticFeedback,
+    setHapticFeedback,
     resetAppearanceDefaults,
   } = useTheme();
   const { provider: aiProvider, setProvider: setAiProvider } = useAiProvider();
@@ -92,6 +96,7 @@ export function AppSettingsModal({
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalError, setGoalError] = useState<string | null>(null);
   const [goalSavedMsg, setGoalSavedMsg] = useState<string | null>(null);
+  const [hapticTestNote, setHapticTestNote] = useState<string | null>(null);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -405,7 +410,7 @@ export function AppSettingsModal({
                   </section>
 
                   {/* Motion Preference */}
-                  <section className="pt-4 border-t border-[var(--border-hairline)]">
+                  <section className="pt-4 border-t border-[var(--border-hairline)] space-y-2.5">
                     <button
                       type="button"
                       role="switch"
@@ -436,6 +441,75 @@ export function AppSettingsModal({
                         />
                       </span>
                     </button>
+
+                    {/* Haptic Feedback */}
+                    <div className="p-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          role="switch"
+                          data-haptic="custom"
+                          aria-checked={hapticFeedback}
+                          onClick={() => {
+                            setHapticTestNote(null);
+                            setHapticFeedback(!hapticFeedback);
+                          }}
+                          className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left cursor-pointer"
+                        >
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <span className="w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--accent-ink)] flex items-center justify-center shrink-0 mt-0.5">
+                              <Vibrate className="w-4 h-4" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-[var(--ink-primary)]">
+                                Haptic Feedback
+                              </div>
+                              <div className="text-xs text-[var(--ink-muted)] mt-0.5">
+                                Subtle tactile vibration on MCQ answers, card swipes, and mobile tabs (supported mobile browsers).
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+                              hapticFeedback
+                                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]'
+                                : 'bg-[var(--border-strong)] border-[var(--border-strong)]'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+                                hapticFeedback ? 'translate-x-[18px]' : 'translate-x-[2px]'
+                              }`}
+                            />
+                          </span>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]/80">
+                        <span className="text-[11px] text-[var(--ink-muted)]">
+                          {hapticTestNote ??
+                            (isHapticSupported()
+                              ? 'Vibration API detected on this device.'
+                              : 'Vibration API unavailable on this browser (iOS Safari / desktop).')}
+                        </span>
+                        <button
+                          type="button"
+                          data-haptic="custom"
+                          onClick={() => {
+                            const ok = triggerHaptic('correct', { force: true });
+                            setHapticTestNote(
+                              ok
+                                ? 'Test vibration pulse triggered.'
+                                : 'Device or browser blocked or does not support vibration.'
+                            );
+                          }}
+                          className="h-7 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] text-[11px] font-semibold text-[var(--ink-primary)] cursor-pointer transition-colors shrink-0"
+                        >
+                          Test Pulse
+                        </button>
+                      </div>
+                    </div>
                   </section>
                 </div>
               )}

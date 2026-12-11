@@ -67,6 +67,7 @@ import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormat
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
+import { hapticCorrect, hapticToggle, hapticWrong } from '@/src/lib/haptics';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   getQuestionSearchText,
@@ -1366,6 +1367,11 @@ export function QuestionBankPanel({
 
   const handleSelectOption = async (q: McqQuestion, optIdx: number) => {
     if (selectedOptions[q.id] !== undefined) return;
+    if (optIdx === q.correctIndex) {
+      hapticCorrect();
+    } else {
+      hapticWrong();
+    }
     setSelectedOptions((prev) => ({ ...prev, [q.id]: optIdx }));
     if (user) {
       await recordQuestionAttempt(
@@ -1380,6 +1386,7 @@ export function QuestionBankPanel({
 
   const handleBookmark = async (q: McqQuestion) => {
     if (!user) return;
+    hapticToggle();
     await toggleQuestionBookmark(
       user.uid,
       q.id,
@@ -3232,6 +3239,7 @@ export function QuestionBankPanel({
                       <button
                         key={optIdx}
                         type="button"
+                        data-haptic="custom"
                         onClick={() => handleSelectOption(q, optIdx)}
                         className={`group/opt h-full min-h-[52px] px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer ${optClass}`}
                       >
