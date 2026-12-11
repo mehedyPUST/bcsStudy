@@ -469,7 +469,7 @@ export function OverviewView({
   }> = [
     {
       id: 'question-bank',
-      title: 'BCS 10th–50th',
+      title: 'BCS 10th–51st',
       subtitle: 'Preliminary archives',
       countLabel: bcsBankCount > 0 ? `${bcsBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',

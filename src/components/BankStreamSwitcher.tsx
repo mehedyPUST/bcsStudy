@@ -38,7 +38,7 @@ const STREAM_TABS: Array<{
 }> = [
   {
     id: 'question-bank',
-    label: 'BCS 10th–50th',
+    label: 'BCS 10th–51st',
     shortLabel: 'BCS',
     countKey: 'bcs',
     icon: Database,

@@ -102,7 +102,7 @@ export function SiteFooter(props: SiteFooterProps) {
                 Job Assistant
               </div>
               <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                10th–50th BCS &amp; PSC Study Workspace
+                10th–51st BCS &amp; PSC Study Workspace
               </div>
             </div>
           </div>
@@ -152,7 +152,7 @@ export function SiteFooter(props: SiteFooterProps) {
             </div>
 
             <p className="text-[13px] text-[var(--ink-secondary)] leading-relaxed max-w-sm">
-              Structured preliminary preparation combining 10th–50th BCS and PSC Non-Cadre archives,
+              Structured preliminary preparation combining 10th–51st BCS and PSC Non-Cadre archives,
               topic blogs, syllabus tracking, and negative-marked 200-mark simulations.
             </p>
 

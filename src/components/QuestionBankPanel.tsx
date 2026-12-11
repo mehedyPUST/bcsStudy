@@ -1146,7 +1146,7 @@ export function QuestionBankPanel({
       setActionMessage(
         added > 0
           ? `Synced ${added} official BCS questions to your database.`
-          : 'All official 10th–50th BCS questions are already synced in your database.'
+          : 'All official 10th–51st BCS questions are already synced in your database.'
       );
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not sync official bank.');
@@ -1475,7 +1475,7 @@ export function QuestionBankPanel({
     bankScope === 'bcs'
       ? [
           { id: 'all', label: `All BCS (${scopedQuestions.length.toLocaleString()})` },
-          { id: '45th-50th', label: '45th–50th BCS' },
+          { id: '45th-50th', label: '45th–51st BCS' },
           { id: '35th-44th', label: '35th–44th BCS' },
           { id: '10th-34th', label: '10th–34th BCS' },
           { id: 'updated', label: 'Updated Answers' },
@@ -1521,7 +1521,7 @@ export function QuestionBankPanel({
                 { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount.toLocaleString()})` },
                 { id: 'other-exams', label: `Other Exams (${otherExamsCount.toLocaleString()})` },
                 { id: 'live-mcq', label: `Live MCQ (${liveMcqCount.toLocaleString()})` },
-                { id: '45th-50th', label: '45th–50th BCS' },
+                { id: '45th-50th', label: '45th–51st BCS' },
                 { id: '35th-44th', label: '35th–44th BCS' },
                 { id: '10th-34th', label: '10th–34th BCS' },
                 { id: 'updated', label: 'Updated Answers' },
@@ -1559,7 +1559,7 @@ export function QuestionBankPanel({
         : bankScope === 'live-mcq'
           ? 'Search Live MCQ sets, topical GK & explanations...'
           : bankScope === 'bcs'
-            ? 'Search 10th–50th BCS MCQs, subjects & explanations...'
+            ? 'Search 10th–51st BCS MCQs, subjects & explanations...'
             : 'Search BCS, PSC, Other Exams & Live MCQ...';
 
   const inlineBatchAllLabel =
@@ -2210,7 +2210,7 @@ export function QuestionBankPanel({
                           : bankScope === 'live-mcq'
                             ? 'Search Live MCQ sets, topical GK & explanations...'
                             : bankScope === 'bcs'
-                              ? 'Search 10th–50th BCS MCQs...'
+                              ? 'Search 10th–51st BCS MCQs...'
                               : 'Search BCS, PSC, Other Exams & Live MCQ...'
                     }
                     aria-label="Search question bank"
@@ -3685,7 +3685,7 @@ export function QuestionBankPanel({
                   onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
                   className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                 >
-                  <option value="45th-50th">45th–50th BCS</option>
+                  <option value="45th-50th">45th–51st BCS</option>
                   <option value="35th-44th">35th–44th BCS</option>
                   <option value="10th-34th">10th–34th BCS</option>
                   <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>

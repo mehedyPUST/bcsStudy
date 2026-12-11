@@ -1064,7 +1064,7 @@ export function PracticeView({
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
                 <option value="live-mcq">Live MCQ Bank (Weekly, Topical &amp; Uttoron Demo)</option>
                 <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
-                <option value="45th-50th">45th–50th BCS (Latest &amp; Updated)</option>
+                <option value="45th-50th">45th–51st BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS (New Syllabus)</option>
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>

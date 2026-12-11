@@ -234,7 +234,7 @@ export function McqEditorModal({
                     <option value="other-exams">Other Exams</option>
                     <option value="live-mcq">Live MCQ Bank</option>
                     <option value="recent-affairs">Recent Affairs (সাম্প্রতিক)</option>
-                    <option value="45th-50th">45th–50th BCS</option>
+                    <option value="45th-50th">45th–51st BCS</option>
                     <option value="35th-44th">35th–44th BCS</option>
                     <option value="10th-34th">10th–34th BCS</option>
                     <option value="custom">Personal Bank / Topic</option>

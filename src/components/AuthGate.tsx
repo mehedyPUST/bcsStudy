@@ -38,7 +38,7 @@ const HERO_METRICS: Array<{
   {
     key: 'archive',
     kicker: 'Question Archive',
-    meta: '10th–50th BCS',
+    meta: '10th–51st BCS',
     value: '48,800+',
     sublabel: 'BCS, PSC Non-Cadre, Bank, Primary & topical MCQs.',
     accentClass: 'text-[var(--accent-ink)]',
@@ -88,7 +88,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     title: 'Multi-Stream Question Bank',
     subtitle: 'BCS, PSC Non-Cadre & Competitive Exams',
     description:
-      'Filter across 10th–50th BCS, PSC Non-Cadre papers, Bank & Primary sets, and subject blogs with updated statutory keys.',
+      'Filter across 10th–51st BCS, PSC Non-Cadre papers, Bank & Primary sets, and subject blogs with updated statutory keys.',
     actionLabel: 'Browse in Workspace',
   },
   {
@@ -194,7 +194,7 @@ const WORKFLOW_GUIDES: Record<
         hintClass: 'text-[var(--accent-ink)]',
         title: 'Select Paper or Preset',
         summary:
-          'Run a past 10th–50th BCS paper, filtered subset, or balanced 200-question mock.',
+          'Run a past 10th–51st BCS paper, filtered subset, or balanced 200-question mock.',
         actionHint: 'Model Test · Setup',
       },
       {
@@ -412,7 +412,7 @@ export function AuthGate() {
                       <span aria-hidden="true" className="text-[var(--border-strong)]">
                         ·
                       </span>
-                      <span>10th–50th BCS &amp; PSC Archive</span>
+                      <span>10th–51st BCS &amp; PSC Archive</span>
                     </div>
 
                     <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--ink-primary)] leading-[1.12] tracking-[-0.02em] text-balance">

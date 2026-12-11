@@ -501,10 +501,10 @@ export function getQuestionSeriesInfo(
   } else {
     // BCS & Custom / All
     const norm = normalizeDigits(batch);
-    const numMatch = norm.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*bcs/i);
+    const numMatch = norm.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:special\s+)?bcs/i);
     const num = numMatch ? Number(numMatch[1]) : 0;
     if (group === '45th-50th' || num >= 45) {
-      res = { id: 'bcs-45-50', label: '45th–50th BCS (Latest)', groupOrder: 1 };
+      res = { id: 'bcs-45-50', label: '45th–51st BCS (Latest)', groupOrder: 1 };
     } else if (group === '35th-44th' || (num >= 35 && num <= 44)) {
       res = { id: 'bcs-35-44', label: '35th–44th BCS', groupOrder: 2 };
     } else if (num >= 25 && num <= 34) {

@@ -260,7 +260,7 @@ const NAV_ITEMS: NavItemConfig[] = [
   },
   {
     id: 'question-bank',
-    label: 'BCS Bank (10th–50th)',
+    label: 'BCS Bank (10th–51st)',
     shortLabel: 'BCS Bank',
     icon: Database,
     group: 'archives',
@@ -376,7 +376,7 @@ const BANK_STREAM_HEADERS: Record<
   'question-bank': {
     scope: 'bcs',
     title: 'BCS Question Bank',
-    subtitle: '10th–50th BCS Preliminary archives',
+    subtitle: '10th–51st BCS Preliminary archives',
   },
   'psc-question-bank': {
     scope: 'psc',
@@ -791,7 +791,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     };
 
     const allTasks: ArchiveTask[] = [
-      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json?v=20261206-3' },
+      { key: 'bcs_archive', scope: 'bcs', url: '/data/bcs_archive.json?v=20261211-1' },
       { key: 'psc_archive', scope: 'psc', url: '/data/psc_non_bcs_archive.json' },
       { key: 'other_1', scope: 'other', url: '/data/other_exams_part1.json' },
       { key: 'other_2', scope: 'other', url: '/data/other_exams_part2.json' },
