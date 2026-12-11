@@ -93,7 +93,7 @@ export function SiteFooter(props: SiteFooterProps) {
     const { showHomeLink = true, showSignUpLink = false } = props;
 
     return (
-      <footer className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+      <footer className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogoMark size={32} className="rounded-lg shrink-0" />
@@ -139,7 +139,7 @@ export function SiteFooter(props: SiteFooterProps) {
   const { onScrollToSection, onSignIn, signingIn } = props;
 
   return (
-    <footer className="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+    <footer className="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden">
       <div className="px-4 sm:px-7 lg:px-10 py-7 sm:py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-7 sm:gap-x-8 items-start">
           {/* Column 1: Identity & Scope */}

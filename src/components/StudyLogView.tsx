@@ -135,18 +135,36 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
   );
 
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
+  const todayGoalPct = Math.min(100, Math.round((summary.todayMins / dailyGoal) * 100));
+  const timerTotalSeconds = timerPresetMinutes * 60;
+  const timerBlockPct =
+    timerTotalSeconds > 0
+      ? Math.min(100, Math.round(((timerTotalSeconds - secondsLeft) / timerTotalSeconds) * 100))
+      : 0;
+  const maxSubjectMins = useMemo(
+    () => Math.max(1, ...BCS_SUBJECTS.map((s) => summary.bySubject[s.id] ?? 0)),
+    [summary.bySubject]
+  );
 
   return (
-    <div className="space-y-5 sm:space-y-8">
-      <div className="hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
-          Focus Timer &amp; Study Log
-        </h2>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="hidden lg:flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Focus Timer &amp; Study Log
+          </h2>
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            Run timed deep-study blocks, log offline sessions, and monitor weekly focus distribution.
+          </p>
+        </div>
+        <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
+          Today: {summary.todayMins}m / {dailyGoal}m ({todayGoalPct}%)
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
-        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 space-y-5 sm:space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
             <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Deep Study Timer</h3>
             <div className="bcs-slide-bar gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
@@ -168,7 +186,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
             </div>
           </div>
 
-          <div className="py-5 sm:py-6 border-y border-[var(--border-hairline)] text-center">
+          <div className="py-5 sm:py-6 border-y border-[var(--border-hairline)] text-center space-y-3">
             <div
               className={`font-mono-tabular text-5xl font-bold tracking-tight ${
                 running ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]'
@@ -176,9 +194,17 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
             >
               {formatClock(secondsLeft)}
             </div>
-            <p className="text-xs text-[var(--ink-muted)] mt-2">
-              Today&apos;s Total: {summary.todayMins}m / {dailyGoal}m daily goal
-            </p>
+            <div className="max-w-xs mx-auto space-y-1.5">
+              <div className="h-1.5 w-full rounded-full bg-[var(--bg-canvas)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                  style={{ width: `${timerBlockPct}%` }}
+                />
+              </div>
+              <p className="text-xs font-mono-tabular text-[var(--ink-muted)]">
+                Today: {summary.todayMins}m / {dailyGoal}m daily goal ({todayGoalPct}%)
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -237,7 +263,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
         </div>
 
         {/* Manual Log & Subject Distribution */}
-        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 space-y-5 sm:space-y-6">
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Log Completed Study Session</h3>
 
           <form onSubmit={handleManualLog} className="space-y-3">
@@ -344,13 +370,22 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                   {(summary.totalMins / 60).toFixed(1)} hrs total
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
                 {BCS_SUBJECTS.map((sub) => {
                   const mins = summary.bySubject[sub.id] ?? 0;
+                  const barPct = mins > 0 ? Math.max(6, Math.round((mins / maxSubjectMins) * 100)) : 0;
                   return (
-                    <div key={sub.id} className="flex items-center justify-between py-1">
-                      <span className="text-[var(--ink-secondary)] truncate pr-2">{sub.shortCode}</span>
-                      <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">{mins}m</span>
+                    <div key={sub.id} className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[var(--ink-secondary)] truncate pr-2">{sub.shortCode}</span>
+                        <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">{mins}m</span>
+                      </div>
+                      <div className="h-1 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                          style={{ width: `${barPct}%` }}
+                        />
+                      </div>
                     </div>
                   );
                 })}
@@ -361,7 +396,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
       </div>
 
       {/* Session History */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden">
         <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Recent Study Sessions</h3>
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">

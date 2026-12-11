@@ -372,7 +372,7 @@ function BlogInlineQuiz({
           </p>
         </div>
 
-        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
           <button
             type="button"
             aria-expanded={explanationVisible}
@@ -1287,7 +1287,7 @@ export function SubjectBlogsView({
             {/* Main Editorial Prose Column */}
             <article
               ref={articleRef}
-              className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-8 lg:p-12"
+              className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-5 sm:p-8 lg:p-12"
             >
               <div className="reading-measure mx-auto">
                 {/* Clean Unboxed Metadata Header */}
@@ -2048,7 +2048,7 @@ export function SubjectBlogsView({
 
       {/* Level 2 & 3: Desktop Sticky Sidebar + Main Study Desk */}
       <div className="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)] gap-5 items-start">
-        <aside className="hidden lg:block sticky top-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+        <aside className="hidden lg:block sticky top-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
           {renderDirectorySidebarBody(false)}
         </aside>
 

@@ -174,11 +174,14 @@ export function SyllabusView({
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
         <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             BCS Preliminary Syllabus Tracker
           </h2>
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            Track topic status, confidence levels, and subject-level drills across all 10 BCS subjects.
+          </p>
         </div>
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-[var(--ink-muted)]">
+        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
           <span>
             Showing {filteredTopics.length} of {BCS_SYLLABUS_TOPICS.length} topics
           </span>
@@ -222,10 +225,10 @@ export function SyllabusView({
                 setSelectedSubject(next);
                 emitSyllabusUrlSync({ subject: next });
               }}
-              className={`p-3 text-left rounded-xl border transition-colors cursor-pointer ${
+              className={`p-3 text-left rounded-2xl border shadow-[var(--shadow-card)] transition-colors cursor-pointer ${
                 active
                   ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)]'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)]'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)]'
               }`}
             >
               <div className="flex items-center justify-between text-xs">
@@ -246,7 +249,7 @@ export function SyllabusView({
               </div>
               <div className="mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-[var(--bg-canvas)]">
                 <div
-                  className="h-full bg-[var(--accent-primary)]"
+                  className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -257,7 +260,7 @@ export function SyllabusView({
 
       {/* Selected Subject Quick Exam Launch */}
       {selectedSubject !== 'all' && onStartSubjectMock && (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-[var(--ink-secondary)]">
             <span className="font-semibold text-[var(--ink-primary)]">
               {SUBJECT_MAP[selectedSubject]?.nameBn}
@@ -279,7 +282,7 @@ export function SyllabusView({
       )}
 
       {/* Filters Toolbar */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-2 min-w-0">
           <select
             value={selectedSubject}
@@ -358,7 +361,7 @@ export function SyllabusView({
 
       {/* Contextual Visual Infographic Link for Bangladesh Affairs */}
       {onOpenInfographic && (selectedSubject === 'all' || selectedSubject === 'bangladesh') && (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs text-[var(--ink-muted)]">
               <span>বাংলাদেশ বিষয়াবলি</span>
@@ -381,7 +384,7 @@ export function SyllabusView({
       )}
 
       {/* Topic List */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl divide-y divide-[var(--border-hairline)]">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
         {filteredTopics.length === 0 ? (
           <div className="p-10 text-center text-sm text-[var(--ink-muted)]">
             No syllabus topics match your current filter. Try clearing the search or status filter.

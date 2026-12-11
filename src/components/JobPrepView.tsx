@@ -597,9 +597,14 @@ export function JobPrepView({
     <div className="space-y-5 sm:space-y-6">
       {/* Desktop Page Title */}
       <div className="hidden lg:flex items-end justify-between gap-4">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-          Job Prep Hub &amp; Exam Readiness
-        </h2>
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            Job Prep Hub &amp; Exam Readiness
+          </h2>
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            Analyze blueprint readiness, simulate negative-marking cut-offs, and check circular age eligibility.
+          </p>
+        </div>
         <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
           {activeQuestions.length.toLocaleString()} Active MCQs
           {recentMockSummary ? ` · ${recentMockSummary.count} Mocks Logged` : ''}
@@ -611,7 +616,7 @@ export function JobPrepView({
         as="section"
         hue="neutral"
         aria-label="Target job exam track readiness"
-        className="rounded-xl border p-4 sm:p-5 space-y-5"
+        className="rounded-2xl border p-4 sm:p-5 space-y-5"
       >
         <div className="flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -889,7 +894,7 @@ export function JobPrepView({
               <SurfaceCard
                 key={deck.id}
                 hue="neutral"
-                className="rounded-xl border p-4 flex flex-col justify-between gap-4"
+                className="rounded-2xl border p-4 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
@@ -937,7 +942,7 @@ export function JobPrepView({
           as="section"
           hue="neutral"
           aria-label="Negative marking strategy simulator"
-          className="lg:col-span-7 rounded-xl border p-4 sm:p-5 space-y-4"
+          className="lg:col-span-7 rounded-2xl border p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-center gap-2.5">
             <Calculator className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
@@ -1100,7 +1105,7 @@ export function JobPrepView({
           as="section"
           hue="neutral"
           aria-label="Job circular age calculator"
-          className="lg:col-span-5 rounded-xl border p-4 sm:p-5 space-y-4 flex flex-col justify-between"
+          className="lg:col-span-5 rounded-2xl border p-4 sm:p-5 space-y-4 flex flex-col justify-between"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">

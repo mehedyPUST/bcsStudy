@@ -4266,7 +4266,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               transition={{ duration: 0.14 }}
               className="relative z-10 w-full max-w-xl rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] overflow-hidden"
             >
-              <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center gap-2.5">
+              <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] focus-within:border-[var(--accent-primary)] transition-colors flex items-center gap-2.5">
                 <Search className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                 <input
                   ref={quickJumpInputRef}
@@ -4296,7 +4296,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     }
                   }}
                   placeholder="Jump to a module, subject practice, syllabus, or action…"
-                  className="flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                  className="flex-1 border-0 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus-visible:outline-none"
                 />
                 <button
                   type="button"
@@ -4369,7 +4369,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
               <div className="px-4 py-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
                 <span>Quick Jump</span>
-                <span className="hidden sm:inline font-mono-tabular">↑↓ Navigate · ↵ Open</span>
+                <span className="hidden sm:inline font-mono-tabular">↑↓ Navigate · ↵ Open · ESC Close</span>
               </div>
             </motion.div>
           </div>

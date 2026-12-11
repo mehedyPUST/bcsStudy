@@ -1406,7 +1406,7 @@ export function TopicBankView({
       >
         {/* Desktop Sticky Chapter Directory */}
         {!focusMode && (
-          <aside className="no-print hidden lg:flex lg:flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:sticky lg:top-4 overflow-hidden">
+          <aside className="no-print hidden lg:flex lg:flex-col rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] lg:sticky lg:top-4 overflow-hidden">
             {renderChapterDirectoryBody(false)}
           </aside>
         )}
@@ -1419,7 +1419,7 @@ export function TopicBankView({
         >
           {/* Context Header & Study Actions */}
           {!focusMode && (
-          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border border-[var(--border-hairline)] rounded-xl bg-[var(--bg-surface-soft)] space-y-3">
+          <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 border border-[var(--border-hairline)] rounded-2xl bg-[var(--bg-surface-soft)] space-y-3">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--ink-muted)]">
@@ -1811,7 +1811,7 @@ export function TopicBankView({
                   <article
                     key={q.id}
                     ref={idx === 0 ? firstQuestionRef : undefined}
-                    className={`group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
+                    className={`group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
                       idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
                     }`}
                   >

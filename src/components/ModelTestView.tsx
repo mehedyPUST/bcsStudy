@@ -1208,7 +1208,7 @@ export function ModelTestView({
     return (
       <div className="space-y-4 sm:space-y-5">
         {/* Live Exam Header */}
-        <div className="sticky top-0 z-20 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
+        <div className="sticky top-0 z-20 bg-[var(--bg-surface)]/95 backdrop-blur-md border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] px-3.5 py-2.5 sm:px-6 sm:py-3.5 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
               <div className="hidden sm:block text-xs text-[var(--ink-muted)] font-medium">
@@ -1374,7 +1374,7 @@ export function ModelTestView({
             <div id="exam-stage-top" className="scroll-mt-28" />
             {renderExamPagination('top')}
 
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
               {pageItems.map((q, localIdx) => {
                 const globalIdx = pageStartIdx + localIdx;
                 const chosenIdx = answers[q.id];
@@ -1516,7 +1516,7 @@ export function ModelTestView({
           </div>
 
           {/* Question Navigator Grid */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 self-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 self-start">
             <h4 className="text-xs font-semibold text-[var(--ink-primary)] mb-3">
               OMR Question Palette
             </h4>
@@ -1754,7 +1754,7 @@ export function ModelTestView({
         <div
           id="exam-scoreboard"
           ref={scoreboardRef}
-          className="scroll-mt-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-6 sm:p-8"
+          className="scroll-mt-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-6 sm:p-8"
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
             <div>
@@ -1924,7 +1924,7 @@ export function ModelTestView({
 
         {/* Subject-Wise Breakdown Table */}
         {subjectStats.length > 1 && (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden">
             <div className="px-4 sm:px-6 py-4 border-b border-[var(--border-hairline)]">
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
                 Subject-Wise Score Breakdown
@@ -1983,7 +1983,7 @@ export function ModelTestView({
         )}
 
         {/* Answer Review Filters & List */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden">
           <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--bg-surface-soft)] border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center justify-between sm:justify-start gap-3">
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Solution Review</h3>
@@ -2064,7 +2064,7 @@ export function ModelTestView({
                         )}
                       </div>
 
-                      <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0 sm:opacity-65 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
+                      <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
                         <button
                           type="button"
                           onClick={() =>
@@ -2166,7 +2166,7 @@ export function ModelTestView({
 
                     <div className="order-4 sm:order-none space-y-3 empty:hidden">
                       {showExplanation && (
-                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--bg-surface-soft)]/80 border border-[var(--border-strong)] text-[13.5px] sm:text-sm space-y-1.5">
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 text-[13.5px] sm:text-sm space-y-1.5">
                           <p className="text-[var(--ink-primary)] reading-measure">
                             <span className="font-semibold text-[var(--success-ink)]">Correct Answer:</span>{' '}
                             <span className="font-bangla-ui text-[15px] sm:text-[16px] font-semibold">
@@ -2361,7 +2361,7 @@ export function ModelTestView({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       {/* Test Configurator */}
-      <div className="xl:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="xl:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 space-y-5 sm:space-y-6">
         {!usingCustomLaunch && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(
@@ -2635,7 +2635,7 @@ export function ModelTestView({
       </div>
 
       {/* Model Test History & Score Trend Panel */}
-      <div className="xl:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden">
+      <div className="xl:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Past Model Test History</h3>
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">

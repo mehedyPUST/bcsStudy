@@ -85,7 +85,7 @@ export function SignUpView() {
     <div className="min-h-screen bcs-ambient-canvas text-[var(--ink-primary)] p-2 sm:p-4 lg:p-6 flex flex-col">
       <div className="max-w-[1040px] mx-auto w-full flex-1 flex flex-col gap-6">
         {/* Top Bar (1-Line Brand) */}
-        <header className="w-full bg-[var(--bg-shell)]/95 backdrop-blur-md rounded-xl border border-[var(--border-hairline)] px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-2 sm:gap-4">
+        <header className="w-full bg-[var(--bg-shell)]/95 backdrop-blur-md rounded-2xl border border-[var(--border-hairline)] shadow-[var(--shadow-card)] px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="flex items-center gap-2.5 min-w-0 shrink">
             <BrandLogoMark size={34} className="rounded-lg shrink-0" />
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap truncate">
@@ -150,7 +150,7 @@ export function SignUpView() {
         <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Info & Process */}
           <div className="lg:col-span-5">
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-6 space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-ink)]">
                 <UserPlus className="w-4 h-4" aria-hidden="true" />
                 <span>Invitation &amp; Approval Onboarding</span>
@@ -212,7 +212,7 @@ export function SignUpView() {
 
           {/* Right: Sign-Up Form or Confirmation */}
           <div className="lg:col-span-7">
-            <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] p-5 sm:p-7">
+            <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)] shadow-[var(--shadow-card)] p-5 sm:p-7">
               {submittedEmail ? (
                 <div className="space-y-5 py-2">
                   <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-primary)] flex items-center justify-center">

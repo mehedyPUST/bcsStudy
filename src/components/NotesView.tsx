@@ -521,9 +521,12 @@ export function NotesView({
     <div className="space-y-4 sm:space-y-6">
       <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
         <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
             Revision Notes &amp; Mistake Vault
           </h2>
+          <p className="text-sm text-[var(--ink-secondary)] mt-1">
+            Organize personal revision summaries, pinned concepts, and missed MCQs in one place.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-auto">
@@ -588,7 +591,7 @@ export function NotesView({
       )}
 
       {/* Tabs & Filters */}
-      <div className="no-print bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      <div className="no-print bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0">
           <div
             role="tablist"
@@ -710,7 +713,7 @@ export function NotesView({
         />
       ) : activeTab === 'notes' ? (
         filteredNotes.length === 0 ? (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-10 text-center">
             <p className="text-sm font-semibold text-[var(--ink-primary)]">No revision notes yet</p>
             <p className="text-xs text-[var(--ink-muted)] mt-1">
               Add personal notes or save items from the Question Bank.
@@ -723,7 +726,7 @@ export function NotesView({
               return (
                 <article
                   key={note.id}
-                  className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4"
+                  className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col justify-between gap-4 transition-colors"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -807,7 +810,7 @@ export function NotesView({
           </div>
         )
       ) : mistakeQuestions.length === 0 ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-10 text-center">
           <p className="text-sm font-semibold text-[var(--ink-primary)]">Your Mistake Vault is clear</p>
           <p className="text-xs text-[var(--ink-muted)] mt-1">
             Missed MCQs from Practice and Model Tests appear here.
@@ -815,7 +818,13 @@ export function NotesView({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="no-print flex justify-end">
+          <div className="no-print flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs font-mono-tabular text-[var(--ink-secondary)]">
+              <span className="font-semibold text-[var(--ink-primary)]">
+                {mistakeQuestions.length}
+              </span>{' '}
+              missed {mistakeQuestions.length === 1 ? 'MCQ' : 'MCQs'} in active queue
+            </div>
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
@@ -825,7 +834,7 @@ export function NotesView({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl divide-y divide-[var(--border-hairline)]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
             {mistakeQuestions.map((q) => {
               const isSavingMistake = savingMistakeId === q.id;
               const isSaved = Boolean(savedFromMistake[q.id]);
@@ -936,7 +945,7 @@ export function NotesView({
 
                   <div className="space-y-3 empty:hidden">
                     {isExplanationOpen && (
-                      <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-2">
+                      <div className="p-3.5 rounded-xl bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 space-y-2">
                         <p className="text-sm text-[var(--accent-ink)]">
                           <span className="font-semibold">Correct Answer:</span>{' '}
                           <span className="font-bangla-ui text-[15px] sm:text-[16px] font-semibold">
