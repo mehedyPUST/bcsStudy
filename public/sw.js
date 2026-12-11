@@ -1,4 +1,4 @@
-const CACHE_NAME = 'job-assistant-v13';
+const CACHE_NAME = 'job-assistant-v14';
 const STATIC_ASSETS = [
   '/',
   '/signup',
