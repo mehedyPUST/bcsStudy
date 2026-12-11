@@ -36,6 +36,12 @@ import {
   sanitizeUiPreferences,
 } from '@/src/lib/uiPreferences';
 import {
+  analyzeExamTimePerformance,
+  buildWeeklyStudyMomentum,
+  computeQuestionSchedule,
+  sortQuestionsBySpacedReview,
+} from '@/src/lib/spacedRepetition';
+import {
   BACKUP_SCHEMA_VERSION,
   buildWorkspaceBackupEnvelope,
   escapeCsvCell,
@@ -308,4 +314,126 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     reducedMotion: 'yes',
   });
   assert.deepEqual(malformed, DEFAULT_UI_PREFERENCES);
+});
+
+test('spacedRepetition: Leitner schedule, review ordering, 7-day momentum, and exam timing diagnostics', () => {
+  const nowMs = Date.parse('2026-12-10T10:00:00Z');
+  const dayMs = 24 * 60 * 60 * 1000;
+  const mockTs = (ms: number) =>
+    ({
+      seconds: Math.floor(ms / 1000),
+      nanoseconds: 0,
+      toDate: () => new Date(ms),
+      toMillis: () => ms,
+    }) as unknown as NonNullable<Parameters<typeof computeQuestionSchedule>[0]>['updatedAt'];
+
+  assert.equal(computeQuestionSchedule(undefined, nowMs).stage, 'new');
+  assert.equal(computeQuestionSchedule(undefined, nowMs).isDue, false);
+
+  const wrongProg = {
+    userId: 'u1',
+    questionId: 'q_wrong',
+    subjectId: 'bangla' as const,
+    attempts: 2,
+    correctCount: 1,
+    lastWrong: true,
+    bookmarked: false,
+    updatedAt: mockTs(nowMs - 2 * dayMs),
+  };
+  const wrongSched = computeQuestionSchedule(wrongProg, nowMs);
+  assert.equal(wrongSched.stage, 'relearn');
+  assert.equal(wrongSched.isDue, true);
+  assert.equal(wrongSched.badgeLabel, 'Re-learn');
+
+  const dueProg = {
+    userId: 'u1',
+    questionId: 'q_due',
+    subjectId: 'english' as const,
+    attempts: 2,
+    correctCount: 2,
+    lastWrong: false,
+    bookmarked: false,
+    updatedAt: mockTs(nowMs - 5 * dayMs),
+  };
+  const dueSched = computeQuestionSchedule(dueProg, nowMs);
+  assert.equal(dueSched.intervalDays, 3);
+  assert.equal(dueSched.isDue, true);
+  assert.equal(dueSched.overdueDays, 2);
+
+  const futureProg = {
+    userId: 'u1',
+    questionId: 'q_future',
+    subjectId: 'math' as const,
+    attempts: 4,
+    correctCount: 4,
+    lastWrong: false,
+    bookmarked: false,
+    updatedAt: mockTs(nowMs - 2 * dayMs),
+  };
+  const futureSched = computeQuestionSchedule(futureProg, nowMs);
+  assert.equal(futureSched.stage, 'mastered');
+  assert.equal(futureSched.intervalDays, 14);
+  assert.equal(futureSched.isDue, false);
+  assert.equal(futureSched.badgeLabel, '+14d');
+
+  const makeQ = (id: string) => ({
+    id,
+    subjectId: 'bangla' as const,
+    bcsBatch: '46th BCS',
+    question: `Q ${id}`,
+    options: ['A', 'B', 'C', 'D'] as [string, string, string, string],
+    correctIndex: 0,
+    explanation: '',
+    source: 'PSC',
+  });
+  const sorted = sortQuestionsBySpacedReview(
+    [makeQ('q_future'), makeQ('q_new'), makeQ('q_due'), makeQ('q_wrong')],
+    { q_wrong: wrongProg, q_due: dueProg, q_future: futureProg },
+    nowMs
+  );
+  assert.deepEqual(
+    sorted.map((q) => q.id),
+    ['q_wrong', 'q_due', 'q_new', 'q_future']
+  );
+
+  const momentum = buildWeeklyStudyMomentum(
+    [
+      { id: 's1', userId: 'u1', subjectId: 'bangla', minutes: 45, note: '', createdAt: mockTs(nowMs) },
+      { id: 's2', userId: 'u1', subjectId: 'english', minutes: 60, note: '', createdAt: mockTs(nowMs - 2 * dayMs) },
+    ],
+    [
+      {
+        id: 'm1',
+        userId: 'u1',
+        mode: 'full_mock',
+        subjectFilter: 'all',
+        title: '47th BCS Mock',
+        score: 140,
+        totalQuestions: 200,
+        answeredCount: 170,
+        correctCount: 150,
+        wrongCount: 20,
+        durationSeconds: 3600,
+        createdAt: mockTs(nowMs - 2 * dayMs),
+      },
+    ],
+    nowMs
+  );
+  assert.equal(momentum.days.length, 7);
+  assert.equal(momentum.totalMinutes, 105);
+  assert.equal(momentum.totalMocks, 1);
+  assert.equal(momentum.activeDays, 2);
+  assert.equal(momentum.days[6]?.isToday, true);
+  assert.equal(momentum.days[6]?.minutes, 45);
+
+  const diag = analyzeExamTimePerformance(
+    [makeQ('q1'), makeQ('q2'), makeQ('q3')],
+    { q1: 0, q2: 1, q3: 2 },
+    { q1: 24, q2: 7, q3: 75 }
+  );
+  assert.equal(diag.avgCorrectSec, 24);
+  assert.equal(diag.avgWrongSec, 41);
+  assert.deepEqual(diag.rushedErrors.map((q) => q.id), ['q2']);
+  assert.deepEqual(diag.timeSinkErrors.map((q) => q.id), ['q3']);
+  assert.equal(diag.slowestQuestion?.question.id, 'q3');
 });

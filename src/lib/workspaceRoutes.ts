@@ -32,6 +32,7 @@ export type QuestionBankTab =
 
 export type PracticeFilterMode =
   | 'all'
+  | 'due'
   | 'unread'
   | 'read'
   | 'bookmarked'
@@ -144,6 +145,7 @@ const VALID_SYLLABUS_STATUSES = new Set<string>([
 ]);
 const VALID_PRACTICE_MODES = new Set<string>([
   'all',
+  'due',
   'unread',
   'read',
   'bookmarked',
@@ -737,17 +739,19 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       const subLabel =
         route.practice.subject !== 'all' ? SUBJECT_MAP[route.practice.subject]?.nameBn : null;
       const modeLabel =
-        route.practice.mode === 'mistakes'
-          ? 'Mistakes Drill'
-          : route.practice.mode === 'bookmarked'
-            ? 'Bookmarked'
-            : route.practice.mode === 'custom'
-              ? 'My Bank'
-              : route.practice.mode === 'unread'
-                ? 'Unread'
-                : route.practice.mode === 'read'
-                  ? 'Read'
-                  : null;
+        route.practice.mode === 'due'
+          ? 'Due for Review'
+          : route.practice.mode === 'mistakes'
+            ? 'Mistakes Drill'
+            : route.practice.mode === 'bookmarked'
+              ? 'Bookmarked'
+              : route.practice.mode === 'custom'
+                ? 'My Bank'
+                : route.practice.mode === 'unread'
+                  ? 'Unread'
+                  : route.practice.mode === 'read'
+                    ? 'Read'
+                    : null;
       const styleLabel = route.practice.style === 'flashcard' ? 'Flashcards' : 'MCQ Practice';
       const detail = [subLabel, modeLabel].filter(Boolean).join(' · ');
       pageTitle = detail ? `${styleLabel} · ${detail}` : styleLabel;

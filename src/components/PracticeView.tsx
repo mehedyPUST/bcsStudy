@@ -54,6 +54,11 @@ import {
   isRecentAffairsQuestion,
   resolveBatchGroup,
 } from '@/src/lib/questionClassification';
+import {
+  computeQuestionSchedule,
+  isQuestionDueForReview,
+  sortQuestionsBySpacedReview,
+} from '@/src/lib/spacedRepetition';
 import type { PracticeFilterMode, PracticeRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -106,7 +111,7 @@ export function PracticeView({
   const [batchFilter, setBatchFilter] = useState<'all' | BcsBatchGroup>(initialBatchGroup);
   const [bankFilter, setBankFilter] = useState<PracticeFilterMode>(initialMode);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [sortOrder, setSortOrder] = useState<'unattempted' | 'default' | 'weakest'>('unattempted');
+  const [sortOrder, setSortOrder] = useState<'unattempted' | 'spaced-due' | 'weakest' | 'default'>('unattempted');
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -211,6 +216,25 @@ export function PracticeView({
 
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
+  const dueReviewCount = useMemo(() => {
+    let count = 0;
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      if (subjectFilter !== 'all' && q.subjectId !== subjectFilter) continue;
+      if (batchFilter === 'recent-affairs') {
+        if (!isRecentAffairsQuestion(q)) continue;
+      } else if (batchFilter === 'all') {
+        if (isRecentAffairsQuestion(q)) continue;
+      } else if (q.batchGroup !== batchFilter) {
+        continue;
+      }
+      if (isQuestionDueForReview(questionProgress[q.id])) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [allQuestions, subjectFilter, batchFilter, questionProgress]);
+
   const baseQuestions = useMemo(() => {
     if (launchQuestions && launchQuestions.length > 0) {
       const out: McqQuestion[] = [];
@@ -235,6 +259,7 @@ export function PracticeView({
         if (
           bankFilter !== 'mistakes' &&
           bankFilter !== 'bookmarked' &&
+          bankFilter !== 'due' &&
           isRecentAffairsQuestion(q)
         ) {
           continue;
@@ -246,6 +271,7 @@ export function PracticeView({
       const prog = questionProgress[q.id];
       const isRetained = Boolean(sessionRetainedIds[q.id]);
       if (!isRetained) {
+        if (bankFilter === 'due' && !isQuestionDueForReview(prog)) continue;
         if (bankFilter === 'unread' && prog?.isRead) continue;
         if (bankFilter === 'read' && !prog?.isRead) continue;
         if (bankFilter === 'bookmarked' && !prog?.bookmarked) continue;
@@ -293,6 +319,10 @@ export function PracticeView({
       return baseQuestions;
     }
 
+    if (bankFilter === 'due' || sortOrder === 'spaced-due') {
+      return sortQuestionsBySpacedReview(baseQuestions, questionProgress);
+    }
+
     if (sortOrder === 'unattempted') {
       const unseen: McqQuestion[] = [];
       const seen: McqQuestion[] = [];
@@ -318,7 +348,7 @@ export function PracticeView({
     }
 
     return baseQuestions;
-  }, [baseQuestions, shuffledSeed, sortOrder, questionProgress, launchQuestions]);
+  }, [baseQuestions, shuffledSeed, bankFilter, sortOrder, questionProgress, launchQuestions]);
 
   useEffect(() => {
     setCurrentIndex(0);
@@ -347,6 +377,7 @@ export function PracticeView({
   useEffect(() => {
     if (!activeQuestion) return;
     if (
+      bankFilter !== 'due' &&
       bankFilter !== 'mistakes' &&
       bankFilter !== 'unread' &&
       bankFilter !== 'read' &&
@@ -362,6 +393,7 @@ export function PracticeView({
   const retainQuestionId = useCallback(
     (questionId: string) => {
       if (
+        bankFilter !== 'due' &&
         bankFilter !== 'mistakes' &&
         bankFilter !== 'unread' &&
         bankFilter !== 'read' &&
@@ -376,6 +408,7 @@ export function PracticeView({
 
   const staleRetainedCount = useMemo(() => {
     if (
+      bankFilter !== 'due' &&
       bankFilter !== 'mistakes' &&
       bankFilter !== 'unread' &&
       bankFilter !== 'read' &&
@@ -388,6 +421,7 @@ export function PracticeView({
       if (id === activeQuestion?.id) continue;
       const prog = questionProgress[id];
       if (
+        (bankFilter === 'due' && !isQuestionDueForReview(prog)) ||
         (bankFilter === 'mistakes' && !prog?.lastWrong) ||
         (bankFilter === 'unread' && Boolean(prog?.isRead)) ||
         (bankFilter === 'read' && !prog?.isRead) ||
@@ -1023,6 +1057,7 @@ export function PracticeView({
                 {(
                   [
                     { id: 'all', label: 'All' },
+                    { id: 'due', label: dueReviewCount > 0 ? `Due (${dueReviewCount})` : 'Due' },
                     { id: 'unread', label: 'Unread' },
                     { id: 'read', label: 'Read' },
                     { id: 'bookmarked', label: 'Bookmarked' },
@@ -1055,7 +1090,9 @@ export function PracticeView({
               <select
                 value={sortOrder}
                 onChange={(e) => {
-                  setSortOrder(e.target.value as 'unattempted' | 'default' | 'weakest');
+                  setSortOrder(
+                    e.target.value as 'unattempted' | 'spaced-due' | 'weakest' | 'default'
+                  );
                   setShuffledSeed(0);
                   setCurrentIndex(0);
                 }}
@@ -1063,6 +1100,7 @@ export function PracticeView({
                 className="h-10 sm:h-9 px-2.5 py-1.5 text-xs border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="unattempted">Unattempted First</option>
+                <option value="spaced-due">Due Review First</option>
                 <option value="weakest">Weakest First</option>
                 <option value="default">Archive Order</option>
               </select>
@@ -1228,14 +1266,18 @@ export function PracticeView({
         ) : (
           <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-[var(--ink-primary)]">
-              {bankFilter === 'mistakes'
-                ? 'No missed questions in this filter'
-                : 'No questions found in this filter'}
+              {bankFilter === 'due'
+                ? 'No questions due for spaced review right now'
+                : bankFilter === 'mistakes'
+                  ? 'No missed questions in this filter'
+                  : 'No questions found in this filter'}
             </p>
             <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
-              {bankFilter === 'mistakes'
-                ? 'Great job—every question you missed in this view has been cleared, or try switching subject/stream to All.'
-                : 'Switch to All Questions, clear your search, or add your own custom MCQ above.'}
+              {bankFilter === 'due'
+                ? 'All previously practiced questions are within their retention window. Practice unread MCQs to build your queue.'
+                : bankFilter === 'mistakes'
+                  ? 'Great job—every question you missed in this view has been cleared, or try switching subject/stream to All.'
+                  : 'Switch to All Questions, clear your search, or add your own custom MCQ above.'}
             </p>
             {activeFilterCount > 0 && !(launchQuestions && launchQuestions.length > 0) && (
               <button
@@ -1328,14 +1370,29 @@ export function PracticeView({
               )}
               <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
               <RichTextWithLinks text={activeQuestion.source} kind="source" />
-              {activeProgress && activeProgress.attempts > 0 && (
-                <>
-                  <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">
-                    {activeProgress.correctCount}/{activeProgress.attempts} right
-                  </span>
-                </>
-              )}
+              {activeProgress && activeProgress.attempts > 0 && (() => {
+                const sched = computeQuestionSchedule(activeProgress);
+                return (
+                  <>
+                    <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">
+                      {activeProgress.correctCount}/{activeProgress.attempts} right
+                    </span>
+                    <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span
+                      className={`font-mono-tabular font-semibold ${
+                        sched.stage === 'relearn' || sched.isDue
+                          ? 'text-[var(--warning-ink)]'
+                          : sched.stage === 'mastered'
+                            ? 'text-[var(--success-ink)]'
+                            : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {sched.badgeLabel}
+                    </span>
+                  </>
+                );
+              })()}
               {activeProgress?.isRead && (
                 <>
                   <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>

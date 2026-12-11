@@ -16,6 +16,8 @@ import {
   Flag,
   LayoutGrid,
   Lock,
+  Maximize2,
+  Minimize2,
   Play,
   RotateCcw,
   Sparkles,
@@ -54,8 +56,10 @@ import {
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
+import { useTheme } from '@/src/contexts/ThemeContext';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
+import { analyzeExamTimePerformance } from '@/src/lib/spacedRepetition';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -122,6 +126,7 @@ export function ModelTestView({
   onDrillQuestions,
 }: ModelTestViewProps) {
   const { user } = useAuth();
+  const { focusMode, toggleFocusMode } = useTheme();
   const [phase, setPhase] = useState<ExamPhase>('setup');
   const [mode, setMode] = useState<ModelTestMode>(initialMode);
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(initialSubject);
@@ -1183,7 +1188,26 @@ export function ModelTestView({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleFocusMode}
+                aria-pressed={focusMode}
+                title={focusMode ? 'Exit Zen Focus' : 'Zen Focus Exam Mode'}
+                className={`inline-flex items-center gap-1.5 min-h-[40px] px-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                  focusMode
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {focusMode ? (
+                  <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                )}
+                <span className="hidden sm:inline">{focusMode ? 'Exit Focus' : 'Zen'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setMobileOmrOpen((prev) => !prev)}
@@ -1645,6 +1669,11 @@ export function ModelTestView({
     const inPassZone = score >= cutOffTarget;
     const avgPaceSec =
       examQuestions.length > 0 ? Math.round(elapsedSeconds / examQuestions.length) : 0;
+    const timeDiagnostics = analyzeExamTimePerformance(examQuestions, answers, timeSpentById);
+    const pacingTrapQuestions = [
+      ...timeDiagnostics.rushedErrors,
+      ...timeDiagnostics.timeSinkErrors,
+    ];
 
     return (
       <div className="space-y-6">
@@ -1743,8 +1772,8 @@ export function ModelTestView({
               <div
                 className={`text-[11px] font-mono-tabular font-medium mt-1 ${
                   inPassZone
-                    ? 'text-[var(--accent-ink)]'
-                    : 'text-amber-700 dark:text-amber-400'
+                    ? 'text-[var(--success-ink)]'
+                    : 'text-[var(--warning-ink)]'
                 }`}
               >
                 {inPassZone
@@ -1754,13 +1783,13 @@ export function ModelTestView({
             </div>
             <div>
               <div className="text-xs text-[var(--ink-muted)] font-medium">Correct (+1)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)] mt-1">
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--success-ink)] mt-1">
                 {correctCount}
               </div>
             </div>
             <div>
               <div className="text-xs text-[var(--ink-muted)] font-medium">Penalty Lost (-0.50)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-rose-700 dark:text-rose-400 mt-1">
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--danger-ink)] mt-1">
                 -{penalty} ({wrongCount})
               </div>
             </div>
@@ -1782,10 +1811,67 @@ export function ModelTestView({
             <div className="mt-5 pt-4 border-t border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] font-mono-tabular flex flex-wrap items-center justify-between gap-2">
               <span>
                 Negative-mark insight: Guessing {wrongCount} wrong option(s) deducted{' '}
-                <span className="font-semibold text-rose-700 dark:text-rose-400">-{penalty}</span> marks.
+                <span className="font-semibold text-[var(--danger-ink)]">-{penalty}</span> marks.
                 Skipping uncertain Qs would have preserved{' '}
                 <span className="font-semibold text-[var(--accent-ink)]">{correctCount}</span> net.
               </span>
+            </div>
+          )}
+
+          {timeDiagnostics.trackedCount > 0 && (
+            <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-mono-tabular text-[var(--ink-secondary)]">
+                <span>
+                  Avg Correct:{' '}
+                  <strong className="text-[var(--success-ink)]">
+                    {timeDiagnostics.avgCorrectSec !== null ? `${timeDiagnostics.avgCorrectSec}s` : '—'}
+                  </strong>
+                </span>
+                <span>
+                  Avg Wrong:{' '}
+                  <strong className="text-[var(--danger-ink)]">
+                    {timeDiagnostics.avgWrongSec !== null ? `${timeDiagnostics.avgWrongSec}s` : '—'}
+                  </strong>
+                </span>
+                <span>
+                  Rushed (&le;10s wrong):{' '}
+                  <strong
+                    className={
+                      timeDiagnostics.rushedErrors.length > 0
+                        ? 'text-[var(--warning-ink)]'
+                        : 'text-[var(--ink-primary)]'
+                    }
+                  >
+                    {timeDiagnostics.rushedErrors.length}
+                  </strong>
+                </span>
+                <span>
+                  Time-Sink (&ge;60s wrong):{' '}
+                  <strong
+                    className={
+                      timeDiagnostics.timeSinkErrors.length > 0
+                        ? 'text-[var(--danger-ink)]'
+                        : 'text-[var(--ink-primary)]'
+                    }
+                  >
+                    {timeDiagnostics.timeSinkErrors.length}
+                  </strong>
+                </span>
+              </div>
+              {onDrillQuestions && pacingTrapQuestions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onDrillQuestions(
+                      pacingTrapQuestions,
+                      `Pacing Error Drill (${pacingTrapQuestions.length} Qs)`
+                    )
+                  }
+                  className="self-start sm:self-auto text-xs font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap cursor-pointer"
+                >
+                  Drill {pacingTrapQuestions.length} Pacing Errors &rarr;
+                </button>
+              )}
             </div>
           )}
         </div>

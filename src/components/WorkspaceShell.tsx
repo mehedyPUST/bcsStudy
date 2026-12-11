@@ -164,11 +164,13 @@ import {
   type ModelTestRouteState,
   type NotesRouteState,
   type ParsedWorkspaceRoute,
+  type PracticeFilterMode,
   type PracticeRouteState,
   type RecentRouteState,
   type SyllabusRouteState,
   type TopicBankRouteState,
 } from '@/src/lib/workspaceRoutes';
+import { isQuestionDueForReview } from '@/src/lib/spacedRepetition';
 import type {
   AppView,
   McqQuestion,
@@ -2991,7 +2993,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const handleNavigate = (
     view: AppView,
     subjectFilter: SubjectId | 'all' = 'all',
-    mode: 'all' | 'bookmarked' | 'mistakes' | 'custom' = 'all'
+    mode: PracticeFilterMode = 'all'
   ) => {
     setPracticeLaunch(null);
     setModelTestLaunch(null);
@@ -3577,8 +3579,28 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     run: () => void;
   }
 
+  const dueReviewCount = (() => {
+    let count = 0;
+    for (let i = 0; i < practiceAndVaultQuestions.length; i++) {
+      const q = practiceAndVaultQuestions[i];
+      if (isQuestionDueForReview(questionProgressMap[q.id])) count += 1;
+    }
+    return count;
+  })();
+
   const quickJumpEntries: QuickJumpEntry[] = (() => {
     const entries: QuickJumpEntry[] = [
+      ...(dueReviewCount > 0
+        ? [
+            {
+              id: 'action-due-review',
+              title: `Spaced Review Due (${dueReviewCount} Qs)`,
+              subtitle: 'Practice questions prioritized by your retention curve',
+              badge: 'Due',
+              run: () => handleNavigate('practice', 'all', 'due'),
+            },
+          ]
+        : []),
       ...(mistakeCount > 0
         ? [
             {
@@ -4815,7 +4837,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 onLaunchPracticeSet={handleLaunchPracticeSet}
               />
             )}
-            {activeView === 'study-log' && <StudyLogView sessions={mergedSessions} />}
+            {activeView === 'study-log' && (
+              <StudyLogView sessions={mergedSessions} modelTests={mergedModelTests} />
+            )}
             {activeView === 'admin' && isAdmin && (
               <AdminPanelView
                 signupRequests={signupRequests}

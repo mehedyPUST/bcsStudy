@@ -33,7 +33,13 @@ import { BLOG_TOTAL_COUNT } from '@/src/data/subjectBlogs';
 import { TOPIC_TOTAL_COUNT } from '@/src/data/topicQuestions';
 import { createStudyTask, deleteStudyTask, toggleStudyTask } from '@/src/lib/bcsStore';
 import { isBcsQuestion, isRecentAffairsQuestion } from '@/src/lib/questionClassification';
+import {
+  buildWeeklyStudyMomentum,
+  isQuestionDueForReview,
+  sortQuestionsBySpacedReview,
+} from '@/src/lib/spacedRepetition';
 import { getDhakaDateKey } from '@/src/lib/validation';
+import type { PracticeFilterMode } from '@/src/lib/workspaceRoutes';
 import type {
   AppView,
   McqQuestion,
@@ -57,7 +63,7 @@ interface OverviewViewProps {
   onNavigate: (
     view: AppView,
     subjectFilter?: SubjectId | 'all',
-    mode?: 'all' | 'bookmarked' | 'mistakes' | 'custom'
+    mode?: PracticeFilterMode
   ) => void;
   onLaunchPracticeSet?: (questions: McqQuestion[], label: string) => void;
   onLaunchModelTest?: (questions: McqQuestion[], label: string) => void;
@@ -368,6 +374,23 @@ export function OverviewView({
     );
     return (unseen.length >= 20 ? unseen : fallback).slice(0, 25);
   }, [allQuestions, stats.prioritySubject.id, questionProgress]);
+
+  const weeklyMomentum = useMemo(
+    () => buildWeeklyStudyMomentum(sessions, modelTests),
+    [sessions, modelTests]
+  );
+
+  const dueReviewPool = useMemo(() => {
+    const candidates: McqQuestion[] = [];
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      if (isRecentAffairsQuestion(q)) continue;
+      if (isQuestionDueForReview(questionProgress[q.id])) {
+        candidates.push(q);
+      }
+    }
+    return sortQuestionsBySpacedReview(candidates, questionProgress);
+  }, [allQuestions, questionProgress]);
 
   const mistakePool = useMemo(
     () =>
@@ -823,11 +846,11 @@ export function OverviewView({
             <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
               MCQ Practice Accuracy
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--success-ink)] flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-400 leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--success-ink)] leading-none">
             {stats.accuracyPct}%
           </div>
           <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -844,17 +867,19 @@ export function OverviewView({
         >
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
             <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
-              Mistake &amp; Gap Queue
+              Spaced &amp; Gap Queue
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--warning-ink)] flex items-center justify-center shrink-0">
               <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700 dark:text-amber-400 leading-none">
-            {stats.mistakeCount}
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--warning-ink)] leading-none">
+            {dueReviewPool.length > 0 ? dueReviewPool.length : stats.mistakeCount}
           </div>
           <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.lowConfidenceCount} weak · {stats.prioritySubject.shortCode}
+            {dueReviewPool.length > 0
+              ? `${dueReviewPool.length} due · ${stats.mistakeCount} missed`
+              : `${stats.lowConfidenceCount} weak · ${stats.prioritySubject.shortCode}`}
           </div>
         </SurfaceCard>
 
@@ -916,7 +941,7 @@ export function OverviewView({
             </button>
           </div>
           <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            <span className="text-amber-700 dark:text-amber-400">{stats.masteredTopics}</span>{' '}
+            <span className="text-[var(--warning-ink)]">{stats.masteredTopics}</span>{' '}
             <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
               / {stats.totalTopics} units
             </span>
@@ -932,7 +957,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
+              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer shrink-0"
             >
               <span>Mocks</span>
               <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
@@ -949,22 +974,47 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">Streak &amp; Saved</span>
-            <BookMarked className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-          </div>
-          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            {stats.activeWeekDays}{' '}
-            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
-              / 7d · {stats.bookmarkedCount} saved
+            <span className="truncate">7-Day Study Momentum</span>
+            <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
+              {stats.activeWeekDays}/7d
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
-              style={{ width: `${weeklyStreakPct}%` }}
-            />
+          <div
+            className="h-7 flex items-end gap-1"
+            role="img"
+            aria-label={`7-day study momentum: ${weeklyMomentum.totalMinutes} minutes across ${stats.activeWeekDays} active days`}
+          >
+            {weeklyMomentum.days.map((day) => {
+              const barPct =
+                weeklyMomentum.maxMinutes > 0 && day.minutes > 0
+                  ? Math.max(18, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
+                  : day.mockCount > 0
+                    ? 28
+                    : 8;
+              return (
+                <div
+                  key={day.dateKey}
+                  title={`${day.label} (${day.dateKey}): ${day.minutes}m · ${day.mockCount} mock(s)`}
+                  className="flex-1 h-full flex items-end"
+                >
+                  <div
+                    className={`w-full rounded-[3px] transition-all ${
+                      day.minutes > 0 || day.mockCount > 0
+                        ? day.isToday
+                          ? 'bg-[var(--accent-primary)]'
+                          : 'bg-[var(--accent-primary)]/60'
+                        : 'bg-[var(--border-hairline)]'
+                    }`}
+                    style={{ height: `${barPct}%` }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
+            {weeklyMomentum.totalMinutes}m logged · {stats.bookmarkedCount} saved
           </div>
         </div>
       </section>
@@ -1279,6 +1329,36 @@ export function OverviewView({
           </div>
 
           <div className="divide-y divide-[var(--border-hairline)]">
+            {dueReviewPool.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onLaunchPracticeSet) {
+                    onLaunchPracticeSet(
+                      dueReviewPool.slice(0, 30),
+                      `Spaced Review Due (${Math.min(30, dueReviewPool.length)} Qs)`
+                    );
+                  } else {
+                    onNavigate('practice', 'all', 'due');
+                  }
+                }}
+                className="group/item w-full py-2.5 text-left hover:bg-[var(--accent-soft)]/55 rounded-lg px-2 -mx-2 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
+                    Spaced Review Due ({dueReviewPool.length})
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                    Forgetting-curve prioritized recall queue
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--warning-ink)] shrink-0">
+                  <span>{Math.min(30, dueReviewPool.length)} Qs</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -1330,7 +1410,7 @@ export function OverviewView({
                     : `${stats.masteredTopics}/${stats.totalTopics} units mastered`}
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-amber-700 dark:text-amber-400 shrink-0">
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--warning-ink)] shrink-0">
                 <span>{mistakePool.length >= 5 ? 'Quiz' : 'Review'}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
               </span>
@@ -1349,7 +1429,7 @@ export function OverviewView({
                   Daily Bangladesh &amp; international GK digest
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-sky-700 dark:text-sky-400 shrink-0">
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
                 <span>Read</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
               </span>

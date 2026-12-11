@@ -21,9 +21,9 @@
 
 @layer base {
   :root {
-    --font-display: 'Roboto', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-    --font-sans: 'Roboto', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-    --font-mono: 'IBM Plex Mono', 'Roboto', 'Baloo Da 2 Numerals', monospace;
+    --font-display: 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    --font-sans: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', monospace;
 
     /* Enterprise Standard Light (Crisp Cool Slate & Royal Cobalt) */
     --bg-canvas: #F5F7FB;
@@ -393,16 +393,16 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Crisp UI Bengali font with Roboto for English text and Baloo Da 2 for Bengali numerals (০-৯) */
+  /* Crisp UI Bengali font with DM Sans for English text and Baloo Da 2 for Bengali numerals (০-৯) */
   .font-bangla-ui {
-    font-family: 'Roboto', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     line-height: 1.68;
     text-rendering: optimizeLegibility;
   }
 
-  /* Editorial serif Bengali for long-form blog reading with Roboto for English text and Baloo Da 2 for Bengali numerals (০-৯) */
+  /* Editorial serif Bengali for long-form blog reading with DM Sans for English text and Baloo Da 2 for Bengali numerals (০-৯) */
   .font-bangla-editorial {
-    font-family: 'Roboto', 'Baloo Da 2 Numerals', 'Noto Serif Bengali', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Noto Serif Bengali', 'Hind Siliguri', 'Noto Sans Bengali', serif;
     line-height: 1.84;
     letter-spacing: 0.005em;
     text-rendering: optimizeLegibility;
@@ -412,16 +412,16 @@
     letter-spacing: 0.01em;
   }
 
-  /* Baloo Da 2 for Bengali options, explanations, and numerals; English glyphs use Roboto */
+  /* Baloo Da 2 for Bengali options, explanations, and numerals; English glyphs use DM Sans */
   .font-baloo-da {
-    font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     line-height: 1.7;
     letter-spacing: 0.004em;
     text-rendering: optimizeLegibility;
   }
 
   .font-shonar-bangla {
-    font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     line-height: inherit;
     text-rendering: optimizeLegibility;
   }
@@ -441,21 +441,21 @@
 }
 
 .reading-question {
-  font-family: 'Roboto', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2 Numerals', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: var(--read-q-size);
   line-height: var(--read-lh);
   text-rendering: optimizeLegibility;
 }
 
 .reading-option {
-  font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: var(--read-opt-size);
   line-height: 1.62;
   text-rendering: optimizeLegibility;
 }
 
 .reading-explanation {
-  font-family: 'Roboto', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
+  font-family: 'DM Sans', 'Plus Jakarta Sans', 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', var(--font-sans);
   font-size: calc(var(--read-body-size) * 0.96);
   line-height: 1.78;
   text-rendering: optimizeLegibility;

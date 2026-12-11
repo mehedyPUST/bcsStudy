@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { deleteStudySession, logStudySession } from '@/src/lib/bcsStore';
+import { buildWeeklyStudyMomentum } from '@/src/lib/spacedRepetition';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
-import type { StudySessionRecord, SubjectId } from '@/src/types/bcs';
+import type { ModelTestResultRecord, StudySessionRecord, SubjectId } from '@/src/types/bcs';
 
 interface StudyLogViewProps {
   sessions: StudySessionRecord[];
+  modelTests?: ModelTestResultRecord[];
 }
 
 function formatClock(totalSeconds: number): string {
@@ -18,7 +20,7 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function StudyLogView({ sessions }: StudyLogViewProps) {
+export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
   const { user, profile } = useAuth();
   const [timerPresetMinutes, setTimerPresetMinutes] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -126,6 +128,11 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
 
     return { todayMins, totalMins, bySubject };
   }, [sessions]);
+
+  const weeklyMomentum = useMemo(
+    () => buildWeeklyStudyMomentum(sessions, modelTests),
+    [sessions, modelTests]
+  );
 
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
 
@@ -281,23 +288,73 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
             {logError && <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">{logError}</p>}
           </form>
 
-          <div className="pt-4 border-t border-[var(--border-hairline)]">
-            <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] mb-3">
-              <span>Cumulative Logged Study</span>
-              <span className="font-mono-tabular font-semibold text-[var(--accent-ink)]">
-                {(summary.totalMins / 60).toFixed(1)} hrs total
-              </span>
+          <div className="pt-4 border-t border-[var(--border-hairline)] space-y-4">
+            <div>
+              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] mb-2.5">
+                <span>7-Day Study Velocity</span>
+                <span className="font-mono-tabular font-semibold text-[var(--accent-ink)]">
+                  {weeklyMomentum.totalMinutes}m · {weeklyMomentum.activeDays}/7d
+                </span>
+              </div>
+              <div className="grid grid-cols-7 gap-1.5 items-end">
+                {weeklyMomentum.days.map((day) => {
+                  const barPct =
+                    weeklyMomentum.maxMinutes > 0 && day.minutes > 0
+                      ? Math.max(14, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
+                      : day.mockCount > 0
+                        ? 22
+                        : 6;
+                  return (
+                    <div
+                      key={day.dateKey}
+                      title={`${day.label}: ${day.minutes}m · ${day.mockCount} mock(s)`}
+                      className="flex flex-col items-center gap-1"
+                    >
+                      <div className="w-full h-14 flex items-end bg-[var(--bg-surface-soft)]/50 rounded-md px-1 pb-1">
+                        <div
+                          className={`w-full rounded-[3px] transition-all ${
+                            day.minutes > 0 || day.mockCount > 0
+                              ? day.isToday
+                                ? 'bg-[var(--accent-primary)]'
+                                : 'bg-[var(--accent-primary)]/65'
+                              : 'bg-[var(--border-hairline)]'
+                          }`}
+                          style={{ height: `${barPct}%` }}
+                        />
+                      </div>
+                      <span
+                        className={`text-[10px] font-mono-tabular ${
+                          day.isToday
+                            ? 'font-bold text-[var(--accent-ink)]'
+                            : 'text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {day.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
-              {BCS_SUBJECTS.map((sub) => {
-                const mins = summary.bySubject[sub.id] ?? 0;
-                return (
-                  <div key={sub.id} className="flex items-center justify-between py-1">
-                    <span className="text-[var(--ink-secondary)] truncate pr-2">{sub.shortCode}</span>
-                    <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">{mins}m</span>
-                  </div>
-                );
-              })}
+
+            <div className="pt-3 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] mb-3">
+                <span>Cumulative Logged Study</span>
+                <span className="font-mono-tabular font-semibold text-[var(--accent-ink)]">
+                  {(summary.totalMins / 60).toFixed(1)} hrs total
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                {BCS_SUBJECTS.map((sub) => {
+                  const mins = summary.bySubject[sub.id] ?? 0;
+                  return (
+                    <div key={sub.id} className="flex items-center justify-between py-1">
+                      <span className="text-[var(--ink-secondary)] truncate pr-2">{sub.shortCode}</span>
+                      <span className="font-mono-tabular text-[var(--ink-primary)] font-medium">{mins}m</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
