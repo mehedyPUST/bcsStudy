@@ -81,6 +81,7 @@ import {
 } from '@/src/lib/mcqAiVerification';
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import type { TopicBankRouteState, TopicReadFilter } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -252,6 +253,8 @@ export function TopicBankView({
   const [confirmBusy, setConfirmBusy] = useState(false);
 
   const questionStreamTopRef = useRef<HTMLDivElement | null>(null);
+  const firstQuestionRef = useRef<HTMLElement | null>(null);
+  const pendingPageScrollRef = useRef(false);
 
   useEffect(() => {
     if (!floatingToast) return;
@@ -627,9 +630,16 @@ export function TopicBankView({
 
   const goToPage = (nextPage: number) => {
     const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    if (clamped === safePage) return;
+    pendingPageScrollRef.current = true;
     setPage(clamped);
-    questionStreamTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    return scheduleScrollToElementStart(() => firstQuestionRef.current ?? questionStreamTopRef.current);
+  }, [safePage]);
 
   const buildFilterLabel = () => {
     const parts: string[] = [activeModule?.titleBn ?? 'টপিক ব্যাংক'];
@@ -1749,6 +1759,40 @@ export function TopicBankView({
             </div>
           ) : (
             <div className="space-y-3 sm:space-y-3.5">
+              {filteredQuestions.length > pageSize && (
+                <div className="no-print flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--ink-muted)]">
+                  <span className="font-mono-tabular">
+                    Questions{' '}
+                    <strong className="text-[var(--ink-primary)]">
+                      {safePage * pageSize + 1}–{Math.min((safePage + 1) * pageSize, filteredQuestions.length)}
+                    </strong>{' '}
+                    of {filteredQuestions.length.toLocaleString()} · Page {safePage + 1} / {totalPages}
+                  </span>
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage - 1)}
+                      disabled={safePage === 0}
+                      aria-label="Previous question page"
+                      className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Prev</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToPage(safePage + 1)}
+                      disabled={safePage >= totalPages - 1}
+                      aria-label="Next question page"
+                      className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {pageItems.map((q, idx) => {
                 const globalNumber = safePage * pageSize + idx + 1;
                 const progress = questionProgress[q.id];
@@ -1766,7 +1810,10 @@ export function TopicBankView({
                 return (
                   <article
                     key={q.id}
-                    className="group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors"
+                    ref={idx === 0 ? firstQuestionRef : undefined}
+                    className={`group/mcq px-4 py-6 sm:px-8 sm:py-7 flex flex-col gap-4 sm:gap-4.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
+                      idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                    }`}
                   >
                     {/* Unboxed Metadata Line */}
                     <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">

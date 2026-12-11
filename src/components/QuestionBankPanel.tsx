@@ -84,6 +84,7 @@ import {
   matchesOtherTrack,
   matchesPscTrack,
 } from '@/src/lib/questionOrganization';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -199,6 +200,8 @@ export function QuestionBankPanel({
   const [explanationOpenIds, setExplanationOpenIds] = useState<Record<string, boolean>>({});
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({});
   const [page, setPage] = useState(0);
+  const firstQuestionRef = useRef<HTMLElement | null>(null);
+  const pendingPageScrollRef = useRef(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [desktopFilterModalOpen, setDesktopFilterModalOpen] = useState(false);
@@ -907,6 +910,19 @@ export function QuestionBankPanel({
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
   const pageItems = filteredQuestions.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    if (clamped === safePage) return;
+    pendingPageScrollRef.current = true;
+    setPage(clamped);
+  };
+
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    return scheduleScrollToElementStart(() => firstQuestionRef.current);
+  }, [safePage]);
 
   const openCreateForm = () => {
     setEditingQuestion(null);
@@ -3128,6 +3144,40 @@ export function QuestionBankPanel({
         )
       ) : (
         <div className="space-y-3 sm:space-y-3.5">
+          {filteredQuestions.length > pageSize && (
+            <div className="no-print flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--ink-muted)]">
+              <span className="font-mono-tabular">
+                Questions{' '}
+                <strong className="text-[var(--ink-primary)]">
+                  {safePage * pageSize + 1}–{Math.min((safePage + 1) * pageSize, filteredQuestions.length)}
+                </strong>{' '}
+                of {filteredQuestions.length.toLocaleString()} · Page {safePage + 1} / {totalPages}
+              </span>
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => goToPage(safePage - 1)}
+                  disabled={safePage === 0}
+                  aria-label="Previous question page"
+                  className="min-h-[36px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToPage(safePage + 1)}
+                  disabled={safePage >= totalPages - 1}
+                  aria-label="Next question page"
+                  className="min-h-[36px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {pageItems.map((q, idx) => {
             const globalNumber = safePage * pageSize + idx + 1;
             const subject = SUBJECT_MAP[q.subjectId];
@@ -3145,7 +3195,10 @@ export function QuestionBankPanel({
             return (
               <article
                 key={q.id}
-                className="group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors"
+                ref={idx === 0 ? firstQuestionRef : undefined}
+                className={`group/mcq px-3.5 py-5 sm:px-6 sm:py-6 flex flex-col gap-3.5 sm:gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] shadow-[var(--shadow-card)] transition-colors ${
+                  idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                }`}
               >
                 {/* Unboxed Metadata Line */}
                 <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1 min-w-0 w-full">
@@ -3479,32 +3532,47 @@ export function QuestionBankPanel({
           <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             Showing {safePage * pageSize + 1}–
             {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
-            {filteredQuestions.length}
+            {filteredQuestions.length.toLocaleString()}
           </span>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              onClick={() => goToPage(safePage - 1)}
               disabled={safePage === 0}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-[34px] inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Prev</span>
             </button>
 
-            <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
-              {safePage + 1} / {totalPages}
-            </span>
+            {totalPages > 2 ? (
+              <select
+                value={safePage}
+                onChange={(e) => goToPage(Number(e.target.value))}
+                aria-label="Jump to question page"
+                className="min-h-[42px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+              >
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <option key={i} value={i}>
+                    Page {i + 1} / {totalPages}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
+                {safePage + 1} / {totalPages}
+              </span>
+            )}
 
             <button
               type="button"
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              onClick={() => goToPage(safePage + 1)}
               disabled={safePage >= totalPages - 1}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-[34px] inline-flex items-center gap-1 px-4 py-2 sm:px-3 sm:py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
             >
               <span>Next</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>

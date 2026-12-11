@@ -94,6 +94,7 @@ import {
   type BlogDomainTrack,
 } from '@/src/lib/blogCatalogOrganization';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import type { BlogsRouteState, BlogStatusFilter } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -637,6 +638,8 @@ export function SubjectBlogsView({
   const [readProgressPct, setReadProgressPct] = useState<number>(0);
 
   const articleRef = useRef<HTMLElement | null>(null);
+  const firstBlogItemRef = useRef<HTMLElement | null>(null);
+  const pendingPageScrollRef = useRef(false);
 
   useEffect(() => {
     if (!uid) {
@@ -869,6 +872,20 @@ export function SubjectBlogsView({
   const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
   const pagePosts = filteredPosts.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  const firstPagePostId = pagePosts[0]?.id ?? null;
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    if (clamped === safePage) return;
+    pendingPageScrollRef.current = true;
+    setPage(clamped);
+  };
+
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    return scheduleScrollToElementStart(() => firstBlogItemRef.current);
+  }, [safePage]);
 
   const openPost = (meta: SubjectBlogMeta) => {
     setActivePostId(meta.id);
@@ -2444,7 +2461,16 @@ export function SubjectBlogsView({
                         return (
                           <div
                             key={post.id}
-                            className="p-3.5 sm:px-4 sm:py-4 flex items-start justify-between gap-3 hover:bg-[var(--bg-surface-soft)]/60 transition-colors"
+                            ref={
+                              post.id === firstPagePostId
+                                ? (el) => {
+                                    firstBlogItemRef.current = el;
+                                  }
+                                : undefined
+                            }
+                            className={`p-3.5 sm:px-4 sm:py-4 flex items-start justify-between gap-3 hover:bg-[var(--bg-surface-soft)]/60 transition-colors ${
+                              post.id === firstPagePostId ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                            }`}
                           >
                             <button
                               type="button"
@@ -2555,7 +2581,16 @@ export function SubjectBlogsView({
                         return (
                           <article
                             key={post.id}
-                            className="p-4 sm:p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-colors flex flex-col justify-between gap-3"
+                            ref={
+                              post.id === firstPagePostId
+                                ? (el) => {
+                                    firstBlogItemRef.current = el;
+                                  }
+                                : undefined
+                            }
+                            className={`p-4 sm:p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-colors flex flex-col justify-between gap-3 ${
+                              post.id === firstPagePostId ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                            }`}
                           >
                             <div>
                               <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
@@ -2649,7 +2684,7 @@ export function SubjectBlogsView({
 
               {/* Pagination */}
               {filteredPosts.length > pageSize && (
-                <div className="px-4 py-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3">
+                <div className="px-4 py-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs font-mono-tabular text-[var(--ink-secondary)]">
                     দেখানো হচ্ছে {safePage * pageSize + 1}–
                     {Math.min((safePage + 1) * pageSize, filteredPosts.length)} /{' '}
@@ -2658,21 +2693,36 @@ export function SubjectBlogsView({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setPage((p) => Math.max(0, p - 1))}
+                      onClick={() => goToPage(safePage - 1)}
                       disabled={safePage === 0}
-                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-40 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Prev</span>
                     </button>
-                    <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
-                      {safePage + 1} / {totalPages}
-                    </span>
+                    {totalPages > 2 ? (
+                      <select
+                        value={safePage}
+                        onChange={(e) => goToPage(Number(e.target.value))}
+                        aria-label="Jump to blog page"
+                        className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                      >
+                        {Array.from({ length: totalPages }, (_, i) => (
+                          <option key={i} value={i}>
+                            Page {i + 1} / {totalPages}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
+                        {safePage + 1} / {totalPages}
+                      </span>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                      onClick={() => goToPage(safePage + 1)}
                       disabled={safePage >= totalPages - 1}
-                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] disabled:opacity-40 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

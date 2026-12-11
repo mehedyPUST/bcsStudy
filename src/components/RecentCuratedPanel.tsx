@@ -30,6 +30,7 @@ import {
   type RecentCuratedCollectionId,
   type RecentCuratedQuestion,
 } from '@/src/lib/recentAffairsArchive';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import type { SubjectId } from '@/src/types/bcs';
 
 interface RecentCuratedPanelProps {
@@ -58,6 +59,8 @@ export function RecentCuratedPanel({
   const { user } = useAuth();
   const { focusMode } = useTheme();
   const panelTopRef = useRef<HTMLDivElement | null>(null);
+  const firstItemRef = useRef<HTMLElement | null>(null);
+  const pendingPageScrollRef = useRef(false);
 
   const [items, setItems] = useState<RecentCuratedQuestion[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -189,6 +192,19 @@ export function RecentCuratedPanel({
     const start = (safePage - 1) * PAGE_SIZE;
     return filteredItems.slice(start, start + PAGE_SIZE);
   }, [filteredItems, safePage]);
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, nextPage));
+    if (clamped === safePage) return;
+    pendingPageScrollRef.current = true;
+    setPage(clamped);
+  };
+
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    return scheduleScrollToElementStart(() => firstItemRef.current ?? panelTopRef.current);
+  }, [safePage]);
 
   const readCount = useMemo(
     () => items.reduce((acc, item) => acc + (readIds[item.id] ? 1 : 0), 0),
@@ -486,8 +502,8 @@ export function RecentCuratedPanel({
                 <button
                   type="button"
                   disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                  onClick={() => goToPage(safePage - 1)}
+                  className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>পূর্ববর্তী</span>
@@ -495,8 +511,8 @@ export function RecentCuratedPanel({
                 <button
                   type="button"
                   disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                  onClick={() => goToPage(safePage + 1)}
+                  className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <span>পরবর্তী</span>
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -516,11 +532,14 @@ export function RecentCuratedPanel({
               return (
                 <article
                   key={item.id}
+                  ref={idx === 0 ? firstItemRef : undefined}
                   className={`${
                     idx % 2 === 0
                       ? 'bg-[var(--bg-surface)]'
                       : 'bg-[var(--bg-surface-soft)]/70'
-                  } border border-[var(--border-hairline)] rounded-xl p-4 sm:p-5 flex flex-col gap-3`}
+                  } border border-[var(--border-hairline)] rounded-xl p-4 sm:p-5 flex flex-col gap-3 ${
+                    idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">
@@ -624,36 +643,52 @@ export function RecentCuratedPanel({
           </div>
 
           {totalPages > 1 && (
-            <div className="pt-2 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => {
-                  setPage((p) => Math.max(1, p - 1));
-                  panelTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                <span>পূর্ববর্তী পৃষ্ঠা</span>
-              </button>
-
+            <div className="px-4 py-3.5 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
-                পৃষ্ঠা {toBengaliDigits(safePage)} / {toBengaliDigits(totalPages)}
+                পৃষ্ঠা {toBengaliDigits(safePage)} / {toBengaliDigits(totalPages)} · মোট{' '}
+                {toBengaliDigits(filteredItems.length)}টি
               </span>
 
-              <button
-                type="button"
-                disabled={safePage >= totalPages}
-                onClick={() => {
-                  setPage((p) => Math.min(totalPages, p + 1));
-                  panelTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
-              >
-                <span>পরবর্তী পৃষ্ঠা</span>
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => goToPage(safePage - 1)}
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>পূর্ববর্তী</span>
+                </button>
+
+                {totalPages > 2 ? (
+                  <select
+                    value={safePage}
+                    onChange={(e) => goToPage(Number(e.target.value))}
+                    aria-label="পৃষ্ঠা নির্বাচন"
+                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                  >
+                    {Array.from({ length: totalPages }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        পৃষ্ঠা {toBengaliDigits(i + 1)} / {toBengaliDigits(totalPages)}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
+                    {toBengaliDigits(safePage)} / {toBengaliDigits(totalPages)}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => goToPage(safePage + 1)}
+                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  <span>পরবর্তী</span>
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           )}
         </div>

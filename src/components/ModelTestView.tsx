@@ -65,6 +65,7 @@ import {
 } from '@/src/lib/haptics';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import { analyzeExamTimePerformance } from '@/src/lib/spacedRepetition';
 import type { ModelTestRouteState } from '@/src/lib/workspaceRoutes';
 import type {
@@ -187,6 +188,7 @@ export function ModelTestView({
   } | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [examPage, setExamPage] = useState(0);
+  const pendingExamPageScrollRef = useRef<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -766,16 +768,36 @@ export function ModelTestView({
     }, 45);
   };
 
+  useEffect(() => {
+    if (phase !== 'running') {
+      pendingExamPageScrollRef.current = null;
+      return;
+    }
+    const targetIdx = pendingExamPageScrollRef.current;
+    if (targetIdx === null) return;
+    pendingExamPageScrollRef.current = null;
+    return scheduleScrollToElementStart(
+      () =>
+        document.getElementById(`exam-q-${targetIdx}`) ??
+        document.getElementById('exam-stage-top')
+    );
+  }, [examPage, phase]);
+
   const goToExamPage = (nextPage: number) => {
     const totalPages = Math.max(1, Math.ceil(examQuestions.length / EXAM_PAGE_SIZE));
     const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    const firstQuestionIdx = clamped * EXAM_PAGE_SIZE;
+    setActiveIdx(firstQuestionIdx);
+    if (clamped === examPage) {
+      scheduleScrollToElementStart(
+        () =>
+          document.getElementById(`exam-q-${firstQuestionIdx}`) ??
+          document.getElementById('exam-stage-top')
+      );
+      return;
+    }
+    pendingExamPageScrollRef.current = firstQuestionIdx;
     setExamPage(clamped);
-    setActiveIdx(clamped * EXAM_PAGE_SIZE);
-    window.setTimeout(() => {
-      document
-        .getElementById('exam-stage-top')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 30);
   };
 
   useEffect(() => {
@@ -1151,9 +1173,18 @@ export function ModelTestView({
                 ))}
               </div>
             ) : (
-              <span className="text-xs font-mono-tabular text-[var(--ink-secondary)] px-1.5">
-                Page {safeExamPage + 1} / {totalExamPages}
-              </span>
+              <select
+                value={safeExamPage}
+                onChange={(e) => goToExamPage(Number(e.target.value))}
+                aria-label="Jump to exam page"
+                className="min-h-[38px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+              >
+                {Array.from({ length: totalExamPages }, (_, pIdx) => (
+                  <option key={pIdx} value={pIdx}>
+                    Page {pIdx + 1} / {totalExamPages}
+                  </option>
+                ))}
+              </select>
             )}
 
             <span className="sm:hidden text-xs font-mono-tabular text-[var(--ink-secondary)] px-1">
@@ -1355,7 +1386,7 @@ export function ModelTestView({
                     key={q.id}
                     id={`exam-q-${globalIdx}`}
                     onFocus={() => setActiveIdx(globalIdx)}
-                    className="scroll-mt-28 p-4 sm:p-6 space-y-4 bg-[var(--bg-surface)] transition-colors"
+                    className="scroll-mt-32 p-4 sm:p-6 space-y-4 bg-[var(--bg-surface)] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="text-xs text-[var(--ink-secondary)] font-medium flex flex-wrap items-center gap-y-1">

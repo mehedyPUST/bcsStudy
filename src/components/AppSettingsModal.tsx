@@ -169,9 +169,9 @@ export function AppSettingsModal({
       id: 'standard',
       name: 'Standard',
       badge: 'Enterprise',
-      description: 'Crisp neutral slate & obsidian surfaces with modern cobalt accents.',
-      swatchesLight: ['#F5F7FB', '#FFFFFF', '#2563EB'],
-      swatchesDark: ['#090E17', '#141D2D', '#60A5FA'],
+      description: 'Crisp neutral slate & obsidian surfaces with crisp emerald accents.',
+      swatchesLight: ['#F5F7FB', '#FFFFFF', '#059669'],
+      swatchesDark: ['#090E17', '#141D2D', '#34D399'],
     },
     {
       id: 'eye-comfort',

@@ -25,6 +25,7 @@ import {
   type LearningSchoolTrack,
 } from '@/src/data/learningSchoolCatalog';
 import { fetchJsonData } from '@/src/lib/dataSource';
+import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import type { McqQuestion } from '@/src/types/bcs';
 
 interface LearningSchoolDirectoryPanelProps {
@@ -138,6 +139,8 @@ export function LearningSchoolDirectoryPanel({
   const deferredPaperSearch = useDeferredValue(paperSearch);
   const [trackFilter, setTrackFilter] = useState<'all' | LearningSchoolTrack>('all');
   const [paperPage, setPaperPage] = useState(0);
+  const firstPaperRef = React.useRef<HTMLElement | null>(null);
+  const pendingPageScrollRef = React.useRef(false);
   const papersInFlightRef = React.useRef(false);
 
   const [selectedCollection, setSelectedCollection] = useState<{
@@ -268,14 +271,28 @@ export function LearningSchoolDirectoryPanel({
     return map;
   }, [questionsById, otherPool, expanded, activeTab]);
 
+  const pageSize = 12;
+  const totalPages = Math.max(1, Math.ceil(filteredPapers.length / pageSize));
+  const safePage = Math.min(paperPage, totalPages - 1);
+
+  useEffect(() => {
+    if (!pendingPageScrollRef.current) return;
+    pendingPageScrollRef.current = false;
+    return scheduleScrollToElementStart(() => firstPaperRef.current);
+  }, [safePage]);
+
   if (isControlled && !expanded) {
     return null;
   }
 
-  const pageSize = 12;
-  const totalPages = Math.max(1, Math.ceil(filteredPapers.length / pageSize));
-  const safePage = Math.min(paperPage, totalPages - 1);
   const pagePapers = filteredPapers.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const goToPaperPage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    if (clamped === safePage) return;
+    pendingPageScrollRef.current = true;
+    setPaperPage(clamped);
+  };
 
   const handleSelectSubject = (sub: LearningSchoolSubjectEntry) => {
     const matched = subjectMatchesMap.get(sub.id) ?? [];
@@ -510,7 +527,7 @@ export function LearningSchoolDirectoryPanel({
               ) : (
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                    {pagePapers.map((paper) => {
+                    {pagePapers.map((paper, idx) => {
                       const matchedQs = questionsByBatch.get(paper.bcsBatchMatch) ?? [];
                       const isActiveBatch = activeBatchFilter === paper.bcsBatchMatch;
                       const displayCount = matchedQs.length > 0 ? matchedQs.length : paper.questionCount;
@@ -518,7 +535,10 @@ export function LearningSchoolDirectoryPanel({
                       return (
                         <article
                           key={paper.id}
+                          ref={idx === 0 ? firstPaperRef : undefined}
                           className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
+                            idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
+                          } ${
                             isActiveBatch
                               ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
                               : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
@@ -607,8 +627,8 @@ export function LearningSchoolDirectoryPanel({
                         <button
                           type="button"
                           disabled={safePage === 0}
-                          onClick={() => setPaperPage((p) => Math.max(0, p - 1))}
-                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                          onClick={() => goToPaperPage(safePage - 1)}
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                           aria-label="Previous exam papers page"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -619,8 +639,8 @@ export function LearningSchoolDirectoryPanel({
                         <button
                           type="button"
                           disabled={safePage >= totalPages - 1}
-                          onClick={() => setPaperPage((p) => Math.min(totalPages - 1, p + 1))}
-                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] disabled:opacity-40 cursor-pointer"
+                          onClick={() => goToPaperPage(safePage + 1)}
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                           aria-label="Next exam papers page"
                         >
                           <ChevronRight className="w-4 h-4" />
