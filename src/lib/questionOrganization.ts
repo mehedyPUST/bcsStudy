@@ -227,29 +227,35 @@ export function getQuestionSeriesInfo(
   let res: QuestionSeriesInfo;
 
   if (scope === 'live-mcq' || group === 'live-mcq') {
-    if (/2022/i.test(batch)) {
+    if (/2026/i.test(batch)) {
+      res = {
+        id: 'live-2026',
+        label: 'Weekly Model Tests (2026)',
+        groupOrder: 1,
+      };
+    } else if (/2022/i.test(batch)) {
       res = {
         id: 'live-2022',
         label: 'Weekly Model Tests (2022)',
-        groupOrder: 1,
+        groupOrder: 2,
       };
     } else if (/2021/i.test(batch)) {
       res = {
         id: 'live-2021',
         label: 'Weekly Model Tests (2021)',
-        groupOrder: 2,
+        groupOrder: 3,
       };
     } else if (/bcs/i.test(batch)) {
       res = {
         id: 'live-bcs',
         label: 'BCS Special Model Tests',
-        groupOrder: 3,
+        groupOrder: 4,
       };
     } else {
       res = {
         id: 'live-topical',
         label: 'Topical & GK Special Archives',
-        groupOrder: 4,
+        groupOrder: 5,
       };
     }
   } else if (scope === 'psc' || group === 'psc-non-cadre') {
