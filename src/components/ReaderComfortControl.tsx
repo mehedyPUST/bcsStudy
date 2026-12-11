@@ -22,6 +22,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
   const {
     theme,
     setTheme,
+    colorProfile,
     eyeShield,
     toggleEyeShield,
     readingScale,
@@ -55,6 +56,8 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
 
   const hasCustomComfort =
     eyeShield || readingScale !== 'default' || readingMeasure !== 'focused' || focusMode;
+  const lightLabel = colorProfile === 'eye-comfort' ? 'Warm Paper' : 'Light Mode';
+  const darkLabel = colorProfile === 'eye-comfort' ? 'Pine Night' : 'Dark Mode';
 
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -89,7 +92,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
         <div
           role="dialog"
           aria-label="Reader comfort settings"
-          className="fixed sm:absolute right-3 sm:right-0 top-14 sm:top-11 z-[80] w-[min(92vw,310px)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xl dark:shadow-black/40 p-4 space-y-4"
+          className="fixed sm:absolute right-3 sm:right-0 top-14 sm:top-11 z-[80] w-[min(92vw,310px)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-elevated)] p-4 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
             <div className="flex items-center gap-2">
@@ -125,7 +128,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                 }`}
               >
                 <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Warm Paper</span>
+                <span>{lightLabel}</span>
               </button>
               <button
                 type="button"
@@ -138,7 +141,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
                 }`}
               >
                 <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pine Night</span>
+                <span>{darkLabel}</span>
               </button>
             </div>
 
@@ -149,7 +152,7 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
               onClick={toggleEyeShield}
               className={`w-full h-10 px-3 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                 eyeShield
-                  ? 'bg-[#EFE6CE] dark:bg-[#292418] border-[#C9B37D] dark:border-[#6A5A37] text-[#3B2E16] dark:text-[#E8D8B0] font-semibold'
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                   : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium'
               }`}
             >

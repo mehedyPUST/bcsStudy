@@ -437,15 +437,15 @@ function BlogInlineQuiz({
           if (revealed) {
             if (isCorrectOption) {
               optionBtnCls =
-                'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
-              labelCls = 'text-[var(--accent-ink)]';
+                'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--success-ink)] font-semibold ring-1 ring-[var(--success-border)]/45';
+              labelCls = 'text-[var(--success-ink)]';
             } else if (isPicked && !isCorrectOption) {
               optionBtnCls =
-                'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
-              labelCls = 'text-rose-700 dark:text-rose-400';
+                'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)] font-medium ring-1 ring-[var(--danger-border)]/40';
+              labelCls = 'text-[var(--danger-ink)]';
             } else {
               optionBtnCls =
-                'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
             }
           } else if (isPicked) {
             optionBtnCls =
@@ -492,7 +492,7 @@ function BlogInlineQuiz({
           {revealed ? 'উত্তর লুকান' : 'উত্তর দেখুন'}
         </button>
         {revealed && (
-          <div className="text-xs sm:text-sm font-semibold text-[var(--accent-ink)]">
+          <div className="text-xs sm:text-sm font-semibold text-[var(--success-ink)]">
             সঠিক উত্তর:{' '}
             <span className="font-bangla-ui text-[14.5px] sm:text-[15.5px]">
               ({OPTION_LABELS[mcqQuestion.correctIndex]}) {mcqQuestion.options[mcqQuestion.correctIndex]}
@@ -1260,7 +1260,7 @@ export function SubjectBlogsView({
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer"
             >
               আবার চেষ্টা করুন
             </button>
@@ -1487,7 +1487,7 @@ export function SubjectBlogsView({
                         onClick={() => handleToggleRead(activeMeta.id)}
                         className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           isRead
-                            ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                            ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                             : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
                         }`}
                       >
@@ -1497,7 +1497,7 @@ export function SubjectBlogsView({
                         <button
                           type="button"
                           onClick={() => onOpenTopicBank(matchingTopicId)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <span>MCQ অনুশীলন</span>
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1621,10 +1621,10 @@ export function SubjectBlogsView({
         {toast && (
           <div
             role="status"
-            className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
+            className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] ${
               toast.type === 'ok'
-                ? 'bg-[var(--accent-primary)] border-[var(--accent-border)] text-white dark:text-[#0E1519]'
-                : 'bg-rose-700 border-rose-600 text-white dark:bg-rose-950 dark:border-rose-500/40 dark:text-rose-100'
+                ? 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
+                : 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'
             }`}
           >
             {toast.text}
@@ -2104,7 +2104,7 @@ export function SubjectBlogsView({
                     <button
                       type="button"
                       onClick={() => onOpenTopicBank(mapBlogSlugToTopicModuleId(activeSubjectInfo.slug))}
-                      className="min-h-[40px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>এই বিষয়ের MCQ পড়ুন</span>
@@ -2412,7 +2412,7 @@ export function SubjectBlogsView({
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="mt-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold cursor-pointer transition-colors"
+                className="mt-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer transition-colors"
               >
                 সব ফিল্টার রিসেট করুন
               </button>

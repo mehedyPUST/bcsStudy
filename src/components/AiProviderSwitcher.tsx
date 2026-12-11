@@ -50,7 +50,7 @@ export function AiProviderSwitcher({
               onClick={() => setProvider(opt.id)}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -89,7 +89,7 @@ export function AiProviderSwitcher({
               onClick={() => setProvider(opt.id)}
               className={`h-full inline-flex items-center gap-1 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] shadow-xs'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -127,7 +127,7 @@ export function AiProviderSwitcher({
             onClick={() => setProvider(opt.id)}
             className={`h-full inline-flex items-center gap-1.5 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
               active
-                ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >

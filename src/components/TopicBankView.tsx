@@ -2,6 +2,7 @@
 
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownUp,
   Atom,
   BookOpen,
@@ -1341,7 +1342,7 @@ export function TopicBankView({
                     <span
                       className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                          ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                           : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
                       }`}
                     >
@@ -1476,7 +1477,7 @@ export function TopicBankView({
                         buildFilterLabel()
                       )
                     }
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Drill ({filteredQuestions.length})</span>
@@ -1711,7 +1712,7 @@ export function TopicBankView({
               <button
                 type="button"
                 onClick={() => setReloadToken((n) => n + 1)}
-                className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer"
               >
                 আবার চেষ্টা করুন
               </button>
@@ -1732,7 +1733,7 @@ export function TopicBankView({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-1 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
+                  className="mt-1 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -1826,13 +1827,13 @@ export function TopicBankView({
                         if (isAnswerRevealed) {
                           if (isCorrect) {
                             optClass =
-                              'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
+                              'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium';
                           } else if (isPicked && !isCorrect) {
                             optClass =
-                              'bg-rose-50/80 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
+                              'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
                           } else {
                             optClass =
-                              'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                              'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
                           }
                         }
 
@@ -1847,9 +1848,9 @@ export function TopicBankView({
                               <span
                                 className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                                   isAnswerRevealed && isCorrect
-                                    ? 'text-[var(--accent-ink)]'
+                                    ? 'text-[var(--success-ink)]'
                                     : isAnswerRevealed && isPicked && !isCorrect
-                                      ? 'text-rose-700 dark:text-rose-400'
+                                      ? 'text-[var(--danger-ink)]'
                                       : 'text-[var(--ink-muted)]'
                                 }`}
                               >
@@ -1860,13 +1861,13 @@ export function TopicBankView({
                               </span>
                             </div>
                             {isAnswerRevealed && isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Correct</span>
                               </span>
                             )}
                             {isAnswerRevealed && isPicked && !isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] shrink-0">
                                 <XCircle className="w-4 h-4" />
                                 <span>Wrong</span>
                               </span>
@@ -1883,7 +1884,7 @@ export function TopicBankView({
                           <button
                             type="button"
                             onClick={() => void handleRestoreItem(q)}
-                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" />
                             <span>Restore</span>
@@ -2183,13 +2184,18 @@ export function TopicBankView({
       {floatingToast && (
         <div
           role="status"
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] flex items-center gap-2 ${
             floatingToast.type === 'ok'
-              ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
-              : 'bg-rose-700 border-rose-600 text-white dark:bg-rose-950 dark:border-rose-500/40 dark:text-rose-100'
+              ? 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
+              : 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'
           }`}
         >
-          {floatingToast.text}
+          {floatingToast.type === 'ok' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success-ink)]" aria-hidden="true" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--danger-ink)]" aria-hidden="true" />
+          )}
+          <span>{floatingToast.text}</span>
         </div>
       )}
 

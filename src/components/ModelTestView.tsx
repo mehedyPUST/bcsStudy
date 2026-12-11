@@ -1075,7 +1075,7 @@ export function ModelTestView({
           <button
             type="button"
             onClick={scrollToScoreboard}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Show Scoreboard</span>
@@ -1129,7 +1129,7 @@ export function ModelTestView({
                     aria-current={pIdx === safeExamPage ? 'page' : undefined}
                     className={`min-w-[32px] h-[34px] px-2 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       pIdx === safeExamPage
-                        ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                        ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                         : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -1216,7 +1216,7 @@ export function ModelTestView({
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitConfirmOpen(true)}
-                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Saving...' : (
                   <>
@@ -1289,7 +1289,7 @@ export function ModelTestView({
                     }}
                     className={`h-10 text-xs font-mono-tabular font-semibold rounded-xl border transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
                         : isQFlagged
                         ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
                         : isAnswered
@@ -1437,7 +1437,7 @@ export function ModelTestView({
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitConfirmOpen(true)}
-                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Submitting...' : `Submit Exam (${answeredTotal}/${examQuestions.length})`}
               </button>
@@ -1461,7 +1461,7 @@ export function ModelTestView({
                     onClick={() => jumpToExamQuestion(idx)}
                     className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[#0E1519]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
                         : isQFlagged
                         ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
                         : isAnswered
@@ -1582,7 +1582,7 @@ export function ModelTestView({
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmitExam('manual')}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   {submitting ? 'Submitting...' : 'Yes, Submit'}
                 </button>
@@ -1724,7 +1724,7 @@ export function ModelTestView({
               <button
                 type="button"
                 onClick={() => setPhase('setup')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>New Model Test</span>
@@ -2013,12 +2013,12 @@ export function ModelTestView({
                         {isSkipped ? (
                           <span className="text-xs font-semibold text-[var(--ink-muted)] whitespace-nowrap">Skipped (0.00)</span>
                         ) : isCorrect ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] whitespace-nowrap">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Correct (+1.00)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] whitespace-nowrap">
                             <XCircle className="w-3.5 h-3.5" />
                             Wrong (-0.50)
                           </span>
@@ -2032,16 +2032,16 @@ export function ModelTestView({
 
                     <div className="order-4 sm:order-none space-y-3 empty:hidden">
                       {showExplanation && (
-                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/75 text-[13.5px] sm:text-sm space-y-1.5">
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--bg-surface-soft)]/80 border border-[var(--border-strong)] text-[13.5px] sm:text-sm space-y-1.5">
                           <p className="text-[var(--ink-primary)] reading-measure">
-                            <span className="font-semibold text-[var(--accent-ink)]">Correct Answer:</span>{' '}
+                            <span className="font-semibold text-[var(--success-ink)]">Correct Answer:</span>{' '}
                             <span className="font-bangla-ui text-[15px] sm:text-[16px] font-semibold">
                               ({OPTION_LABELS[q.correctIndex]}) {q.options[q.correctIndex]}
                             </span>
                           </p>
                           {!isSkipped && !isCorrect && (
-                            <p className="text-rose-800 dark:text-rose-200 reading-measure">
-                              <span className="font-semibold text-rose-700 dark:text-rose-300">Your Answer:</span>{' '}
+                            <p className="text-[var(--danger-ink)] reading-measure">
+                              <span className="font-semibold">Your Answer:</span>{' '}
                               <span className="font-bangla-ui text-[15px] sm:text-[16px] font-medium">
                                 ({OPTION_LABELS[chosen]}) {q.options[chosen]}
                               </span>
@@ -2196,7 +2196,7 @@ export function ModelTestView({
             <button
               type="button"
               onClick={handleResumeSavedExam}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
             >
               Resume Exam
             </button>
@@ -2492,7 +2492,7 @@ export function ModelTestView({
             type="button"
             disabled={availablePool.length === 0}
             onClick={handleStartTest}
-            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] sm:min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.99] whitespace-nowrap cursor-pointer"
           >
             <Play className="w-4 h-4" />
             Start Model Test

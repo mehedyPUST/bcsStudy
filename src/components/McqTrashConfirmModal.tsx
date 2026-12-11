@@ -67,7 +67,7 @@ export function McqTrashConfirmModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
       onClick={() => !busy && onClose()}
     >
       <div
@@ -75,7 +75,7 @@ export function McqTrashConfirmModal({
         aria-modal="true"
         aria-labelledby="mcq-trash-confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none p-5 sm:p-6 space-y-4"
+        className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] p-5 sm:p-6 space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">

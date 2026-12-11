@@ -581,7 +581,7 @@ export function AdminPanelView({
             <button
               type="submit"
               disabled={preApproving || preApproveInvalid}
-              className="w-full h-10 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full h-10 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
               {preApproving ? 'Adding...' : 'Approve Gmail'}
             </button>
@@ -610,7 +610,7 @@ export function AdminPanelView({
                   onClick={() => setFilterTab(tab.id)}
                   className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-[#0F191C]'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                       : 'bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)]'
                   }`}
                 >
@@ -712,7 +712,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleApprove(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0F191C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Approve</span>

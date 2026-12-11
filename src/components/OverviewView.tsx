@@ -471,8 +471,8 @@ export function OverviewView({
       countLabel: otherBankCount > 0 ? `${otherBankCount.toLocaleString()} MCQs` : 'Open bank',
       tileClass: 'bcs-card-violet',
       icon: Landmark,
-      accentText: 'text-indigo-700 dark:text-indigo-400',
-      iconWrap: 'bg-indigo-50 border-indigo-200 dark:bg-indigo-500/15 dark:border-indigo-500/30',
+      accentText: 'text-violet-700 dark:text-violet-400',
+      iconWrap: 'bg-violet-50 border-violet-200 dark:bg-violet-500/15 dark:border-violet-500/30',
     },
     {
       id: 'live-mcq-bank',
@@ -522,7 +522,7 @@ export function OverviewView({
       title: 'Miscellaneous Info',
       detail: `${MISC_CATEGORIES.length} sections · ${MISC_INFO_TOPICS.length} topics`,
       icon: Sparkles,
-      iconColor: 'text-indigo-600 dark:text-indigo-400',
+      iconColor: 'text-violet-600 dark:text-violet-400',
     },
     {
       id: 'notes',
@@ -561,8 +561,8 @@ export function OverviewView({
       icon: 'text-sky-700 dark:text-sky-400',
     },
     violet: {
-      box: 'bg-indigo-50 border-indigo-200 group-hover:bg-indigo-100 group-hover:border-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:group-hover:bg-indigo-500/25',
-      icon: 'text-indigo-700 dark:text-indigo-400',
+      box: 'bg-violet-50 border-violet-200 group-hover:bg-violet-100 group-hover:border-violet-300 dark:bg-violet-500/15 dark:border-violet-500/30 dark:group-hover:bg-violet-500/25',
+      icon: 'text-violet-700 dark:text-violet-400',
     },
     rose: {
       box: 'bg-rose-50 border-rose-200 group-hover:bg-rose-100 group-hover:border-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30 dark:group-hover:bg-rose-500/25',
@@ -693,45 +693,66 @@ export function OverviewView({
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      {/* ROW 1: Full-Width Sage-Tinted 2-Line Command Hero */}
+      {/* ROW 1: Full-Width Command Hero with Quick Actions */}
       <SurfaceCard
         as="section"
         hue="emerald"
-        className="no-print border rounded-2xl px-5 py-4"
+        className="no-print border rounded-2xl px-4 sm:px-5 py-4"
       >
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-secondary)]">
-            <span className="font-semibold text-[var(--accent-ink)]">
-              {profile?.targetBcs ?? '47th BCS'} · {greeting}, {profile?.displayName ?? 'Aspirant'}
-            </span>
-            <span aria-hidden="true" className="text-[var(--border-strong)]">
-              ·
-            </span>
-            <span className="font-mono-tabular">
-              Archive: {allQuestions.length.toLocaleString()} MCQs
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline text-[var(--border-strong)]">
-              ·
-            </span>
-            <span className="hidden sm:inline font-mono-tabular">
-              Synced: {dbSyncedCount.toLocaleString()}
-            </span>
-            {stats.daysRemaining !== null && (
-              <>
-                <span aria-hidden="true" className="text-[var(--border-strong)]">
-                  ·
-                </span>
-                <span className="font-mono-tabular font-semibold text-amber-700 dark:text-amber-400">
-                  {stats.daysRemaining >= 0
-                    ? `${stats.daysRemaining} days remaining`
-                    : 'Target date passed'}
-                </span>
-              </>
-            )}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-secondary)]">
+              <span className="font-semibold text-[var(--accent-ink)]">
+                {profile?.targetBcs ?? '47th BCS'} · {greeting}, {profile?.displayName ?? 'Aspirant'}
+              </span>
+              <span aria-hidden="true" className="text-[var(--border-strong)]">
+                ·
+              </span>
+              <span className="font-mono-tabular">
+                Archive: {allQuestions.length.toLocaleString()} MCQs
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline text-[var(--border-strong)]">
+                ·
+              </span>
+              <span className="hidden sm:inline font-mono-tabular">
+                Synced: {dbSyncedCount.toLocaleString()}
+              </span>
+              {stats.daysRemaining !== null && (
+                <>
+                  <span aria-hidden="true" className="text-[var(--border-strong)]">
+                    ·
+                  </span>
+                  <span className="font-mono-tabular font-semibold text-[var(--warning-ink)]">
+                    {stats.daysRemaining >= 0
+                      ? `${stats.daysRemaining} days remaining`
+                      : 'Target date passed'}
+                  </span>
+                </>
+              )}
+            </div>
+            <h2 className="font-display text-lg sm:text-[20px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
+              BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
+            </h2>
           </div>
-          <h2 className="font-display text-lg sm:text-[19px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
-            BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
-          </h2>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Practice {stats.prioritySubject.shortCode}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('model-test')}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Timer className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+              <span>200-Mark Mock</span>
+            </button>
+          </div>
         </div>
       </SurfaceCard>
 
@@ -860,11 +881,11 @@ export function OverviewView({
             <span className="text-xs font-medium text-[var(--ink-secondary)]">
               Total Question Library
             </span>
-            <span className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400 flex items-center justify-center shrink-0">
               <Database className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-indigo-700 dark:text-indigo-400 leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-400 leading-none">
             {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
           <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -876,7 +897,7 @@ export function OverviewView({
       {/* ROW 3: Full-Width 4-Cell Divided Progress Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] overflow-hidden"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] overflow-hidden"
       >
         <div className="p-4 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
@@ -1048,7 +1069,7 @@ export function OverviewView({
                 <button
                   type="submit"
                   disabled={taskBusy || !newTaskTitle.trim()}
-                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-white dark:text-[#090D16] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 h-9 px-3.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Save</span>
                 </button>
@@ -1188,29 +1209,51 @@ export function OverviewView({
               const statusTone =
                 accNum !== null
                   ? accNum >= 75
-                    ? 'text-emerald-700 dark:text-emerald-400'
+                    ? 'text-[var(--success-ink)]'
                     : accNum >= 50
-                      ? 'text-amber-700 dark:text-amber-400'
-                      : 'text-rose-700 dark:text-rose-400'
+                      ? 'text-[var(--warning-ink)]'
+                      : 'text-[var(--danger-ink)]'
                   : 'text-[var(--accent-ink)]';
+              const barColor =
+                accNum !== null
+                  ? accNum >= 75
+                    ? 'bg-[var(--success-solid)]'
+                    : accNum >= 50
+                      ? 'bg-amber-500'
+                      : 'bg-rose-500'
+                  : 'bg-[var(--accent-primary)]';
+              const progressPct =
+                accNum !== null
+                  ? accNum
+                  : subTopics.length > 0
+                    ? Math.round((subDone / subTopics.length) * 100)
+                    : 0;
 
               return (
                 <button
                   key={sub.id}
                   type="button"
                   onClick={() => onNavigate('practice', sub.id)}
-                  className="w-full py-2.5 text-left flex items-center justify-between gap-3 hover:bg-[var(--accent-soft)]/55 rounded-lg px-1.5 -mx-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2.5 text-left flex items-center justify-between gap-3 hover:bg-[var(--accent-soft)]/55 rounded-lg px-2 -mx-2 transition-colors cursor-pointer"
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 space-y-1">
                     <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
                       {sub.nameBn}{' '}
                       <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
                         ({sub.shortCode})
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] mt-0.5">
-                      {(subjectBankCounts[sub.id] ?? 0).toLocaleString()} Qs / {sub.marks} marks ·{' '}
-                      {subDone}/{subTopics.length} units
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
+                        {(subjectBankCounts[sub.id] ?? 0).toLocaleString()} Qs / {sub.marks}m ·{' '}
+                        {subDone}/{subTopics.length}
+                      </span>
+                      <span className="flex-1 max-w-[90px] h-1 rounded-full bg-[var(--bg-surface-soft)] overflow-hidden hidden sm:block">
+                        <span
+                          className={`block h-full rounded-full transition-all duration-300 ${barColor}`}
+                          style={{ width: `${Math.max(progressPct, accNum !== null || subDone > 0 ? 6 : 0)}%` }}
+                        />
+                      </span>
                     </div>
                   </div>
                   <span className={`font-mono-tabular text-xs font-semibold shrink-0 ${statusTone}`}>
@@ -1348,7 +1391,7 @@ export function OverviewView({
                   key={stream.id}
                   type="button"
                   onClick={() => onNavigate(stream.id)}
-                  className={`rounded-xl border p-3.5 text-left transition-colors flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
+                  className={`rounded-xl border p-3.5 text-left transition-all hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-card)] flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-xs font-semibold truncate ${stream.accentText}`}>

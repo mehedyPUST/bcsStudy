@@ -1605,7 +1605,7 @@ export function QuestionBankPanel({
               <PanelLeftOpen className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span>Filters &amp; Tools</span>
               {mobileFilterBadgeCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] font-semibold text-[10px] font-mono-tabular">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[10px] font-mono-tabular">
                   {mobileFilterBadgeCount}
                 </span>
               )}
@@ -1737,7 +1737,7 @@ export function QuestionBankPanel({
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Tools</span>
                 {activeFilterCount > 0 && (
-                  <span className="xl:hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] font-semibold text-[10px] font-mono-tabular">
+                  <span className="xl:hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold text-[10px] font-mono-tabular">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1835,7 +1835,7 @@ export function QuestionBankPanel({
                         }}
                         className={`min-h-[30px] md:min-h-0 px-2.5 py-1 rounded-md font-mono-tabular transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
-                            ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] font-semibold'
+                            ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
                             : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
@@ -2015,7 +2015,7 @@ export function QuestionBankPanel({
                     }
                     onLaunchPracticeSet(filteredQuestions, buildFilterLabel());
                   }}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Drill Filtered ({filteredQuestions.length})</span>
@@ -2146,7 +2146,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>BCS Question Bank</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2162,7 +2162,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('other-question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-900 dark:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/35 dark:hover:bg-indigo-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-violet-300 bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/35 dark:hover:bg-violet-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2225,7 +2225,7 @@ export function QuestionBankPanel({
                     <SlidersHorizontal className="w-4 h-4" />
                     <span>Filter</span>
                     {activeFilterCount > 0 && (
-                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] text-[10px] font-mono-tabular font-bold">
+                      <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
                         {activeFilterCount}
                       </span>
                     )}
@@ -2440,7 +2440,7 @@ export function QuestionBankPanel({
                 setMobileSidebarOpen(false);
                 setDesktopFilterModalOpen(false);
               }}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-5 py-2.5 sm:py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl transition-colors cursor-pointer"
             >
               Show {filteredQuestions.length.toLocaleString()} Questions
             </button>
@@ -2514,7 +2514,7 @@ export function QuestionBankPanel({
             <button
               type="submit"
               disabled={syncBusy || !pasteRaw.trim()}
-              className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
             >
               {syncBusy ? 'Importing...' : 'Parse & Save to Cloud DB'}
             </button>
@@ -2854,7 +2854,7 @@ export function QuestionBankPanel({
                             }}
                             className={`px-2.5 py-1 rounded-lg border text-[11.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                               seriesFilter === resolvedSeries.id
-                                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                                 : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)] hover:border-[var(--accent-border)]'
                             }`}
                           >
@@ -2903,7 +2903,7 @@ export function QuestionBankPanel({
                                   }}
                                   className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
                                     isPaperActive
-                                      ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                                      ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                                       : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                                   }`}
                                 >
@@ -2988,7 +2988,7 @@ export function QuestionBankPanel({
               <button
                 type="button"
                 onClick={() => onLaunchPracticeSet(filteredQuestions, buildFilterLabel())}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold cursor-pointer"
               >
                 <Play className="w-3 h-3" aria-hidden="true" />
                 <span>Practice</span>
@@ -3102,7 +3102,7 @@ export function QuestionBankPanel({
                 setCustomPoolFilter(null);
                 resetBankFilters();
               }}
-              className="mt-2 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
+              className="mt-2 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
@@ -3114,7 +3114,7 @@ export function QuestionBankPanel({
                 setPage(0);
                 emitBankUrlSync({ tab: 'all' });
               }}
-              className="mt-2 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
+              className="mt-2 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
             >
               Back to Question Bank
             </button>
@@ -3216,13 +3216,13 @@ export function QuestionBankPanel({
                     if (isAnswerRevealed) {
                       if (isCorrect) {
                         optClass =
-                          'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-medium';
+                          'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-rose-50/90 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
+                          'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
                       } else {
                         optClass =
-                          'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                          'bg-[var(--bg-surface-soft)]/70 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
                       }
                     }
 
@@ -3237,9 +3237,9 @@ export function QuestionBankPanel({
                           <span
                             className={`font-baloo-da text-[15px] sm:text-[16px] font-semibold shrink-0 ${
                               isAnswerRevealed && isCorrect
-                                ? 'text-[var(--accent-ink)]'
+                                ? 'text-[var(--success-ink)]'
                                 : isAnswerRevealed && isPicked && !isCorrect
-                                  ? 'text-rose-700 dark:text-rose-300'
+                                  ? 'text-[var(--danger-ink)]'
                                   : 'text-[var(--ink-muted)]'
                             }`}
                           >
@@ -3250,13 +3250,13 @@ export function QuestionBankPanel({
                           </span>
                         </div>
                         {isAnswerRevealed && isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
                             <CheckCircle2 className="w-4 h-4" />
                             <span>Correct</span>
                           </span>
                         )}
                         {isAnswerRevealed && isPicked && !isCorrect && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] shrink-0">
                             <XCircle className="w-4 h-4" />
                             <span>Wrong</span>
                           </span>
@@ -3273,7 +3273,7 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => void handleRestoreQuestion(q)}
-                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Restore</span>
@@ -3781,7 +3781,7 @@ export function QuestionBankPanel({
               <button
                 type="submit"
                 disabled={savingForm}
-                className="min-h-[40px] sm:min-h-0 px-5 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
               >
                 {savingForm ? 'Saving...' : editingQuestion ? 'Save Changes' : 'Save Question'}
               </button>
@@ -4004,7 +4004,7 @@ export function QuestionBankPanel({
                             }}
                             className={`px-2 py-1 rounded-md font-mono-tabular transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] font-semibold'
+                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
                                 : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                             }`}
                           >
@@ -4089,14 +4089,14 @@ export function QuestionBankPanel({
                 aria-expanded={stickyPanelOpen}
                 className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg dark:shadow-none backdrop-blur-md transition-colors cursor-pointer ${
                   stickyPanelOpen
-                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                     : 'bg-[var(--bg-surface)]/95 border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]'
                 }`}
               >
                 <SlidersHorizontal
                   className={`w-4 h-4 shrink-0 ${
                     stickyPanelOpen
-                      ? 'text-white dark:text-[#0E1519]'
+                      ? 'text-[var(--accent-on-primary)]'
                       : 'text-[var(--accent-ink)]'
                   }`}
                   aria-hidden="true"
@@ -4115,8 +4115,8 @@ export function QuestionBankPanel({
                   <span
                     className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-mono-tabular font-bold ${
                       stickyPanelOpen
-                        ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[#0E1519]'
-                        : 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                        ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[var(--accent-on-primary)]'
+                        : 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                     }`}
                   >
                     {mobileFilterBadgeCount}
@@ -4147,17 +4147,17 @@ export function QuestionBankPanel({
             isToolbarScrolledOut
               ? 'bottom-[calc(8.25rem+env(safe-area-inset-bottom))] lg:bottom-20'
               : 'bottom-20 lg:bottom-6'
-          } right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-xl dark:shadow-none flex items-center justify-between gap-3 text-xs font-semibold ${
+          } right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
-              ? 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-rose-950 dark:border-rose-500/60 dark:text-rose-100'
-              : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:bg-slate-900 dark:border-[var(--accent-border)] dark:text-slate-100'
+              ? 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)]'
+              : 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             {floatingToast.type === 'ok' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 dark:text-[var(--accent-primary)]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success-ink)]" />
             ) : (
-              <AlertTriangle className="w-4 h-4 shrink-0 dark:text-rose-300" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--danger-ink)]" />
             )}
             <span className="truncate">{floatingToast.text}</span>
           </div>

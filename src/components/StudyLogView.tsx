@@ -154,7 +154,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
                   onClick={() => selectPreset(m)}
                   className={`px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-mono-tabular rounded-md transition-colors cursor-pointer ${
                     timerPresetMinutes === m
-                      ? 'bg-[var(--accent-primary)] text-white dark:text-[#0F191C] font-semibold shadow-sm dark:shadow-none'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold shadow-sm dark:shadow-none'
                       : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -205,7 +205,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <button
                 type="button"
                 onClick={() => setRunning((r) => !r)}
-                className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
               >
                 {running ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                 {running ? 'Pause' : 'Start Timer'}
@@ -280,7 +280,7 @@ export function StudyLogView({ sessions }: StudyLogViewProps) {
               <button
                 type="submit"
                 disabled={savingManual}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Add Log

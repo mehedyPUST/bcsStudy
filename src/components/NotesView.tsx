@@ -554,7 +554,7 @@ export function NotesView({
           <button
             type="button"
             onClick={openNewNote}
-            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New Study Note
@@ -825,7 +825,7 @@ export function NotesView({
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg cursor-pointer"
             >
               <span>Practice Mistake Queue</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -997,7 +997,7 @@ export function NotesView({
       {/* Note Create / Edit Modal Dialog */}
       {showEditor && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
           onClick={() => !saving && setShowEditor(false)}
         >
           <div
@@ -1005,7 +1005,7 @@ export function NotesView({
             aria-modal="true"
             aria-labelledby="note-editor-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)]"
           >
             <form onSubmit={handleSaveNote} className="p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
@@ -1106,7 +1106,7 @@ export function NotesView({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                   >
                     {saving ? 'Saving...' : editingNoteId ? 'Save Changes' : 'Save Note'}
                   </button>
@@ -1154,16 +1154,16 @@ export function NotesView({
       {actionFeedback && (
         <div
           role={actionFeedback.kind === 'error' ? 'alert' : 'status'}
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2.5 ${
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl shadow-[var(--shadow-elevated)] border text-xs font-semibold flex items-center gap-2.5 ${
             actionFeedback.kind === 'error'
-              ? 'bg-rose-900 border-rose-700 text-white dark:bg-rose-950 dark:border-rose-500/60 dark:text-rose-100'
-              : 'bg-slate-900 border-slate-700 text-white dark:bg-slate-900 dark:border-[var(--accent-border)] dark:text-slate-100'
+              ? 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'
+              : 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
           }`}
         >
           {actionFeedback.kind === 'error' ? (
-            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300 dark:text-rose-400" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--danger-ink)]" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 dark:text-[var(--accent-primary)]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success-ink)]" />
           )}
           <span className="leading-snug">{actionFeedback.text}</span>
         </div>

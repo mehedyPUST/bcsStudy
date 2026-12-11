@@ -205,7 +205,7 @@ export function AnswerFreshnessPanel({
               invalidateVerificationCache(question, alternateProvider);
               onRetry();
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] font-semibold cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
@@ -694,7 +694,7 @@ export function AnswerFreshnessPanel({
             <button
               type="submit"
               disabled={submittingFeedback || feedbackText.trim().length < 3}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {submittingFeedback ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -809,7 +809,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={applying}
                 onClick={onApplyUpdate}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {applying ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

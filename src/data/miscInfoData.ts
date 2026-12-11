@@ -52,7 +52,7 @@ export const MISC_CATEGORIES: MiscCategoryMeta[] = [
     titleEn: 'General Science, Tech & Philosophy',
     description: 'ভৌগোলিক বিস্ময়, মানব মস্তিষ্ক, ক্লাউড কম্পিউটিং (SaaS) ও দর্শন-মূল্যবোধ।',
     subjectId: 'science',
-    accentText: 'text-indigo-700 dark:text-indigo-400',
+    accentText: 'text-violet-700 dark:text-violet-400',
   },
   {
     id: 'bangla-grammar-lit',

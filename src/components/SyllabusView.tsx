@@ -274,7 +274,7 @@ export function SyllabusView({
           <button
             type="button"
             onClick={() => onStartSubjectMock(selectedSubject)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Timer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Timed {SUBJECT_MAP[selectedSubject]?.shortCode} Mock Test</span>
@@ -436,7 +436,7 @@ export function SyllabusView({
                           onClick={() => handleConfidenceChange(topic.id, topic.subjectId, lvl)}
                           className={`w-10 h-10 sm:w-7 sm:h-7 text-xs font-mono-tabular rounded-lg sm:rounded-md border transition-colors cursor-pointer ${
                             confidence >= lvl
-                              ? 'bg-[var(--accent-primary)] border-[var(--accent-border)] text-white dark:text-[#0F191C] font-semibold'
+                              ? 'bg-[var(--accent-primary)] border-[var(--accent-border)] text-[var(--accent-on-primary)] font-semibold'
                               : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)]'
                           }`}
                         >

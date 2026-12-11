@@ -731,7 +731,7 @@ export function JobPrepView({
               type="button"
               onClick={handleLaunchBlueprintMock}
               disabled={trackPool.length === 0}
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Start {activeBlueprint.title} Mock</span>
@@ -808,8 +808,8 @@ export function JobPrepView({
                     <span
                       className={`font-semibold ${
                         row.readinessPct >= 60
-                          ? 'text-[var(--accent-ink)]'
-                          : 'text-amber-700 dark:text-amber-400'
+                          ? 'text-[var(--success-ink)]'
+                          : 'text-[var(--warning-ink)]'
                       }`}
                     >
                       {row.projectedMarks}
@@ -939,7 +939,7 @@ export function JobPrepView({
                     type="button"
                     disabled={timedSubset.length === 0}
                     onClick={() => onLaunchModelTest(timedSubset, deck.drillLabel)}
-                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Timer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>Timed {timedSubset.length > 0 ? timedSubset.length : ''}</span>

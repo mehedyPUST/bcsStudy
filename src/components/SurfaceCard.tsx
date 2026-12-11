@@ -79,7 +79,7 @@ export function SurfaceCard({
         : { animate: 'visible' })}
       whileTap={interactive ? { scale: 0.995 } : undefined}
       variants={containerVariants}
-      className={`relative transition-colors duration-150 ${className} ${HUE_SURFACE_CLASS[hue]}`}
+      className={`relative shadow-[var(--shadow-card)] transition-colors duration-150 ${HUE_SURFACE_CLASS[hue]} ${className}`}
     >
       {children}
     </Component>

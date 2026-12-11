@@ -87,7 +87,7 @@ export function SignUpView() {
         {/* Top Bar (1-Line Brand) */}
         <header className="w-full bg-[var(--bg-shell)]/95 backdrop-blur-md rounded-xl border border-[var(--border-hairline)] px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="flex items-center gap-2.5 min-w-0 shrink">
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0F191C] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap truncate">
@@ -118,7 +118,7 @@ export function SignUpView() {
                 }
               }}
               disabled={signingIn}
-              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="sm:hidden">
                 {user && accessStatus === 'approved'
@@ -199,7 +199,7 @@ export function SignUpView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/35 dark:text-indigo-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/35 dark:text-violet-400 text-xs font-mono-tabular font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <div>
@@ -252,7 +252,7 @@ export function SignUpView() {
                         }
                       }}
                       disabled={signingIn}
-                      className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                      className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <span>{signingIn ? 'Connecting...' : 'Sign in with Google'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -417,7 +417,7 @@ export function SignUpView() {
                     <button
                       type="submit"
                       disabled={submitting || liveGmailInvalid}
-                      className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0F191C] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>{submitting ? 'Submitting...' : 'Submit Sign-Up Request'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

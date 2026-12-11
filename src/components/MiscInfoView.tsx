@@ -658,7 +658,7 @@ export function MiscInfoView({
               {customEntries.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                  <span className="font-semibold text-violet-700 dark:text-violet-400">
                     {customEntries.length} Custom
                   </span>
                 </>
@@ -685,7 +685,7 @@ export function MiscInfoView({
                 className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   composerOpen
                     ? 'bg-[var(--ink-primary)] border-[var(--ink-primary)] text-[var(--bg-canvas)]'
-                    : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] dark:text-[#0E1519]'
+                    : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-hover)]'
                 }`}
               >
                 <Wand2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -699,7 +699,7 @@ export function MiscInfoView({
               aria-pressed={recallMode}
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 recallMode
-                  ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                  ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                   : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
               }`}
             >
@@ -791,7 +791,7 @@ export function MiscInfoView({
             aria-pressed={selectedCategory === 'all'}
             className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
-                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                 : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
             }`}
           >
@@ -809,7 +809,7 @@ export function MiscInfoView({
                 aria-pressed={active}
                 className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0E1519]'
+                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                     : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
                 }`}
               >
@@ -937,7 +937,7 @@ export function MiscInfoView({
                   type="button"
                   onClick={() => void handleOrganizeWithAi()}
                   disabled={organizingAi || rawInputText.trim().length < 5}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {organizingAi ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -963,7 +963,7 @@ export function MiscInfoView({
                   setAiProvider(alternateAiProvider);
                   void handleOrganizeWithAi(alternateAiProvider);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
@@ -1005,7 +1005,7 @@ export function MiscInfoView({
                       type="button"
                       onClick={() => void handleSaveAllDrafts()}
                       disabled={savingAllDrafts || Boolean(savingDraftKey)}
-                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {savingAllDrafts ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -1037,7 +1037,7 @@ export function MiscInfoView({
                             type="button"
                             onClick={() => void handleSaveDraftClick(draft)}
                             disabled={isSavingThis}
-                            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white dark:text-[#0E1519] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             {isSavingThis ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -1290,10 +1290,10 @@ export function MiscInfoView({
 
       {/* Print-Only Sheet Title */}
       <div className="hidden print:block pb-3 border-b border-[var(--border-strong)]">
-        <h1 className="text-lg font-bold text-slate-900">
+        <h1 className="text-lg font-bold text-black">
           BCS Prep Desk — Miscellaneous High-Yield Revision Info
         </h1>
-        <p className="text-xs text-slate-600 mt-0.5">
+        <p className="text-xs text-neutral-700 mt-0.5">
           {filteredTopics.length} topics · {totalFactsCount} key facts
         </p>
       </div>
@@ -1314,7 +1314,7 @@ export function MiscInfoView({
               setQuery('');
               onUrlSync?.({ category: 'all', query: '' }, { replace: false });
             }}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold whitespace-nowrap cursor-pointer"
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold whitespace-nowrap cursor-pointer"
           >
             সব তথ্য দেখুন
           </button>
@@ -1393,7 +1393,7 @@ export function MiscInfoView({
                               {topic.isCustom && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                                  <span className="font-semibold text-violet-700 dark:text-violet-400">
                                     Custom
                                   </span>
                                 </>

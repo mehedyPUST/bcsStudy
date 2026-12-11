@@ -124,7 +124,7 @@ export function McqEditorModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
       onClick={() => !busy && onClose()}
     >
       <div
@@ -132,7 +132,7 @@ export function McqEditorModal({
         aria-modal="true"
         aria-labelledby="mcq-editor-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-none"
+        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)]"
       >
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
@@ -409,7 +409,7 @@ export function McqEditorModal({
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer"
             >
               {busy ? 'Saving...' : 'Save Changes'}
             </button>

@@ -377,7 +377,7 @@ export function StudyInfographicPanel({
                   <button
                     type="button"
                     onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Practice {visibleMcqs.length} MCQs</span>
@@ -616,7 +616,7 @@ export function StudyInfographicPanel({
                       <button
                         type="button"
                         onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] dark:text-[#0F191C] bg-[var(--accent-soft)] dark:bg-[var(--accent-primary)] border border-[var(--accent-border)] hover:opacity-90 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] dark:text-[var(--accent-on-primary)] bg-[var(--accent-soft)] dark:bg-[var(--accent-primary)] border border-[var(--accent-border)] hover:opacity-90 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open in Practice Desk</span>
@@ -653,8 +653,8 @@ export function StudyInfographicPanel({
                               <span
                                 className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                                   isCorrect
-                                    ? 'text-[var(--accent-ink)]'
-                                    : 'text-rose-700 dark:text-rose-400'
+                                    ? 'text-[var(--success-ink)]'
+                                    : 'text-[var(--danger-ink)]'
                                 }`}
                               >
                                 {isCorrect ? (
@@ -682,13 +682,13 @@ export function StudyInfographicPanel({
                               if (isAnswered) {
                                 if (correctThis) {
                                   optionCls =
-                                    'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-semibold';
+                                    'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--success-ink)] font-semibold ring-1 ring-[var(--success-border)]/45';
                                 } else if (selectedThis) {
                                   optionCls =
-                                    'bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
+                                    'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)] font-medium ring-1 ring-[var(--danger-border)]/40';
                                 } else {
                                   optionCls =
-                                    'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                                    'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
                                 }
                               }
 

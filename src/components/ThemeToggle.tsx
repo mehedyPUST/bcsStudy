@@ -80,7 +80,7 @@ export function ThemeToggle({ variant = 'compact', collapsed = false }: ThemeTog
           }`}
         >
           <span
-            className={`inline-block h-3.5 w-3.5 rounded-full bg-[var(--bg-surface)] dark:bg-[#0E1519] shadow-xs transition-transform duration-200 ${
+            className={`inline-block h-3.5 w-3.5 rounded-full bg-[var(--bg-surface)] dark:bg-[var(--accent-on-primary)] shadow-xs transition-transform duration-200 ${
               isDark ? 'translate-x-[18px]' : 'translate-x-[2px]'
             }`}
           />

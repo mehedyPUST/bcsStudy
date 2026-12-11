@@ -343,7 +343,7 @@ export function LearningSchoolDirectoryPanel({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'papers'
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
                   : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -359,7 +359,7 @@ export function LearningSchoolDirectoryPanel({
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 expanded && activeTab === 'taxonomy'
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
                   : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -387,7 +387,7 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setActiveTab('papers')}
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'papers'
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
                   : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -400,7 +400,7 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setActiveTab('taxonomy')}
               className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'taxonomy'
-                  ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
                   : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -559,7 +559,7 @@ export function LearningSchoolDirectoryPanel({
                                   onClick={() => handleFilterPaper(paper.bcsBatchMatch)}
                                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-45 ${
                                     isActiveBatch
-                                      ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)]'
+                                      ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)]'
                                       : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
                                   }`}
                                 >
@@ -656,7 +656,7 @@ export function LearningSchoolDirectoryPanel({
                             selectedCollection.label
                           )
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-white dark:text-[#0E1519] hover:bg-[var(--accent-hover)] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-hover)] cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Practice</span>
@@ -710,7 +710,7 @@ export function LearningSchoolDirectoryPanel({
                           onClick={() => handleSelectSubject(sub)}
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)] font-semibold'
+                              ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
@@ -740,7 +740,7 @@ export function LearningSchoolDirectoryPanel({
                           onClick={() => handleSelectChapter(ch)}
                           className={`px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[var(--accent-primary)] text-white dark:text-[#0E1519] border-[var(--accent-primary)] font-semibold'
+                              ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >

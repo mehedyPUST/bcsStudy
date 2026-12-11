@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '@/src/hooks/useOnlineStatus';
 
 export function OfflineIndicator() {
@@ -12,9 +13,9 @@ export function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print fixed bottom-20 lg:bottom-4 left-3 right-3 sm:left-4 sm:right-auto z-50 flex items-center gap-2 rounded-xl bg-amber-600 dark:bg-amber-950/95 dark:border dark:border-amber-500/40 px-3.5 py-2 text-xs font-medium text-white dark:text-amber-100 shadow-lg dark:shadow-black/40"
+      className="no-print fixed bottom-20 lg:bottom-4 left-3 right-3 sm:left-4 sm:right-auto z-50 flex items-center gap-2 rounded-xl border border-[var(--warning-border)] bg-[var(--bg-surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] shadow-[var(--shadow-elevated)]"
     >
-      <span className="h-2 w-2 rounded-full bg-white dark:bg-amber-400 animate-pulse shrink-0" />
+      <WifiOff className="h-3.5 w-3.5 text-[var(--warning-ink)] shrink-0" aria-hidden="true" />
       <span>Offline Mode — Cached question archive and local views remain available.</span>
     </div>
   );

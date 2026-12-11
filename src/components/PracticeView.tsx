@@ -913,7 +913,7 @@ export function PracticeView({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Filter</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] text-[10px] font-mono-tabular font-bold">
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -940,7 +940,7 @@ export function PracticeView({
                 setFormError(null);
                 setShowAddForm(true);
               }}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span className="sm:hidden">Add</span>
@@ -1496,15 +1496,15 @@ export function PracticeView({
                   </span>
                 </button>
               ) : (
-                <div className="p-5 bg-[var(--accent-soft)]/60 border border-[var(--accent-border)] rounded-xl space-y-4">
+                <div className="p-5 bg-[var(--success-bg)]/65 border border-[var(--success-border)]/45 rounded-xl space-y-4">
                   <div className="reading-measure">
-                    <div className="text-xs font-semibold text-[var(--accent-ink)]">Correct Answer</div>
+                    <div className="text-xs font-semibold text-[var(--success-ink)]">Correct Answer</div>
                     <div className="font-bangla-ui text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] leading-[1.6] mt-1.5">
                       ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
                       {activeQuestion.options[activeQuestion.correctIndex]}
                     </div>
                   </div>
-                  <div className="reading-explanation reading-measure text-[var(--ink-primary)] border-t border-[var(--accent-border)]/60 pt-3 whitespace-pre-line">
+                  <div className="reading-explanation reading-measure text-[var(--ink-primary)] border-t border-[var(--border-hairline)] pt-3 whitespace-pre-line">
                     {activeQuestion.explanation ? (
                       <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
                     ) : (
@@ -1512,7 +1512,7 @@ export function PracticeView({
                     )}
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="reading-explanation reading-measure text-xs sm:text-sm text-[var(--ink-secondary)] border-t border-[var(--accent-border)]/60 pt-3">
+                    <div className="reading-explanation reading-measure text-xs sm:text-sm text-[var(--ink-secondary)] border-t border-[var(--border-hairline)] pt-3">
                       <span className="font-semibold text-[var(--accent-ink)]">Updated Answer Note: </span>
                       <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                     </div>
@@ -1522,7 +1522,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-rose-200 bg-[var(--bg-surface)] dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-50 dark:hover:bg-rose-500/25 rounded-lg cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--danger-ink)] bg-[var(--danger-bg)] border border-[var(--danger-border)]/50 hover:brightness-95 rounded-lg cursor-pointer transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1531,7 +1531,7 @@ export function PracticeView({
                       type="button"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Got It (+1)
@@ -1550,17 +1550,17 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)]/45';
+                    'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
-                        'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold';
+                        'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold shadow-2xs';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
-                        'bg-rose-50/85 border-rose-500 text-rose-950 font-medium dark:bg-rose-500/15 dark:border-2 dark:border-rose-400 dark:text-rose-100';
+                        'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
                     } else {
                       styleClass =
-                        'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                        'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
                     }
                   }
 
@@ -1576,9 +1576,9 @@ export function PracticeView({
                         <span
                           className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                             revealed && isCorrect
-                              ? 'text-[var(--accent-ink)]'
+                              ? 'text-[var(--success-ink)]'
                               : revealed && isSelected && !isCorrect
-                                ? 'text-rose-700 dark:text-rose-400'
+                                ? 'text-[var(--danger-ink)]'
                                 : 'text-[var(--ink-muted)]'
                           }`}
                         >
@@ -1589,13 +1589,13 @@ export function PracticeView({
                         </span>
                       </div>
                       {revealed && isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
                           <CheckCircle2 className="w-4 h-4" />
                           Correct (+1)
                         </span>
                       )}
                       {revealed && isSelected && !isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] shrink-0">
                           <XCircle className="w-4 h-4" />
                           Wrong (-0.50)
                         </span>
@@ -1607,7 +1607,7 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="order-6 sm:order-none p-4 sm:p-5 bg-[var(--accent-soft)]/55 border border-[var(--accent-border)]/75 rounded-xl space-y-2.5">
+                <div className="order-6 sm:order-none p-4 sm:p-5 bg-[var(--bg-surface-soft)]/80 border border-[var(--border-strong)] rounded-xl space-y-2.5">
                   <div className="reading-measure">
                     <div className="text-xs font-semibold text-[var(--accent-ink)] mb-1">
                       Explanation &amp; Context
@@ -1621,7 +1621,7 @@ export function PracticeView({
                     </p>
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="reading-measure pt-2.5 border-t border-[var(--accent-border)]/50">
+                    <div className="reading-measure pt-2.5 border-t border-[var(--border-hairline)]">
                       <div className="text-xs font-semibold text-[var(--accent-ink)] mb-0.5">
                         Updated Answer Note
                       </div>
@@ -1687,7 +1687,7 @@ export function PracticeView({
               type="button"
               onClick={handleNext}
               disabled={safeIndex >= filteredQuestions.length - 1}
-              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[48px] sm:min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-xl sm:rounded-lg transition-all active:scale-[0.98] cursor-pointer"
             >
               Next Question
               <ChevronRight className="w-4 h-4" />
@@ -1843,7 +1843,7 @@ export function PracticeView({
                 <button
                   type="submit"
                   disabled={formBusy}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {formBusy ? 'Saving...' : 'Save Question'}
                 </button>
@@ -2023,7 +2023,7 @@ export function PracticeView({
                 <button
                   type="submit"
                   disabled={editBusy}
-                  className="px-4 py-2 text-xs font-semibold text-white dark:text-[#0E1519] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {editBusy ? 'Saving...' : 'Save Changes'}
                 </button>

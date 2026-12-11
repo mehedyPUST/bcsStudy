@@ -148,7 +148,7 @@ export function SiteFooter(props: SiteFooterProps) {
       <footer className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0E1519] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -199,7 +199,7 @@ export function SiteFooter(props: SiteFooterProps) {
           {/* Column 1: Identity & Scope */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-3 min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0E1519] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
                 <GraduationCap className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="font-display font-bold text-base tracking-tight text-[var(--ink-primary)] truncate">
@@ -307,7 +307,7 @@ export function SiteFooter(props: SiteFooterProps) {
                 type="button"
                 onClick={onSignIn}
                 disabled={signingIn}
-                className="min-h-[40px] w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>{signingIn ? 'Signing in...' : 'Google Sign In'}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

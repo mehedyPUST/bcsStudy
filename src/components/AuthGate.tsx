@@ -66,7 +66,7 @@ const HERO_METRICS: Array<{
     meta: 'Firestore & MongoDB',
     value: 'Dual Cloud',
     sublabel: 'Mistake vault, custom MCQs, study notes, and daily focus logs.',
-    accentClass: 'text-indigo-600 dark:text-indigo-400',
+    accentClass: 'text-violet-600 dark:text-violet-400',
   },
 ];
 
@@ -109,7 +109,7 @@ const PLATFORM_HIGHLIGHTS: Array<{
     index: '03',
     Icon: CheckSquare,
     iconBoxClass:
-      'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
+      'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
     title: 'Syllabus & Mistake Vault',
     subtitle: 'Targeted Weak-Area Conversion',
     description:
@@ -163,8 +163,8 @@ const WORKFLOW_GUIDES: Record<
         number: '03',
         Icon: FileText,
         iconBoxClass:
-          'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
-        hintClass: 'text-indigo-700 dark:text-indigo-400',
+          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
+        hintClass: 'text-violet-700 dark:text-violet-400',
         title: 'Capture Mistakes & Notes',
         summary:
           'Save tricky questions directly to personal revision notes, search past wrong answers, and export clean Markdown.',
@@ -213,8 +213,8 @@ const WORKFLOW_GUIDES: Record<
         number: '03',
         Icon: ShieldCheck,
         iconBoxClass:
-          'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-400',
-        hintClass: 'text-indigo-700 dark:text-indigo-400',
+          'bg-violet-50 border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400',
+        hintClass: 'text-violet-700 dark:text-violet-400',
         title: 'Inspect +1 / -0.50 Breakdown',
         summary:
           'Review exact negative-mark losses, subject-by-subject net marks, and filter wrong, skipped, or flagged answers.',
@@ -265,7 +265,7 @@ export function AuthGate() {
               }}
               className="flex items-center gap-2.5 min-w-0 shrink-0"
             >
-              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0F191C] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
                 <GraduationCap className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
@@ -323,7 +323,7 @@ export function AuthGate() {
                 type="button"
                 onClick={signInWithGoogle}
                 disabled={signingIn}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold text-white dark:text-[#0F191C] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -392,7 +392,7 @@ export function AuthGate() {
                     type="button"
                     onClick={signInWithGoogle}
                     disabled={signingIn}
-                    className="min-h-[44px] w-full py-2.5 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className="min-h-[44px] w-full py-2.5 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -440,7 +440,7 @@ export function AuthGate() {
                         type="button"
                         onClick={signInWithGoogle}
                         disabled={signingIn}
-                        className="group min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0F191C] text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+                        className="group min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <span>
                           {signingIn ? 'Connecting Workspace...' : 'Sign in with Google'}
@@ -490,7 +490,7 @@ export function AuthGate() {
                           onError={() => setImgError(true)}
                           className="w-full h-full object-cover object-center dark:brightness-90"
                         />
-                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent">
+                        <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
                           <div className="text-xs font-medium text-white/95 leading-snug">
                             Complete BCS &amp; PSC archive synced with your private syllabus and
                             mistake vault.
@@ -648,7 +648,7 @@ export function AuthGate() {
                       onClick={() => setWorkflowMode(tab.id)}
                       className={`min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         selected
-                          ? 'bg-[var(--accent-primary)] text-white dark:text-[#0F191C]'
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                           : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                       }`}
                     >

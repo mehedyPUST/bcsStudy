@@ -343,8 +343,8 @@ const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> 
     icon: 'text-sky-600 dark:text-sky-400',
   },
   violet: {
-    box: 'bg-indigo-50 border-indigo-200 group-hover:bg-indigo-100/80 group-hover:border-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:group-hover:bg-indigo-500/25 dark:group-hover:border-indigo-400/50',
-    icon: 'text-indigo-600 dark:text-indigo-400',
+    box: 'bg-violet-50 border-violet-200 group-hover:bg-violet-100/80 group-hover:border-violet-300 dark:bg-violet-500/15 dark:border-violet-500/30 dark:group-hover:bg-violet-500/25 dark:group-hover:border-violet-400/50',
+    icon: 'text-violet-600 dark:text-violet-400',
   },
   rose: {
     box: 'bg-rose-50 border-rose-200 group-hover:bg-rose-100/80 group-hover:border-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30 dark:group-hover:bg-rose-500/25 dark:group-hover:border-rose-400/50',
@@ -3480,10 +3480,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
         } ${
           isActive
-            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold shadow-[var(--shadow-card)]'
             : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
         }`}
       >
+        {isActive && !collapsed && (
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--accent-primary)]"
+          />
+        )}
         {collapsed ? (
           <Icon
             className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
@@ -3493,7 +3499,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           />
         ) : (
           <>
-            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
               <Icon
                 className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
                   isActive ? 'text-[var(--accent-ink)]' : chip.icon
@@ -3809,18 +3815,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     >
       <a
         href="#workspace-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[95] focus:px-3.5 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:text-white dark:focus:text-[#0E1519] focus:text-xs focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[95] focus:px-3.5 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:text-[var(--accent-on-primary)] focus:text-xs focus:font-semibold focus:shadow-[var(--shadow-elevated)]"
       >
         Skip to main content
       </a>
       {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
       {!focusMode && (
         <div
-          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] z-30 ${
+          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)] z-30 ${
             sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
           }`}
         >
-          <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] text-white dark:text-[#0E1519] flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
             <GraduationCap className="w-4 h-4" aria-hidden="true" />
           </span>
           {!sidebarCollapsed && (
@@ -3852,7 +3858,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             )}
           </button>
-          <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)]">
+          <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)]">
             <nav
               className={`flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden ${
                 sidebarCollapsed ? 'no-scrollbar' : 'scrollbar-subtle'
@@ -3878,7 +3884,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     : 'px-2.5 py-2 justify-start gap-2.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
-                <span className="w-8 h-8 rounded-full bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-white dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
                   {initials}
                 </span>
                 {!sidebarCollapsed && (
@@ -3937,7 +3943,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 2: Floating Top Workspace Header Bar */}
       {!focusMode && (
       <header
-        className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)] border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl px-3 sm:px-5 flex items-center justify-between gap-2 z-30"
+        className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)] border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3 sm:px-5 flex items-center justify-between gap-2 z-30"
       >
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
@@ -3951,7 +3957,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
           ) : (
-            <span className="lg:hidden w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0E1519] flex items-center justify-center shrink-0">
+            <span className="lg:hidden w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
             </span>
           )}
@@ -4123,7 +4129,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setQuickJumpOpen(false)}
-              className="fixed inset-0 bg-slate-900/45 dark:bg-black/60 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
             />
             <motion.div
               role="dialog"
@@ -4133,7 +4139,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.14 }}
-              className="relative z-10 w-full max-w-xl rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-black/50 overflow-hidden"
+              className="relative z-10 w-full max-w-xl rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] overflow-hidden"
             >
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center gap-2.5">
                 <Search className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
@@ -4259,7 +4265,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
               onClick={() => setMobileNavOpen(false)}
             />
             <motion.aside
@@ -4268,12 +4274,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-              className="relative z-10 h-full w-[84vw] max-w-[320px] bg-[var(--bg-shell)] border-r border-[var(--border-hairline)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl dark:shadow-black/50"
+              className="relative z-10 h-full w-[84vw] max-w-[320px] bg-[var(--bg-shell)] border-r border-[var(--border-hairline)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-elevated)]"
             >
               {/* Sidebar Header */}
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2.5 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-white dark:text-[#0E1519] flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
                     <GraduationCap className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -4408,7 +4414,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     }}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <Search className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+                    <Search className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
                     <span className="truncate">Quick Jump Search</span>
                   </button>
 
@@ -4457,7 +4463,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           focusMode
             ? 'lg:col-start-1 lg:row-start-1 lg:max-w-[960px] lg:mx-auto lg:w-full'
             : 'lg:col-start-2 lg:row-start-2'
-        } min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
+        } min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] lg:shadow-[var(--shadow-card)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -4664,7 +4670,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           {bankControlsExpanded ? 'Hide Filters & Streams' : 'Filters & Streams'}
                         </span>
                         {!bankControlsExpanded && activeBankFilterCount > 0 && (
-                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-white dark:text-[#0E1519] text-[10px] font-mono-tabular font-bold">
+                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
                             {activeBankFilterCount}
                           </span>
                         )}
@@ -4991,7 +4997,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             <button
               type="button"
               onClick={() => setFocusMode(false)}
-              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0E1519] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Exit Zen Mode</span>
@@ -5050,7 +5056,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShortcutsModalOpen(false)}
-              className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
             />
             <motion.div
               role="dialog"
@@ -5060,7 +5066,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.15 }}
-              className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl dark:shadow-black/50 space-y-4"
+              className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-[var(--shadow-elevated)] space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">

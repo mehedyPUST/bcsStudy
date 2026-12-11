@@ -165,16 +165,16 @@ export function AppSettingsModal({
       name: 'Standard',
       badge: 'Enterprise',
       description: 'Crisp neutral slate & obsidian surfaces with modern cobalt accents.',
-      swatchesLight: ['#F8FAFC', '#FFFFFF', '#2563EB'],
-      swatchesDark: ['#090D16', '#141B27', '#60A5FA'],
+      swatchesLight: ['#F5F7FB', '#FFFFFF', '#2563EB'],
+      swatchesDark: ['#090E17', '#141D2D', '#60A5FA'],
     },
     {
       id: 'eye-comfort',
       name: 'Eye Comfort',
       badge: 'Low Blue Light',
       description: 'Warm botanical paper & gentle night charcoal for long study sessions.',
-      swatchesLight: ['#EBE8DF', '#F8F6F0', '#276347'],
-      swatchesDark: ['#11100D', '#1C1A15', '#57A379'],
+      swatchesLight: ['#EAE6DC', '#F9F7F1', '#256145'],
+      swatchesDark: ['#11100D', '#1C1A15', '#59A77C'],
     },
   ];
 
@@ -192,7 +192,7 @@ export function AppSettingsModal({
             onClick={() => {
               if (!savingGoal && !workspace?.backupBusy) onClose();
             }}
-            className="fixed inset-0 bg-slate-950/55 dark:bg-black/65 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/50 dark:bg-black/65 backdrop-blur-[2px]"
           />
 
           <motion.div
@@ -203,7 +203,7 @@ export function AppSettingsModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.985 }}
             transition={{ duration: 0.16 }}
-            className="relative z-10 w-full sm:max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-2xl dark:shadow-black/60 text-[var(--ink-primary)]"
+            className="relative z-10 w-full sm:max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] text-[var(--ink-primary)]"
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] flex items-center justify-between gap-3 shrink-0">
@@ -314,7 +314,7 @@ export function AppSettingsModal({
                               <span
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                                   active
-                                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0B0F14]'
+                                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                                     : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)]'
                                 }`}
                               >
@@ -605,7 +605,7 @@ export function AppSettingsModal({
                               <span
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                                   active
-                                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-white dark:text-[#0B0F14]'
+                                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                                     : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)]'
                                 }`}
                               >
@@ -716,7 +716,7 @@ export function AppSettingsModal({
                     <button
                       type="submit"
                       disabled={savingGoal}
-                      className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0B0F14] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                      className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {savingGoal ? 'Saving...' : 'Save Study Profile'}
                     </button>
@@ -864,7 +864,7 @@ export function AppSettingsModal({
                 type="button"
                 disabled={savingGoal || workspace?.backupBusy}
                 onClick={onClose}
-                className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0B0F14] text-xs font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
               >
                 Done
               </button>

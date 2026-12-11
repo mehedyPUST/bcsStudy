@@ -112,14 +112,14 @@ export function PWAInstallButton({
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/60 dark:bg-slate-950/75 backdrop-blur-[2px] p-3 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-[2px] p-3 sm:p-4"
           onClick={() => setShowGuide(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="pwa-install-guide-title"
-            className="w-full max-w-sm rounded-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 shadow-2xl dark:shadow-none space-y-4"
+            className="w-full max-w-sm rounded-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] p-5 sm:p-6 shadow-[var(--shadow-elevated)] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -190,7 +190,7 @@ export function PWAInstallButton({
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="w-full h-10 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full h-10 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
             >
               Got it
             </button>

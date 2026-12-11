@@ -78,7 +78,7 @@ export function AccessStatusGate() {
         <div className="max-w-lg w-full space-y-4">
           <div className="flex items-center justify-between px-1 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[var(--accent-primary)] text-white dark:text-[#0F191C] flex items-center justify-center shadow-sm dark:shadow-none">
+            <span className="w-9 h-9 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shadow-sm dark:shadow-none">
               <GraduationCap className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
@@ -131,7 +131,7 @@ export function AccessStatusGate() {
         {accessStatus === 'pending' && (
           <SurfaceCard
             hue="amber"
-            className="rounded-2xl border ring-1 ring-inset ring-white/80 dark:ring-0 p-6 space-y-4"
+            className="rounded-2xl border p-6 space-y-4"
           >
             <div className="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-700 dark:text-amber-400 flex items-center justify-center">
               <Clock className="w-5 h-5" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function AccessStatusGate() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 dark:bg-[var(--accent-primary)] dark:hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -189,7 +189,7 @@ export function AccessStatusGate() {
         {accessStatus === 'declined' && (
           <SurfaceCard
             hue="rose"
-            className="rounded-2xl border ring-1 ring-inset ring-white/80 dark:ring-0 p-6 space-y-4"
+            className="rounded-2xl border p-6 space-y-4"
           >
             <div className="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-400 flex items-center justify-center">
               <XCircle className="w-5 h-5" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function AccessStatusGate() {
         {accessStatus === 'not_gmail' && (
           <SurfaceCard
             hue="rose"
-            className="rounded-2xl border ring-1 ring-inset ring-white/80 dark:ring-0 p-6 space-y-4"
+            className="rounded-2xl border p-6 space-y-4"
           >
             <div className="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-400 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" aria-hidden="true" />
@@ -249,7 +249,7 @@ export function AccessStatusGate() {
               <button
                 type="button"
                 onClick={signOutUser}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white dark:text-[#0F191C] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign out &amp; Switch to Gmail</span>
@@ -358,7 +358,7 @@ export function AccessStatusGate() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-white dark:text-[#0F191C] text-xs font-semibold shadow-sm dark:shadow-none cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold shadow-sm dark:shadow-none cursor-pointer"
                 >
                   <span>{submitting ? 'Submitting...' : 'Submit Approval Request'}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
