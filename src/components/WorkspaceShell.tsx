@@ -423,6 +423,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     theme,
     toggleTheme,
     hydrateThemeFromDb,
+    colorProfile,
+    setColorProfile,
     eyeShield,
     toggleEyeShield,
     readingScale,
@@ -3610,6 +3612,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         run: () => toggleEyeShield(),
       },
       {
+        id: 'action-daraz-theme',
+        title:
+          colorProfile === 'daraz'
+            ? 'Switch from Daraz Orange to Standard'
+            : 'Enable Daraz Orange Theme',
+        subtitle: 'Apply signature Daraz orange primary accent palette',
+        badge: colorProfile === 'daraz' ? 'Daraz' : 'Palette',
+        run: () => setColorProfile(colorProfile === 'daraz' ? 'standard' : 'daraz'),
+      },
+      {
         id: 'action-focus-mode',
         title: focusMode ? 'Exit Zen Focus Reading Mode' : 'Enter Zen Focus Reading Mode',
         subtitle: 'Hide sidebar, navbar, and filters to read only MCQs and actions',
@@ -3886,7 +3898,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 </span>
                 {!sidebarCollapsed && (
                   <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
-                    {eyeShield ? 'Comfort' : theme === 'dark' ? 'Dark' : 'Std'}
+                    {colorProfile === 'daraz'
+                      ? 'Daraz'
+                      : eyeShield
+                        ? 'Comfort'
+                        : theme === 'dark'
+                          ? 'Dark'
+                          : 'Std'}
                   </span>
                 )}
               </button>

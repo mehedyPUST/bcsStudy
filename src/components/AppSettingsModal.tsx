@@ -176,6 +176,14 @@ export function AppSettingsModal({
       swatchesLight: ['#EAE6DC', '#F9F7F1', '#256145'],
       swatchesDark: ['#11100D', '#1C1A15', '#59A77C'],
     },
+    {
+      id: 'daraz',
+      name: 'Daraz Orange',
+      badge: 'Signature',
+      description: 'Crisp neutral surfaces accented with signature Daraz orange.',
+      swatchesLight: ['#F5F5F5', '#FFFFFF', '#F85606'],
+      swatchesDark: ['#121110', '#1F1C1A', '#F85606'],
+    },
   ];
 
   return (
@@ -341,7 +349,7 @@ export function AppSettingsModal({
                     <h3 className="text-xs font-semibold text-[var(--ink-secondary)]">
                       Color Palette
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {colorProfiles.map((cp) => {
                         const active = colorProfile === cp.id;
                         const swatches = theme === 'dark' ? cp.swatchesDark : cp.swatchesLight;
@@ -822,8 +830,12 @@ export function AppSettingsModal({
             <div className="px-5 py-3 border-t border-[var(--border-hairline)] bg-[var(--bg-shell)] flex items-center justify-between gap-3 shrink-0">
               <span className="text-[11px] text-[var(--ink-muted)] font-mono-tabular">
                 {theme === 'dark' ? 'Dark' : 'Light'} ·{' '}
-                {colorProfile === 'eye-comfort' ? 'Eye Comfort' : 'Standard'} ·{' '}
-                {aiProvider === 'gemini' ? 'Gemini' : 'Groq'}
+                {colorProfile === 'eye-comfort'
+                  ? 'Eye Comfort'
+                  : colorProfile === 'daraz'
+                    ? 'Daraz Orange'
+                    : 'Standard'}{' '}
+                · {aiProvider === 'gemini' ? 'Gemini' : 'Groq'}
               </span>
               <button
                 type="button"

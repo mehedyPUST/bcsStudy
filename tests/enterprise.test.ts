@@ -276,6 +276,8 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
   assert.equal(getMetaThemeColor('dark', 'standard'), '#090D16');
   assert.equal(getMetaThemeColor('light', 'eye-comfort'), '#276347');
   assert.equal(getMetaThemeColor('dark', 'eye-comfort'), '#11100D');
+  assert.equal(getMetaThemeColor('light', 'daraz'), '#F85606');
+  assert.equal(getMetaThemeColor('dark', 'daraz'), '#151210');
 
   const legacyEyeShield = sanitizeUiPreferences({
     theme: 'dark',
@@ -291,6 +293,12 @@ test('uiPreferences: defaults to Enterprise Standard, migrates legacy eyeShield 
     readingMeasure: 'wide',
     reducedMotion: true,
   });
+
+  const darazPrefs = sanitizeUiPreferences({
+    theme: 'light',
+    colorProfile: 'daraz',
+  });
+  assert.equal(darazPrefs.colorProfile, 'daraz');
 
   const malformed = sanitizeUiPreferences({
     theme: 'neon',

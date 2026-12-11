@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
-export type ColorProfile = 'standard' | 'eye-comfort';
+export type ColorProfile = 'standard' | 'eye-comfort' | 'daraz';
 export type ReadingScale = 'default' | 'comfort' | 'large';
 export type ReadingMeasure = 'focused' | 'wide';
 
@@ -25,6 +25,9 @@ export function getMetaThemeColor(theme: ThemeMode, colorProfile: ColorProfile):
   if (colorProfile === 'eye-comfort') {
     return theme === 'dark' ? '#11100D' : '#276347';
   }
+  if (colorProfile === 'daraz') {
+    return theme === 'dark' ? '#151210' : '#F85606';
+  }
   return theme === 'dark' ? '#090D16' : '#2563EB';
 }
 
@@ -39,7 +42,11 @@ export function sanitizeUiPreferences(
   const theme: ThemeMode = obj.theme === 'dark' || obj.theme === 'light' ? obj.theme : fallback.theme;
 
   let colorProfile: ColorProfile = fallback.colorProfile;
-  if (obj.colorProfile === 'standard' || obj.colorProfile === 'eye-comfort') {
+  if (
+    obj.colorProfile === 'standard' ||
+    obj.colorProfile === 'eye-comfort' ||
+    obj.colorProfile === 'daraz'
+  ) {
     colorProfile = obj.colorProfile;
   } else if (typeof obj.eyeShield === 'boolean') {
     colorProfile = obj.eyeShield ? 'eye-comfort' : 'standard';

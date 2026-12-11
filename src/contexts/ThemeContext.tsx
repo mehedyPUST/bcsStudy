@@ -91,6 +91,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    root.dataset.colorProfile = colorProfile;
     root.dataset.eyeShield = eyeShield ? 'warm' : 'standard';
     root.dataset.readScale = readingScale;
     root.dataset.readMeasure = readingMeasure;

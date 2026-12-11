@@ -12,7 +12,12 @@ import {
   Type,
   X,
 } from 'lucide-react';
-import { useTheme, type ReadingMeasure, type ReadingScale } from '@/src/contexts/ThemeContext';
+import {
+  useTheme,
+  type ColorProfile,
+  type ReadingMeasure,
+  type ReadingScale,
+} from '@/src/contexts/ThemeContext';
 
 interface ReaderComfortControlProps {
   variant?: 'header' | 'icon';
@@ -23,8 +28,8 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
     theme,
     setTheme,
     colorProfile,
+    setColorProfile,
     eyeShield,
-    toggleEyeShield,
     readingScale,
     setReadingScale,
     readingMeasure,
@@ -55,7 +60,11 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
   }, [open]);
 
   const hasCustomComfort =
-    eyeShield || readingScale !== 'default' || readingMeasure !== 'focused' || focusMode;
+    eyeShield ||
+    colorProfile !== 'standard' ||
+    readingScale !== 'default' ||
+    readingMeasure !== 'focused' ||
+    focusMode;
   const lightLabel = colorProfile === 'eye-comfort' ? 'Warm Paper' : 'Light Mode';
   const darkLabel = colorProfile === 'eye-comfort' ? 'Pine Night' : 'Dark Mode';
 
@@ -145,25 +154,32 @@ export function ReaderComfortControl({ variant = 'header' }: ReaderComfortContro
               </button>
             </div>
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={eyeShield}
-              onClick={toggleEyeShield}
-              className={`w-full h-10 px-3 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                eyeShield
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                  : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium'
-              }`}
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">Warm Eye-Shield</span>
-              </span>
-              <span className="font-mono-tabular text-[11px] shrink-0">
-                {eyeShield ? 'ON' : 'OFF'}
-              </span>
-            </button>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
+              {(
+                [
+                  { id: 'standard', label: 'Standard' },
+                  { id: 'eye-comfort', label: 'Comfort' },
+                  { id: 'daraz', label: 'Daraz' },
+                ] as Array<{ id: ColorProfile; label: string }>
+              ).map((item) => {
+                const active = colorProfile === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setColorProfile(item.id)}
+                    className={`py-1.5 px-2 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium border border-transparent'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* 2. Text Comfort Scale */}

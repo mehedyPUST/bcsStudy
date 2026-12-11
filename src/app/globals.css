@@ -247,6 +247,73 @@
     --card-rose-border-hover: rgba(210, 131, 142, 0.48);
   }
 
+  /* Daraz Orange Theme (Neutral Canvas + Signature Daraz #F85606 Primary) */
+  :root[data-color-profile="daraz"] {
+    --bg-canvas: #F5F5F5;
+    --bg-shell: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-surface-soft: #F3F4F6;
+    --bg-surface-elevated: #FFFFFF;
+    --border-hairline: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --ink-primary: #18181B;
+    --ink-secondary: #3F3F46;
+    --ink-muted: #6B7280;
+    --accent-primary: #F85606;
+    --accent-hover: #DF4B02;
+    --accent-soft: #FFF2EB;
+    --accent-border: #FDC9AD;
+    --accent-ink: #C23D00;
+    --accent-on-primary: #FFFFFF;
+
+    --success-bg: #ECFDF5;
+    --success-border: #10B981;
+    --success-ink: #047857;
+    --success-solid: #059669;
+    --warning-bg: #FFFBEB;
+    --warning-border: #D97706;
+    --warning-ink: #92400E;
+    --danger-bg: #FFF1F2;
+    --danger-border: #E11D48;
+    --danger-ink: #BE123C;
+
+    --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 1px 3px rgba(24, 24, 27, 0.025);
+    --shadow-elevated: 0 12px 30px -12px rgba(24, 24, 27, 0.16), 0 2px 8px rgba(24, 24, 27, 0.05);
+  }
+
+  .dark[data-color-profile="daraz"] {
+    --bg-canvas: #121110;
+    --bg-shell: #181615;
+    --bg-surface: #1F1C1A;
+    --bg-surface-soft: #272320;
+    --bg-surface-elevated: #302B27;
+    --border-hairline: #2F2A26;
+    --border-strong: #453E38;
+    --ink-primary: #FAFAFA;
+    --ink-secondary: #D4D4D8;
+    --ink-muted: #A1A1AA;
+    --accent-primary: #F85606;
+    --accent-hover: #FF6B21;
+    --accent-soft: #2E1B11;
+    --accent-border: #7C3612;
+    --accent-ink: #FF8C4E;
+    --accent-on-primary: #FFFFFF;
+
+    --success-bg: rgba(16, 185, 129, 0.14);
+    --success-border: #34D399;
+    --success-ink: #6EE7B7;
+    --success-solid: #34D399;
+    --warning-bg: rgba(245, 158, 11, 0.14);
+    --warning-border: #FBBF24;
+    --warning-ink: #FCD34D;
+    --danger-bg: rgba(244, 63, 94, 0.15);
+    --danger-border: #FB7185;
+    --danger-ink: #FDA4AF;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32);
+    --shadow-elevated: 0 16px 36px -14px rgba(0, 0, 0, 0.68);
+  }
+
   /* Reader Scale Presets */
   :root[data-read-scale="comfort"] {
     --read-q-size: clamp(1.14rem, 1.09rem + 0.28vw, 1.25rem);
@@ -506,6 +573,12 @@
 }
 :root[data-eye-shield="warm"] .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
   background-color: rgba(88, 102, 94, 0.42);
+}
+:root[data-color-profile="daraz"] .scrollbar-subtle::-webkit-scrollbar-thumb {
+  background-color: rgba(113, 113, 122, 0.24);
+}
+:root[data-color-profile="daraz"] .scrollbar-subtle:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(248, 86, 6, 0.45);
 }
 
 .no-scrollbar::-webkit-scrollbar {
