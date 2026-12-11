@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowUp,
   BadgeCheck,
   Bookmark,
   BookMarked,
@@ -450,6 +451,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [archivesExpanded, setArchivesExpanded] = useState(true);
   const [bankControlsExpanded, setBankControlsExpanded] = useState(true);
+  const [bankFiltersOpenToken, setBankFiltersOpenToken] = useState(0);
   const [practiceLaunch, setPracticeLaunch] = useState<{
     questions: McqQuestion[];
     label: string;
@@ -3431,6 +3433,42 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     activeView === 'other-question-bank' ||
     activeView === 'live-mcq-bank';
 
+  const activeArchiveScopeCount =
+    activeView === 'question-bank'
+      ? bcsQuestionCount
+      : activeView === 'psc-question-bank'
+        ? pscQuestionCount
+        : activeView === 'other-question-bank'
+          ? otherQuestionCount
+          : activeView === 'live-mcq-bank'
+            ? liveMcqQuestionCount
+            : 0;
+
+  const activeArchiveFilterCount =
+    (routeState.bank.subject !== 'all' ? 1 : 0) +
+    (routeState.bank.batch !== 'all' ? 1 : 0) +
+    (routeState.bank.tab !== 'all' ? 1 : 0) +
+    (routeState.bank.readFilter !== 'all' ? 1 : 0) +
+    (routeState.bank.query.trim() ? 1 : 0);
+
+  const handleOpenBankFiltersFromSidebar = (isMobile: boolean) => {
+    if (isMobile) {
+      setMobileNavOpen(false);
+    }
+    setBankFiltersOpenToken((prev) => prev + 1);
+  };
+
+  const scrollArchiveToTop = (isMobile: boolean) => {
+    if (isMobile) {
+      setMobileNavOpen(false);
+    }
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const navBadgeCount = (id: AppView): number | null => {
     if (id === 'notes' && mistakeCount > 0) return mistakeCount;
     if (id === 'recent') return RECENT_2026_TOTAL_COUNT + savedRecentQuestions.length;
@@ -3572,7 +3610,83 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 </div>
               )}
               {showItems && (
-                <div className="space-y-0.5">{items.map((item) => renderNavButton(item, isMobile))}</div>
+                <div className="space-y-0.5">
+                  {items.map((item) => renderNavButton(item, isMobile))}
+                  {grp.id === 'archives' && isArchiveViewActive && (
+                    collapsed ? (
+                      <div className="pt-1.5 mt-1.5 border-t border-[var(--border-hairline)] space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenBankFiltersFromSidebar(false)}
+                          title={`Filters & Search · ${activeArchiveScopeCount.toLocaleString()} Qs`}
+                          aria-label={`Filters & Search (${activeArchiveScopeCount.toLocaleString()} questions)`}
+                          className="relative w-full h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <SlidersHorizontal className="w-[17px] h-[17px]" aria-hidden="true" />
+                          {activeArchiveFilterCount > 0 && (
+                            <span className="absolute top-1.5 right-2 min-w-[15px] h-[15px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[9.5px] font-mono-tabular font-bold flex items-center justify-center">
+                              {activeArchiveFilterCount}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollArchiveToTop(false)}
+                          title="Back to top"
+                          aria-label="Scroll to top of question bank"
+                          className="w-full h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ArrowUp className="w-[16px] h-[16px]" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="pt-1.5 mt-1.5 border-t border-[var(--border-hairline)] flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenBankFiltersFromSidebar(isMobile)}
+                          className={`flex-1 min-w-0 rounded-xl border flex items-center justify-between gap-2 px-2.5 text-left transition-colors cursor-pointer ${
+                            isMobile ? 'min-h-[42px] py-2' : 'min-h-[36px] py-1.5'
+                          } ${
+                            activeArchiveFilterCount > 0
+                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                              : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <SlidersHorizontal
+                              className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="text-[12.5px] truncate">Filters &amp; Search</span>
+                          </span>
+                          <span className="flex items-center gap-1 shrink-0">
+                            {activeArchiveScopeCount > 0 && (
+                              <span className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
+                                {activeArchiveScopeCount.toLocaleString()} Qs
+                              </span>
+                            )}
+                            {activeArchiveFilterCount > 0 && (
+                              <span className="inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-mono-tabular font-bold">
+                                {activeArchiveFilterCount}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollArchiveToTop(isMobile)}
+                          aria-label="Scroll to top of question bank"
+                          title="Back to top"
+                          className={`shrink-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--accent-ink)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors cursor-pointer ${
+                            isMobile ? 'min-h-[42px] w-[42px]' : 'min-h-[36px] w-9'
+                          }`}
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
               )}
             </div>
           );
@@ -4723,6 +4837,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     bankScope={bankMeta.scope}
                     streamCounts={counts}
                     controlsExpanded={bankControlsExpanded && !focusMode}
+                    openToolsRequestToken={bankFiltersOpenToken}
                     allQuestions={allQuestions}
                     trashedQuestions={trashedQuestions}
                     questionProgress={questionProgressMap}

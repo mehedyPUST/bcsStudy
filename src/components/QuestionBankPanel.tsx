@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   ArrowDownUp,
-  ArrowUp,
   ArrowUpRight,
   Bookmark,
   BookOpen,
@@ -105,6 +103,7 @@ interface QuestionBankPanelProps {
   streamCounts?: BankStreamCounts;
   compact?: boolean;
   controlsExpanded?: boolean;
+  openToolsRequestToken?: number;
   isLoadingArchives?: boolean;
   archiveProgress?: { loaded: number; total: number };
   archiveError?: string | null;
@@ -160,6 +159,7 @@ export function QuestionBankPanel({
   streamCounts,
   compact = false,
   controlsExpanded = true,
+  openToolsRequestToken = 0,
   isLoadingArchives = false,
   archiveProgress,
   archiveError = null,
@@ -208,10 +208,6 @@ export function QuestionBankPanel({
   const sidebarAsideRef = useRef<HTMLDivElement | null>(null);
   const sidebarBackdropRef = useRef<HTMLDivElement | null>(null);
   const modalOpenRef = useRef(false);
-  const toolbarRef = useRef<HTMLDivElement | null>(null);
-  const [portalReady, setPortalReady] = useState(false);
-  const [isToolbarScrolledOut, setIsToolbarScrolledOut] = useState(false);
-  const [stickyPanelOpen, setStickyPanelOpen] = useState(false);
 
   const [confirmDialog, setConfirmDialog] = useState<
     | { mode: 'trash'; question: McqQuestion }
@@ -314,7 +310,6 @@ export function QuestionBankPanel({
     if (focusMode) {
       setMobileSidebarOpen(false);
       setDesktopFilterModalOpen(false);
-      setStickyPanelOpen(false);
     }
   }, [focusMode]);
 
@@ -552,60 +547,15 @@ export function QuestionBankPanel({
   }, [compact, mobileSidebarOpen]);
 
   useEffect(() => {
-    setPortalReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (compact) return;
-    const el = toolbarRef.current;
-    if (!el) return;
-
-    const scrollHost = el.closest('[data-scroll-container]') as HTMLElement | null;
-
-    const evaluateScroll = () => {
-      const target = toolbarRef.current;
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      const containerTop = scrollHost ? scrollHost.getBoundingClientRect().top : 0;
-      const past = rect.bottom <= containerTop + 8;
-      setIsToolbarScrolledOut(past);
-      if (!past) {
-        setStickyPanelOpen(false);
-      }
-    };
-
-    evaluateScroll();
-
-    const targetScroller: HTMLElement | Window = scrollHost ?? window;
-    targetScroller.addEventListener('scroll', evaluateScroll, { passive: true });
-    window.addEventListener('resize', evaluateScroll, { passive: true });
-
-    return () => {
-      targetScroller.removeEventListener('scroll', evaluateScroll);
-      window.removeEventListener('resize', evaluateScroll);
-    };
-  }, [compact, bankScope, controlsExpanded]);
-
-  useEffect(() => {
-    if (!stickyPanelOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setStickyPanelOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stickyPanelOpen]);
-
-  const scrollToTopOfBank = () => {
-    setStickyPanelOpen(false);
-    const scrollHost = toolbarRef.current?.closest('[data-scroll-container]') as HTMLElement | null;
-    if (scrollHost) {
-      scrollHost.scrollTo({ top: 0, behavior: 'smooth' });
+    if (compact || openToolsRequestToken <= 0) return;
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setMobileSidebarOpen(true);
+      setDesktopFilterModalOpen(false);
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setDesktopFilterModalOpen(true);
+      setMobileSidebarOpen(false);
     }
-  };
+  }, [compact, openToolsRequestToken]);
 
   const pageSize = compact ? 6 : 15;
 
@@ -1605,7 +1555,6 @@ export function QuestionBankPanel({
       {/* Unified Streamlined Header & Inline Filters for All Question Bank Streams (!compact) */}
       {!compact && !focusMode && (
         <div
-          ref={toolbarRef}
           className={
             controlsExpanded
               ? 'no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden'
@@ -2007,26 +1956,24 @@ export function QuestionBankPanel({
                   : 'no-print bcs-slide-bar gap-2 pb-0.5 sm:flex-wrap sm:overflow-visible'
               }
             >
-              {compact && (
-                <button
-                  type="button"
-                  onClick={handleToggleShowAllAnswers}
-                  aria-pressed={showAllAnswers}
-                  className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {showAllAnswers ? (
-                    <>
-                      <EyeOff className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-                      <span>Quiz Mode</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
-                      <span>Show Answers</span>
-                    </>
-                  )}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleToggleShowAllAnswers}
+                aria-pressed={showAllAnswers}
+                className="min-h-[42px] md:min-h-0 inline-flex items-center justify-center md:justify-start gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {showAllAnswers ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                    <span>Quiz Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+                    <span>Show Answers</span>
+                  </>
+                )}
+              </button>
 
               {onLaunchPracticeSet && activeTab !== 'trash' && filteredQuestions.length > 0 && (
                 <button
@@ -3867,364 +3814,12 @@ export function QuestionBankPanel({
         </div>
       )}
 
-      {/* Sticky Floating Bank Controls Dock (appears when top toolbar scrolls out of view) */}
-      {portalReady &&
-        !compact &&
-        !focusMode &&
-        isToolbarScrolledOut &&
-        createPortal(
-          <div className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3.5 sm:right-6 z-[45] flex flex-col items-end gap-2.5 pointer-events-none">
-            {stickyPanelOpen && (
-              <div
-                role="dialog"
-                aria-label={`${bankHeadingTitle} quick controls`}
-                className="pointer-events-auto w-[min(92vw,460px)] max-h-[60dvh] overflow-y-auto overscroll-contain scrollbar-subtle rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/98 backdrop-blur-md shadow-[var(--shadow-elevated)] p-4 space-y-3.5"
-              >
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--ink-primary)] truncate">
-                      {bankHeadingTitle}
-                    </div>
-                    <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
-                      {filteredQuestions.length.toLocaleString()} / {scopedQuestions.length.toLocaleString()} Qs
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setStickyPanelOpen(false)}
-                    aria-label="Close sticky controls"
-                    className="w-8 h-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-
-                {/* Quick Stream Switcher */}
-                {onNavigate && (
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                      Streams
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(
-                        [
-                          { id: 'question-bank', label: 'BCS', scope: 'bcs', count: streamCounts?.bcs },
-                          { id: 'psc-question-bank', label: 'PSC', scope: 'psc', count: streamCounts?.psc },
-                          { id: 'other-question-bank', label: 'Other', scope: 'other', count: streamCounts?.other },
-                          { id: 'live-mcq-bank', label: 'Live MCQ', scope: 'live-mcq', count: streamCounts?.liveMcq },
-                          { id: 'topic-bank', label: 'Topics', scope: 'topic', count: streamCounts?.topic },
-                        ] as const
-                      ).map((stream) => {
-                        const isActive = bankScope === stream.scope;
-                        return (
-                          <button
-                            key={stream.id}
-                            type="button"
-                            onClick={() => {
-                              setStickyPanelOpen(false);
-                              onNavigate(stream.id);
-                            }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] border transition-colors cursor-pointer ${
-                              isActive
-                                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                                : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                            }`}
-                          >
-                            <span>{stream.label}</span>
-                            {typeof stream.count === 'number' && stream.count > 0 && (
-                              <span className="font-mono-tabular text-[10.5px] opacity-80">
-                                {stream.count.toLocaleString()}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Search Input */}
-                <div className="relative">
-                  <Search
-                    className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setSearchQuery(next);
-                      setPage(0);
-                      emitBankUrlSync({ query: next }, { replace: true });
-                    }}
-                    placeholder={inlineSearchPlaceholder}
-                    aria-label={`Search ${bankHeadingTitle}`}
-                    className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setPage(0);
-                        emitBankUrlSync({ query: '' }, { replace: true });
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Subject & Paper Selectors */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select
-                    value={subjectFilter}
-                    onChange={(e) => {
-                      const next = e.target.value as SubjectId | 'all';
-                      setSubjectFilter(next);
-                      setPage(0);
-                      emitBankUrlSync({ subject: next });
-                    }}
-                    aria-label="Filter by subject"
-                    className="w-full h-9 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
-                  >
-                    <option value="all">All Subjects</option>
-                    {BCS_SUBJECTS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.nameBn}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={specificBatch}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setSpecificBatch(next);
-                      if (next !== 'all') {
-                        setSeriesFilter('all');
-                      }
-                      setPage(0);
-                      emitBankUrlSync({ batch: next });
-                    }}
-                    aria-label="Filter by exam cycle or paper"
-                    className="w-full h-9 px-2.5 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
-                  >
-                    <option value="all">{inlineBatchAllLabel}</option>
-                    {groupedSeries.map((grp) => (
-                      <optgroup key={grp.id} label={`${grp.label} (${grp.batches.length})`}>
-                        {grp.batches.map((item) => (
-                          <option key={item.batch} value={item.batch}>
-                            {item.batch} ({item.count})
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Track Tabs */}
-                <div className="flex flex-wrap gap-1.5">
-                  {bankTabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveTab(tab.id);
-                          setSpecificBatch('all');
-                          setSeriesFilter('all');
-                          setExplorerSeriesId(null);
-                          setPage(0);
-                          emitBankUrlSync({ tab: tab.id, batch: 'all' });
-                        }}
-                        className={`px-2.5 py-1 text-[11.5px] rounded-lg border transition-colors cursor-pointer ${
-                          isActive
-                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                            : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Read Filter & Show Answers */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
-                  {activeTab !== 'trash' && (
-                    <div
-                      role="group"
-                      aria-label="Filter questions by read status"
-                      className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-0.5 text-[11px]"
-                    >
-                      {(['all', 'unread', 'read'] as const).map((status) => {
-                        const active = readFilter === status;
-                        const label =
-                          status === 'all'
-                            ? 'All'
-                            : status === 'unread'
-                              ? `Unread (${unreadCount.toLocaleString()})`
-                              : `Read (${readCount.toLocaleString()})`;
-                        return (
-                          <button
-                            key={status}
-                            type="button"
-                            onClick={() => {
-                              setReadFilter(status);
-                              setPage(0);
-                              emitBankUrlSync({ readFilter: status });
-                            }}
-                            className={`px-2 py-1 rounded-md font-mono-tabular transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-semibold'
-                                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleToggleShowAllAnswers}
-                    aria-pressed={showAllAnswers}
-                    className={`h-8 inline-flex items-center gap-1.5 px-2.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                      showAllAnswers
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                        : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {showAllAnswers ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Quiz Mode</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-                        <span>Show Answers</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Footer Actions */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStickyPanelOpen(false);
-                        if (window.innerWidth < 768) {
-                          setMobileSidebarOpen(true);
-                        } else {
-                          setDesktopFilterModalOpen(true);
-                        }
-                      }}
-                      className="text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
-                    >
-                      All Tools…
-                    </button>
-                    {mobileFilterBadgeCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCustomPoolFilter(null);
-                          resetBankFilters();
-                        }}
-                        className="text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
-                      >
-                        Clear ({mobileFilterBadgeCount})
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={scrollToTopOfBank}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Back to Top</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="pointer-events-auto flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setStickyPanelOpen((prev) => !prev)}
-                aria-expanded={stickyPanelOpen}
-                className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] backdrop-blur-md transition-colors cursor-pointer ${
-                  stickyPanelOpen
-                    ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                    : 'bg-[var(--bg-surface)]/95 border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]'
-                }`}
-              >
-                <SlidersHorizontal
-                  className={`w-4 h-4 shrink-0 ${
-                    stickyPanelOpen
-                      ? 'text-[var(--accent-on-primary)]'
-                      : 'text-[var(--accent-ink)]'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{stickyPanelOpen ? 'Close Controls' : 'Filters & Search'}</span>
-                <span
-                  aria-hidden="true"
-                  className={stickyPanelOpen ? 'opacity-65' : 'text-[var(--border-strong)]'}
-                >
-                  ·
-                </span>
-                <span className="font-mono-tabular">
-                  {filteredQuestions.length.toLocaleString()} Qs
-                </span>
-                {mobileFilterBadgeCount > 0 && (
-                  <span
-                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[11px] font-mono-tabular font-bold ${
-                      stickyPanelOpen
-                        ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[var(--accent-on-primary)]'
-                        : 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                    }`}
-                  >
-                    {mobileFilterBadgeCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={scrollToTopOfBank}
-                aria-label="Scroll to top of question bank"
-                title="Back to top"
-                className="min-h-[44px] w-11 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[var(--shadow-elevated)] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-primary)] inline-flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ArrowUp className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
-
       {/* Floating Feedback Toast */}
       {floatingToast && (
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed ${
-            isToolbarScrolledOut
-              ? 'bottom-[calc(8.25rem+env(safe-area-inset-bottom))] lg:bottom-20'
-              : 'bottom-20 lg:bottom-6'
-          } right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3 text-xs font-semibold ${
+          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
               ? 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)]'
               : 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
