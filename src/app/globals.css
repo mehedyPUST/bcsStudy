@@ -36,11 +36,11 @@
     --ink-primary: #0F172A;
     --ink-secondary: #334155;
     --ink-muted: #64748B;
-    --accent-primary: #2563EB;
-    --accent-hover: #1D4ED8;
-    --accent-soft: #EEF4FF;
-    --accent-border: #BFDBFE;
-    --accent-ink: #1D4ED8;
+    --accent-primary: #059669;
+    --accent-hover: #047857;
+    --accent-soft: #ECFDF5;
+    --accent-border: #A7F3D0;
+    --accent-ink: #047857;
     --accent-on-primary: #FFFFFF;
 
     /* Semantic Status Tokens (Correct = Emerald, Warning = Amber, Wrong/Danger = Rose) */
@@ -99,11 +99,11 @@
     --ink-primary: #F8FAFC;
     --ink-secondary: #CBD5E1;
     --ink-muted: #94A3B8;
-    --accent-primary: #60A5FA;
-    --accent-hover: #93C5FD;
-    --accent-soft: #172744;
-    --accent-border: #2B5294;
-    --accent-ink: #93C5FD;
+    --accent-primary: #34D399;
+    --accent-hover: #6EE7B7;
+    --accent-soft: #122A24;
+    --accent-border: #285B48;
+    --accent-ink: #6EE7B7;
     --accent-on-primary: #09101D;
 
     /* Semantic Status Tokens (Dark) */
@@ -668,5 +668,58 @@
     padding: 0 !important;
     border: 0 !important;
     box-shadow: none !important;
+  }
+}
+
+
+/* Enterprise UI refinement layer — visual-only, preserves application behavior. */
+@layer components {
+  :root {
+    --radius-enterprise: 1rem;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.18);
+    --shadow-elevated: 0 18px 42px -22px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.045);
+  }
+
+  body {
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-surface="app"] {
+    border-color: color-mix(in srgb, var(--border-hairline) 88%, transparent);
+  }
+
+  button, [role="button"], a, input, select, textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  button:focus-visible, a:focus-visible, [role="button"]:focus-visible,
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  input, select, textarea {
+    border-color: var(--border-strong);
+  }
+
+  input:hover, select:hover, textarea:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-strong));
+  }
+
+  .bcs-ambient-canvas {
+    background-image: radial-gradient(ellipse 78% 36% at 50% 0%,
+      color-mix(in srgb, var(--accent-soft) 62%, transparent), transparent 72%);
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-surface="app"] {
+    border-radius: 1.125rem;
   }
 }
