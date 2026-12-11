@@ -5,9 +5,9 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUp,
-  GraduationCap,
   UserPlus,
 } from 'lucide-react';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import type { AppView } from '@/src/types/bcs';
 
@@ -84,12 +84,10 @@ export function SiteFooter(props: SiteFooterProps) {
         <div className="px-4 sm:px-6 py-4 sm:py-5 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-white dark:text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-                <GraduationCap className="w-4 h-4" aria-hidden="true" />
-              </span>
+              <BrandLogoMark size={34} className="rounded-lg shrink-0" />
               <div className="min-w-0">
                 <div className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
-                  BCS Prep Desk
+                  Job Assistant
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate">
                   200 Marks · 120 Min · +1.00 / -0.50 PSC Standard
@@ -148,12 +146,10 @@ export function SiteFooter(props: SiteFooterProps) {
       <footer className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-            </span>
+            <BrandLogoMark size={34} className="rounded-lg shrink-0" />
             <div className="min-w-0">
               <div className="font-display text-sm font-bold text-[var(--ink-primary)] truncate">
-                BCS Prep Desk
+                Job Assistant
               </div>
               <div className="text-[11px] text-[var(--ink-muted)] truncate">
                 10th–50th BCS &amp; PSC Study Workspace · +1.00 / -0.50 Standard
@@ -199,11 +195,9 @@ export function SiteFooter(props: SiteFooterProps) {
           {/* Column 1: Identity & Scope */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-3 min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-                <GraduationCap className="w-4 h-4" aria-hidden="true" />
-              </span>
+              <BrandLogoMark size={34} className="rounded-lg shrink-0" />
               <span className="font-display font-bold text-base tracking-tight text-[var(--ink-primary)] truncate">
-                BCS Prep Desk
+                Job Assistant
               </span>
             </div>
 
@@ -327,7 +321,7 @@ export function SiteFooter(props: SiteFooterProps) {
 
       <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] px-4 sm:px-7 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-[var(--ink-muted)]">
         <span className="text-center sm:text-left">
-          BCS Prep Desk · Bangladesh Civil Service Preparation Workspace
+          Job Assistant · BCS, PSC &amp; Career Preparation Workspace
         </span>
         <div className="flex items-center gap-3">
           <span className="hidden md:inline">

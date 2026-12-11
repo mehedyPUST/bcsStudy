@@ -492,7 +492,7 @@ export function NotesView({
 
   const handleExportMarkdown = () => {
     const lines: string[] = [
-      '# BCS Prep Desk — Revision Notes',
+      '# Job Assistant — Revision Notes',
       `Exported: ${getDhakaDateKey()}`,
       '',
     ];

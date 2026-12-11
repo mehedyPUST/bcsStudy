@@ -732,23 +732,23 @@ export function OverviewView({
               )}
             </div>
             <h2 className="font-display text-lg sm:text-[20px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
-              BCS Prep Desk — Preliminary Readiness &amp; Daily Study Workspace
+              Job Assistant — Preliminary Readiness &amp; Daily Study Workspace
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Practice {stats.prioritySubject.shortCode}</span>
+              <span className="truncate">Practice {stats.prioritySubject.shortCode}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Timer className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span>200-Mark Mock</span>
@@ -784,7 +784,7 @@ export function OverviewView({
                 className="group min-h-[68px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[var(--bg-surface-soft)] active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
                 <span
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
+                  className={`w-11 h-11 rounded-2xl border shadow-2xs flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
                 >
                   <Icon
                     className={`w-[19px] h-[19px] ${toneStyle.icon}`}
@@ -792,7 +792,7 @@ export function OverviewView({
                     aria-hidden="true"
                   />
                 </span>
-                <span className="text-[11px] leading-tight font-medium text-[var(--ink-primary)] whitespace-nowrap truncate max-w-full">
+                <span className="text-[11px] leading-tight font-medium tracking-tight text-[var(--ink-primary)] whitespace-nowrap truncate max-w-full">
                   {shortcut.label}
                 </span>
               </button>
@@ -801,52 +801,52 @@ export function OverviewView({
         </div>
       </SurfaceCard>
 
-      {/* ROW 2: 4-Column Soft Tonal KPI Stat Cards */}
+      {/* ROW 2: 2x2 Mobile / 4-Column Desktop Soft Tonal KPI Stat Cards */}
       <section
         aria-label="Primary Preparation KPIs"
-        className="no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"
+        className="no-print grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5"
       >
         <SurfaceCard
           hue="emerald"
-          className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
               Projected 200-Mark Readiness
             </span>
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4" aria-hidden="true" />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+              <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--accent-ink)] leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--accent-ink)] leading-none">
             {stats.projectedScore200}
             <span className="text-xs font-semibold text-[var(--ink-muted)] ml-1">
               / 200
             </span>
           </div>
-          <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
             {stats.projectedScore200 >= 120
               ? `In 120+ pass zone · ${stats.syllabusPct}% syllabus`
-              : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 pass zone · ${stats.syllabusPct}% syllabus`}
+              : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 · ${stats.syllabusPct}% syllabus`}
           </div>
         </SurfaceCard>
 
         <SurfaceCard
           hue="sky"
-          className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
               MCQ Practice Accuracy
             </span>
-            <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-400 leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-400 leading-none">
             {stats.accuracyPct}%
           </div>
-          <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
             {stats.totalAttempts.toLocaleString()} answered
             {stats.avgMockPct !== null
               ? ` · ${stats.avgMockPct}% mock avg`
@@ -856,58 +856,58 @@ export function OverviewView({
 
         <SurfaceCard
           hue="amber"
-          className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
               Mistake &amp; Gap Queue
             </span>
-            <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <AlertCircle className="w-4 h-4" aria-hidden="true" />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700 dark:text-amber-400 leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-amber-700 dark:text-amber-400 leading-none">
             {stats.mistakeCount}
           </div>
-          <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.lowConfidenceCount} weak units · Focus: {stats.prioritySubject.nameEn}
+          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+            {stats.lowConfidenceCount} weak · {stats.prioritySubject.shortCode}
           </div>
         </SurfaceCard>
 
         <SurfaceCard
           hue="violet"
-          className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
               Total Question Library
             </span>
-            <span className="w-8 h-8 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400 flex items-center justify-center shrink-0">
-              <Database className="w-4 h-4" aria-hidden="true" />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-500/30 dark:text-violet-400 flex items-center justify-center shrink-0">
+              <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-400 leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-400 leading-none">
             {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
-          <div className="text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
+          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
             {allQuestions.length.toLocaleString()} archive · {TOPIC_TOTAL_COUNT.toLocaleString()} topical
           </div>
         </SurfaceCard>
       </section>
 
-      {/* ROW 3: Full-Width 4-Cell Divided Progress Strip */}
+      {/* ROW 3: Full-Width 2x2 Mobile / 4-Cell Desktop Divided Progress Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 overflow-hidden"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
       >
-        <div className="p-4 flex flex-col justify-between gap-2.5 border-b xl:border-b-0 sm:border-r border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Today&apos;s Study Focus</span>
-            <Clock className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-b border-r xl:border-b-0 border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
+            <span className="truncate">Today&apos;s Study Focus</span>
+            <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
+          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
             {stats.todayMinutes}m{' '}
-            <span className="text-xs font-medium text-[var(--ink-muted)]">
+            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
               / {dailyGoal}m ({dailyProgressPct}%)
             </span>
           </div>
@@ -919,61 +919,61 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-4 flex flex-col justify-between gap-2 border-b xl:border-b-0 xl:border-r border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Syllabus Units Mastered</span>
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2 border-b xl:border-b-0 xl:border-r border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-1.5 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
+            <span className="truncate">Syllabus Units</span>
             <button
               type="button"
               onClick={() => onNavigate('syllabus')}
-              className="group/link inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer shrink-0"
             >
               <span>Tracker</span>
               <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
+          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
             <span className="text-amber-700 dark:text-amber-400">{stats.masteredTopics}</span>{' '}
-            <span className="text-xs font-medium text-[var(--ink-muted)]">
+            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
               / {stats.totalTopics} units
             </span>
           </div>
           <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.syllabusPct}% completed · {stats.lowConfidenceCount} low confidence
+            {stats.syllabusPct}% completed · {stats.lowConfidenceCount} weak
           </div>
         </div>
 
-        <div className="p-4 flex flex-col justify-between gap-2 border-b sm:border-b-0 sm:border-r border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Model Test Best Score</span>
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2 border-r border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-1.5 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
+            <span className="truncate">Best Mock Score</span>
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="group/link inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer shrink-0"
             >
               <span>Mocks</span>
               <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
+          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
             {stats.bestScore !== null ? stats.bestScore : '—'}{' '}
-            <span className="text-xs font-medium text-[var(--ink-muted)]">/ 200</span>
+            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">/ 200</span>
           </div>
           <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
             {modelTests.length > 0
-              ? `${modelTests.length} mock tests · ${stats.avgMockPct ?? 0}% avg`
-              : 'No timed 200-mark mocks taken yet'}
+              ? `${modelTests.length} mocks · ${stats.avgMockPct ?? 0}% avg`
+              : 'No 200-mark mocks yet'}
           </div>
         </div>
 
-        <div className="p-4 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-            <span>Weekly Streak &amp; Saved</span>
-            <BookMarked className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
+            <span className="truncate">Streak &amp; Saved</span>
+            <BookMarked className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
           </div>
-          <div className="text-base sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
+          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
             {stats.activeWeekDays}{' '}
-            <span className="text-xs font-medium text-[var(--ink-muted)]">
-              / 7 active days · {stats.bookmarkedCount} saved · {stats.updatedAnswerCount} keys
+            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
+              / 7d · {stats.bookmarkedCount} saved
             </span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">

@@ -1291,7 +1291,7 @@ export function MiscInfoView({
       {/* Print-Only Sheet Title */}
       <div className="hidden print:block pb-3 border-b border-[var(--border-strong)]">
         <h1 className="text-lg font-bold text-black">
-          BCS Prep Desk — Miscellaneous High-Yield Revision Info
+          Job Assistant — Miscellaneous High-Yield Revision Info
         </h1>
         <p className="text-xs text-neutral-700 mt-0.5">
           {filteredTopics.length} topics · {totalFactsCount} key facts

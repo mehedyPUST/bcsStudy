@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Clock,
-  GraduationCap,
   LogOut,
   RefreshCw,
   ShieldAlert,
@@ -14,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -78,12 +78,10 @@ export function AccessStatusGate() {
         <div className="max-w-lg w-full space-y-4">
           <div className="flex items-center justify-between px-1 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shadow-sm dark:shadow-none">
-              <GraduationCap className="w-5 h-5" aria-hidden="true" />
-            </span>
+            <BrandLogoMark size={38} className="rounded-xl shrink-0" />
             <div>
               <div className="font-display text-base font-bold text-[var(--ink-primary)] leading-tight">
-                BCS Prep Desk
+                Job Assistant
               </div>
               <div className="text-[11px] font-medium text-[var(--accent-ink)]">
                 Access Verification

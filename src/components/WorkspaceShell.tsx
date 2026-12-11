@@ -20,7 +20,6 @@ import {
   Eye,
   FileText,
   Globe,
-  GraduationCap,
   Home,
   Keyboard,
   Landmark,
@@ -30,12 +29,14 @@ import {
   Maximize2,
   Menu,
   Minimize2,
+  Moon,
   Newspaper,
   RefreshCw,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Sun,
   Target,
   Timer,
   X,
@@ -44,9 +45,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { AccessStatusGate } from '@/src/components/AccessStatusGate';
 import { AdminPanelView } from '@/src/components/AdminPanelView';
+import { AppLaunchScreen } from '@/src/components/AppLaunchScreen';
 import { AppSettingsModal, type AppSettingsTab } from '@/src/components/AppSettingsModal';
 import { AuthGate } from '@/src/components/AuthGate';
 import { BankStreamSwitcher } from '@/src/components/BankStreamSwitcher';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
 import { JobPrepView } from '@/src/components/JobPrepView';
 import { MiscInfoView } from '@/src/components/MiscInfoView';
@@ -3318,30 +3321,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   }, [quickJumpOpen]);
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen bcs-ambient-canvas flex items-center justify-center p-6">
-        <div
-          role="status"
-          aria-label="Loading your BCS study workspace"
-          className="relative w-24 h-24 flex items-center justify-center"
-        >
-          <span
-            className="absolute inset-0 rounded-full border-[3px] border-[var(--accent-primary)]/15"
-            aria-hidden="true"
-          />
-          <span
-            className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-[var(--accent-primary)] border-r-[var(--accent-ink)] animate-spin"
-            aria-hidden="true"
-          />
-          <img
-            src="/icon.svg"
-            alt="BCS Prep Desk"
-            className="w-14 h-14 rounded-2xl shadow-md shadow-slate-900/15 dark:shadow-none select-none"
-          />
-          <span className="sr-only">Loading your BCS study workspace...</span>
-        </div>
-      </div>
-    );
+    return <AppLaunchScreen message="Verifying workspace & syncing archive..." />;
   }
 
   if (!user) {
@@ -3373,7 +3353,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       const a = document.createElement('a');
       const dateTag = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `bcs-prep-desk-backup-${dateTag}.json`;
+      a.download = `job-assistant-backup-${dateTag}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -3821,13 +3801,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
           }`}
         >
-          <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-            <GraduationCap className="w-4 h-4" aria-hidden="true" />
-          </span>
+          <BrandLogoMark size={34} className="rounded-xl shrink-0" />
           {!sidebarCollapsed && (
             <div className="min-w-0 flex-1">
               <div className="font-display font-bold text-sm tracking-tight text-[var(--ink-primary)] truncate whitespace-nowrap leading-tight">
-                BCS Prep Desk
+                Job Assistant
               </div>
               <div className="text-[11px] text-[var(--accent-ink)] font-medium truncate whitespace-nowrap leading-tight mt-0.5">
                 Study Workspace
@@ -3938,23 +3916,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 2: Floating Top Workspace Header Bar */}
       {!focusMode && (
       <header
-        className="no-print lg:col-start-2 lg:row-start-1 min-h-[50px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)] border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3 sm:px-5 flex items-center justify-between gap-2 z-30"
+        className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
       >
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
             <button
               type="button"
               onClick={() => handleNavigate('overview')}
               aria-label="Back to Overview"
               title="Back to Overview"
-              className="lg:hidden w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+              className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
           ) : (
-            <span className="lg:hidden w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-            </span>
+            <BrandLogoMark size={34} className="lg:hidden rounded-xl shrink-0" />
           )}
 
           <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
@@ -3971,9 +3947,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -3 }}
                 transition={{ duration: 0.12 }}
-                className="font-display font-bold lg:font-semibold text-[var(--ink-primary)] truncate text-sm sm:text-base lg:text-sm tracking-tight leading-tight"
+                className="font-display font-bold lg:font-semibold text-[var(--ink-primary)] truncate text-[15px] sm:text-base lg:text-sm tracking-tight leading-tight"
               >
-                {activeNavLabel}
+                {activeView === 'overview' ? (
+                  <>
+                    <span className="lg:hidden">Job Assistant</span>
+                    <span className="hidden lg:inline">{activeNavLabel}</span>
+                  </>
+                ) : (
+                  activeNavLabel
+                )}
               </motion.h1>
             </AnimatePresence>
             <span className="lg:hidden text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate leading-tight">
@@ -4021,38 +4004,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump search"
             title="Quick Jump"
-            className="md:hidden w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--accent-ink)] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            className="md:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--accent-ink)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleFocusMode}
-            aria-pressed={focusMode}
-            aria-label={focusMode ? 'Exit Zen Focus Reading Mode' : 'Enter Zen Focus Reading Mode'}
-            title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}
-            className={`lg:hidden w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
-              focusMode
-                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            {focusMode ? (
-              <Minimize2 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openAppSettings('appearance')}
-            aria-label="Open Site and App Settings"
-            title="Site / App Settings"
-            className="lg:hidden w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-          >
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
@@ -4060,7 +4014,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             onClick={() => setMobileNavOpen((prev) => !prev)}
             aria-label="Open menu sidebar"
             aria-expanded={mobileNavOpen}
-            className="lg:hidden w-9 h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
           >
             <Menu className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -4275,12 +4229,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               {/* Sidebar Header */}
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2.5 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-                    <GraduationCap className="w-4 h-4" aria-hidden="true" />
-                  </span>
+                  <BrandLogoMark size={36} className="rounded-xl shrink-0" />
                   <div className="min-w-0">
                     <div className="font-display text-sm font-bold text-[var(--ink-primary)] flex items-center gap-1.5 truncate">
-                      <span className="truncate">{displayName}</span>
+                      <span className="truncate">Job Assistant</span>
                       {isAdmin && (
                         <span className="text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
                           · Admin
@@ -4288,7 +4240,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       )}
                     </div>
                     <div className="text-[11px] text-[var(--ink-muted)] truncate font-mono-tabular">
-                      {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
+                      {displayName} · {profile?.targetBcs ?? '47th BCS'}
                     </div>
                   </div>
                 </div>
@@ -4296,7 +4248,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   type="button"
                   aria-label="Close sidebar"
                   onClick={() => setMobileNavOpen(false)}
-                  className="w-10 h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -4324,21 +4276,53 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              {/* Consolidated Site / App Settings Trigger */}
+              {/* Quick Controls Strip: Theme, Zen Focus & App Settings */}
               <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => openAppSettings('appearance')}
-                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] flex items-center justify-between gap-2 overflow-hidden transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-                    <span className="truncate">Site / App Settings</span>
-                  </span>
-                  <span className="font-mono-tabular text-[11px] font-normal text-[var(--ink-muted)] shrink-0">
-                    {theme === 'dark' ? 'Dark' : 'Light'} · {eyeShield ? 'Comfort' : 'Standard'} · {aiProvider === 'gemini' ? 'Gemini' : 'Groq'}
-                  </span>
-                </button>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {theme === 'dark' ? (
+                      <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Moon className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileNavOpen(false);
+                      toggleFocusMode();
+                    }}
+                    aria-pressed={focusMode}
+                    className={`min-h-[40px] px-2 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                      focusMode
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {focusMode ? (
+                      <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{focusMode ? 'Unfocus' : 'Focus'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openAppSettings('appearance')}
+                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                    <span>Settings</span>
+                  </button>
+                </div>
               </div>
 
               {/* Scrollable Navigation + Useful Links */}
@@ -4861,9 +4845,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {!focusMode && (
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--bg-shell)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] pb-[env(safe-area-inset-bottom)]"
+        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--bg-shell)]/92 backdrop-blur-xl border-t border-[var(--border-hairline)] shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.08)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-[56px]">
+        <div className="grid grid-cols-5 h-[60px] px-1">
           {(
             [
               {
@@ -4927,24 +4911,23 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               onClick={onClick}
               aria-label={ariaLabel}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 px-0.5 min-w-0 transition-colors active:scale-95 active:bg-[var(--bg-surface-soft)]/70 cursor-pointer ${
+              className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-0.5 min-w-0 transition-colors active:scale-95 cursor-pointer ${
                 active
                   ? 'text-[var(--accent-ink)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="bcs-mobile-tab-line"
-                  className="absolute top-0 w-7 h-[2px] rounded-b-full bg-[var(--accent-primary)]"
+              <span
+                className={`w-10 h-7 rounded-full flex items-center justify-center transition-colors ${
+                  active ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'bg-transparent'
+                }`}
+              >
+                <Icon
+                  className="w-[18px] h-[18px] shrink-0"
+                  strokeWidth={active ? 2.25 : 1.75}
                   aria-hidden="true"
                 />
-              )}
-              <Icon
-                className="w-[19px] h-[19px] shrink-0"
-                strokeWidth={active ? 2.25 : 1.75}
-                aria-hidden="true"
-              />
+              </span>
               <span
                 className={`text-[10.5px] leading-none whitespace-nowrap max-w-full truncate ${
                   active ? 'font-semibold' : 'font-medium'

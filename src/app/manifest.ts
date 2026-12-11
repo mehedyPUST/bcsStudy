@@ -3,15 +3,15 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'BCS Prep Desk',
-    short_name: 'BCS Prep',
+    name: 'Job Assistant',
+    short_name: 'JobAssistant',
     description:
-      'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, and daily current affairs.',
+      'Job Assistant — BCS, PSC Non-Cadre & competitive government job preparation workspace with syllabus tracking, MCQ practice, and timed model tests.',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#F8FAFC',
+    background_color: '#F5F7FB',
     theme_color: '#2563EB',
     icons: [
       {

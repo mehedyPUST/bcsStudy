@@ -551,7 +551,7 @@ export function parseWorkspaceUrl(
   return createDefaultWorkspaceRoute('overview');
 }
 
-const APP_BASE_TITLE = 'BCS Prep Desk';
+const APP_BASE_TITLE = 'Job Assistant';
 
 export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
   url: string;
@@ -560,9 +560,9 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
 } {
   const params = new URLSearchParams();
   let path = '/';
-  let pageTitle = 'Personal BCS Preparation Workspace';
+  let pageTitle = 'BCS, PSC & Career Preparation Workspace';
   let description =
-    'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.';
+    'Job Assistant: personal BCS, PSC Non-Cadre, and competitive job preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.';
 
   switch (route.view) {
     case 'overview': {
@@ -830,7 +830,7 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
   const url = query ? `${path}?${query}` : path;
   const fullTitle =
     route.view === 'overview' && route.isRoot
-      ? `${APP_BASE_TITLE} — Personal BCS Preparation Workspace`
+      ? `${APP_BASE_TITLE} — BCS, PSC & Career Preparation Workspace`
       : `${pageTitle} — ${APP_BASE_TITLE}`;
 
   return {

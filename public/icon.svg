@@ -1,16 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bcsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#059669" />
-      <stop offset="100%" stop-color="#0f766e" />
+    <linearGradient id="jaBg" x1="40" y1="20" x2="472" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <radialGradient id="jaGlow" cx="0.28" cy="0.2" r="0.65">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="jaCheck" x1="184" y1="302" x2="338" y2="242" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#34D399" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bcsGrad)" />
-  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6" />
-  <g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 132 L408 202 L256 272 L104 202 Z" fill="rgba(255,255,255,0.16)" />
-    <path d="M160 232 V328 C160 356 203 380 256 380 C309 380 352 356 352 328 V232" />
-    <path d="M408 202 V304" />
-    <circle cx="408" cy="318" r="14" fill="#ffffff" stroke="none" />
-  </g>
+
+  <!-- Outer Architectural Squircle -->
+  <rect width="512" height="512" rx="116" fill="url(#jaBg)" />
+  <rect width="512" height="512" rx="116" fill="url(#jaGlow)" />
+  <rect x="14" y="14" width="484" height="484" rx="104" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="4" />
+
+  <!-- Briefcase Top Handle -->
+  <path
+    d="M196 180 V148 C196 128.118 212.118 112 232 112 H280 C299.882 112 316 128.118 316 148 V180"
+    stroke="#FFFFFF"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Briefcase Main Chassis -->
+  <rect
+    x="104"
+    y="180"
+    width="304"
+    height="216"
+    rx="44"
+    fill="#FFFFFF"
+    fill-opacity="0.14"
+    stroke="#FFFFFF"
+    stroke-width="24"
+    stroke-linejoin="round"
+  />
+
+  <!-- Briefcase Tailored Flap Line -->
+  <path
+    d="M108 244 Q256 280 404 244"
+    stroke="#FFFFFF"
+    stroke-opacity="0.48"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Precision Checkmark Centerpiece -->
+  <path
+    d="M188 302 L236 350 L334 248"
+    stroke="url(#jaCheck)"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Clean Assistant Spark (4-point precision star, cleanly separated in top-right) -->
+  <path
+    d="M396 88 C399 107 407 115 426 118 C407 121 399 129 396 148 C393 129 385 121 366 118 C385 115 393 107 396 88 Z"
+    fill="#6EE7B7"
+  />
 </svg>

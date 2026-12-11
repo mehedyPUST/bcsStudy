@@ -10,7 +10,6 @@ import {
   Clock,
   Database,
   FileText,
-  GraduationCap,
   Layers,
   Menu,
   ShieldCheck,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { PWAInstallButton } from '@/src/components/PWAInstallButton';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -265,11 +265,9 @@ export function AuthGate() {
               }}
               className="flex items-center gap-2.5 min-w-0 shrink-0"
             >
-              <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-                <GraduationCap className="w-4 h-4" aria-hidden="true" />
-              </span>
+              <BrandLogoMark size={34} className="rounded-lg shrink-0" />
               <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
-                BCS Prep Desk
+                Job Assistant
               </span>
             </a>
 

@@ -17,14 +17,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'BCS Prep Desk — Personal BCS Preparation Workspace',
+  title: 'Job Assistant — BCS, PSC & Career Preparation Workspace',
   description:
-    'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.',
+    'Job Assistant: personal BCS, PSC Non-Cadre, and competitive government job preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, and study logs.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'BCS Prep Desk',
+    title: 'Job Assistant',
   },
   icons: {
     icon: [
@@ -34,9 +34,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'BCS Prep Desk — Personal BCS Preparation Workspace',
+    title: 'Job Assistant — BCS, PSC & Career Preparation Workspace',
     description:
-      'Personal Bangladesh Civil Service (BCS) preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, revision notes, and study logs.',
+      'Job Assistant: personal BCS, PSC Non-Cadre, and competitive government job preparation workspace with syllabus tracking, MCQ practice, negative-marked model tests, and study logs.',
     type: 'website',
   },
   twitter: {

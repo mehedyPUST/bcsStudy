@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Download, Share, Smartphone, X } from 'lucide-react';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { usePWAInstall } from '@/src/hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -124,15 +125,13 @@ export function PWAInstallButton({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-                  <Smartphone className="w-4 h-4" aria-hidden="true" />
-                </span>
+                <BrandLogoMark size={38} className="rounded-xl shrink-0" />
                 <div>
                   <h3
                     id="pwa-install-guide-title"
                     className="font-display text-base font-bold text-[var(--ink-primary)]"
                   >
-                    Install BCS Prep Desk
+                    Install Job Assistant
                   </h3>
                   <p className="text-xs text-[var(--ink-muted)]">
                     Launch full-screen like a native app

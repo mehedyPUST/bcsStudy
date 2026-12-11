@@ -8,12 +8,12 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  GraduationCap,
   Mail,
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
+import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
@@ -87,11 +87,9 @@ export function SignUpView() {
         {/* Top Bar (1-Line Brand) */}
         <header className="w-full bg-[var(--bg-shell)]/95 backdrop-blur-md rounded-xl border border-[var(--border-hairline)] px-3.5 sm:px-5 h-[56px] flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="flex items-center gap-2.5 min-w-0 shrink">
-            <span className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-            </span>
+            <BrandLogoMark size={34} className="rounded-lg shrink-0" />
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap truncate">
-              BCS Prep Desk
+              Job Assistant
             </span>
           </Link>
 
@@ -163,7 +161,7 @@ export function SignUpView() {
               </h1>
 
               <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                BCS Prep Desk is a private preparation workspace. Submit your{' '}
+                Job Assistant is a private preparation workspace. Submit your{' '}
                 <span className="font-semibold text-[var(--ink-primary)]">@gmail.com</span> address below for
                 administrator review.
               </p>
