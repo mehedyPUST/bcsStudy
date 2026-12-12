@@ -1077,7 +1077,7 @@ export function OverviewView({
                     />
                   </div>
                   <span
-                    className={`text-[9px] font-mono-tabular leading-none ${
+                    className={`text-[10px] font-mono-tabular leading-none ${
                       day.isToday
                         ? 'font-bold text-[var(--accent-ink)]'
                         : 'text-[var(--ink-muted)]'

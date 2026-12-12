@@ -978,7 +978,7 @@ export function JobPrepView({
             <div
               role="group"
               aria-label="Negative marking penalty"
-              className="inline-flex items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
+              className="inline-flex flex-wrap max-w-full items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
             >
               {[
                 { label: '-0.50 (BCS / PSC)', value: 0.5 },
@@ -1167,7 +1167,7 @@ export function JobPrepView({
               <div
                 role="group"
                 aria-label="Maximum age rule"
-                className="inline-flex items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
+                className="inline-flex flex-wrap max-w-full items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] gap-1"
               >
                 {[30, 32, 35].map((yr) => (
                   <button

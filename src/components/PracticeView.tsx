@@ -1783,7 +1783,7 @@ export function PracticeView({
                       onClick={() => handleSelectOption(idx)}
                       className={`group/opt min-h-[56px] w-full px-4 py-3 sm:px-5 sm:py-3.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${badgeClass}`}
                         >
@@ -1969,7 +1969,7 @@ export function PracticeView({
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
                   aria-label="Close modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -1157,7 +1157,7 @@ export function NotesView({
       {actionFeedback && (
         <div
           role={actionFeedback.kind === 'error' ? 'alert' : 'status'}
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl shadow-[var(--shadow-elevated)] border text-xs font-semibold flex items-center gap-2.5 ${
+          className={`no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 sm:right-6 z-40 max-w-sm px-4 py-3 rounded-xl shadow-[var(--shadow-elevated)] border text-xs font-semibold flex items-center gap-2.5 ${
             actionFeedback.kind === 'error'
               ? 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'
               : 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'

@@ -154,7 +154,7 @@ export function McqEditorModal({
               disabled={busy}
               onClick={onClose}
               aria-label="Close editor"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -402,14 +402,14 @@ export function McqEditorModal({
               type="button"
               disabled={busy}
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-lg cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-lg cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 px-5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer"
             >
               {busy ? 'Saving...' : 'Save Changes'}
             </button>

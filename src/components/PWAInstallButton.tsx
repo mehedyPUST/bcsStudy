@@ -50,7 +50,7 @@ export function PWAInstallButton({
           onClick={handleClick}
           aria-label={label}
           title={label}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent-ink)] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
+          className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent-ink)] flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
         </button>
@@ -61,7 +61,7 @@ export function PWAInstallButton({
           type="button"
           onClick={handleClick}
           title={label}
-          className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-xs font-semibold text-[var(--accent-ink)] transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[38px] sm:h-9 px-2.5 sm:px-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-xs font-semibold text-[var(--accent-ink)] transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">{label}</span>
@@ -113,7 +113,7 @@ export function PWAInstallButton({
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-[2px] p-3 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-[2px] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-4"
           onClick={() => setShowGuide(false)}
         >
           <div
@@ -142,7 +142,7 @@ export function PWAInstallButton({
                 type="button"
                 aria-label="Close install instructions"
                 onClick={() => setShowGuide(false)}
-                className="w-8 h-8 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>

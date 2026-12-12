@@ -388,7 +388,7 @@ export function LearningSchoolDirectoryPanel({
               onClick={() => setInternalExpanded((prev) => !prev)}
               aria-expanded={expanded}
               aria-label={expanded ? 'Collapse papers directory' : 'Expand papers directory'}
-              className="p-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
             >
               {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>

@@ -4174,7 +4174,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             onClick={() => setSidebarCollapsed((c) => !c)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-12 bg-transparent border-0 text-[var(--ink-muted)] hover:text-[var(--accent-ink)] hover:scale-110 flex items-center justify-center opacity-0 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-all duration-150 cursor-pointer"
+            className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)] text-[var(--ink-muted)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-border)] flex items-center justify-center opacity-75 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-all duration-150 cursor-pointer"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
@@ -4309,7 +4309,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 2: Floating Top Workspace Header Bar */}
       {!focusMode && (
       <header
-        className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
+        className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 lg:py-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {activeView !== 'overview' ? (
@@ -4464,7 +4464,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         {quickJumpOpen && (
           <div
             data-no-question-swipe="true"
-            className="no-print fixed inset-0 z-[75] flex items-start justify-center pt-[10vh] sm:pt-[12vh] px-3 sm:px-4"
+            className="no-print fixed inset-0 z-[75] flex items-start justify-center pt-[10dvh] sm:pt-[12dvh] px-3 sm:px-4"
           >
             <motion.div
               initial={{ opacity: 0 }}
@@ -5337,7 +5337,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   aria-hidden="true"
                 />
                 {badge !== undefined && badge > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[15px] px-1 rounded-md bg-amber-500 text-white text-[9px] font-mono-tabular font-bold leading-none flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[16px] px-1 rounded-md bg-amber-500 text-white text-[10px] font-mono-tabular font-bold leading-none flex items-center justify-center">
                     {badge > 99 ? '99+' : badge}
                   </span>
                 )}

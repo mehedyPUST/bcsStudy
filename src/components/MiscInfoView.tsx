@@ -1462,7 +1462,7 @@ export function MiscInfoView({
                                       type="button"
                                       aria-label={`Delete ${topic.title}`}
                                       onClick={() => setConfirmDeleteId(topic.id)}
-                                      className="min-h-[34px] w-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-rose-700 hover:border-rose-300 dark:hover:text-rose-400 shrink-0 cursor-pointer"
+                                      className="min-h-[38px] w-9 sm:min-h-[34px] sm:w-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-rose-700 hover:border-rose-300 dark:hover:text-rose-400 shrink-0 cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     </button>

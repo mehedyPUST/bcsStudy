@@ -239,11 +239,11 @@ export function AnswerFreshnessPanel({
   const isOutdated = activeResult.status === 'outdated';
 
   const containerStyle = !showVerifySection
-    ? 'border-emerald-300/90 bg-emerald-50/60 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-100'
+    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]/55 text-[var(--ink-primary)]'
     : isUpToDate
-      ? 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-100'
+      ? 'border-[var(--success-border)]/75 bg-[var(--success-bg)]/80 text-[var(--ink-primary)]'
       : isOutdated
-        ? 'border-amber-300 bg-amber-50/85 text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-100'
+        ? 'border-[var(--warning-border)]/80 bg-[var(--warning-bg)]/85 text-[var(--ink-primary)]'
         : 'border-sky-300 bg-sky-50/75 text-sky-950 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-100';
 
   const badgeText = !showVerifySection
@@ -408,10 +408,13 @@ export function AnswerFreshnessPanel({
           )}
           <span>{badgeText}</span>
           {showVerifySection && confidenceLabel && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
-              <ShieldCheck className="w-3 h-3 text-[var(--accent-primary)]" />
-              {confidenceLabel}
-            </span>
+            <>
+              <span aria-hidden="true" className="text-[var(--ink-muted)] font-normal">·</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-secondary)]">
+                <ShieldCheck className="w-3 h-3 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                <span>{confidenceLabel}</span>
+              </span>
+            </>
           )}
         </div>
 

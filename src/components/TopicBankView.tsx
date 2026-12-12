@@ -997,7 +997,7 @@ export function TopicBankView({
   const renderChapterDirectoryBody = (inDrawer: boolean) => (
     <>
       <div className="p-3.5 border-b border-[var(--border-hairline)] space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <FolderTree
               className="w-4 h-4 text-[var(--accent-ink)] shrink-0"
@@ -1074,7 +1074,7 @@ export function TopicBankView({
       <nav
         aria-label="Topic chapters"
         className={`p-2 space-y-1 overflow-y-auto overscroll-contain scrollbar-subtle ${
-          inDrawer ? 'flex-1 min-h-0' : 'max-h-[calc(100vh-17rem)]'
+          inDrawer ? 'flex-1 min-h-0' : 'max-h-[calc(100dvh-17rem)]'
         }`}
       >
         <button
@@ -2263,7 +2263,7 @@ export function TopicBankView({
       {floatingToast && (
         <div
           role="status"
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] flex items-center gap-2 ${
+          className={`no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] flex items-center gap-2 ${
             floatingToast.type === 'ok'
               ? 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
               : 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'

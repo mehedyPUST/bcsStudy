@@ -106,7 +106,7 @@ export function McqTrashConfirmModal({
             disabled={busy}
             onClick={onClose}
             aria-label="Close confirmation dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +123,7 @@ export function McqTrashConfirmModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-lg cursor-pointer"
+            className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-lg cursor-pointer"
           >
             Cancel
           </button>
@@ -131,7 +131,7 @@ export function McqTrashConfirmModal({
             type="button"
             disabled={busy}
             onClick={() => void onConfirm()}
-            className={`px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 cursor-pointer ${
+            className={`min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 cursor-pointer ${
               isPermanent
                 ? 'bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500'
                 : 'bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500'

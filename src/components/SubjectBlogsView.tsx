@@ -1603,7 +1603,7 @@ export function SubjectBlogsView({
 
                   <nav
                     aria-label="Article sections"
-                    className="max-h-[58vh] overflow-y-auto scrollbar-subtle space-y-0.5 pr-1"
+                    className="max-h-[58dvh] overflow-y-auto scrollbar-subtle space-y-0.5 pr-1"
                   >
                     {filteredToc.map((t) => (
                       <button
@@ -1648,7 +1648,7 @@ export function SubjectBlogsView({
         {toast && (
           <div
             role="status"
-            className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] ${
+            className={`no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-[var(--shadow-elevated)] ${
               toast.type === 'ok'
                 ? 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'
                 : 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-ink)]'
@@ -1733,7 +1733,7 @@ export function SubjectBlogsView({
       <nav
         aria-label="Blog syllabus directory"
         className={`p-2.5 space-y-3 overflow-y-auto overscroll-contain scrollbar-subtle ${
-          inDrawer ? 'flex-1 min-h-0' : 'max-h-[calc(100vh-14rem)]'
+          inDrawer ? 'flex-1 min-h-0' : 'max-h-[calc(100dvh-14rem)]'
         }`}
       >
         <button
@@ -2070,7 +2070,7 @@ export function SubjectBlogsView({
               onClick={() => setMobileDirectoryOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-10 w-[86vw] max-w-[330px] h-full bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] flex flex-col">
+            <div className="relative z-10 w-[86vw] max-w-[330px] h-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] flex flex-col">
               <div className="px-3.5 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
                 <span className="font-display text-sm font-bold text-[var(--ink-primary)]">
                   সিলেবাস ও উপ-বিভাগ
@@ -2079,7 +2079,7 @@ export function SubjectBlogsView({
                   type="button"
                   onClick={() => setMobileDirectoryOpen(false)}
                   aria-label="Close directory"
-                  className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-surface-soft)] cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2303,8 +2303,8 @@ export function SubjectBlogsView({
                 />
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0 sm:shrink-0">
+                <label className="inline-flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0 text-xs text-[var(--ink-secondary)]">
                   <ArrowDownUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <select
                     value={sortMode}
@@ -2313,7 +2313,7 @@ export function SubjectBlogsView({
                       setPage(0);
                     }}
                     aria-label="Sort blogs"
-                    className="min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 text-xs font-medium rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] cursor-pointer"
+                    className="w-full sm:w-auto min-w-0 max-w-full min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 text-xs font-medium rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] cursor-pointer"
                   >
                     <option value="syllabus">সিলেবাস ক্রম (অধ্যায় অনুযায়ী)</option>
                     <option value="deepest">বিস্তারিত মাস্টার গাইড আগে</option>

@@ -901,8 +901,8 @@ export function AppSettingsModal({
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-3 border-t border-[var(--border-hairline)] bg-[var(--bg-shell)] flex items-center justify-between gap-3 shrink-0">
-              <span className="text-[11px] text-[var(--ink-muted)] font-mono-tabular">
+            <div className="px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 border-t border-[var(--border-hairline)] bg-[var(--bg-shell)] flex items-center justify-between gap-3 shrink-0">
+              <span className="min-w-0 truncate text-[11px] text-[var(--ink-muted)] font-mono-tabular">
                 {theme === 'dark' ? 'Dark' : 'Light'} ·{' '}
                 {colorProfile === 'eye-comfort'
                   ? 'Eye Comfort'
@@ -915,7 +915,7 @@ export function AppSettingsModal({
                 type="button"
                 disabled={savingGoal || workspace?.backupBusy}
                 onClick={onClose}
-                className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer shrink-0"
               >
                 Done
               </button>

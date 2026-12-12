@@ -3111,7 +3111,7 @@ export function QuestionBankPanel({
                   onClick={() => goToPage(safePage - 1)}
                   disabled={safePage === 0}
                   aria-label="Previous question page"
-                  className="min-h-[36px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -3121,7 +3121,7 @@ export function QuestionBankPanel({
                   onClick={() => goToPage(safePage + 1)}
                   disabled={safePage >= totalPages - 1}
                   aria-label="Next question page"
-                  className="min-h-[36px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3567,7 +3567,7 @@ export function QuestionBankPanel({
                 disabled={confirmBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setConfirmDialog(null)}
-                className="w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                className="w-9 h-9 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -3655,7 +3655,7 @@ export function QuestionBankPanel({
                 disabled={savingForm}
                 aria-label="Close editor"
                 onClick={() => setEditorOpen(false)}
-                className="w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3824,7 +3824,7 @@ export function QuestionBankPanel({
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3 text-xs font-semibold ${
+          className={`no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 sm:right-6 z-[65] max-w-sm px-4 py-3 rounded-xl border shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3 text-xs font-semibold ${
             floatingToast.type === 'err'
               ? 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)]'
               : 'bg-[var(--bg-surface-elevated)] border-[var(--accent-border)] text-[var(--ink-primary)]'

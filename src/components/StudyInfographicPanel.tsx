@@ -751,7 +751,7 @@ export function StudyInfographicPanel({
                               title="Generate job-exam short note and related topics"
                               className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg sm:rounded-md border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
                             >
-                              <BookOpen className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                              <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
                               <span>
                                 {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                               </span>

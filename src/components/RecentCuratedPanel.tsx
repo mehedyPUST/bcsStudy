@@ -503,7 +503,7 @@ export function RecentCuratedPanel({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => goToPage(safePage - 1)}
-                  className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>পূর্ববর্তী</span>
@@ -512,7 +512,7 @@ export function RecentCuratedPanel({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => goToPage(safePage + 1)}
-                  className="min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <span>পরবর্তী</span>
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
