@@ -26,6 +26,10 @@ import {
 } from '@/src/data/learningSchoolCatalog';
 import { fetchJsonData } from '@/src/lib/dataSource';
 import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
+import {
+  StatusBanner,
+  UI_BTN_SECONDARY_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import type { McqQuestion } from '@/src/types/bcs';
 
 interface LearningSchoolDirectoryPanelProps {
@@ -503,23 +507,23 @@ export function LearningSchoolDirectoryPanel({
                   ))}
                 </div>
               ) : papersError ? (
-                <div
-                  role="alert"
-                  className="py-6 px-4 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/15 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-rose-100"
-                >
-                  <span>{papersError}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPapersLoaded(false);
-                      setPapersRetryTick((t) => t + 1);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-[var(--bg-surface)] border border-rose-300 dark:border-rose-500/40 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Retry</span>
-                  </button>
-                </div>
+                <StatusBanner
+                  tone="danger"
+                  message={papersError}
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPapersLoaded(false);
+                        setPapersRetryTick((t) => t + 1);
+                      }}
+                      className={`${UI_BTN_SECONDARY_CLS} !min-h-[34px] !px-3 !py-1 !text-xs !rounded-lg`}
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Retry</span>
+                    </button>
+                  }
+                />
               ) : pagePapers.length === 0 ? (
                 <div className="py-8 text-center text-xs text-[var(--ink-muted)]">
                   No exam papers match your search.

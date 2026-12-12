@@ -1,8 +1,13 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { AlertTriangle, Trash2, X } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
+import {
+  ModalShell,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_SECONDARY_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 
 export type McqTrashConfirmMode = 'trash' | 'purge' | 'empty-trash' | 'digest-delete';
 
@@ -25,19 +30,6 @@ export function McqTrashConfirmModal({
   onClose,
   onConfirm,
 }: McqTrashConfirmModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && !busy) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, busy, onClose]);
-
-  if (!open) return null;
-
   const isPermanent = mode !== 'trash';
 
   const heading =
@@ -66,64 +58,26 @@ export function McqTrashConfirmModal({
         : 'Delete Forever';
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
-      onClick={() => !busy && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="mcq-trash-confirm-title"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] p-5 sm:p-6 space-y-4"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                isPermanent
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
-                  : 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
-              }`}
-            >
-              {isPermanent ? <Trash2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-            </div>
-            <div>
-              <h3
-                id="mcq-trash-confirm-title"
-                className="text-base font-bold text-[var(--ink-primary)]"
-              >
-                {heading}
-              </h3>
-              <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
-                {description}
-              </p>
-            </div>
-          </div>
-
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      closeDisabled={busy}
+      maxWidthClass="max-w-md"
+      title={heading}
+      icon={
+        isPermanent ? (
+          <Trash2 className="w-4 h-4 text-[var(--danger-ink)]" aria-hidden="true" />
+        ) : (
+          <AlertTriangle className="w-4 h-4 text-[var(--warning-ink)]" aria-hidden="true" />
+        )
+      }
+      footer={
+        <>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
-            aria-label="Close confirmation dialog"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {questionText && (
-          <div className="p-3 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--ink-primary)] line-clamp-3">
-            <ShonarBanglaText text={questionText} />
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-lg cursor-pointer"
+            className={UI_BTN_SECONDARY_CLS}
           >
             Cancel
           </button>
@@ -131,16 +85,26 @@ export function McqTrashConfirmModal({
             type="button"
             disabled={busy}
             onClick={() => void onConfirm()}
-            className={`min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white rounded-lg disabled:opacity-60 cursor-pointer ${
+            className={
               isPermanent
-                ? 'bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500'
-                : 'bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500'
-            }`}
+                ? UI_BTN_DANGER_CLS
+                : 'inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl border border-[var(--warning-border)]/70 bg-[var(--warning-bg)] hover:brightness-95 text-[var(--warning-ink)] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-55'
+            }
           >
             {busy ? 'Processing...' : confirmLabel}
           </button>
+        </>
+      }
+    >
+      <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+        {description}
+      </p>
+
+      {questionText ? (
+        <div className="p-3.5 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-xs sm:text-sm font-medium text-[var(--ink-primary)] line-clamp-3">
+          <ShonarBanglaText text={questionText} />
         </div>
-      </div>
-    </div>
+      ) : null}
+    </ModalShell>
   );
 }

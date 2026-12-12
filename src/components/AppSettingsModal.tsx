@@ -728,7 +728,7 @@ export function AppSettingsModal({
                         required
                         value={goalDisplayName}
                         onChange={(e) => setGoalDisplayName(e.target.value)}
-                        className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
+                        className="mt-1 w-full min-h-[42px] sm:h-10 px-3 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
                       />
                     </label>
                     <label className="block">
@@ -741,7 +741,7 @@ export function AppSettingsModal({
                         value={goalTargetBcs}
                         onChange={(e) => setGoalTargetBcs(e.target.value)}
                         placeholder="e.g. 47th BCS"
-                        className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
+                        className="mt-1 w-full min-h-[42px] sm:h-10 px-3 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
                       />
                     </label>
                     <label className="block">
@@ -755,7 +755,7 @@ export function AppSettingsModal({
                         required
                         value={goalMinutes}
                         onChange={(e) => setGoalMinutes(e.target.value)}
-                        className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
+                        className="mt-1 w-full min-h-[42px] sm:h-10 px-3 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
                       />
                     </label>
                     <label className="block">
@@ -766,20 +766,23 @@ export function AppSettingsModal({
                         type="date"
                         value={goalExamDate}
                         onChange={(e) => setGoalExamDate(e.target.value)}
-                        className="mt-1 w-full h-10 px-3 text-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/45"
+                        className="mt-1 w-full min-h-[42px] sm:h-10 px-3 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] rounded-xl font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
                       />
                     </label>
                   </div>
 
                   {goalError && (
-                    <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+                    <p
+                      role="alert"
+                      className="text-xs rounded-xl border border-[var(--danger-border)]/50 bg-[var(--danger-bg)] text-[var(--danger-ink)] px-3 py-2 font-medium"
+                    >
                       {goalError}
                     </p>
                   )}
                   {goalSavedMsg && (
                     <p
                       role="status"
-                      className="text-xs rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] px-3 py-2"
+                      className="text-xs rounded-xl border border-[var(--success-border)]/50 bg-[var(--success-bg)] text-[var(--success-ink)] px-3 py-2 font-medium"
                     >
                       {goalSavedMsg}
                     </p>
@@ -789,7 +792,7 @@ export function AppSettingsModal({
                     <button
                       type="submit"
                       disabled={savingGoal}
-                      className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                      className="min-h-[40px] px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {savingGoal ? 'Saving...' : 'Save Study Profile'}
                     </button>
@@ -819,7 +822,7 @@ export function AppSettingsModal({
                           type="button"
                           disabled={workspace.backupBusy}
                           onClick={() => void workspace.onExportBackup()}
-                          className="h-9 px-3.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                          className="min-h-[40px] sm:h-9 px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                         >
                           <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{workspace.backupBusy ? 'Working...' : 'Export Verified Backup'}</span>
@@ -828,7 +831,7 @@ export function AppSettingsModal({
                           type="button"
                           disabled={workspace.backupBusy}
                           onClick={() => backupInputRef.current?.click()}
-                          className="h-9 px-3.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                          className="min-h-[40px] sm:h-9 px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                         >
                           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Import &amp; Restore</span>
@@ -838,10 +841,10 @@ export function AppSettingsModal({
                       {workspace.backupFeedback && (
                         <p
                           role="status"
-                          className={`text-xs rounded-lg border px-3 py-2 ${
+                          className={`text-xs rounded-xl border px-3 py-2 font-medium ${
                             workspace.backupFeedback.type === 'success'
-                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                              : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-100'
+                              ? 'border-[var(--success-border)]/50 bg-[var(--success-bg)] text-[var(--success-ink)]'
+                              : 'border-[var(--danger-border)]/50 bg-[var(--danger-bg)] text-[var(--danger-ink)]'
                           }`}
                         >
                           {workspace.backupFeedback.text}

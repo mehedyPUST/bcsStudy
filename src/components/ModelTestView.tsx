@@ -30,6 +30,17 @@ import { McqEditorModal, type McqEditorSavePayload } from '@/src/components/McqE
 import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
+import {
+  EmptyState,
+  ModalShell,
+  PageHeader,
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import {
   deleteModelTestResult,
@@ -740,17 +751,6 @@ export function ModelTestView({
   }, [submitToast]);
 
   useEffect(() => {
-    if (!submitConfirmOpen) return;
-    const onEscape = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && !submitting) {
-        setSubmitConfirmOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onEscape);
-    return () => window.removeEventListener('keydown', onEscape);
-  }, [submitConfirmOpen, submitting]);
-
-  useEffect(() => {
     if (!actionNotice || actionNotice.kind === 'error') return;
     const timer = window.setTimeout(() => setActionNotice(null), 4000);
     return () => window.clearTimeout(timer);
@@ -1060,7 +1060,7 @@ export function ModelTestView({
       <div
         className={`pointer-events-auto w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border-2 shadow-[var(--shadow-elevated)] px-5 py-4 space-y-3.5 ${
           submitToast.reason === 'timeout'
-            ? 'border-amber-500/80 dark:border-amber-400'
+            ? 'border-[var(--warning-border)]'
             : 'border-[var(--accent-primary)]'
         }`}
       >
@@ -1068,7 +1068,7 @@ export function ModelTestView({
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               submitToast.reason === 'timeout'
-                ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
+                ? 'bg-[var(--warning-bg)] text-[var(--warning-ink)]'
                 : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
             }`}
           >
@@ -1263,11 +1263,11 @@ export function ModelTestView({
               </button>
 
               <div
-                className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg border font-mono-tabular text-xs sm:text-sm font-semibold ${
+                className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl border font-mono-tabular text-xs sm:text-sm font-semibold ${
                   secondsLeft < 60
-                    ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
+                    ? 'bg-[var(--danger-bg)] border-[var(--danger-border)]/70 text-[var(--danger-ink)]'
                     : secondsLeft < 300
-                    ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-100'
+                    ? 'bg-[var(--warning-bg)] border-[var(--warning-border)]/70 text-[var(--warning-ink)]'
                     : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                 }`}
               >
@@ -1279,7 +1279,7 @@ export function ModelTestView({
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitConfirmOpen(true)}
-                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[40px] px-3 sm:px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Saving...' : (
                   <>
@@ -1299,36 +1299,16 @@ export function ModelTestView({
         </div>
 
         {actionNotice && (
-          <div
-            role={actionNotice.kind === 'error' ? 'alert' : 'status'}
-            className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
-              actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
-                : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-2">
-              {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
-              )}
-              <span>{actionNotice.text}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setActionNotice(null)}
-              aria-label="Dismiss notification"
-              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <StatusBanner
+            tone={actionNotice.kind === 'error' ? 'danger' : 'success'}
+            message={actionNotice.text}
+            onDismiss={() => setActionNotice(null)}
+          />
         )}
 
         {/* Mobile Quick OMR Drawer */}
         {mobileOmrOpen && (
-          <div className="lg:hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-3">
+          <div className="lg:hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-semibold text-[var(--ink-primary)]">
                 Jump to Question (OMR Palette)
@@ -1354,7 +1334,7 @@ export function ModelTestView({
                       isCurrent
                         ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
+                        ? 'border-[var(--warning-border)]/75 bg-[var(--warning-bg)] text-[var(--warning-ink)]'
                         : isAnswered
                         ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
@@ -1427,7 +1407,7 @@ export function ModelTestView({
                         }}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isQFlagged
-                            ? 'bg-amber-50/90 border-amber-400 text-amber-950 font-semibold dark:bg-amber-500/15 dark:border-amber-500/50 dark:text-amber-100'
+                            ? 'bg-[var(--warning-bg)] border-[var(--warning-border)]/70 text-[var(--warning-ink)] font-semibold'
                             : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
@@ -1539,7 +1519,7 @@ export function ModelTestView({
                       isCurrent
                         ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] shadow-2xs ring-2 ring-[var(--accent-border)]/50 dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
                         : isQFlagged
-                        ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
+                        ? 'border-[var(--warning-border)]/75 bg-[var(--warning-bg)] text-[var(--warning-ink)]'
                         : isAnswered
                         ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                         : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -1555,8 +1535,8 @@ export function ModelTestView({
                 <span className="w-2 h-2 rounded-xs bg-[var(--accent-primary)] shrink-0" aria-hidden="true" />
                 Locked: {answeredTotal}
               </span>
-              <span className="inline-flex items-center justify-center gap-1.5 text-amber-700 dark:text-amber-400">
-                <span className="w-2 h-2 rounded-xs bg-amber-500 shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center justify-center gap-1.5 text-[var(--warning-ink)]">
+                <span className="w-2 h-2 rounded-xs bg-[var(--warning-border)] shrink-0" aria-hidden="true" />
                 Flagged: {flaggedTotal}
               </span>
               <span className="inline-flex items-center justify-end gap-1.5">
@@ -1568,114 +1548,77 @@ export function ModelTestView({
         </div>
 
         {/* Submit Confirmation Modal */}
-        {submitConfirmOpen && (
-          <div
-            className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
-            onClick={() => !submitting && setSubmitConfirmOpen(false)}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="model-test-submit-confirm-title"
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)] p-5 sm:p-6 space-y-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      skippedTotal > 0
-                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
-                        : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                    }`}
-                  >
-                    {skippedTotal > 0 ? (
-                      <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div>
-                    <h3
-                      id="model-test-submit-confirm-title"
-                      className="text-base font-bold text-[var(--ink-primary)]"
-                    >
-                      Do you want to submit?
-                    </h3>
-                    <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
-                      {skippedTotal > 0
-                        ? `You still have ${skippedTotal} skipped question${skippedTotal === 1 ? '' : 's'}. Review your summary before submitting.`
-                        : 'All questions are answered. Ready to finalize your model test score.'}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setSubmitConfirmOpen(false)}
-                  aria-label="Close submit confirmation"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+        <ModalShell
+          open={submitConfirmOpen}
+          onClose={() => !submitting && setSubmitConfirmOpen(false)}
+          closeDisabled={submitting}
+          maxWidthClass="max-w-md"
+          icon={
+            skippedTotal > 0 ? (
+              <AlertTriangle className="w-4.5 h-4.5 text-[var(--warning-ink)]" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-4.5 h-4.5" aria-hidden="true" />
+            )
+          }
+          title="Do you want to submit?"
+          subtitle={
+            skippedTotal > 0
+              ? `You still have ${skippedTotal} skipped question${skippedTotal === 1 ? '' : 's'}. Review your summary before submitting.`
+              : 'All questions are answered. Ready to finalize your model test score.'
+          }
+          footer={
+            <>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setSubmitConfirmOpen(false)}
+                className={UI_BTN_SECONDARY_CLS}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-haptic="custom"
+                disabled={submitting}
+                onClick={() => void handleSubmitExam('manual')}
+                className={UI_BTN_PRIMARY_CLS}
+              >
+                {submitting ? 'Submitting...' : 'Yes, Submit'}
+              </button>
+            </>
+          }
+        >
+          <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
+            <div className="text-center">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">
+                Total Questions
               </div>
-
-              <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]">
-                <div className="text-center">
-                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                    Total Questions
-                  </div>
-                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--ink-primary)]">
-                    {examQuestions.length}
-                  </div>
-                </div>
-                <div className="text-center border-x border-[var(--border-hairline)]">
-                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                    Answered
-                  </div>
-                  <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--accent-ink)]">
-                    {answeredTotal}
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="text-[11px] font-medium text-[var(--ink-muted)]">
-                    Skipped
-                  </div>
-                  <div
-                    className={`mt-0.5 text-lg font-bold font-mono-tabular ${
-                      skippedTotal > 0
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    {skippedTotal}
-                  </div>
-                </div>
+              <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--ink-primary)]">
+                {examQuestions.length}
               </div>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setSubmitConfirmOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  data-haptic="custom"
-                  disabled={submitting}
-                  onClick={() => void handleSubmitExam('manual')}
-                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  {submitting ? 'Submitting...' : 'Yes, Submit'}
-                </button>
+            </div>
+            <div className="text-center border-x border-[var(--border-hairline)]">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">
+                Answered
+              </div>
+              <div className="mt-0.5 text-lg font-bold font-mono-tabular text-[var(--accent-ink)]">
+                {answeredTotal}
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">
+                Skipped
+              </div>
+              <div
+                className={`mt-0.5 text-lg font-bold font-mono-tabular ${
+                  skippedTotal > 0 ? 'text-[var(--warning-ink)]' : 'text-[var(--ink-primary)]'
+                }`}
+              >
+                {skippedTotal}
               </div>
             </div>
           </div>
-        )}
+        </ModalShell>
 
         {submitToastOverlay}
       </div>
@@ -1738,31 +1681,11 @@ export function ModelTestView({
     return (
       <div className="space-y-6">
         {actionNotice && (
-          <div
-            role={actionNotice.kind === 'error' ? 'alert' : 'status'}
-            className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
-              actionNotice.kind === 'error'
-                ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
-                : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-2">
-              {actionNotice.kind === 'error' ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
-              )}
-              <span>{actionNotice.text}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setActionNotice(null)}
-              aria-label="Dismiss notification"
-              className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <StatusBanner
+            tone={actionNotice.kind === 'error' ? 'danger' : 'success'}
+            message={actionNotice.text}
+            onDismiss={() => setActionNotice(null)}
+          />
         )}
 
         <div
@@ -1791,7 +1714,7 @@ export function ModelTestView({
                       `Retake Wrong & Skipped (${wrongOrSkippedQuestions.length} Qs)`
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-950 dark:text-amber-100 bg-amber-50/90 dark:bg-amber-500/15 border border-amber-400 dark:border-amber-500/40 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[var(--warning-ink)] bg-[var(--warning-bg)] border border-[var(--warning-border)]/65 hover:brightness-95 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Retake {wrongOrSkippedQuestions.length} Weak Qs</span>
@@ -1985,7 +1908,7 @@ export function ModelTestView({
                       <td className="py-3 px-4 text-right font-mono-tabular text-[var(--accent-ink)]">
                         {row.right}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-tabular text-rose-700 dark:text-rose-400">
+                      <td className="py-3 px-4 text-right font-mono-tabular text-[var(--danger-ink)]">
                         {row.wrong}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-[var(--ink-muted)]">
@@ -2051,8 +1974,12 @@ export function ModelTestView({
           </div>
 
           {reviewedItems.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
-              No questions in this review category.
+            <div className="p-6">
+              <EmptyState
+                icon={<BookOpen className="w-5 h-5" aria-hidden="true" />}
+                title="No questions in this review category"
+                description="Switch tabs above to inspect answered, wrong, skipped, or flagged items."
+              />
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-hairline)]">
@@ -2079,7 +2006,7 @@ export function ModelTestView({
                         {flaggedIds[q.id] && (
                           <>
                             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span className="text-amber-700 dark:text-amber-400 font-semibold">Flagged</span>
+                            <span className="text-[var(--warning-ink)] font-semibold">Flagged</span>
                           </>
                         )}
                       </div>
@@ -2287,75 +2214,52 @@ export function ModelTestView({
   }
 
   return (
-    <div className="space-y-4 sm:space-y-8">
-      <div className="hidden lg:block">
-        <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
-          Timed BCS &amp; PSC Model Test Simulator
-        </h2>
-        <p className="text-sm text-[var(--ink-secondary)] mt-1">
-          Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative
-          marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring.
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Timed BCS & PSC Model Test Simulator"
+        subtitle="Configure a timed exam across BCS and PSC Non-BCS papers with authentic PSC negative marking (+1.00 / -0.50), OMR flagging, and subject-wise scoring."
+        icon={<Clock className="w-4.5 h-4.5" aria-hidden="true" />}
+      />
 
       {actionNotice && (
-        <div
-          role={actionNotice.kind === 'error' ? 'alert' : 'status'}
-          className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
-            actionNotice.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-100'
-              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            {actionNotice.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-300" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-ink)]" />
-            )}
-            <span>{actionNotice.text}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setActionNotice(null)}
-            aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-[var(--bg-surface-soft)] cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <StatusBanner
+          tone={actionNotice.kind === 'error' ? 'danger' : 'success'}
+          message={actionNotice.text}
+          onDismiss={() => setActionNotice(null)}
+        />
       )}
 
       {/* Unfinished Exam Recovery Banner */}
       {savedSnapshot && !usingCustomLaunch && (
-        <div className="bg-amber-50/90 dark:bg-amber-500/15 border border-amber-400 dark:border-amber-500/40 rounded-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-              Unfinished Exam Saved Locally
-            </div>
-            <div className="text-xs text-amber-950/85 dark:text-amber-100 mt-0.5 font-mono-tabular">
+        <StatusBanner
+          tone="warning"
+          title="Unfinished Exam Saved Locally"
+          message={
+            <span className="font-mono-tabular">
               {savedSnapshot.titleHint || 'Saved Model Test'} ·{' '}
               {Object.keys(savedSnapshot.answers ?? {}).length}/{savedSnapshot.questionIds.length} answered ·{' '}
               {formatTimer(savedSnapshot.secondsLeft)} remaining
+            </span>
+          }
+          action={
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={clearSavedSnapshot}
+                className={UI_BTN_SECONDARY_CLS}
+              >
+                Discard
+              </button>
+              <button
+                type="button"
+                onClick={handleResumeSavedExam}
+                className={UI_BTN_PRIMARY_CLS}
+              >
+                Resume Exam
+              </button>
             </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={clearSavedSnapshot}
-              className="px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-100 bg-[var(--bg-surface)] border border-amber-300 dark:border-amber-500/40 hover:bg-[var(--bg-surface-soft)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
-            >
-              Discard
-            </button>
-            <button
-              type="button"
-              onClick={handleResumeSavedExam}
-              className="px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg whitespace-nowrap cursor-pointer transition-colors"
-            >
-              Resume Exam
-            </button>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {/* Custom Filtered Pool Banner */}
@@ -2511,7 +2415,7 @@ export function ModelTestView({
                   setSpecificBatch('all');
                   emitModelTestUrlSync({ batchGroup: next, batch: 'all' });
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`mt-1 w-full max-w-full min-w-0 ${UI_SELECT_CLS}`}
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -2542,7 +2446,7 @@ export function ModelTestView({
                     }
                   }
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`mt-1 w-full max-w-full min-w-0 ${UI_SELECT_CLS}`}
               >
                 <option value="all">
                   {batchFilter === 'psc-non-cadre'
@@ -2572,7 +2476,7 @@ export function ModelTestView({
                   setSubjectFilter(next);
                   emitModelTestUrlSync({ subject: next });
                 }}
-                className="mt-1 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`mt-1 w-full max-w-full min-w-0 ${UI_SELECT_CLS}`}
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -2594,7 +2498,7 @@ export function ModelTestView({
               max={Math.max(1, availablePool.length)}
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              className={`mt-1 font-mono-tabular ${UI_INPUT_CLS}`}
             />
           </label>
 
@@ -2606,7 +2510,7 @@ export function ModelTestView({
               max={180}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value) || 10)}
-              className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              className={`mt-1 font-mono-tabular ${UI_INPUT_CLS}`}
             />
           </label>
         </div>
@@ -2755,8 +2659,12 @@ export function ModelTestView({
         })()}
 
         {modelTests.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
-            Completed model test scores and accuracy logs will appear here.
+          <div className="p-6">
+            <EmptyState
+              icon={<BarChart3 className="w-5 h-5" aria-hidden="true" />}
+              title="No model test attempts yet"
+              description="Completed model test scores, negative-mark analytics, and accuracy logs will appear here."
+            />
           </div>
         ) : (
           <>
@@ -2783,7 +2691,7 @@ export function ModelTestView({
                       <button
                         type="button"
                         onClick={() => void handleDeleteModelTest(mt.id)}
-                        className="min-h-[36px] px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg cursor-pointer transition-colors"
+                        className={UI_BTN_DANGER_CLS}
                       >
                         Confirm
                       </button>
@@ -2800,7 +2708,7 @@ export function ModelTestView({
                       type="button"
                       aria-label="Delete model test record"
                       onClick={() => setConfirmDeleteTestId(mt.id)}
-                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer shrink-0 transition-colors"
+                      className="w-10 h-10 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] cursor-pointer shrink-0 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -2846,7 +2754,7 @@ export function ModelTestView({
                             <button
                               type="button"
                               onClick={() => void handleDeleteModelTest(mt.id)}
-                              className="min-h-[32px] px-2.5 py-1 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-md cursor-pointer transition-colors"
+                              className="min-h-[32px] px-2.5 py-1 text-xs font-semibold text-[var(--danger-on-solid)] bg-[var(--danger-solid)] hover:brightness-95 rounded-lg cursor-pointer transition-colors"
                             >
                               Confirm
                             </button>
@@ -2863,7 +2771,7 @@ export function ModelTestView({
                             type="button"
                             aria-label="Delete model test record"
                             onClick={() => setConfirmDeleteTestId(mt.id)}
-                            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-[var(--bg-surface-soft)] cursor-pointer transition-colors"
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] cursor-pointer transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

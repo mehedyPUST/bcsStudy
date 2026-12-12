@@ -22,6 +22,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { SiteFooter } from '@/src/components/SiteFooter';
+import { StatusBanner } from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
 
@@ -407,13 +408,13 @@ export function AuthGate() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-stretch">
                 <div className="lg:col-span-7 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
-                    <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)]/70 text-xs font-semibold text-[var(--accent-ink)]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[var(--accent-ink)]">
                       <span>Bangladesh Civil Service</span>
-                      <span aria-hidden="true" className="opacity-50">
+                      <span aria-hidden="true" className="text-[var(--border-strong)]">
                         ·
                       </span>
-                      <span>10th–51st BCS &amp; PSC Archive</span>
-                    </div>
+                      <span className="text-[var(--ink-secondary)]">10th–51st BCS &amp; PSC Archive</span>
+                    </p>
 
                     <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--ink-primary)] leading-[1.12] tracking-[-0.02em] text-balance">
                       Structured preparation for all 200 BCS marks.
@@ -458,14 +459,7 @@ export function AuthGate() {
                       </button>
                     </div>
 
-                    {authError && (
-                      <p
-                        className="text-sm text-rose-700 dark:text-rose-200 dark:border dark:border-rose-500/40 dark:bg-rose-500/15 dark:px-3 dark:py-2 dark:rounded-lg font-medium"
-                        role="alert"
-                      >
-                        {authError}
-                      </p>
-                    )}
+                    {authError ? <StatusBanner tone="danger" message={authError} /> : null}
                   </div>
                 </div>
 

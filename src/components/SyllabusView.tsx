@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookMarked, BookOpen, Search, Timer } from 'lucide-react';
+import { ArrowUpRight, BookMarked, BookOpen, CheckSquare, Search, Timer } from 'lucide-react';
+import {
+  EmptyState,
+  PageHeader,
+  StatusBanner,
+  UI_BTN_SECONDARY_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import { saveSyllabusProgress } from '@/src/lib/bcsStore';
@@ -171,45 +178,39 @@ export function SyllabusView({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
-        <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            BCS Preliminary Syllabus Tracker
-          </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Track topic status, confidence levels, and subject-level drills across all 10 BCS subjects.
-          </p>
-        </div>
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
-          <span>
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader
+        className="hidden lg:flex"
+        title="BCS Preliminary Syllabus Tracker"
+        subtitle="Track topic status, confidence levels, and subject-level drills across all 10 BCS subjects."
+        actions={
+          <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
             Showing {filteredTopics.length} of {BCS_SYLLABUS_TOPICS.length} topics
           </span>
-          {(selectedSubject !== 'all' || statusFilter !== 'all' || searchQuery) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSubject('all');
-                setStatusFilter('all');
-                setSearchQuery('');
-                emitSyllabusUrlSync({ subject: 'all', status: 'all', query: '' });
-              }}
-              className="lg:hidden text-[var(--accent-ink)] font-semibold underline cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
-        </div>
+        }
+      />
+
+      <div className="lg:hidden flex items-center justify-between gap-2 text-xs font-mono-tabular text-[var(--ink-muted)]">
+        <span>
+          Showing {filteredTopics.length} of {BCS_SYLLABUS_TOPICS.length} topics
+        </span>
+        {(selectedSubject !== 'all' || statusFilter !== 'all' || searchQuery) && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedSubject('all');
+              setStatusFilter('all');
+              setSearchQuery('');
+              emitSyllabusUrlSync({ subject: 'all', status: 'all', query: '' });
+            }}
+            className="text-[var(--accent-ink)] font-semibold underline cursor-pointer"
+          >
+            Reset
+          </button>
+        )}
       </div>
 
-      {syllabusError && (
-        <div
-          role="alert"
-          className="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-800 dark:text-rose-100"
-        >
-          {syllabusError}
-        </div>
-      )}
+      {syllabusError ? <StatusBanner tone="danger" message={syllabusError} /> : null}
 
       {/* 10-Subject Quick Overview Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -292,7 +293,7 @@ export function SyllabusView({
               emitSyllabusUrlSync({ subject: next });
             }}
             aria-label="Filter by subject"
-            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+            className={`w-full sm:w-auto max-w-full min-w-0 ${UI_SELECT_CLS}`}
           >
             <option value="all">All 10 Subjects (200 Marks)</option>
             {BCS_SUBJECTS.map((s) => (
@@ -302,7 +303,7 @@ export function SyllabusView({
             ))}
           </select>
 
-          <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg">
+          <div className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl">
             <button
               type="button"
               aria-pressed={statusFilter === 'all'}
@@ -310,9 +311,9 @@ export function SyllabusView({
                 setStatusFilter('all');
                 emitSyllabusUrlSync({ status: 'all' });
               }}
-              className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] sm:min-h-[32px] px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === 'all'
-                  ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                  ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
                   : 'border border-transparent font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -327,9 +328,9 @@ export function SyllabusView({
                   setStatusFilter(opt.value);
                   emitSyllabusUrlSync({ status: opt.value });
                 }}
-                className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] sm:min-h-[32px] px-3 py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.value
-                    ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                    ? 'bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
                     : 'border border-transparent font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
@@ -354,7 +355,7 @@ export function SyllabusView({
               emitSyllabusUrlSync({ query: next }, { replace: true });
             }}
             placeholder="Search topic or keyword..."
-            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+            className="w-full min-h-[42px] sm:h-10 pl-9 pr-3 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
           />
         </div>
       </div>
@@ -386,9 +387,26 @@ export function SyllabusView({
       {/* Topic List */}
       <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
         {filteredTopics.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[var(--ink-muted)]">
-            No syllabus topics match your current filter. Try clearing the search or status filter.
-          </div>
+          <EmptyState
+            className="border-0 rounded-none"
+            icon={<CheckSquare className="w-5 h-5" aria-hidden="true" />}
+            title="No syllabus topics match"
+            description="No syllabus units match your current subject, status, or keyword filters."
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSubject('all');
+                  setStatusFilter('all');
+                  setSearchQuery('');
+                  emitSyllabusUrlSync({ subject: 'all', status: 'all', query: '' });
+                }}
+                className={UI_BTN_SECONDARY_CLS}
+              >
+                Clear All Filters
+              </button>
+            }
+          />
         ) : (
           filteredTopics.map((topic) => {
             const sub = SUBJECT_MAP[topic.subjectId];
@@ -458,14 +476,14 @@ export function SyllabusView({
                         )
                       }
                       aria-label={`Status for ${topic.title}`}
-                      className={`flex-1 sm:flex-initial min-w-0 max-w-full min-h-[42px] sm:min-h-0 px-3 py-2 text-xs font-medium rounded-lg border focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] cursor-pointer ${
+                      className={`flex-1 sm:flex-initial min-w-0 max-w-full min-h-[42px] sm:min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-xl border focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 cursor-pointer ${
                         status === 'mastered'
-                          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                          ? 'bg-[var(--success-bg)] border-[var(--success-border)]/65 text-[var(--success-ink)]'
                           : status === 'revised'
-                          ? 'bg-sky-50 border-sky-300 text-sky-900 dark:bg-sky-500/15 dark:border-sky-500/35 dark:text-sky-300'
+                          ? 'bg-[var(--info-bg)] border-[var(--info-border)]/65 text-[var(--info-ink)]'
                           : status === 'in_progress'
-                          ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-500/15 dark:border-amber-500/35 dark:text-amber-300'
-                          : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)]'
+                          ? 'bg-[var(--warning-bg)] border-[var(--warning-border)]/65 text-[var(--warning-ink)]'
+                          : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)]'
                       }`}
                     >
                       {STATUS_OPTIONS.map((opt) => (
@@ -480,7 +498,7 @@ export function SyllabusView({
                         <button
                           type="button"
                           onClick={onOpenInfographic}
-                          className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-canvas)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[42px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Infographic</span>
@@ -491,9 +509,9 @@ export function SyllabusView({
                       <button
                         type="button"
                         onClick={() => onOpenTopicChapter(drillTarget.topicModuleId!)}
-                        className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-canvas)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[42px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <BookMarked className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                        <BookMarked className="w-3.5 h-3.5 text-[var(--info-ink)]" aria-hidden="true" />
                         <span>Chapters</span>
                       </button>
                     )}

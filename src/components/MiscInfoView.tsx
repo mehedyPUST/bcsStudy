@@ -32,6 +32,16 @@ import {
 import { AiProviderSwitcher } from '@/src/components/AiProviderSwitcher';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SECTION_CARD_CLS,
+  UI_SELECT_CLS,
+  UI_TEXTAREA_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { useAiProvider } from '@/src/contexts/AiProviderContext';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
@@ -643,7 +653,7 @@ export function MiscInfoView({
       <SurfaceCard
         as="section"
         hue="neutral"
-        className="no-print border rounded-xl p-4 sm:p-5 space-y-4"
+        className="no-print border rounded-2xl p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]"
       >
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5">
           <div className="space-y-1 min-w-0">
@@ -664,7 +674,7 @@ export function MiscInfoView({
                 <ShonarBanglaText text={`${totalFactsCount}টি`} /> Key Facts
               </span>
             </div>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight">
+            <h2 className="font-display text-lg sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight">
               Miscellaneous Info &amp; Quick Facts
             </h2>
           </div>
@@ -675,7 +685,7 @@ export function MiscInfoView({
                 type="button"
                 onClick={handleOpenComposer}
                 aria-expanded={composerOpen}
-                className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   composerOpen
                     ? 'bg-[var(--ink-primary)] border-[var(--ink-primary)] text-[var(--bg-canvas)]'
                     : 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-hover)]'
@@ -690,10 +700,10 @@ export function MiscInfoView({
               type="button"
               onClick={toggleRecallMode}
               aria-pressed={recallMode}
-              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 recallMode
                   ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
+                  : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)]'
               }`}
             >
               {recallMode ? (
@@ -708,16 +718,16 @@ export function MiscInfoView({
               type="button"
               aria-pressed={anyExtraExpanded}
               onClick={() => handleExpandAllExtras(!anyExtraExpanded)}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`${UI_BTN_SECONDARY_CLS} text-xs px-3`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-[var(--warning-ink)] shrink-0" aria-hidden="true" />
               <span>{anyExtraExpanded ? 'Collapse Extra Notes' : 'Expand All Notes'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`${UI_BTN_SECONDARY_CLS} text-xs px-3`}
             >
               <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Print Sheet</span>
@@ -738,14 +748,14 @@ export function MiscInfoView({
               onChange={(e) => handleQueryChange(e.target.value)}
               placeholder="তথ্য খুঁজুন (যেমন: SCO, ৪,০৯৬, হাকালুকি, বিপ্রকর্ষ, Ubiquitous, Eliot...)"
               aria-label="Search miscellaneous info"
-              className="w-full h-10 pl-9 pr-9 text-sm rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+              className={`${UI_INPUT_CLS} pl-9 pr-9`}
             />
             {query && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => handleQueryChange('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -757,14 +767,14 @@ export function MiscInfoView({
               <button
                 type="button"
                 onClick={handleRevealAllCurrent}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Reveal All
               </button>
               <button
                 type="button"
                 onClick={handleResetRecall}
-                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className={`${UI_BTN_SECONDARY_CLS} min-h-[38px] text-xs px-3 py-1.5`}
               >
                 <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>Hide Again</span>
@@ -782,10 +792,10 @@ export function MiscInfoView({
             type="button"
             onClick={() => handleSelectCategory('all')}
             aria-pressed={selectedCategory === 'all'}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
             }`}
           >
             সবগুলো · {allTopics.length}
@@ -800,10 +810,10 @@ export function MiscInfoView({
                 type="button"
                 onClick={() => handleSelectCategory(cat.id)}
                 aria-pressed={active}
-                className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                    : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    : 'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 <Icon
@@ -819,12 +829,11 @@ export function MiscInfoView({
         </nav>
 
         {saveError && (
-          <div
-            role="alert"
-            className="text-xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg px-3 py-2"
-          >
-            {saveError}
-          </div>
+          <StatusBanner
+            tone="danger"
+            message={saveError}
+            onDismiss={() => setSaveError(null)}
+          />
         )}
       </SurfaceCard>
 
@@ -833,7 +842,7 @@ export function MiscInfoView({
         <section
           ref={composerRef}
           aria-label="Add and organize miscellaneous info with AI"
-          className="no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4"
+          className={`no-print ${UI_SECTION_CARD_CLS} p-4 sm:p-5 space-y-4`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
             <div className="space-y-0.5">
@@ -855,7 +864,7 @@ export function MiscInfoView({
               <button
                 type="button"
                 onClick={handleAddBlankDraft}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] whitespace-nowrap shrink-0 cursor-pointer"
+                className={`${UI_BTN_SECONDARY_CLS} min-h-[38px] text-xs px-3 py-1.5`}
               >
                 <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Blank Card</span>
@@ -864,7 +873,7 @@ export function MiscInfoView({
                 type="button"
                 aria-label="Close Add Panel"
                 onClick={() => setComposerOpen(false)}
-                className="min-h-[38px] w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                className="min-h-[38px] w-9 inline-flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -885,7 +894,7 @@ export function MiscInfoView({
               value={rawInputText}
               onChange={(e) => setRawInputText(e.target.value)}
               placeholder="উদাহরণ: ন্যাটো (NATO) গঠিত ৪ এপ্রিল ১৯৪৯ ওয়াশিংটনে, সদরদপ্তর ব্রাসেলস, সদস্য ৩২টি (সর্বশেষ সুইডেন)। অথবা একাধিক টপিক একসাথে পেস্ট করুন..."
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+              className={UI_TEXTAREA_CLS}
             />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -900,7 +909,7 @@ export function MiscInfoView({
                   id="misc-ai-category-hint"
                   value={categoryHint}
                   onChange={(e) => setCategoryHint(e.target.value as MiscCategoryId | 'auto')}
-                  className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2.5 text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={`${UI_SELECT_CLS} text-xs`}
                 >
                   <option value="auto">Auto-detect with AI (স্বয়ংক্রিয়)</option>
                   {MISC_CATEGORIES.map((cat) => (
@@ -918,7 +927,7 @@ export function MiscInfoView({
                     type="button"
                     onClick={() => setRawInputText('')}
                     disabled={organizingAi}
-                    className="min-h-[40px] px-3 py-2 rounded-lg border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+                    className={`${UI_BTN_SECONDARY_CLS} text-xs px-3`}
                   >
                     Clear Text
                   </button>
@@ -927,7 +936,7 @@ export function MiscInfoView({
                   type="button"
                   onClick={() => void handleOrganizeWithAi()}
                   disabled={organizingAi || rawInputText.trim().length < 5}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className={`${UI_BTN_PRIMARY_CLS} text-xs`}
                 >
                   {organizingAi ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -941,37 +950,36 @@ export function MiscInfoView({
           </div>
 
           {aiError && (
-            <div
-              role="alert"
-              className="text-xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
-            >
-              <span className="leading-relaxed min-w-0 flex-1">{aiError}</span>
-              <button
-                type="button"
-                disabled={organizingAi}
-                onClick={() => {
-                  setAiProvider(alternateAiProvider);
-                  void handleOrganizeWithAi(alternateAiProvider);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-              >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {alternateAiProvider === 'groq'
-                    ? 'Groq দিয়ে চেষ্টা করুন'
-                    : 'Gemini দিয়ে চেষ্টা করুন'}
-                </span>
-              </button>
-            </div>
+            <StatusBanner
+              tone="danger"
+              message={aiError}
+              action={
+                <button
+                  type="button"
+                  disabled={organizingAi}
+                  onClick={() => {
+                    setAiProvider(alternateAiProvider);
+                    void handleOrganizeWithAi(alternateAiProvider);
+                  }}
+                  className={`${UI_BTN_PRIMARY_CLS} min-h-[34px] text-xs px-3 py-1.5`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {alternateAiProvider === 'groq'
+                      ? 'Groq দিয়ে চেষ্টা করুন'
+                      : 'Gemini দিয়ে চেষ্টা করুন'}
+                  </span>
+                </button>
+              }
+            />
           )}
 
           {composerStatusMsg && (
-            <div
-              role="status"
-              className="text-xs text-[var(--accent-ink)] bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-lg px-3 py-2 font-medium"
-            >
-              {composerStatusMsg}
-            </div>
+            <StatusBanner
+              tone="success"
+              message={composerStatusMsg}
+              onDismiss={() => setComposerStatusMsg(null)}
+            />
           )}
 
           {/* Editable Preview Drafts */}
@@ -986,7 +994,7 @@ export function MiscInfoView({
                     type="button"
                     onClick={() => setDrafts([])}
                     disabled={savingAllDrafts}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] whitespace-nowrap shrink-0 cursor-pointer"
+                    className={`${UI_BTN_SECONDARY_CLS} min-h-[36px] text-xs px-3 py-1.5`}
                   >
                     Discard Drafts
                   </button>
@@ -995,7 +1003,7 @@ export function MiscInfoView({
                       type="button"
                       onClick={() => void handleSaveAllDrafts()}
                       disabled={savingAllDrafts || Boolean(savingDraftKey)}
-                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on-primary)] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      className={`${UI_BTN_PRIMARY_CLS} min-h-[36px] text-xs px-3.5 py-1.5`}
                     >
                       {savingAllDrafts ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
@@ -1290,25 +1298,24 @@ export function MiscInfoView({
 
       {/* Empty Search State */}
       {groupedSections.length === 0 ? (
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-[var(--ink-primary)]">
-            &ldquo;{query}&rdquo; সংক্রান্ত কোনো তথ্য পাওয়া যায়নি।
-          </p>
-          <p className="text-xs text-[var(--ink-muted)]">
-            অন্য শব্দ দিয়ে সার্চ করুন অথবা ফিল্টার রিসেট করুন।
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('all');
-              setQuery('');
-              onUrlSync?.({ category: 'all', query: '' }, { replace: false });
-            }}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold whitespace-nowrap cursor-pointer"
-          >
-            সব তথ্য দেখুন
-          </button>
-        </div>
+        <EmptyState
+          icon={<Search className="w-5 h-5" aria-hidden="true" />}
+          title={query ? `"${query}" সংক্রান্ত কোনো তথ্য পাওয়া যায়নি` : 'কোনো তথ্য পাওয়া যায়নি'}
+          description="অন্য শব্দ দিয়ে সার্চ করুন অথবা ফিল্টার রিসেট করুন।"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('all');
+                setQuery('');
+                onUrlSync?.({ category: 'all', query: '' }, { replace: false });
+              }}
+              className={`${UI_BTN_PRIMARY_CLS} text-xs`}
+            >
+              সব তথ্য দেখুন
+            </button>
+          }
+        />
       ) : (
         <div className="space-y-6">
           {groupedSections.map(({ category, topics }) => {
@@ -1573,7 +1580,7 @@ export function MiscInfoView({
                                 </ul>
                               )}
                               {topic.examTip && (
-                                <p className="pt-1.5 border-t border-[var(--border-hairline)] text-amber-800 dark:text-amber-300 font-medium">
+                                <p className="pt-1.5 border-t border-[var(--border-hairline)] text-[var(--warning-ink)] font-medium">
                                   <span className="font-semibold">Exam Tip:</span>{' '}
                                   <ShonarBanglaText text={topic.examTip} />
                                 </p>

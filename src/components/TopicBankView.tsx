@@ -82,6 +82,15 @@ import {
 import { BANGLA_OPTION_LABELS, formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import type { TopicBankRouteState, TopicReadFilter } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -1230,7 +1239,7 @@ export function TopicBankView({
 
         {/* Optional Expanded 5-Track Full Catalog */}
         {allModulesOpen && (
-          <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {TOPIC_DOMAIN_GROUPS.map((group) => (
               <div key={group.id} className="space-y-2">
                 <div className="text-xs font-semibold text-[var(--ink-muted)] border-b border-[var(--border-hairline)] pb-1">
@@ -1563,7 +1572,7 @@ export function TopicBankView({
                   value={subtopicId}
                   onChange={(e) => selectSubtopic(e.target.value)}
                   aria-label="Select chapter or subtopic"
-                  className="flex-1 min-w-0 min-h-[42px] px-3 py-2 text-xs bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                  className={`${UI_SELECT_CLS} flex-1 min-w-0 !text-xs`}
                 >
                   <option value="all">
                     সব অধ্যায় ({moduleDisplayTotal.toLocaleString()})
@@ -1599,7 +1608,7 @@ export function TopicBankView({
                       : `${activeModule?.titleBn ?? 'এই বিষয়ে'} প্রশ্ন, অপশন বা ব্যাখ্যা খুঁজুন…`
                   }
                   aria-label="Search topic questions"
-                  className="w-full min-h-[40px] pl-9 pr-8 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={`${UI_INPUT_CLS} pl-9 pr-8`}
                 />
                 {searchQuery && (
                   <button
@@ -1692,7 +1701,7 @@ export function TopicBankView({
                           count: scopedTrashedQuestions.length,
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-md hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer"
+                      className={`${UI_BTN_DANGER_CLS} !min-h-[34px] !px-2.5 !py-1 !text-xs !rounded-lg`}
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Empty Trash</span>
@@ -1748,40 +1757,51 @@ export function TopicBankView({
               </p>
             </div>
           ) : topicLoadError ? (
-            <div role="alert" className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
-              <p className="text-sm font-medium text-rose-700 dark:text-rose-400">
-                {topicLoadError}
-              </p>
-              <button
-                type="button"
-                onClick={() => setReloadToken((n) => n + 1)}
-                className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer"
-              >
-                আবার চেষ্টা করুন
-              </button>
-            </div>
-          ) : pageItems.length === 0 ? (
-            <div className="p-10 text-center space-y-2.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                {readFilter === 'trash'
-                  ? 'ট্র্যাশে কোনো প্রশ্ন নেই'
-                  : 'আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি'}
-              </p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                {readFilter === 'trash'
-                  ? 'ডিলিট করা প্রশ্নগুলো পুনরুদ্ধারের জন্য এখানে সংরক্ষিত থাকে।'
-                  : 'সার্চ শব্দ, পঠিত অবস্থা বা অধ্যায় ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।'}
-              </p>
-              {activeFilterCount > 0 && (
+            <StatusBanner
+              tone="danger"
+              title="টপিক প্রশ্ন লোড করা যায়নি"
+              message={topicLoadError}
+              action={
                 <button
                   type="button"
-                  onClick={resetFilters}
-                  className="mt-1 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
+                  onClick={() => setReloadToken((n) => n + 1)}
+                  className={`${UI_BTN_PRIMARY_CLS} !min-h-[36px] !px-3.5 !py-1.5 !text-xs`}
                 >
-                  Reset Filters
+                  আবার চেষ্টা করুন
                 </button>
-              )}
-            </div>
+              }
+            />
+          ) : pageItems.length === 0 ? (
+            <EmptyState
+              icon={
+                readFilter === 'trash' ? (
+                  <Trash2 className="w-5 h-5" aria-hidden="true" />
+                ) : (
+                  <Search className="w-5 h-5" aria-hidden="true" />
+                )
+              }
+              title={
+                readFilter === 'trash'
+                  ? 'ট্র্যাশে কোনো প্রশ্ন নেই'
+                  : 'আপনার ফিল্টারের সাথে কোনো প্রশ্ন মেলেনি'
+              }
+              description={
+                readFilter === 'trash'
+                  ? 'ডিলিট করা প্রশ্নগুলো পুনরুদ্ধারের জন্য এখানে সংরক্ষিত থাকে।'
+                  : 'সার্চ শব্দ, পঠিত অবস্থা বা অধ্যায় ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।'
+              }
+              action={
+                activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
+                  >
+                    Reset Filters
+                  </button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className="space-y-3 sm:space-y-3.5">
               {filteredQuestions.length > pageSize && (
@@ -1971,7 +1991,7 @@ export function TopicBankView({
                           <button
                             type="button"
                             onClick={() => setConfirmDialog({ mode: 'purge', item: q })}
-                            className="min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-100 dark:hover:bg-rose-500/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                            className={`${UI_BTN_DANGER_CLS} !min-h-[40px] sm:!min-h-[32px] !px-3 sm:!px-2.5 !py-1.5 sm:!py-1 !text-xs !rounded-lg`}
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>Delete Forever</span>
@@ -2167,7 +2187,7 @@ export function TopicBankView({
 
           {/* Pagination Footer */}
           {filteredQuestions.length > pageSize && (
-            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="no-print px-4 py-3.5 sm:px-6 sm:py-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
                 Showing {safePage * pageSize + 1}–
                 {Math.min((safePage + 1) * pageSize, filteredQuestions.length)} of{' '}
@@ -2179,7 +2199,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage - 1)}
                   disabled={safePage === 0}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] sm:!min-h-[34px] !px-3.5 !py-1.5 !text-xs !rounded-lg`}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -2190,7 +2210,7 @@ export function TopicBankView({
                     value={safePage}
                     onChange={(e) => goToPage(Number(e.target.value))}
                     aria-label="Jump to page"
-                    className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                    className={`${UI_SELECT_CLS} !min-h-[40px] sm:!min-h-[34px] sm:!h-[34px] !px-2.5 !py-1 !text-xs font-mono-tabular !rounded-lg`}
                   >
                     {Array.from({ length: totalPages }, (_, i) => (
                       <option key={i} value={i}>
@@ -2208,7 +2228,7 @@ export function TopicBankView({
                   type="button"
                   onClick={() => goToPage(safePage + 1)}
                   disabled={safePage >= totalPages - 1}
-                  className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface)] disabled:opacity-40 rounded-lg transition-colors cursor-pointer"
+                  className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] sm:!min-h-[34px] !px-3.5 !py-1.5 !text-xs !rounded-lg`}
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />

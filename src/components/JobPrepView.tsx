@@ -7,7 +7,6 @@ import {
   Calculator,
   CalendarCheck,
   Check,
-  CheckCircle2,
   ClipboardPlus,
   FileCheck2,
   Play,
@@ -15,6 +14,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
+import { PageHeader, StatusBanner } from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS, BCS_SYLLABUS_TOPICS } from '@/src/data/bcsData';
 import { createStudyTask } from '@/src/lib/bcsStore';
@@ -595,21 +595,17 @@ export function JobPrepView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* Desktop Page Title */}
-      <div className="hidden lg:flex items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Job Prep Hub &amp; Exam Readiness
-          </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Analyze blueprint readiness, simulate negative-marking cut-offs, and check circular age eligibility.
-          </p>
-        </div>
-        <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
-          {activeQuestions.length.toLocaleString()} Active MCQs
-          {recentMockSummary ? ` · ${recentMockSummary.count} Mocks Logged` : ''}
-        </div>
-      </div>
+      <PageHeader
+        className="hidden lg:flex"
+        title="Job Prep Hub & Exam Readiness"
+        subtitle="Analyze blueprint readiness, simulate negative-marking cut-offs, and check circular age eligibility."
+        meta={
+          <span className="font-mono-tabular">
+            {activeQuestions.length.toLocaleString()} Active MCQs
+            {recentMockSummary ? ` · ${recentMockSummary.count} Mocks Logged` : ''}
+          </span>
+        }
+      />
 
       {/* SECTION 1: Multi-Exam Job Track Selector & Readiness Analyzer */}
       <SurfaceCard
@@ -679,7 +675,7 @@ export function JobPrepView({
 
             <div className="rounded-xl border bcs-card-sky p-3">
               <div className="text-[11px] font-semibold text-[var(--ink-secondary)]">Safe Cut-off</div>
-              <div className="mt-1 font-mono-tabular text-xl sm:text-2xl font-bold text-sky-700 dark:text-sky-300">
+              <div className="mt-1 font-mono-tabular text-xl sm:text-2xl font-bold text-[var(--info-ink)]">
                 {trackAnalysis.safeCutoff}
                 <span className="text-xs font-normal text-[var(--ink-muted)]">
                   /{activeBlueprint.questionCount}
@@ -745,19 +741,12 @@ export function JobPrepView({
           </div>
         </div>
 
-        {taskFeedback && (
-          <div
-            role={taskFeedback.type === 'error' ? 'alert' : 'status'}
-            className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
-              taskFeedback.type === 'success'
-                ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                : 'border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-100'
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{taskFeedback.message}</span>
-          </div>
-        )}
+        {taskFeedback ? (
+          <StatusBanner
+            tone={taskFeedback.type === 'success' ? 'success' : 'danger'}
+            message={taskFeedback.message}
+          />
+        ) : null}
 
         {/* Subject Weight Breakdown Table */}
         <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-xl">
@@ -818,7 +807,7 @@ export function JobPrepView({
                           className={`block h-full rounded-full ${
                             row.readinessPct >= 60
                               ? 'bg-[var(--success-solid)]'
-                              : 'bg-amber-500'
+                              : 'bg-[var(--warning-border)]'
                           }`}
                           style={{ width: `${Math.min(100, Math.max(4, row.readinessPct))}%` }}
                         />
@@ -1071,7 +1060,7 @@ export function JobPrepView({
                 className={`mt-0.5 font-mono-tabular text-xl font-bold ${
                   simMetrics.margin >= 0
                     ? 'text-[var(--accent-ink)]'
-                    : 'text-rose-700 dark:text-rose-400'
+                    : 'text-[var(--danger-ink)]'
                 }`}
               >
                 {simMetrics.netScore}
@@ -1088,7 +1077,7 @@ export function JobPrepView({
               <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[var(--ink-primary)]">
                 {simMetrics.expectedCorrect}
                 <span className="text-sm font-normal text-[var(--ink-muted)]"> / </span>
-                <span className="text-rose-600 dark:text-rose-400">{simMetrics.expectedWrong}</span>
+                <span className="text-[var(--danger-ink)]">{simMetrics.expectedWrong}</span>
               </div>
               <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 {simMetrics.skipped} skipped
@@ -1097,7 +1086,7 @@ export function JobPrepView({
 
             <div>
               <div className="text-xs text-[var(--ink-muted)]">Penalty Lost</div>
-              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-amber-700 dark:text-amber-400">
+              <div className="mt-0.5 font-mono-tabular text-xl font-bold text-[var(--warning-ink)]">
                 -{simMetrics.penaltyLost}
               </div>
               <div className="text-[11px] text-[var(--ink-muted)]">
@@ -1190,9 +1179,7 @@ export function JobPrepView({
 
           <div className="pt-3 border-t border-[var(--border-hairline)]">
             {!ageResult.valid ? (
-              <div role="alert" className="text-xs text-rose-700 dark:text-rose-400">
-                {ageResult.error}
-              </div>
+              <StatusBanner tone="danger" message={ageResult.error ?? 'Invalid date range.'} />
             ) : (
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -16,7 +15,6 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
-  X,
   XCircle,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
@@ -25,6 +23,13 @@ import {
   type McqEditorSavePayload,
 } from '@/src/components/McqEditorModal';
 import { McqTrashConfirmModal } from '@/src/components/McqTrashConfirmModal';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_SECTION_CARD_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import {
   OPTION_LABELS,
@@ -271,45 +276,22 @@ export function StudyInfographicPanel({
 
   if (infographics.length === 0) {
     return (
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
-        <p className="text-sm font-semibold text-[var(--ink-primary)]">
-          No study infographics match this subject or search filter
-        </p>
-        <p className="text-xs text-[var(--ink-muted)] mt-1.5">
-          Try selecting All Subjects or Bangladesh Affairs to browse high-yield visual guides.
-        </p>
-      </div>
+      <EmptyState
+        icon={<BookOpen className="w-5 h-5" aria-hidden="true" />}
+        title="No study infographics match this subject or search filter"
+        description="Try selecting All Subjects or Bangladesh Affairs to browse high-yield visual guides."
+      />
     );
   }
 
   return (
     <div className="space-y-6">
       {sheetNotice && (
-        <div
-          role={sheetNotice.kind === 'error' ? 'alert' : 'status'}
-          className={`px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
-            sheetNotice.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/35 dark:text-rose-100'
-              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            {sheetNotice.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
-            )}
-            <span>{sheetNotice.text}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setSheetNotice(null)}
-            aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <StatusBanner
+          tone={sheetNotice.kind === 'error' ? 'danger' : 'success'}
+          message={sheetNotice.text}
+          onDismiss={() => setSheetNotice(null)}
+        />
       )}
       {infographics.map((info) => {
         const subject = SUBJECT_MAP[info.subjectId];
@@ -327,7 +309,7 @@ export function StudyInfographicPanel({
         return (
           <article
             key={info.id}
-            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl overflow-hidden"
+            className={`${UI_SECTION_CARD_CLS} overflow-hidden`}
           >
             {/* Header & Primary Study Actions */}
             <header className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -368,7 +350,7 @@ export function StudyInfographicPanel({
                   <button
                     type="button"
                     onClick={() => onFocusInfographic(null)}
-                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className={UI_BTN_SECONDARY_CLS}
                   >
                     <span>All Guides</span>
                   </button>
@@ -377,7 +359,7 @@ export function StudyInfographicPanel({
                   <button
                     type="button"
                     onClick={() => onLaunchPracticeSet(visibleMcqs, info.titleEn)}
-                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className={UI_BTN_PRIMARY_CLS}
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Practice {visibleMcqs.length} MCQs</span>
@@ -388,11 +370,11 @@ export function StudyInfographicPanel({
                   type="button"
                   disabled={savingId === info.id || savedNotesMap[info.id]}
                   onClick={() => void handleSaveSheetToNotes(info)}
-                  className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default ${
+                  className={
                     savedNotesMap[info.id]
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                      : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)]'
-                  }`}
+                      ? 'inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] text-sm font-semibold whitespace-nowrap shrink-0 cursor-default'
+                      : UI_BTN_SECONDARY_CLS
+                  }
                 >
                   <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
@@ -408,7 +390,7 @@ export function StudyInfographicPanel({
                   href={info.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className={UI_BTN_SECONDARY_CLS}
                 >
                   <span>Original Post</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

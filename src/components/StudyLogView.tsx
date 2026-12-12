@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pause, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { Clock, Pause, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import {
+  EmptyState,
+  PageHeader,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { deleteStudySession, logStudySession } from '@/src/lib/bcsStore';
 import { buildWeeklyStudyMomentum } from '@/src/lib/spacedRepetition';
@@ -148,19 +157,16 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="hidden lg:flex items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Focus Timer &amp; Study Log
-          </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Run timed deep-study blocks, log offline sessions, and monitor weekly focus distribution.
-          </p>
-        </div>
-        <div className="text-xs font-mono-tabular text-[var(--ink-muted)] shrink-0">
-          Today: {summary.todayMins}m / {dailyGoal}m ({todayGoalPct}%)
-        </div>
-      </div>
+      <PageHeader
+        className="hidden lg:flex"
+        title="Focus Timer & Study Log"
+        subtitle="Run timed deep-study blocks, log offline sessions, and monitor weekly focus distribution."
+        actions={
+          <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
+            Today: {summary.todayMins}m / {dailyGoal}m ({todayGoalPct}%)
+          </span>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Focus Timer Card */}
@@ -218,7 +224,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
               value={timerSubject}
               onChange={(e) => setTimerSubject(e.target.value as SubjectId)}
               aria-label="Study timer subject"
-              className="w-full max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              className={`w-full max-w-full min-w-0 ${UI_SELECT_CLS}`}
             >
               {BCS_SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -232,7 +238,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
               value={timerNote}
               onChange={(e) => setTimerNote(e.target.value)}
               placeholder="Topic covered (optional)"
-              className="px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              className={UI_INPUT_CLS}
             />
           </div>
 
@@ -241,7 +247,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
               <button
                 type="button"
                 onClick={() => setRunning((r) => !r)}
-                className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+                className={`flex-1 sm:flex-initial ${UI_BTN_PRIMARY_CLS}`}
               >
                 {running ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                 {running ? 'Pause' : 'Start Timer'}
@@ -249,7 +255,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
               <button
                 type="button"
                 onClick={() => selectPreset(timerPresetMinutes)}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-canvas)] rounded-xl sm:rounded-lg cursor-pointer"
+                className={UI_BTN_SECONDARY_CLS}
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset
@@ -260,7 +266,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
               type="button"
               disabled={savingTimer}
               onClick={handleSaveTimerSession}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] border border-[var(--accent-border)] hover:opacity-90 rounded-xl sm:rounded-lg transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] border border-[var(--accent-border)] hover:brightness-95 rounded-xl transition-colors cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
               {savingTimer ? 'Logging...' : `Log ${elapsedMinutes}m`}
@@ -278,7 +284,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                 aria-label="Manual log subject"
                 value={manualSubject}
                 onChange={(e) => setManualSubject(e.target.value as SubjectId)}
-                className="sm:col-span-2 w-full max-w-full min-w-0 px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`sm:col-span-2 w-full max-w-full min-w-0 ${UI_SELECT_CLS}`}
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -295,7 +301,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                 value={manualMinutes}
                 onChange={(e) => setManualMinutes(e.target.value)}
                 placeholder="Minutes"
-                className="px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`${UI_INPUT_CLS} font-mono-tabular`}
               />
             </div>
 
@@ -306,18 +312,18 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                 value={manualNote}
                 onChange={(e) => setManualNote(e.target.value)}
                 placeholder="e.g. Solved 43rd BCS Math & Mental Ability"
-                className="flex-1 min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className={`flex-1 min-w-0 ${UI_INPUT_CLS}`}
               />
               <button
                 type="submit"
                 disabled={savingManual}
-                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                className={UI_BTN_PRIMARY_CLS}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Add Log
               </button>
             </div>
-            {logError && <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">{logError}</p>}
+            {logError ? <StatusBanner tone="danger" message={logError} /> : null}
           </form>
 
           <div className="pt-4 border-t border-[var(--border-hairline)] space-y-4">
@@ -411,9 +417,12 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
         </div>
 
         {sessions.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[var(--ink-muted)]">
-            No study sessions logged yet. Start the focus timer or add your offline reading time.
-          </div>
+          <EmptyState
+            className="border-0 rounded-none"
+            icon={<Clock className="w-5 h-5" aria-hidden="true" />}
+            title="No study sessions logged yet"
+            description="Start the focus timer above or record your completed reading time to track weekly study velocity."
+          />
         ) : (
           <>
             {/* Mobile Session Card List */}
@@ -442,14 +451,14 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                       <button
                         type="button"
                         onClick={() => void handleDeleteSession(ses.id)}
-                        className="h-9 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                        className="min-h-[36px] px-2.5 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)] text-xs font-semibold hover:brightness-95 cursor-pointer"
                       >
                         Delete
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="h-9 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
+                        className="min-h-[36px] px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -459,7 +468,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                       type="button"
                       aria-label="Delete study session"
                       onClick={() => setConfirmDeleteId(ses.id)}
-                      className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 shrink-0 cursor-pointer"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:border-[var(--danger-border)]/60 hover:bg-[var(--danger-bg)] shrink-0 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -501,14 +510,14 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                             <button
                               type="button"
                               onClick={() => void handleDeleteSession(ses.id)}
-                              className="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)] text-xs font-semibold hover:brightness-95 cursor-pointer"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -518,7 +527,7 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
                             type="button"
                             aria-label="Delete study session"
                             onClick={() => setConfirmDeleteId(ses.id)}
-                            className="text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 p-1 cursor-pointer"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>

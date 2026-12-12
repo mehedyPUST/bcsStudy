@@ -80,7 +80,7 @@ export function SiteFooter(props: SiteFooterProps) {
         <button
           type="button"
           onClick={onScrollTop}
-          className="self-start sm:self-auto min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="self-start sm:self-auto min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Back to top</span>

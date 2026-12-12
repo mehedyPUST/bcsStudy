@@ -352,8 +352,8 @@ const NAV_ITEMS: NavItemConfig[] = [
 
 const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
   emerald: {
-    box: 'bg-emerald-50 border-emerald-200 group-hover:bg-emerald-100/80 group-hover:border-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:group-hover:bg-emerald-500/25 dark:group-hover:border-emerald-400/50',
-    icon: 'text-emerald-600 dark:text-emerald-400',
+    box: 'bg-[var(--accent-soft)] border-[var(--accent-border)] group-hover:brightness-95',
+    icon: 'text-[var(--accent-ink)]',
   },
   teal: {
     box: 'bg-teal-50 border-teal-200 group-hover:bg-teal-100/80 group-hover:border-teal-300 dark:bg-teal-500/15 dark:border-teal-500/30 dark:group-hover:bg-teal-500/25 dark:group-hover:border-teal-400/50',
@@ -4262,7 +4262,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={signOutUser}
                     title="Sign Out"
                     aria-label="Sign Out"
-                    className="w-full h-9 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-rose-700 dark:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-full h-9 rounded-xl border border-[var(--danger-border)]/45 bg-[var(--bg-surface)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-[var(--danger-ink)] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
@@ -4294,7 +4294,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={signOutUser}
                     title="Sign Out"
                     aria-label="Sign Out"
-                    className="h-9 px-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-300 dark:hover:border-rose-500/50 text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-9 px-2.5 rounded-xl border border-[var(--danger-border)]/45 bg-[var(--bg-surface)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-xs font-semibold text-[var(--danger-ink)] flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>Exit</span>
@@ -4744,13 +4744,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     <button
                       type="button"
                       onClick={() => handleNavigate('practice', 'all', 'mistakes')}
-                      className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-50/90 dark:hover:bg-amber-500/15 transition-colors cursor-pointer"
+                      className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--warning-ink)] hover:bg-[var(--warning-bg)] transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                        <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">Mistake Vault Drill</span>
                       </span>
-                      <span className="font-mono-tabular text-[11px] font-semibold text-amber-700 dark:text-amber-400 shrink-0">
+                      <span className="font-mono-tabular text-[11px] font-semibold text-[var(--warning-ink)] shrink-0">
                         {mistakeCount}
                       </span>
                     </button>
@@ -4827,7 +4827,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   type="button"
                   onClick={signOutUser}
                   aria-label="Sign out of workspace"
-                  className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 text-xs font-semibold text-rose-700 dark:text-rose-400 transition-colors cursor-pointer whitespace-nowrap"
+                  className="ml-auto min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--danger-border)]/45 bg-[var(--bg-surface)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-xs font-semibold text-[var(--danger-ink)] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Sign out</span>
@@ -4892,13 +4892,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             {workspaceDbError && (
               <div
                 role="alert"
-                className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-300/70 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-100 print:hidden"
+                className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--danger-border)]/50 bg-[var(--danger-bg)] px-3.5 py-2.5 text-xs text-[var(--danger-ink)] print:hidden"
               >
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                  <span>{workspaceDbError}</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="font-medium">{workspaceDbError}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -4910,18 +4910,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           setDbRetryToken((t) => t + 1);
                         });
                     }}
-                    className="min-h-[30px] inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700 cursor-pointer"
+                    className="min-h-[32px] inline-flex items-center gap-1 rounded-lg border border-[var(--danger-border)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-ink)] transition-colors hover:brightness-95 cursor-pointer"
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     Retry sync
                   </button>
                   <button
                     type="button"
                     aria-label="Dismiss sync warning"
                     onClick={() => setWorkspaceDbError(null)}
-                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-200/60 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer"
+                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -5337,7 +5337,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   aria-hidden="true"
                 />
                 {badge !== undefined && badge > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[16px] px-1 rounded-md bg-amber-500 text-white text-[10px] font-mono-tabular font-bold leading-none flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[16px] px-1 rounded-md border border-[var(--warning-border)]/70 bg-[var(--warning-bg)] text-[var(--warning-ink)] text-[10px] font-mono-tabular font-bold leading-none flex items-center justify-center">
                     {badge > 99 ? '99+' : badge}
                   </span>
                 )}

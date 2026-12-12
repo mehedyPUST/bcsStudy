@@ -33,6 +33,12 @@ import {
   requestMcqAiVerification,
 } from '@/src/lib/mcqAiVerification';
 import { getDhakaDateKey } from '@/src/lib/validation';
+import {
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_TEXTAREA_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import type {
   AnswerVerificationResult,
   McqQuestion,
@@ -192,34 +198,36 @@ export function AnswerFreshnessPanel({
 
   if (error && !activeResult) {
     return (
-      <div role="alert" className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/90 dark:bg-rose-500/15 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900 dark:text-rose-100">
-        <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-          <span className="leading-relaxed">{error}</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setProvider(alternateProvider);
-              invalidateVerificationCache(question, alternateProvider);
-              onRetry();
-            }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] font-semibold cursor-pointer shrink-0"
-          >
-            <Sparkles className="w-3 h-3" />
-            {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
-          </button>
-          <button
-            type="button"
-            onClick={handleFreshRetry}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-rose-200 dark:border-rose-500/40 text-rose-800 dark:text-rose-100 font-medium hover:bg-rose-100/70 dark:hover:bg-rose-500/25 cursor-pointer shrink-0"
-          >
-            <RefreshCw className="w-3 h-3" />
-            আবার চেষ্টা করুন
-          </button>
-        </div>
-      </div>
+      <StatusBanner
+        tone="danger"
+        message={error}
+        action={
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setProvider(alternateProvider);
+                invalidateVerificationCache(question, alternateProvider);
+                onRetry();
+              }}
+              className={`${UI_BTN_PRIMARY_CLS} !min-h-[32px] !px-2.5 !py-1 !text-xs !rounded-lg`}
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>
+                {alternateProvider === 'groq' ? 'Groq দিয়ে চেষ্টা করুন' : 'Gemini দিয়ে চেষ্টা করুন'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleFreshRetry}
+              className={`${UI_BTN_SECONDARY_CLS} !min-h-[32px] !px-2.5 !py-1 !text-xs !rounded-lg`}
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>আবার চেষ্টা করুন</span>
+            </button>
+          </div>
+        }
+      />
     );
   }
 
@@ -382,16 +390,19 @@ export function AnswerFreshnessPanel({
       )}
 
       {error && (
-        <div role="alert" className="px-3 py-2 rounded-lg bg-rose-50/90 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 flex items-center justify-between gap-2 text-xs text-rose-900 dark:text-rose-100">
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={handleFreshRetry}
-            className="underline font-semibold cursor-pointer shrink-0"
-          >
-            আবার চেষ্টা করুন
-          </button>
-        </div>
+        <StatusBanner
+          tone="danger"
+          message={error}
+          action={
+            <button
+              type="button"
+              onClick={handleFreshRetry}
+              className="underline font-semibold cursor-pointer shrink-0"
+            >
+              আবার চেষ্টা করুন
+            </button>
+          }
+        />
       )}
 
       {/* Header Row */}
@@ -402,9 +413,9 @@ export function AnswerFreshnessPanel({
           ) : isUpToDate ? (
             <CheckCircle2 className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
           ) : isOutdated ? (
-            <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[var(--warning-ink)] shrink-0" />
           ) : (
-            <Info className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
+            <Info className="w-4 h-4 text-[var(--info-ink)] shrink-0" />
           )}
           <span>{badgeText}</span>
           {showVerifySection && confidenceLabel && (
@@ -461,8 +472,8 @@ export function AnswerFreshnessPanel({
               {question.options[question.correctIndex]}
             </div>
           </div>
-          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-amber-300 dark:border-amber-500/40 text-[var(--ink-primary)]">
-            <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-300 mb-0.5">
+          <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--warning-border)]/70 text-[var(--ink-primary)]">
+            <div className="text-[11px] font-semibold text-[var(--warning-ink)] mb-0.5">
               যাচাইকৃত সঠিক উত্তর
             </div>
             <div className="font-bangla-ui text-[15px] sm:text-[15.5px] font-semibold">
@@ -585,10 +596,10 @@ export function AnswerFreshnessPanel({
           )}
 
           {activeResult.examTip && (
-            <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/80 dark:bg-amber-500/12 border border-amber-200/90 dark:border-amber-500/30 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-amber-950 dark:text-amber-100">
-              <Lightbulb className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-2.5 sm:p-3 rounded-lg bg-[var(--warning-bg)] border border-[var(--warning-border)]/60 flex items-start gap-2 text-[12.5px] sm:text-[13px] leading-[1.6] text-[var(--ink-primary)]">
+              <Lightbulb className="w-4 h-4 text-[var(--warning-ink)] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <span className="font-semibold">পরীক্ষার টিপস: </span>
+                <span className="font-semibold text-[var(--warning-ink)]">পরীক্ষার টিপস: </span>
                 <RichTextWithLinks text={activeResult.examTip} kind="link" />
               </div>
             </div>
@@ -681,11 +692,11 @@ export function AnswerFreshnessPanel({
             disabled={submittingFeedback}
             maxLength={600}
             placeholder="কোন তথ্যটি ভুল মনে হচ্ছে তা লিখুন অথবা কী নতুন তথ্য (যেমন: ছন্দ, ধারা, সাম্প্রতিক আপডেট, উদাহরণ) যোগ করতে চান লিখুন..."
-            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] px-3 py-2 text-[13px] leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] resize-y"
+            className={`${UI_TEXTAREA_CLS} text-[13px] leading-relaxed resize-y`}
           />
 
           {feedbackError && (
-            <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
+            <p role="alert" className="text-[11.5px] text-[var(--danger-ink)] font-medium">
               {feedbackError}
             </p>
           )}
@@ -711,13 +722,13 @@ export function AnswerFreshnessPanel({
       )}
 
       {noteSaveError && (
-        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
+        <p role="alert" className="text-[11.5px] text-[var(--danger-ink)] font-medium">
           {noteSaveError}
         </p>
       )}
 
       {expandNoteError && (
-        <p role="alert" className="text-[11.5px] text-rose-700 dark:text-rose-400 font-medium">
+        <p role="alert" className="text-[11.5px] text-[var(--danger-ink)] font-medium">
           {expandNoteError}
         </p>
       )}

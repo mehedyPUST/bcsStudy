@@ -16,6 +16,14 @@ import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { SiteFooter } from '@/src/components/SiteFooter';
 import { SurfaceCard } from '@/src/components/SurfaceCard';
+import {
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
 
@@ -94,7 +102,7 @@ export function AccessStatusGate() {
             <button
               type="button"
               onClick={signOutUser}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:border-rose-200 dark:hover:border-rose-500/40 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+              className="min-h-[40px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--danger-border)]/45 bg-[var(--bg-surface)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-xs font-semibold text-[var(--danger-ink)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign out</span>
@@ -102,36 +110,33 @@ export function AccessStatusGate() {
           </div>
         </div>
 
-        {authError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/95 dark:bg-rose-500/15 p-3.5 text-xs text-rose-900 dark:text-rose-100 flex flex-wrap items-center justify-between gap-2.5"
-          >
-            <div className="flex items-start gap-2 min-w-0 flex-1">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-400" aria-hidden="true" />
-              <span>{authError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-500/40 bg-[var(--bg-surface)] hover:bg-rose-100 dark:hover:bg-rose-500/20 text-[11px] font-semibold text-rose-800 dark:text-rose-200 cursor-pointer shrink-0"
-            >
-              <RefreshCw
-                className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{refreshing ? 'Retrying...' : 'Retry'}</span>
-            </button>
-          </div>
-        )}
+        {authError ? (
+          <StatusBanner
+            tone="danger"
+            message={authError}
+            action={
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--danger-border)] bg-[var(--bg-surface)] text-[11px] font-semibold text-[var(--danger-ink)] cursor-pointer shrink-0"
+              >
+                <RefreshCw
+                  className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{refreshing ? 'Retrying...' : 'Retry'}</span>
+              </button>
+            }
+          />
+        ) : null}
 
         {accessStatus === 'pending' && (
           <SurfaceCard
             hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-amber-700 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--warning-bg)] border border-[var(--warning-border)]/45 text-[var(--warning-ink)] flex items-center justify-center">
               <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -147,7 +152,7 @@ export function AccessStatusGate() {
             </div>
 
             {signupRequest && (
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs text-[var(--ink-secondary)] space-y-1">
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3.5 text-xs text-[var(--ink-secondary)] space-y-1">
                 <div>
                   <span className="font-semibold text-[var(--ink-primary)]">Applicant:</span>{' '}
                   {signupRequest.displayName}
@@ -164,7 +169,7 @@ export function AccessStatusGate() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
+                className={UI_BTN_PRIMARY_CLS}
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -175,7 +180,7 @@ export function AccessStatusGate() {
               <button
                 type="button"
                 onClick={signOutUser}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                className={UI_BTN_SECONDARY_CLS}
               >
                 Switch Google Account
               </button>
@@ -188,7 +193,7 @@ export function AccessStatusGate() {
             hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-rose-700 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--danger-bg)] border border-[var(--danger-border)]/45 text-[var(--danger-ink)] flex items-center justify-center">
               <XCircle className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -202,16 +207,19 @@ export function AccessStatusGate() {
                 declined by the administrator.
               </p>
               {signupRequest?.reviewNote && (
-                <div className="mt-2 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-[var(--bg-surface)] dark:bg-rose-500/10 p-3 text-xs text-rose-900 dark:text-rose-100">
-                  <span className="font-semibold">Admin Note:</span> {signupRequest.reviewNote}
-                </div>
+                <StatusBanner
+                  tone="danger"
+                  title="Admin Note"
+                  message={signupRequest.reviewNote}
+                  className="mt-2"
+                />
               )}
             </div>
 
             <button
               type="button"
               onClick={signOutUser}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--ink-primary)] hover:opacity-90 dark:bg-[var(--bg-surface-soft)] dark:border dark:border-[var(--border-strong)] text-white dark:text-[var(--ink-primary)] text-xs font-semibold cursor-pointer"
+              className={UI_BTN_DANGER_CLS}
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign out &amp; Use Another Account</span>
@@ -224,7 +232,7 @@ export function AccessStatusGate() {
             hue="neutral"
             className="rounded-2xl border p-6 space-y-4"
           >
-            <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-rose-700 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--danger-bg)] border border-[var(--danger-border)]/45 text-[var(--danger-ink)] flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" aria-hidden="true" />
             </div>
 
@@ -246,15 +254,12 @@ export function AccessStatusGate() {
               <button
                 type="button"
                 onClick={signOutUser}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer"
+                className={UI_BTN_PRIMARY_CLS}
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign out &amp; Switch to Gmail</span>
               </button>
-              <Link
-                href="/signup"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-primary)]"
-              >
+              <Link href="/signup" className={UI_BTN_SECONDARY_CLS}>
                 Open Sign-Up Page
               </Link>
             </div>
@@ -278,12 +283,7 @@ export function AccessStatusGate() {
               </div>
             </div>
 
-            {submitError && (
-              <div role="alert" className="rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 p-3 text-xs text-rose-800 dark:text-rose-100 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-                <span>{submitError}</span>
-              </div>
-            )}
+            {submitError ? <StatusBanner tone="danger" message={submitError} /> : null}
 
             <form onSubmit={handleRequestSubmit} className="space-y-3.5">
               <div>
@@ -302,7 +302,7 @@ export function AccessStatusGate() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={UI_INPUT_CLS}
                 />
               </div>
 
@@ -317,7 +317,7 @@ export function AccessStatusGate() {
                   id="gate-bcs"
                   value={targetBcs}
                   onChange={(e) => setTargetBcs(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={`w-full ${UI_SELECT_CLS}`}
                 >
                   <option value="47th BCS">47th BCS</option>
                   <option value="48th BCS">48th BCS</option>
@@ -341,7 +341,7 @@ export function AccessStatusGate() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Optional note"
-                  className="w-full h-10 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={UI_INPUT_CLS}
                 />
               </div>
 
@@ -349,14 +349,14 @@ export function AccessStatusGate() {
                 <button
                   type="button"
                   onClick={signOutUser}
-                  className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer"
+                  className={UI_BTN_SECONDARY_CLS}
                 >
                   Use Another Account
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold shadow-sm dark:shadow-none cursor-pointer"
+                  className={UI_BTN_PRIMARY_CLS}
                 >
                   <span>{submitting ? 'Submitting...' : 'Submit Approval Request'}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

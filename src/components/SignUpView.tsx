@@ -15,6 +15,14 @@ import {
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { BrandLogoMark } from '@/src/components/BrandLogo';
 import { SiteFooter } from '@/src/components/SiteFooter';
+import {
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+  UI_TEXTAREA_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { submitSignupRequest } from '@/src/lib/bcsStore';
 import { assertValidGmail, isValidGmailAddress, normalizeEmail } from '@/src/lib/validation';
@@ -137,14 +145,7 @@ export function SignUpView() {
           </div>
         </header>
 
-        {authError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50/95 dark:bg-rose-500/15 p-3.5 text-xs sm:text-sm text-rose-800 dark:text-rose-100 font-medium"
-          >
-            {authError}
-          </div>
-        )}
+        {authError ? <StatusBanner tone="danger" message={authError} /> : null}
 
         {/* Main Content */}
         <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -220,7 +221,7 @@ export function SignUpView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning-ink)]">
                       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Pending Admin Approval</span>
                     </div>
@@ -247,16 +248,13 @@ export function SignUpView() {
                         }
                       }}
                       disabled={signingIn}
-                      className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                      className={UI_BTN_PRIMARY_CLS}
                     >
                       <span>{signingIn ? 'Connecting...' : 'Sign in with Google'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
 
-                    <Link
-                      href="/"
-                      className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-sm font-medium text-[var(--ink-primary)] inline-flex items-center"
-                    >
+                    <Link href="/" className={UI_BTN_SECONDARY_CLS}>
                       Return to Home
                     </Link>
                   </div>
@@ -269,36 +267,29 @@ export function SignUpView() {
                     </h2>
                   </div>
 
-                  {alreadyRequestedMsg && (
-                    <div
-                      role="status"
-                      className="rounded-lg border border-amber-200 dark:border-amber-500/35 bg-amber-50/90 dark:bg-amber-500/15 p-3.5 text-xs sm:text-sm text-amber-900 dark:text-amber-100 space-y-2"
-                    >
-                      <p className="font-medium">{alreadyRequestedMsg}</p>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const ok = await signInWithGoogle();
-                          if (ok) {
-                            router.push('/');
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
-                      >
-                        <span>Check status by signing in with Google</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
+                  {alreadyRequestedMsg ? (
+                    <StatusBanner
+                      tone="warning"
+                      message={alreadyRequestedMsg}
+                      action={
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await signInWithGoogle();
+                            if (ok) {
+                              router.push('/');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap cursor-pointer"
+                        >
+                          <span>Sign in</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      }
+                    />
+                  ) : null}
 
-                  {errorMsg && (
-                    <div
-                      role="alert"
-                      className="rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/90 dark:bg-rose-500/15 p-3.5 text-xs sm:text-sm text-rose-800 dark:text-rose-100 font-medium"
-                    >
-                      {errorMsg}
-                    </div>
-                  )}
+                  {errorMsg ? <StatusBanner tone="danger" message={errorMsg} /> : null}
 
                   <div className="space-y-4">
                     <div>
@@ -306,7 +297,7 @@ export function SignUpView() {
                         htmlFor="signup-name"
                         className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                       >
-                        Full Name <span className="text-rose-600 dark:text-rose-400">*</span>
+                        Full Name <span className="text-[var(--danger-ink)]">*</span>
                       </label>
                       <input
                         id="signup-name"
@@ -317,7 +308,7 @@ export function SignUpView() {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="e.g., Mehedy Hasan"
-                        className="w-full h-11 px-3.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                        className={UI_INPUT_CLS}
                       />
                     </div>
 
@@ -326,7 +317,7 @@ export function SignUpView() {
                         htmlFor="signup-email"
                         className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                       >
-                        Gmail Address <span className="text-rose-600 dark:text-rose-400">*</span>
+                        Gmail Address <span className="text-[var(--danger-ink)]">*</span>
                       </label>
                       <div className="relative">
                         <Mail
@@ -341,15 +332,15 @@ export function SignUpView() {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="yourname@gmail.com"
-                          className={`w-full h-11 pl-10 pr-3.5 rounded-lg border bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 ${
+                          className={`w-full min-h-[42px] sm:h-10 pl-10 pr-3.5 rounded-xl border bg-[var(--bg-surface-elevated)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 ${
                             liveGmailInvalid
-                              ? 'border-rose-300 dark:border-rose-500/60 focus:ring-rose-500/25 dark:focus:ring-rose-500/30 focus:border-rose-500 dark:focus:border-rose-400'
-                              : 'border-[var(--border-strong)] focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]'
+                              ? 'border-[var(--danger-border)] focus:ring-[var(--danger-border)]/30'
+                              : 'border-[var(--border-strong)] focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]'
                           }`}
                         />
                       </div>
                       {liveGmailInvalid && (
-                        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">
+                        <p role="alert" className="text-xs text-[var(--danger-ink)] mt-1 font-medium">
                           Only valid @gmail.com email addresses are allowed for sign up.
                         </p>
                       )}
@@ -366,7 +357,7 @@ export function SignUpView() {
                         id="signup-bcs"
                         value={targetBcs}
                         onChange={(e) => setTargetBcs(e.target.value)}
-                        className="w-full h-11 px-3.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                        className={`w-full ${UI_SELECT_CLS}`}
                       >
                         {TARGET_BCS_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
@@ -390,7 +381,7 @@ export function SignUpView() {
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Optional message for the admin (e.g., cadre preference or study group)"
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] resize-none"
+                        className={`${UI_TEXTAREA_CLS} resize-none`}
                       />
                     </div>
                   </div>
@@ -404,7 +395,7 @@ export function SignUpView() {
                     <button
                       type="submit"
                       disabled={submitting || liveGmailInvalid}
-                      className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      className={UI_BTN_PRIMARY_CLS}
                     >
                       <span>{submitting ? 'Submitting...' : 'Submit Sign-Up Request'}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

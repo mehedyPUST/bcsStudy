@@ -95,6 +95,14 @@ import {
 } from '@/src/lib/blogCatalogOrganization';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import type { BlogsRouteState, BlogStatusFilter } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -1199,7 +1207,7 @@ export function SubjectBlogsView({
               aria-pressed={isBookmarked}
               className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isBookmarked
-                  ? 'bg-amber-50/90 border-amber-400 text-amber-950 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-200 font-semibold'
+                  ? 'bg-[var(--warning-bg)] border-[var(--warning-border)]/70 text-[var(--warning-ink)] font-semibold'
                   : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
               }`}
             >
@@ -1232,7 +1240,7 @@ export function SubjectBlogsView({
 
         {/* Mobile Collapsible TOC Drawer */}
         {mobileTocOpen && activeFullPost && activeFullPost.toc.length > 0 && (
-          <div className="no-print lg:hidden p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
+          <div className="no-print lg:hidden p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
                 সূচিপত্র ({activeFullPost.toc.length})
@@ -1282,16 +1290,20 @@ export function SubjectBlogsView({
             </div>
           </div>
         ) : loadError ? (
-          <div role="alert" className="p-10 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
-            <p className="text-sm font-medium text-rose-700 dark:text-rose-400">{loadError}</p>
-            <button
-              type="button"
-              onClick={() => setReloadTick((n) => n + 1)}
-              className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer"
-            >
-              আবার চেষ্টা করুন
-            </button>
-          </div>
+          <StatusBanner
+            tone="danger"
+            title="ব্লগ লোড করা যায়নি"
+            message={loadError}
+            action={
+              <button
+                type="button"
+                onClick={() => setReloadTick((n) => n + 1)}
+                className={`${UI_BTN_PRIMARY_CLS} !min-h-[36px] !px-3.5 !py-1.5 !text-xs`}
+              >
+                আবার চেষ্টা করুন
+              </button>
+            }
+          />
         ) : activeFullPost ? (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start">
             {/* Main Editorial Prose Column */}
@@ -1924,7 +1936,7 @@ export function SubjectBlogsView({
 
         {/* Collapsible 5-Track Full Syllabus Overview */}
         {allSubjectsOpen && (
-          <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {BLOG_DOMAIN_TRACKS.map((track) => (
               <div key={track.id} className="space-y-2">
                 <div className="text-xs font-semibold text-[var(--ink-muted)] border-b border-[var(--border-hairline)] pb-1">
@@ -2093,7 +2105,7 @@ export function SubjectBlogsView({
         <div className="min-w-0 space-y-4">
           {/* Active Subject Context Header */}
           {activeSubjectInfo && activeSubjectStats ? (
-            <section className="p-4 sm:p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
+            <section className="p-4 sm:p-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <div className="text-xs text-[var(--ink-muted)]">
@@ -2277,7 +2289,7 @@ export function SubjectBlogsView({
           )}
 
           {/* Search, Status, Sort & View Toolbar */}
-          <div className="p-3.5 sm:p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
+          <div className="p-3.5 sm:p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-3">
             <div className="flex flex-col md:flex-row md:items-center gap-2.5">
               <div className="relative flex-1 min-w-0">
                 <Search
@@ -2299,7 +2311,7 @@ export function SubjectBlogsView({
                       : `সব ${BLOG_TOTAL_COUNT}টি ব্লগের শিরোনাম বা বিষয়বস্তু খুঁজুন…`
                   }
                   aria-label="Search subject blogs"
-                  className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className={`${UI_INPUT_CLS} pl-9 pr-3`}
                 />
               </div>
 
@@ -2313,7 +2325,7 @@ export function SubjectBlogsView({
                       setPage(0);
                     }}
                     aria-label="Sort blogs"
-                    className="w-full sm:w-auto min-w-0 max-w-full min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 text-xs font-medium rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] cursor-pointer"
+                    className={`${UI_SELECT_CLS} w-full sm:w-auto min-w-0 max-w-full !text-xs`}
                   >
                     <option value="syllabus">সিলেবাস ক্রম (অধ্যায় অনুযায়ী)</option>
                     <option value="deepest">বিস্তারিত মাস্টার গাইড আগে</option>
@@ -2429,21 +2441,20 @@ export function SubjectBlogsView({
 
           {/* Empty State */}
           {pagePosts.length === 0 ? (
-            <div className="p-12 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                আপনার ফিল্টারের সাথে কোনো ব্লগ মেলেনি
-              </p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                সার্চ শব্দ, উপ-বিভাগ বা স্ট্যাটাস ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
-              </p>
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="mt-2 px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold cursor-pointer transition-colors"
-              >
-                সব ফিল্টার রিসেট করুন
-              </button>
-            </div>
+            <EmptyState
+              icon={<BookOpen className="w-5 h-5" aria-hidden="true" />}
+              title="আপনার ফিল্টারের সাথে কোনো ব্লগ মেলেনি"
+              description="সার্চ শব্দ, উপ-বিভাগ বা স্ট্যাটাস ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।"
+              action={
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
+                >
+                  সব ফিল্টার রিসেট করুন
+                </button>
+              }
+            />
           ) : (
             <div className="space-y-5">
               {groupedPageSections.map((section) => (
@@ -2460,7 +2471,7 @@ export function SubjectBlogsView({
                   )}
 
                   {viewMode === 'list' ? (
-                    <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] divide-y divide-[var(--border-hairline)] overflow-hidden">
+                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
                       {section.posts.map((post) => {
                         const prog = progressMap[post.id];
                         const isRead = Boolean(prog?.isRead);
@@ -2560,7 +2571,7 @@ export function SubjectBlogsView({
                                 title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
                                 className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                                   isBookmarked
-                                    ? 'text-amber-600 dark:text-amber-400'
+                                    ? 'text-[var(--warning-ink)]'
                                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                                 }`}
                               >
@@ -2647,7 +2658,7 @@ export function SubjectBlogsView({
                                     title={isBookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
                                     className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
                                       isBookmarked
-                                        ? 'text-amber-600 dark:text-amber-400'
+                                        ? 'text-[var(--warning-ink)]'
                                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                                     }`}
                                   >
@@ -2694,7 +2705,7 @@ export function SubjectBlogsView({
 
               {/* Pagination */}
               {filteredPosts.length > pageSize && (
-                <div className="px-4 py-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] flex flex-wrap items-center justify-between gap-3">
+                <div className="px-4 py-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-3">
                   <span className="text-xs font-mono-tabular text-[var(--ink-secondary)]">
                     দেখানো হচ্ছে {safePage * pageSize + 1}–
                     {Math.min((safePage + 1) * pageSize, filteredPosts.length)} /{' '}
@@ -2705,7 +2716,7 @@ export function SubjectBlogsView({
                       type="button"
                       onClick={() => goToPage(safePage - 1)}
                       disabled={safePage === 0}
-                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 transition-colors cursor-pointer"
+                      className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] sm:!min-h-[34px] !px-3 !py-1.5 !text-xs !rounded-lg`}
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Prev</span>
@@ -2715,7 +2726,7 @@ export function SubjectBlogsView({
                         value={safePage}
                         onChange={(e) => goToPage(Number(e.target.value))}
                         aria-label="Jump to blog page"
-                        className="min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-xs font-mono-tabular bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 cursor-pointer"
+                        className={`${UI_SELECT_CLS} !min-h-[40px] sm:!min-h-[34px] sm:!h-[34px] !px-2.5 !py-1 !text-xs font-mono-tabular !rounded-lg`}
                       >
                         {Array.from({ length: totalPages }, (_, i) => (
                           <option key={i} value={i}>
@@ -2732,7 +2743,7 @@ export function SubjectBlogsView({
                       type="button"
                       onClick={() => goToPage(safePage + 1)}
                       disabled={safePage >= totalPages - 1}
-                      className="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface)] disabled:opacity-40 transition-colors cursor-pointer"
+                      className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] sm:!min-h-[34px] !px-3 !py-1.5 !text-xs !rounded-lg`}
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

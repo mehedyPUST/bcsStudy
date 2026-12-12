@@ -92,12 +92,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6">
           <div
             role="alert"
-            className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-7 space-y-5"
+            className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-7 space-y-5"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3 text-rose-700 dark:text-rose-400">
+              <div className="flex items-center gap-3 text-[var(--danger-ink)]">
                 <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <h1 className="text-lg font-semibold text-[var(--ink-primary)]">
+                <h1 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                   Something interrupted your study session
                 </h1>
               </div>

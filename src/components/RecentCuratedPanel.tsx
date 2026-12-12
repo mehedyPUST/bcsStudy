@@ -17,6 +17,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SECTION_CARD_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
@@ -256,14 +265,14 @@ export function RecentCuratedPanel({
   return (
     <div ref={panelTopRef} className="space-y-5">
       {!focusMode && (
-        <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
+        <section className={`${UI_SECTION_CARD_CLS} p-4 sm:p-6 space-y-4`}>
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning-ink)]">
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Recent Affairs · ২০২৬ সাম্প্রতিক ও মৌলিক সংকলন</span>
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
+              <h2 className="font-display text-xl sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight">
                 সাম্প্রতিক সংকলন ২০২৬ ({toBengaliDigits(items.length || RECENT_2026_TOTAL_COUNT)})
               </h2>
             </div>
@@ -272,7 +281,7 @@ export function RecentCuratedPanel({
               <button
                 type="button"
                 onClick={onAddManualQuestion}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                className={`${UI_BTN_PRIMARY_CLS} text-xs px-3.5`}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Add Question</span>
@@ -285,7 +294,7 @@ export function RecentCuratedPanel({
                   setShowAnswers((prev) => !prev);
                   setRevealedIds({});
                 }}
-                className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                className={`${UI_BTN_SECONDARY_CLS} text-xs px-3.5`}
               >
                 {showAnswers ? (
                   <>
@@ -317,7 +326,7 @@ export function RecentCuratedPanel({
                     setCollectionFilter('all');
                     setMonthFilter('all');
                   }}
-                  className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     collectionFilter === 'all'
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                       : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -336,7 +345,7 @@ export function RecentCuratedPanel({
                         setCollectionFilter(col.id);
                         setMonthFilter('all');
                       }}
-                      className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
                           ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                           : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -371,7 +380,7 @@ export function RecentCuratedPanel({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="প্রশ্ন, উত্তর বা বিষয় খুঁজুন…"
                   aria-label="Search 2026 recent affairs questions"
-                  className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={`${UI_INPUT_CLS} pl-9`}
                 />
               </div>
 
@@ -380,7 +389,7 @@ export function RecentCuratedPanel({
                   value={monthFilter}
                   onChange={(e) => setMonthFilter(e.target.value)}
                   aria-label="Filter by month or period"
-                  className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  className={`w-full sm:w-auto ${UI_SELECT_CLS}`}
                 >
                   <option value="all">সব মাস / সময়কাল</option>
                   {availableMonths.map((m) => (
@@ -395,7 +404,7 @@ export function RecentCuratedPanel({
                 value={readFilter}
                 onChange={(e) => setReadFilter(e.target.value as ReadStatusFilter)}
                 aria-label="Filter by read status"
-                className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                className={`w-full sm:w-auto ${UI_SELECT_CLS}`}
               >
                 <option value="all">সব প্রশ্ন</option>
                 <option value="unread">পড়া বাকি</option>
@@ -414,7 +423,7 @@ export function RecentCuratedPanel({
                   type="button"
                   aria-pressed={subjectFilter === 'all'}
                   onClick={() => setSubjectFilter('all')}
-                  className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[32px] px-3 py-1.5 rounded-xl text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     subjectFilter === 'all'
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                       : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -430,7 +439,7 @@ export function RecentCuratedPanel({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSubjectFilter(sub.id)}
-                      className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[38px] sm:min-h-[32px] px-3 py-1.5 rounded-xl text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         active
                           ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                           : 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -447,46 +456,47 @@ export function RecentCuratedPanel({
       )}
 
       {loading ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
+        <div className={`${UI_SECTION_CARD_CLS} p-10 text-center space-y-3`}>
           <Loader2 className="w-7 h-7 animate-spin text-[var(--accent-ink)] mx-auto" aria-hidden="true" />
           <div className="text-sm font-semibold text-[var(--ink-primary)]">
             সাম্প্রতিক সংকলন ২০২৬ লোড হচ্ছে…
           </div>
         </div>
       ) : loadError ? (
-        <div
-          role="alert"
-          className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex flex-wrap items-center justify-between gap-3"
-        >
-          <span>{loadError}</span>
-          <button
-            type="button"
-            onClick={() => loadArchive()}
-            className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-rose-300 font-semibold cursor-pointer"
-          >
-            আবার চেষ্টা করুন
-          </button>
-        </div>
+        <StatusBanner
+          tone="danger"
+          message={loadError}
+          action={
+            <button
+              type="button"
+              onClick={() => loadArchive()}
+              className={`${UI_BTN_SECONDARY_CLS} min-h-[34px] text-xs px-3 py-1.5`}
+            >
+              আবার চেষ্টা করুন
+            </button>
+          }
+        />
       ) : filteredItems.length === 0 ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
-          <Sparkles className="w-7 h-7 mx-auto text-[var(--ink-muted)]" aria-hidden="true" />
-          <p className="text-sm font-semibold text-[var(--ink-primary)]">
-            এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setCollectionFilter('all');
-              setMonthFilter('all');
-              setSubjectFilter('all');
-              setReadFilter('all');
-              setSearchQuery('');
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer"
-          >
-            ফিল্টার রিসেট করুন
-          </button>
-        </div>
+        <EmptyState
+          icon={<Sparkles className="w-5 h-5" aria-hidden="true" />}
+          title="এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি"
+          description="সার্চ শব্দ, মাস বা বিষয় পরিবর্তন করে আবার দেখুন।"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setCollectionFilter('all');
+                setMonthFilter('all');
+                setSubjectFilter('all');
+                setReadFilter('all');
+                setSearchQuery('');
+              }}
+              className={`${UI_BTN_SECONDARY_CLS} text-xs`}
+            >
+              ফিল্টার রিসেট করুন
+            </button>
+          }
+        />
       ) : (
         <div className="space-y-4">
           {/* Summary & Top Pagination */}
@@ -537,7 +547,7 @@ export function RecentCuratedPanel({
                     idx % 2 === 0
                       ? 'bg-[var(--bg-surface)]'
                       : 'bg-[var(--bg-surface-soft)]/70'
-                  } border border-[var(--border-hairline)] rounded-xl p-4 sm:p-5 flex flex-col gap-3 ${
+                  } border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-5 flex flex-col gap-3 transition-colors ${
                     idx === 0 ? 'scroll-mt-3 sm:scroll-mt-4' : ''
                   }`}
                 >
@@ -547,7 +557,7 @@ export function RecentCuratedPanel({
                         #{String(item.serial).padStart(2, '0')}
                       </span>
                       <span className="mx-2" aria-hidden="true">·</span>
-                      <span className="font-medium text-amber-700 dark:text-amber-400">
+                      <span className="font-medium text-[var(--warning-ink)]">
                         {collectionLabel}
                       </span>
                       <span className="mx-2" aria-hidden="true">·</span>
@@ -643,7 +653,7 @@ export function RecentCuratedPanel({
           </div>
 
           {totalPages > 1 && (
-            <div className="px-4 py-3.5 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3.5 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
                 পৃষ্ঠা {toBengaliDigits(safePage)} / {toBengaliDigits(totalPages)} · মোট{' '}
                 {toBengaliDigits(filteredItems.length)}টি

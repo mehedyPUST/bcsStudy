@@ -87,9 +87,9 @@ export function AiProviderSwitcher({
               title={opt.title}
               aria-pressed={active}
               onClick={() => setProvider(opt.id)}
-              className={`h-full inline-flex items-center gap-1 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+              className={`h-full inline-flex items-center gap-1 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
                 active
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                  ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
@@ -110,10 +110,10 @@ export function AiProviderSwitcher({
     <div
       role="group"
       aria-label="Switch AI engine between Groq and Gemini"
-      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-0.5 shrink-0 ${className}`}
+      className={`inline-flex items-center h-10 sm:h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] p-0.5 shrink-0 ${className}`}
     >
       <span className="px-2 text-[11px] font-semibold text-[var(--ink-muted)] select-none whitespace-nowrap">
-        AI:
+        AI
       </span>
       {ENGINE_OPTIONS.map((opt) => {
         const active = provider === opt.id;
@@ -125,9 +125,9 @@ export function AiProviderSwitcher({
             title={opt.title}
             aria-pressed={active}
             onClick={() => setProvider(opt.id)}
-            className={`h-full inline-flex items-center gap-1.5 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+            className={`h-full inline-flex items-center gap-1.5 px-2.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
               active
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-xs'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >

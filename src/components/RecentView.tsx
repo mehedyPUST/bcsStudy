@@ -43,6 +43,15 @@ import {
   OPTION_LABELS,
   ShonarBanglaText,
 } from '@/src/components/ShonarBanglaText';
+import {
+  EmptyState,
+  StatusBanner,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SECTION_CARD_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { SUBJECT_MAP } from '@/src/data/bcsData';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
@@ -1175,14 +1184,14 @@ export function RecentView({
     <div className="space-y-5">
       {/* Recent Affairs Navigation Bar */}
       {!focusMode && (
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+      <div className={`${UI_SECTION_CARD_CLS} p-2 flex flex-wrap items-center justify-between gap-2`}>
         <div className="bcs-slide-bar sm:flex-wrap items-center gap-1.5" role="tablist" aria-label="Recent affairs mode">
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'curated'}
             onClick={() => setActiveTab('curated')}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'curated'
                 ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                 : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -1196,7 +1205,7 @@ export function RecentView({
             role="tab"
             aria-selected={activeTab === 'saved'}
             onClick={() => setActiveTab('saved')}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'saved'
                 ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                 : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -1211,7 +1220,7 @@ export function RecentView({
               role="tab"
               aria-selected={activeTab === 'digest'}
               onClick={() => setActiveTab('digest')}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'digest'
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
                   : 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
@@ -1228,22 +1237,19 @@ export function RecentView({
       {activeTab === 'curated' ? (
         <div className="space-y-4">
           {statusNotice && (
-            <div
-              role="status"
-              className="px-4 py-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--accent-ink)] flex items-center gap-2"
-            >
-              <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{statusNotice}</span>
-            </div>
+            <StatusBanner
+              tone="success"
+              message={statusNotice}
+              onDismiss={() => setStatusNotice(null)}
+            />
           )}
 
           {error && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100"
-            >
-              {error}
-            </div>
+            <StatusBanner
+              tone="danger"
+              message={error}
+              onDismiss={() => setError(null)}
+            />
           )}
 
           <RecentCuratedPanel
@@ -1260,14 +1266,14 @@ export function RecentView({
       ) : activeTab === 'saved' ? (
         <div className="space-y-5">
           {!focusMode && (
-          <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
+          <section className={`${UI_SECTION_CARD_CLS} p-4 sm:p-6 space-y-4`}>
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning-ink)]">
                   <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Recent Affairs · Manual Question Bank</span>
                 </div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
+                <h2 className="font-display text-xl sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight">
                   সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
                 </h2>
               </div>
@@ -1276,7 +1282,7 @@ export function RecentView({
                 <button
                   type="button"
                   onClick={openAddSavedQuestionModal}
-                  className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                  className={`${UI_BTN_PRIMARY_CLS} text-xs px-3.5`}
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add Question</span>
@@ -1383,7 +1389,7 @@ export function RecentView({
                     onChange={(e) => setSavedSearchQuery(e.target.value)}
                     placeholder="সংরক্ষিত সাম্প্রতিক প্রশ্ন খুঁজুন…"
                     aria-label="Search saved recent affairs questions"
-                    className="w-full h-9 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className={`${UI_INPUT_CLS} pl-9`}
                   />
                 </div>
 
@@ -1392,7 +1398,7 @@ export function RecentView({
                     value={savedSubjectFilter}
                     onChange={(e) => setSavedSubjectFilter(e.target.value as SubjectId | 'all')}
                     aria-label="Filter saved recent questions by subject"
-                    className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className={`w-full sm:w-auto ${UI_SELECT_CLS}`}
                   >
                     <option value="all">সব বিষয়</option>
                     {savedAvailableSubjects.map((subId) => (
@@ -1408,7 +1414,7 @@ export function RecentView({
                     value={savedBatchFilter}
                     onChange={(e) => setSavedBatchFilter(e.target.value)}
                     aria-label="Filter saved recent questions by date"
-                    className="w-full sm:w-auto h-9 px-3 text-xs sm:text-sm rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                    className={`w-full sm:w-auto ${UI_SELECT_CLS}`}
                   >
                     <option value="all">সব তারিখ</option>
                     {savedAvailableBatches.map((batch) => (
@@ -1424,48 +1430,47 @@ export function RecentView({
           )}
 
           {statusNotice && (
-            <div
-              role="status"
-              className="px-4 py-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--accent-ink)] flex items-center gap-2"
-            >
-              <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{statusNotice}</span>
-            </div>
+            <StatusBanner
+              tone="success"
+              message={statusNotice}
+              onDismiss={() => setStatusNotice(null)}
+            />
           )}
 
           {error && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100"
-            >
-              {error}
-            </div>
+            <StatusBanner
+              tone="danger"
+              message={error}
+              onDismiss={() => setError(null)}
+            />
           )}
 
           {filteredSavedQuestions.length === 0 ? (
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
-              <FolderArchive className="w-8 h-8 mx-auto text-[var(--ink-muted)]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
+            <EmptyState
+              icon={<FolderArchive className="w-5 h-5" aria-hidden="true" />}
+              title={
+                savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
                   ? 'এখনো কোনো সাম্প্রতিক প্রশ্ন যোগ করা হয়নি'
-                  : 'এই ফিল্টারে কোনো সংরক্ষিত সাম্প্রতিক প্রশ্ন পাওয়া যায়নি'}
-              </p>
-              <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
-                {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
+                  : 'এই ফিল্টারে কোনো সংরক্ষিত সাম্প্রতিক প্রশ্ন পাওয়া যায়নি'
+              }
+              description={
+                savedRecentQuestions.length === 0 && savedFilterMode !== 'trash'
                   ? 'অন্যান্য প্রশ্ন ভান্ডারের মতোই নিচের বাটন থেকে নিজের সাম্প্রতিক প্রশ্ন হাতে-কলমে যোগ করে সংরক্ষণ ও প্র্যাকটিস করুন।'
-                  : 'সার্চ বা ফিল্টার পরিবর্তন করে আবার দেখুন অথবা নতুন সাম্প্রতিক প্রশ্ন যোগ করুন।'}
-              </p>
-              {savedRecentQuestions.length === 0 && savedFilterMode !== 'trash' && (
-                <button
-                  type="button"
-                  onClick={openAddSavedQuestionModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Add Question</span>
-                </button>
-              )}
-            </div>
+                  : 'সার্চ বা ফিল্টার পরিবর্তন করে আবার দেখুন অথবা নতুন সাম্প্রতিক প্রশ্ন যোগ করুন।'
+              }
+              action={
+                savedRecentQuestions.length === 0 && savedFilterMode !== 'trash' ? (
+                  <button
+                    type="button"
+                    onClick={openAddSavedQuestionModal}
+                    className={`${UI_BTN_PRIMARY_CLS} text-xs`}
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add Question</span>
+                  </button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className="space-y-4">
               {filteredSavedQuestions.map((q, idx) => {
@@ -1691,9 +1696,9 @@ export function RecentView({
                               <span
                                 className={`font-baloo-da text-[16px] sm:text-[17px] font-semibold shrink-0 ${
                                   isRevealed && isCorrect
-                                    ? 'text-[var(--accent-ink)]'
+                                    ? 'text-[var(--success-ink)]'
                                     : isRevealed && isPicked && !isCorrect
-                                      ? 'text-rose-700 dark:text-rose-400'
+                                      ? 'text-[var(--danger-ink)]'
                                       : 'text-[var(--ink-muted)]'
                                 }`}
                               >
@@ -1704,13 +1709,13 @@ export function RecentView({
                               </span>
                             </div>
                             {isRevealed && isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
                                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                                 <span>সঠিক</span>
                               </span>
                             )}
                             {isRevealed && isPicked && !isCorrect && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-400 shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] shrink-0">
                                 <XCircle className="w-4 h-4" aria-hidden="true" />
                                 <span>ভুল</span>
                               </span>
@@ -1766,11 +1771,11 @@ export function RecentView({
         <div className="space-y-5">
       {/* Header Banner */}
       {!focusMode && (
-      <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 space-y-4">
+      <section className={`${UI_SECTION_CARD_CLS} p-4 sm:p-6 space-y-4`}>
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--ink-muted)] font-medium">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--warning-ink)]">
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>সাম্প্রতিক তথ্য ও বিশ্লেষণ (বাংলা)</span>
               </span>
@@ -2021,66 +2026,53 @@ export function RecentView({
 
       {/* Notices & Errors */}
       {rulesNotice && (
-        <div
-          role="status"
-          className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-xs text-amber-950 dark:text-amber-100 space-y-1"
-        >
-          <div className="font-semibold">
-            তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট MongoDB Atlas-এ সংরক্ষিত হয়েছে
-          </div>
-          <p className="text-amber-900 dark:text-amber-200/90 leading-relaxed">
-            {selectedDate} তারিখের প্রশ্ন ও উত্তর ডাটাবেসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।
-          </p>
-        </div>
+        <StatusBanner
+          tone="warning"
+          title="তারিখ-ভিত্তিক বাংলা সাম্প্রতিক ডাইজেস্ট MongoDB Atlas-এ সংরক্ষিত হয়েছে"
+          message={`${selectedDate} তারিখের প্রশ্ন ও উত্তর ডাটাবেসে সংরক্ষিত আছে; আর্কাইভ থেকে যেকোনো সময় দেখতে পারবেন।`}
+        />
       )}
 
       {statusNotice && (
-        <div
-          role="status"
-          className="px-4 py-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs text-[var(--accent-ink)] flex items-center gap-2"
-        >
-          <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{statusNotice}</span>
-        </div>
+        <StatusBanner
+          tone="success"
+          message={statusNotice}
+          onDismiss={() => setStatusNotice(null)}
+        />
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="p-4 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex flex-wrap items-center justify-between gap-3"
-        >
-          <div className="space-y-1 min-w-0 flex-1">
-            <p className="font-semibold">সংরক্ষিত সাম্প্রতিক বিষয়াবলি লোড করা যায়নি</p>
-            <p className="text-rose-800 dark:text-rose-300 leading-relaxed">{error}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadForDate(selectedDate, focusArea, true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40 font-semibold hover:bg-rose-100/60 dark:hover:bg-rose-500/20 cursor-pointer shrink-0"
-          >
-            আবার চেষ্টা করুন
-          </button>
-        </div>
+        <StatusBanner
+          tone="danger"
+          title="সংরক্ষিত সাম্প্রতিক বিষয়াবলি লোড করা যায়নি"
+          message={error}
+          action={
+            <button
+              type="button"
+              onClick={() => void loadForDate(selectedDate, focusArea, true)}
+              className={`${UI_BTN_SECONDARY_CLS} min-h-[34px] text-xs px-3 py-1.5`}
+            >
+              আবার চেষ্টা করুন
+            </button>
+          }
+        />
       )}
 
       {/* Loading State */}
       {loading ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
+        <div className={`${UI_SECTION_CARD_CLS} p-10 text-center space-y-3`}>
           <Loader2 className="w-7 h-7 animate-spin text-[var(--accent-ink)] mx-auto" aria-hidden="true" />
           <div className="text-sm font-semibold text-[var(--ink-primary)]">
             সংরক্ষিত সাম্প্রতিক প্রশ্ন লোড হচ্ছে…
           </div>
         </div>
       ) : filteredItems.length === 0 && !error ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
-          {items.length > 0 && hasActiveFilter ? (
-            <>
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                {selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি
-              </p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                সার্চ বা ফিল্টার রিসেট করে এই তারিখের সব প্রশ্ন দেখুন।
-              </p>
+        items.length > 0 && hasActiveFilter ? (
+          <EmptyState
+            icon={<Search className="w-5 h-5" aria-hidden="true" />}
+            title={`${selectedDate} তারিখের ফিল্টারকৃত কোনো প্রশ্ন পাওয়া যায়নি`}
+            description="সার্চ বা ফিল্টার রিসেট করে এই তারিখের সব প্রশ্ন দেখুন।"
+            action={
               <button
                 type="button"
                 onClick={() => {
@@ -2088,33 +2080,32 @@ export function RecentView({
                   setSubjectFilter('all');
                   setTopicFilter('all');
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer"
+                className={`${UI_BTN_SECONDARY_CLS} text-xs`}
               >
                 ফিল্টার রিসেট করুন
               </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                {selectedDate} তারিখের কোনো সংরক্ষিত ডাইজেস্ট নেই
-              </p>
-              <p className="text-xs text-[var(--ink-muted)]">
-                আপনি সাম্প্রতিক প্রশ্ন ভান্ডার থেকে নিজেই নতুন প্রশ্ন যোগ করতে পারেন।
-              </p>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<Globe className="w-5 h-5" aria-hidden="true" />}
+            title={`${selectedDate} তারিখের কোনো সংরক্ষিত ডাইজেস্ট নেই`}
+            description="আপনি সাম্প্রতিক প্রশ্ন ভান্ডার থেকে নিজেই নতুন প্রশ্ন যোগ করতে পারেন।"
+            action={
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab('saved');
                   openAddSavedQuestionModal();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-[var(--accent-on-primary)] cursor-pointer"
+                className={`${UI_BTN_PRIMARY_CLS} text-xs`}
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Add Question</span>
               </button>
-            </>
-          )}
-        </div>
+            }
+          />
+        )
       ) : (
         <div className="space-y-4">
           {filteredItems.map((item, idx) => {
@@ -2137,7 +2128,7 @@ export function RecentView({
                   idx % 2 === 0
                     ? 'bg-[var(--bg-surface)]'
                     : 'bg-[var(--bg-surface-soft)]/70'
-                } border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
+                } border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col gap-4 transition-colors`}
               >
                 {/* Metadata (top on mobile, top-left on desktop) & Actions (below options on mobile, top-right on desktop) */}
                 <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">

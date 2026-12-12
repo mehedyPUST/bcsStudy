@@ -17,7 +17,6 @@ import {
   Search,
   Sparkles,
   Trash2,
-  X,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import {
@@ -31,6 +30,18 @@ import {
   ShonarBanglaText,
 } from '@/src/components/ShonarBanglaText';
 import { StudyInfographicPanel } from '@/src/components/StudyInfographicPanel';
+import {
+  EmptyState,
+  ModalShell,
+  PageHeader,
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+  UI_TEXTAREA_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { BCS_SUBJECTS, SUBJECT_MAP } from '@/src/data/bcsData';
 import { STUDY_INFOGRAPHICS } from '@/src/data/studyInfographics';
 import {
@@ -178,17 +189,6 @@ export function NotesView({
     const timer = window.setTimeout(() => setActionFeedback(null), 4000);
     return () => window.clearTimeout(timer);
   }, [actionFeedback]);
-
-  useEffect(() => {
-    if (!showEditor) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) {
-        setShowEditor(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showEditor, saving]);
 
   const openNewNote = () => {
     setEditingNoteId(undefined);
@@ -519,75 +519,53 @@ export function NotesView({
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
-        <div className="hidden lg:block">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Revision Notes &amp; Mistake Vault
-          </h2>
-          <p className="text-sm text-[var(--ink-secondary)] mt-1">
-            Organize personal revision summaries, pinned concepts, and missed MCQs in one place.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:self-auto">
-          {filteredNotes.length > 0 && activeTab === 'notes' && (
-            <>
-              <button
-                type="button"
-                onClick={handleExportMarkdown}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export .md</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print</span>
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={openNewNote}
-            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            New Study Note
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        className="no-print"
+        title="Revision Notes & Mistake Vault"
+        subtitle="Organize personal revision summaries, pinned concepts, and missed MCQs in one place."
+        icon={<BookOpen className="w-4.5 h-4.5" aria-hidden="true" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {filteredNotes.length > 0 && activeTab === 'notes' && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportMarkdown}
+                  className={UI_BTN_SECONDARY_CLS}
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Export .md</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className={UI_BTN_SECONDARY_CLS}
+                >
+                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Print</span>
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={openNewNote}
+              className={`flex-1 sm:flex-initial ${UI_BTN_PRIMARY_CLS}`}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>New Study Note</span>
+            </button>
+          </div>
+        }
+      />
 
       {/* Inline Feedback Banner */}
       {actionFeedback && (
-        <div
-          role={actionFeedback.kind === 'error' ? 'alert' : 'status'}
-          className={`no-print px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
-            actionFeedback.kind === 'error'
-              ? 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-500/15 dark:border-rose-500/35 dark:text-rose-100'
-              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            {actionFeedback.kind === 'error' ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--accent-primary)]" />
-            )}
-            <span>{actionFeedback.text}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setActionFeedback(null)}
-            aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <StatusBanner
+          className="no-print"
+          tone={actionFeedback.kind === 'error' ? 'danger' : 'success'}
+          message={actionFeedback.text}
+          onDismiss={() => setActionFeedback(null)}
+        />
       )}
 
       {/* Tabs & Filters */}
@@ -596,7 +574,7 @@ export function NotesView({
           <div
             role="tablist"
             aria-label="Notes and revision sections"
-            className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-lg"
+            className="bcs-slide-bar w-full sm:w-auto gap-1 p-1 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl"
           >
             <button
               type="button"
@@ -607,7 +585,7 @@ export function NotesView({
                 setFocusedInfographicId(null);
                 emitNotesUrlSync({ tab: 'notes', infographicId: null });
               }}
-              className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'notes'
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -624,7 +602,7 @@ export function NotesView({
                 setFocusedInfographicId(null);
                 emitNotesUrlSync({ tab: 'mistakes', infographicId: null });
               }}
-              className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'mistakes'
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -640,7 +618,7 @@ export function NotesView({
                 setActiveTab('infographics');
                 emitNotesUrlSync({ tab: 'infographics' });
               }}
-              className={`px-3 py-2 sm:py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 sm:py-1.5 text-xs rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'infographics'
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -658,7 +636,7 @@ export function NotesView({
               emitNotesUrlSync({ subject: next });
             }}
             aria-label="Filter notes by subject"
-            className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+            className={`w-full sm:w-auto max-w-full min-w-0 ${UI_SELECT_CLS}`}
           >
             <option value="all">All Subjects</option>
             {BCS_SUBJECTS.map((s) => (
@@ -670,7 +648,7 @@ export function NotesView({
         </div>
 
         <div className="relative w-full lg:w-64 min-w-0">
-          <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={searchQuery}
@@ -693,7 +671,7 @@ export function NotesView({
                   ? 'Search mistakes...'
                   : 'Search infographics...'
             }
-            className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+            className={`${UI_INPUT_CLS} pl-9`}
           />
         </div>
       </div>
@@ -713,12 +691,17 @@ export function NotesView({
         />
       ) : activeTab === 'notes' ? (
         filteredNotes.length === 0 ? (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-10 text-center">
-            <p className="text-sm font-semibold text-[var(--ink-primary)]">No revision notes yet</p>
-            <p className="text-xs text-[var(--ink-muted)] mt-1">
-              Add personal notes or save items from the Question Bank.
-            </p>
-          </div>
+          <EmptyState
+            icon={<BookOpen className="w-5 h-5" aria-hidden="true" />}
+            title="No revision notes yet"
+            description="Add personal study notes or save explanations directly from the Question Bank."
+            action={
+              <button type="button" onClick={openNewNote} className={UI_BTN_PRIMARY_CLS}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Create First Note</span>
+              </button>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {filteredNotes.map((note) => {
@@ -737,7 +720,7 @@ export function NotesView({
                         {note.pinned && (
                           <>
                             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                            <span className="text-amber-700 dark:text-amber-400 font-semibold">Pinned</span>
+                            <span className="text-[var(--warning-ink)] font-semibold">Pinned</span>
                           </>
                         )}
                       </div>
@@ -750,11 +733,11 @@ export function NotesView({
                           onClick={() => void handleTogglePin(note)}
                           className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
                             note.pinned
-                              ? 'bg-amber-50/90 border-amber-300 text-amber-900 dark:text-amber-200 dark:bg-amber-500/15 dark:border-amber-500/40'
+                              ? 'bg-[var(--warning-bg)] border-[var(--warning-border)]/60 text-[var(--warning-ink)]'
                               : 'bg-[var(--bg-surface-soft)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)]'
                           }`}
                         >
-                          <Pin className="w-3.5 h-3.5" />
+                          <Pin className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -762,7 +745,7 @@ export function NotesView({
                           onClick={() => openEditNote(note)}
                           className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 inline-flex items-center justify-center gap-1 text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--accent-ink)] rounded-lg transition-colors cursor-pointer"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Edit</span>
                         </button>
                         {confirmDeleteNoteId === note.id ? (
@@ -771,7 +754,7 @@ export function NotesView({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleDeleteNote(note)}
-                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white dark:bg-rose-600 dark:hover:bg-rose-500 transition-colors cursor-pointer disabled:opacity-50"
+                              className="min-h-[40px] sm:min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--danger-solid)] hover:brightness-95 text-[var(--danger-on-solid)] transition-colors cursor-pointer disabled:opacity-50"
                             >
                               {isBusy ? 'Deleting...' : 'Confirm'}
                             </button>
@@ -790,9 +773,9 @@ export function NotesView({
                             disabled={isBusy}
                             aria-label="Delete note"
                             onClick={() => setConfirmDeleteNoteId(note.id)}
-                            className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:text-rose-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                            className="min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1 inline-flex items-center justify-center text-xs font-medium bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:text-[var(--danger-ink)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -810,12 +793,21 @@ export function NotesView({
           </div>
         )
       ) : mistakeQuestions.length === 0 ? (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-10 text-center">
-          <p className="text-sm font-semibold text-[var(--ink-primary)]">Your Mistake Vault is clear</p>
-          <p className="text-xs text-[var(--ink-muted)] mt-1">
-            Missed MCQs from Practice and Model Tests appear here.
-          </p>
-        </div>
+        <EmptyState
+          icon={<CheckCircle2 className="w-5 h-5" aria-hidden="true" />}
+          title="Your Mistake Vault is clear"
+          description="Missed MCQs from Practice and Model Tests appear here automatically for targeted revision."
+          action={
+            <button
+              type="button"
+              onClick={() => onNavigatePractice('practice', subjectFilter)}
+              className={UI_BTN_SECONDARY_CLS}
+            >
+              <span>Go to Practice Desk</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          }
+        />
       ) : (
         <div className="space-y-4">
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
@@ -828,10 +820,10 @@ export function NotesView({
             <button
               type="button"
               onClick={() => onNavigatePractice('practice', subjectFilter, 'mistakes')}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-xl sm:rounded-lg cursor-pointer"
+              className={`w-full sm:w-auto ${UI_BTN_PRIMARY_CLS}`}
             >
               <span>Practice Mistake Queue</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
           <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] divide-y divide-[var(--border-hairline)] overflow-hidden">
@@ -998,127 +990,105 @@ export function NotesView({
       )}
 
       {/* Note Create / Edit Modal Dialog */}
-      {showEditor && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]"
-          onClick={() => !saving && setShowEditor(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="note-editor-title"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow-elevated)]"
-          >
-            <form onSubmit={handleSaveNote} className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
-                <h3
-                  id="note-editor-title"
-                  className="text-base sm:text-lg font-bold text-[var(--ink-primary)]"
-                >
-                  {editingNoteId ? 'Edit Revision Note' : 'Create Revision Note'}
-                </h3>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setShowEditor(false)}
-                  aria-label="Close note editor"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+      <ModalShell
+        open={showEditor}
+        onClose={() => !saving && setShowEditor(false)}
+        closeDisabled={saving}
+        maxWidthClass="max-w-2xl"
+        icon={<BookOpen className="w-4.5 h-4.5" aria-hidden="true" />}
+        title={editingNoteId ? 'Edit Revision Note' : 'Create Revision Note'}
+        subtitle="Capture concise exam points, dates, and grammar rules."
+        footer={
+          <>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => setShowEditor(false)}
+              className={UI_BTN_SECONDARY_CLS}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="note-editor-form"
+              disabled={saving}
+              className={UI_BTN_PRIMARY_CLS}
+            >
+              {saving ? 'Saving...' : editingNoteId ? 'Save Changes' : 'Save Note'}
+            </button>
+          </>
+        }
+      >
+        <form id="note-editor-form" onSubmit={handleSaveNote} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="note-editor-subject" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                Subject
+              </label>
+              <select
+                id="note-editor-subject"
+                value={noteSubject}
+                onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
+                className={`mt-1 w-full ${UI_SELECT_CLS}`}
+              >
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn} ({s.nameEn})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label htmlFor="note-editor-subject" className="block text-xs font-semibold text-[var(--ink-secondary)]">
-                    Subject
-                  </label>
-                  <select
-                    id="note-editor-subject"
-                    value={noteSubject}
-                    onChange={(e) => setNoteSubject(e.target.value as SubjectId)}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
-                  >
-                    {BCS_SUBJECTS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.nameBn} ({s.nameEn})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label htmlFor="note-editor-input-title" className="block text-xs font-semibold text-[var(--ink-secondary)]">
-                    Title
-                  </label>
-                  <input
-                    id="note-editor-input-title"
-                    type="text"
-                    required
-                    value={noteTitle}
-                    onChange={(e) => setNoteTitle(e.target.value)}
-                    placeholder="e.g. Important Constitutional Amendments (1st to 17th)"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="note-editor-content" className="block text-xs font-semibold text-[var(--ink-secondary)]">
-                  Note Content
-                </label>
-                <textarea
-                  id="note-editor-content"
-                  required
-                  rows={7}
-                  value={noteContent}
-                  onChange={(e) => setNoteContent(e.target.value)}
-                  placeholder="Write bullet points, dates, formulas, or Bangla grammar rules..."
-                  className="mt-1 w-full px-3 py-2 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] leading-relaxed"
-                />
-              </div>
-
-              {noteError && (
-                <div role="alert" className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-100 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                  <span>{noteError}</span>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-hairline)]">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={notePinned}
-                    onChange={(e) => setNotePinned(e.target.checked)}
-                    className="rounded border-[var(--border-strong)] text-[var(--accent-primary)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
-                  />
-                  Pin this note to top
-                </label>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => setShowEditor(false)}
-                    className="px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] rounded-lg transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
-                  >
-                    {saving ? 'Saving...' : editingNoteId ? 'Save Changes' : 'Save Note'}
-                  </button>
-                </div>
-              </div>
-            </form>
+            <div className="sm:col-span-2">
+              <label htmlFor="note-editor-input-title" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                Title
+              </label>
+              <input
+                id="note-editor-input-title"
+                type="text"
+                required
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+                placeholder="e.g. Important Constitutional Amendments (1st to 17th)"
+                className={`mt-1 ${UI_INPUT_CLS}`}
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="note-editor-content" className="block text-xs font-semibold text-[var(--ink-secondary)]">
+              Note Content
+            </label>
+            <textarea
+              id="note-editor-content"
+              required
+              rows={7}
+              value={noteContent}
+              onChange={(e) => setNoteContent(e.target.value)}
+              placeholder="Write bullet points, dates, formulas, or Bangla grammar rules..."
+              className={`mt-1 leading-relaxed ${UI_TEXTAREA_CLS}`}
+            />
+          </div>
+
+          {noteError && (
+            <StatusBanner
+              tone="danger"
+              message={noteError}
+              onDismiss={() => setNoteError(null)}
+            />
+          )}
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={notePinned}
+              onChange={(e) => setNotePinned(e.target.checked)}
+              className="rounded border-[var(--border-strong)] text-[var(--accent-primary)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
+            />
+            <span>Pin this note to top</span>
+          </label>
+        </form>
+      </ModalShell>
 
       <McqEditorModal
         open={Boolean(editingMistake)}

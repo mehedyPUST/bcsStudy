@@ -865,8 +865,8 @@ export function OverviewView({
             <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Projected 200-Mark Readiness
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0 shadow-2xs">
-              <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
           <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--accent-ink)] leading-none">
@@ -876,7 +876,7 @@ export function OverviewView({
             </span>
           </div>
           <div className="space-y-1.5">
-            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface)]/80 overflow-hidden">
+            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface)]/85 overflow-hidden">
               <div
                 className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
@@ -903,17 +903,17 @@ export function OverviewView({
             <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               MCQ Practice Accuracy
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-600 dark:bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-xl border border-[var(--info-border)]/45 bg-[var(--info-bg)] text-[var(--info-ink)] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-300 leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--info-ink)] leading-none">
             {stats.accuracyPct}%
           </div>
           <div className="space-y-1.5">
-            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface)]/80 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface)]/85 overflow-hidden">
               <div
-                className="h-full rounded-full bg-sky-600 dark:bg-sky-400 transition-all duration-300"
+                className="h-full rounded-full bg-[var(--info-border)] transition-all duration-300"
                 style={{ width: `${Math.min(100, stats.accuracyPct)}%` }}
               />
             </div>
@@ -934,8 +934,8 @@ export function OverviewView({
             <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Spaced &amp; Gap Queue
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-600 dark:bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-xl border border-[var(--warning-border)]/45 bg-[var(--warning-bg)] text-[var(--warning-ink)] flex items-center justify-center shrink-0">
+              <AlertCircle className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
           <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--warning-ink)] leading-none">
@@ -956,8 +956,8 @@ export function OverviewView({
             <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Question Library
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-violet-600 dark:bg-violet-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+            <span className="w-8 h-8 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4" aria-hidden="true" />
             </span>
           </div>
           <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-300 leading-none">
@@ -1187,7 +1187,10 @@ export function OverviewView({
                 </button>
               </div>
               {taskError && (
-                <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+                <p
+                  role="alert"
+                  className="text-xs rounded-lg border border-[var(--danger-border)]/50 bg-[var(--danger-bg)] text-[var(--danger-ink)] px-2.5 py-1.5 font-medium"
+                >
                   {taskError}
                 </p>
               )}
@@ -1275,7 +1278,7 @@ export function OverviewView({
                       type="button"
                       aria-label="Delete task"
                       onClick={() => void handleDeleteTask(task.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors shrink-0 cursor-pointer"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] transition-colors shrink-0 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1335,8 +1338,8 @@ export function OverviewView({
                   ? accNum >= 75
                     ? 'bg-[var(--success-solid)]'
                     : accNum >= 50
-                      ? 'bg-amber-500'
-                      : 'bg-rose-500'
+                      ? 'bg-[var(--warning-border)]'
+                      : 'bg-[var(--danger-border)]'
                   : 'bg-[var(--accent-primary)]';
               const progressPct =
                 accNum !== null

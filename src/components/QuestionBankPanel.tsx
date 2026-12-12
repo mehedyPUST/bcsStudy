@@ -83,6 +83,17 @@ import {
   matchesPscTrack,
 } from '@/src/lib/questionOrganization';
 import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
+import {
+  EmptyState,
+  ModalShell,
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+  UI_TEXTAREA_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import type { BankRouteState } from '@/src/lib/workspaceRoutes';
 import type {
   AnswerVerificationResult,
@@ -360,28 +371,6 @@ export function QuestionBankPanel({
     const timer = window.setTimeout(() => setFloatingToast(null), 4200);
     return () => window.clearTimeout(timer);
   }, [floatingToast]);
-
-  useEffect(() => {
-    if (!editorOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !savingForm) {
-        setEditorOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [editorOpen, savingForm]);
-
-  useEffect(() => {
-    if (!confirmDialog) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !confirmBusy) {
-        setConfirmDialog(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmDialog, confirmBusy]);
 
   useEffect(() => {
     if (!mobileSidebarOpen && !desktopFilterModalOpen) return;
@@ -1557,7 +1546,7 @@ export function QuestionBankPanel({
         <div
           className={
             controlsExpanded
-              ? 'no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden'
+              ? 'no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden'
               : 'no-print h-0 overflow-hidden'
           }
           aria-hidden={!controlsExpanded || undefined}
@@ -2424,11 +2413,11 @@ export function QuestionBankPanel({
       {pasteOpen && (
         <form
           onSubmit={handleBulkTextImport}
-          className="no-print px-6 py-5 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl space-y-4"
+          className="no-print p-5 sm:p-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] space-y-4"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
+              <h4 className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)]">
                 Bulk Paste MCQs from Web or Notes
               </h4>
               <p className="text-xs text-[var(--ink-muted)] mt-0.5">
@@ -2438,7 +2427,7 @@ export function QuestionBankPanel({
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+              className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               Cancel
             </button>
@@ -2450,7 +2439,7 @@ export function QuestionBankPanel({
               <select
                 value={pasteSubject}
                 onChange={(e) => setPasteSubject(e.target.value as SubjectId)}
-                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                className={`mt-1 w-full ${UI_SELECT_CLS}`}
               >
                 {BCS_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -2466,7 +2455,7 @@ export function QuestionBankPanel({
                 value={pasteBatch}
                 onChange={(e) => setPasteBatch(e.target.value)}
                 placeholder="e.g. 51st BCS Prep / Digest"
-                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                className={`mt-1 ${UI_INPUT_CLS}`}
               />
             </label>
           </div>
@@ -2477,14 +2466,14 @@ export function QuestionBankPanel({
             value={pasteRaw}
             onChange={(e) => setPasteRaw(e.target.value)}
             placeholder={`১. বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে শিক্ষার কথা বলা হয়েছে?\nক) ১৫ অনুচ্ছেদ\nখ) ১৭ অনুচ্ছেদ\nগ) ১৯ অনুচ্ছেদ\nঘ) ২১ অনুচ্ছেদ\nউত্তর: খ\nব্যাখ্যা: সংবিধানের ১৭ নং অনুচ্ছেদে অবৈতনিক ও বাধ্যতামূলক শিক্ষার কথা বলা হয়েছে।`}
-            className="w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 leading-relaxed"
+            className={`${UI_TEXTAREA_CLS} leading-relaxed`}
           />
 
           <div className="flex justify-end gap-2">
             <button
               type="submit"
               disabled={syncBusy || !pasteRaw.trim()}
-              className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
             >
               {syncBusy ? 'Importing...' : 'Parse & Save to Cloud DB'}
             </button>
@@ -2493,31 +2482,20 @@ export function QuestionBankPanel({
       )}
 
       {(actionMessage || actionError) && (
-        <div
-          role={actionError ? 'alert' : 'status'}
-          className={`px-4 sm:px-6 py-2.5 text-xs border rounded-xl flex items-center justify-between ${
-            actionError
-              ? 'border-rose-200 dark:border-rose-500/35 bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100'
-              : 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-          }`}
-        >
-          <span>{actionError ?? actionMessage}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setActionError(null);
-              setActionMessage(null);
-            }}
-            className="text-xs underline ml-4 cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <StatusBanner
+          tone={actionError ? 'danger' : 'success'}
+          className="no-print"
+          message={actionError ?? actionMessage}
+          onDismiss={() => {
+            setActionError(null);
+            setActionMessage(null);
+          }}
+        />
       )}
 
       {/* Trash Banner */}
       {activeTab === 'trash' && !focusMode && (
-        <div className="no-print px-4 py-3 sm:px-6 bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print px-4 py-3 sm:px-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <Trash2 className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
             <span>
@@ -2533,7 +2511,7 @@ export function QuestionBankPanel({
                   count: scopedTrashedQuestions.length,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-white bg-[var(--bg-surface-elevated)] dark:bg-rose-600 border border-rose-200 dark:border-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`${UI_BTN_DANGER_CLS} !min-h-[36px] !px-3 !py-1.5 !text-xs !rounded-lg`}
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Empty Trash ({scopedTrashedQuestions.length})</span>
@@ -2604,7 +2582,7 @@ export function QuestionBankPanel({
           : [];
 
         return (
-          <div className="no-print rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+          <div className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
             {/* Compact Organizer Header Bar */}
             <div className="px-3.5 py-2 sm:px-5 bg-[var(--bg-surface-soft)]/70 flex flex-wrap items-center justify-between gap-2">
               <div className="bcs-slide-bar gap-1.5 min-w-0">
@@ -3007,19 +2985,23 @@ export function QuestionBankPanel({
       )}
 
       {!compact && !focusMode && archiveError && (
-        <div className="no-print px-4 py-2.5 sm:px-6 bg-amber-50/90 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-100">
-          <span>{archiveError}</span>
-          {onRetryArchives && (
-            <button
-              type="button"
-              onClick={onRetryArchives}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-[var(--bg-surface-elevated)] border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Retry</span>
-            </button>
-          )}
-        </div>
+        <StatusBanner
+          tone="warning"
+          className="no-print"
+          message={archiveError}
+          action={
+            onRetryArchives ? (
+              <button
+                type="button"
+                onClick={onRetryArchives}
+                className={`${UI_BTN_SECONDARY_CLS} !min-h-[34px] !px-3 !py-1 !text-xs !rounded-lg`}
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+            ) : undefined
+          }
+        />
       )}
 
       {/* Question List */}
@@ -3055,44 +3037,53 @@ export function QuestionBankPanel({
             ))}
           </div>
         ) : (
-        <div className="p-10 text-center space-y-2 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl">
-          <p className="text-sm font-medium text-[var(--ink-primary)]">
-            {activeTab === 'trash'
+        <EmptyState
+          icon={
+            activeTab === 'trash' ? (
+              <Trash2 className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Search className="w-5 h-5" aria-hidden="true" />
+            )
+          }
+          title={
+            activeTab === 'trash'
               ? 'Trash is empty'
-              : 'No questions match your current filters'}
-          </p>
-          <p className="text-xs text-[var(--ink-muted)]">
-            {activeTab === 'trash'
+              : 'No questions match your current filters'
+          }
+          description={
+            activeTab === 'trash'
               ? 'Deleted questions appear here so you can restore them anytime.'
               : isLoadingArchives
                 ? 'Remaining exam archive parts are still loading. You can wait a moment or reset your filters.'
-                : 'Try clearing the search query, read filter, or switching back to All Bank.'}
-          </p>
-          {activeTab !== 'trash' ? (
-            <button
-              type="button"
-              onClick={() => {
-                setCustomPoolFilter(null);
-                resetBankFilters();
-              }}
-              className="mt-2 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
-            >
-              Reset Filters
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('all');
-                setPage(0);
-                emitBankUrlSync({ tab: 'all' });
-              }}
-              className="mt-2 px-3.5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors cursor-pointer"
-            >
-              Back to Question Bank
-            </button>
-          )}
-        </div>
+                : 'Try clearing the search query, read filter, or switching back to All Bank.'
+          }
+          action={
+            activeTab !== 'trash' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomPoolFilter(null);
+                  resetBankFilters();
+                }}
+                className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
+              >
+                Reset Filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('all');
+                  setPage(0);
+                  emitBankUrlSync({ tab: 'all' });
+                }}
+                className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
+              >
+                Back to Question Bank
+              </button>
+            )
+          }
+        />
         )
       ) : (
         <div className="space-y-3 sm:space-y-3.5">
@@ -3291,7 +3282,7 @@ export function QuestionBankPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
-                        className="min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-200 bg-[var(--bg-surface-elevated)] dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 hover:bg-rose-50 dark:hover:bg-rose-500/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className={`${UI_BTN_DANGER_CLS} !min-h-[38px] sm:!min-h-[32px] !px-3 !py-1.5 !text-xs !rounded-lg`}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete Forever</span>
@@ -3531,52 +3522,51 @@ export function QuestionBankPanel({
       )}
 
       {/* Delete / Purge / Empty Trash Alert Confirmation Modal */}
-      {confirmDialog && (
-        <div
-          className="no-print fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
-          onClick={() => {
-            if (!confirmBusy) setConfirmDialog(null);
-          }}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="bank-confirm-title"
-            aria-describedby="bank-confirm-desc"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6 shadow-[var(--shadow-elevated)] space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <h4
-                  id="bank-confirm-title"
-                  className="font-display text-base font-bold text-[var(--ink-primary)]"
-                >
-                  {confirmDialog.mode === 'trash'
-                    ? 'Move Question to Trash?'
-                    : confirmDialog.mode === 'purge'
-                      ? 'Permanently Delete Question?'
-                      : `Empty Trash (${confirmDialog.count})?`}
-                </h4>
-              </div>
-              <button
-                type="button"
-                disabled={confirmBusy}
-                aria-label="Close confirmation dialog"
-                onClick={() => setConfirmDialog(null)}
-                className="w-9 h-9 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer disabled:opacity-50"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <p
-              id="bank-confirm-desc"
-              className="text-sm text-[var(--ink-secondary)] leading-relaxed"
+      <ModalShell
+        open={Boolean(confirmDialog)}
+        onClose={() => {
+          if (!confirmBusy) setConfirmDialog(null);
+        }}
+        title={
+          confirmDialog?.mode === 'trash'
+            ? 'Move Question to Trash?'
+            : confirmDialog?.mode === 'purge'
+              ? 'Permanently Delete Question?'
+              : `Empty Trash (${confirmDialog?.count ?? 0})?`
+        }
+        icon={<AlertTriangle className="w-4 h-4 text-[var(--danger-ink)]" aria-hidden="true" />}
+        maxWidthClass="max-w-md"
+        closeDisabled={confirmBusy}
+        footer={
+          <>
+            <button
+              type="button"
+              disabled={confirmBusy}
+              onClick={() => setConfirmDialog(null)}
+              className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] !text-xs`}
             >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={confirmBusy}
+              onClick={() => void handleConfirmDialogAction()}
+              className={`${UI_BTN_DANGER_CLS} !min-h-[40px] !text-xs`}
+            >
+              {confirmBusy
+                ? 'Processing...'
+                : confirmDialog?.mode === 'trash'
+                  ? 'Move to Trash'
+                  : confirmDialog?.mode === 'purge'
+                    ? 'Delete Forever'
+                    : 'Empty Trash'}
+            </button>
+          </>
+        }
+      >
+        {confirmDialog && (
+          <div className="space-y-4">
+            <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
               {confirmDialog.mode === 'trash'
                 ? 'This question will be moved to Trash and hidden from your Question Bank, Practice, and Model Tests. You can restore it anytime from the Trash tab.'
                 : confirmDialog.mode === 'purge'
@@ -3596,228 +3586,181 @@ export function QuestionBankPanel({
                 </p>
               </div>
             )}
-
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
-              <button
-                type="button"
-                disabled={confirmBusy}
-                onClick={() => setConfirmDialog(null)}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={confirmBusy}
-                onClick={() => void handleConfirmDialogAction()}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 dark:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {confirmBusy
-                  ? 'Processing...'
-                  : confirmDialog.mode === 'trash'
-                    ? 'Move to Trash'
-                    : confirmDialog.mode === 'purge'
-                      ? 'Delete Forever'
-                      : 'Empty Trash'}
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalShell>
 
       {/* Centered Add / Edit Question Modal Dialog */}
-      {editorOpen && (
-        <div
-          className="no-print fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
-          onClick={() => {
-            if (!savingForm) setEditorOpen(false);
-          }}
+      <ModalShell
+        open={editorOpen}
+        onClose={() => {
+          if (!savingForm) setEditorOpen(false);
+        }}
+        title={
+          editingQuestion
+            ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
+            : 'Add New Question to Bank'
+        }
+        icon={<Edit3 className="w-4 h-4" aria-hidden="true" />}
+        maxWidthClass="max-w-3xl"
+        closeDisabled={savingForm}
+        footer={
+          <>
+            <button
+              type="button"
+              disabled={savingForm}
+              onClick={() => setEditorOpen(false)}
+              className={`${UI_BTN_SECONDARY_CLS} !min-h-[40px] !text-xs`}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="bank-question-editor-form"
+              disabled={savingForm}
+              className={`${UI_BTN_PRIMARY_CLS} !min-h-[40px] !text-xs`}
+            >
+              {savingForm ? 'Saving...' : editingQuestion ? 'Save Changes' : 'Save Question'}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="bank-question-editor-form"
+          onSubmit={handleSaveQuestion}
+          className="space-y-4"
         >
-          <form
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="bank-editor-title"
-            onSubmit={handleSaveQuestion}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-4 sm:p-6 shadow-[var(--shadow-elevated)] space-y-4"
-          >
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
-              <h4
-                id="bank-editor-title"
-                className="font-display text-base font-bold text-[var(--ink-primary)]"
-              >
-                {editingQuestion
-                  ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
-                  : 'Add New Question to Bank'}
-              </h4>
-              <button
-                type="button"
-                disabled={savingForm}
-                aria-label="Close editor"
-                onClick={() => setEditorOpen(false)}
-                className="w-9 h-9 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+          {actionError && <StatusBanner tone="danger" message={actionError} />}
 
-            {actionError && (
-              <div
-                role="alert"
-                className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-100 dark:border-rose-500/35"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label className="block">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Subject</span>
+              <select
+                value={fSubject}
+                onChange={(e) => setFSubject(e.target.value as SubjectId)}
+                className={`mt-1 w-full ${UI_SELECT_CLS}`}
               >
-                {actionError}
-              </div>
-            )}
+                {BCS_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nameBn} ({s.nameEn})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Subject</span>
-                <select
-                  value={fSubject}
-                  onChange={(e) => setFSubject(e.target.value as SubjectId)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                >
-                  {BCS_SUBJECTS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nameBn} ({s.nameEn})
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Batch / Paper Label</span>
+              <input
+                type="text"
+                required
+                value={fBatch}
+                onChange={(e) => setFBatch(e.target.value)}
+                placeholder="e.g. 46th BCS / PSC Non-Cadre"
+                className={`mt-1 ${UI_INPUT_CLS}`}
+              />
+            </label>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Batch / Paper Label</span>
+            <label className="block">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Cycle Group</span>
+              <select
+                value={fGroup}
+                onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
+                className={`mt-1 w-full ${UI_SELECT_CLS}`}
+              >
+                <option value="45th-50th">45th–51st BCS</option>
+                <option value="35th-44th">35th–44th BCS</option>
+                <option value="10th-34th">10th–34th BCS</option>
+                <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
+                <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
+                <option value="live-mcq">Live MCQ Bank</option>
+                <option value="custom">Personal Bank</option>
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Source Reference</span>
+              <input
+                type="text"
+                value={fSource}
+                onChange={(e) => setFSource(e.target.value)}
+                className={`mt-1 ${UI_INPUT_CLS}`}
+              />
+            </label>
+          </div>
+
+          <label className="block">
+            <span className="text-xs font-semibold text-[var(--ink-secondary)]">Question Text</span>
+            <textarea
+              required
+              rows={3}
+              value={fQuestion}
+              onChange={(e) => setFQuestion(e.target.value)}
+              placeholder="Write question prompt in Bangla or English..."
+              className={`mt-1 ${UI_TEXTAREA_CLS} leading-relaxed`}
+            />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { label: 'Option ক (A)', val: fOpt0, set: setFOpt0 },
+              { label: 'Option খ (B)', val: fOpt1, set: setFOpt1 },
+              { label: 'Option গ (C)', val: fOpt2, set: setFOpt2 },
+              { label: 'Option ঘ (D)', val: fOpt3, set: setFOpt3 },
+            ].map((item) => (
+              <label key={item.label} className="block">
+                <span className="text-xs font-semibold text-[var(--ink-secondary)]">{item.label}</span>
                 <input
                   type="text"
                   required
-                  value={fBatch}
-                  onChange={(e) => setFBatch(e.target.value)}
-                  placeholder="e.g. 46th BCS / PSC Non-Cadre"
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
+                  value={item.val}
+                  onChange={(e) => item.set(e.target.value)}
+                  className={`mt-1 ${UI_INPUT_CLS}`}
                 />
               </label>
+            ))}
+          </div>
 
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Cycle Group</span>
-                <select
-                  value={fGroup}
-                  onChange={(e) => setFGroup(e.target.value as BcsBatchGroup)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                >
-                  <option value="45th-50th">45th–51st BCS</option>
-                  <option value="35th-44th">35th–44th BCS</option>
-                  <option value="10th-34th">10th–34th BCS</option>
-                  <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
-                  <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                  <option value="live-mcq">Live MCQ Bank</option>
-                  <option value="custom">Personal Bank</option>
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Source Reference</span>
-                <input
-                  type="text"
-                  value={fSource}
-                  onChange={(e) => setFSource(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                />
-              </label>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Question Text</span>
-              <textarea
-                required
-                rows={3}
-                value={fQuestion}
-                onChange={(e) => setFQuestion(e.target.value)}
-                placeholder="Write question prompt in Bangla or English..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
-              />
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Correct Answer</span>
+              <select
+                value={fCorrect}
+                onChange={(e) => setFCorrect(Number(e.target.value))}
+                className={`mt-1 w-full ${UI_SELECT_CLS}`}
+              >
+                <option value={0}>Option (ক) A</option>
+                <option value={1}>Option (খ) B</option>
+                <option value={2}>Option (গ) C</option>
+                <option value={3}>Option (ঘ) D</option>
+              </select>
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { label: 'Option ক (A)', val: fOpt0, set: setFOpt0 },
-                { label: 'Option খ (B)', val: fOpt1, set: setFOpt1 },
-                { label: 'Option গ (C)', val: fOpt2, set: setFOpt2 },
-                { label: 'Option ঘ (D)', val: fOpt3, set: setFOpt3 },
-              ].map((item) => (
-                <label key={item.label} className="block">
-                  <span className="text-xs font-semibold text-[var(--ink-secondary)]">{item.label}</span>
-                  <input
-                    type="text"
-                    required
-                    value={item.val}
-                    onChange={(e) => item.set(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                  />
-                </label>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="block">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">Correct Answer</span>
-                <select
-                  value={fCorrect}
-                  onChange={(e) => setFCorrect(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                >
-                  <option value={0}>Option (ক) A</option>
-                  <option value={1}>Option (খ) B</option>
-                  <option value={2}>Option (গ) C</option>
-                  <option value={3}>Option (ঘ) D</option>
-                </select>
-              </label>
-
-              <label className="block sm:col-span-2">
-                <span className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  Updated Answer Note (Optional)
-                </span>
-                <input
-                  type="text"
-                  value={fUpdatedNote}
-                  onChange={(e) => setFUpdatedNote(e.target.value)}
-                  placeholder="Updated fact if previous BCS/PSC answer changed..."
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
-                />
-              </label>
-            </div>
-
-            <label className="block">
-              <span className="text-xs font-semibold text-[var(--ink-secondary)]">Explanation</span>
-              <textarea
-                rows={3}
-                value={fExplanation}
-                onChange={(e) => setFExplanation(e.target.value)}
-                placeholder="Core rule or historical explanation..."
-                className="mt-1 w-full px-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)] leading-relaxed"
+            <label className="block sm:col-span-2">
+              <span className="text-xs font-semibold text-[var(--ink-secondary)]">
+                Updated Answer Note (Optional)
+              </span>
+              <input
+                type="text"
+                value={fUpdatedNote}
+                onChange={(e) => setFUpdatedNote(e.target.value)}
+                placeholder="Updated fact if previous BCS/PSC answer changed..."
+                className={`mt-1 ${UI_INPUT_CLS}`}
               />
             </label>
+          </div>
 
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-[var(--border-hairline)]">
-              <button
-                type="button"
-                disabled={savingForm}
-                onClick={() => setEditorOpen(false)}
-                className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-[var(--ink-secondary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] rounded-lg transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingForm}
-                className="min-h-[40px] sm:min-h-0 px-5 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
-              >
-                {savingForm ? 'Saving...' : editingQuestion ? 'Save Changes' : 'Save Question'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+          <label className="block">
+            <span className="text-xs font-semibold text-[var(--ink-secondary)]">Explanation</span>
+            <textarea
+              rows={3}
+              value={fExplanation}
+              onChange={(e) => setFExplanation(e.target.value)}
+              placeholder="Core rule or historical explanation..."
+              className={`mt-1 ${UI_TEXTAREA_CLS} leading-relaxed`}
+            />
+          </label>
+        </form>
+      </ModalShell>
 
       {/* Floating Feedback Toast */}
       {floatingToast && (

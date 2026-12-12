@@ -17,7 +17,18 @@ import {
   UserX,
   XCircle,
 } from 'lucide-react';
-import { SurfaceCard } from '@/src/components/SurfaceCard';
+import {
+  EmptyState,
+  KpiMetricCard,
+  PageHeader,
+  SectionCard,
+  StatusBanner,
+  UI_BTN_DANGER_CLS,
+  UI_BTN_PRIMARY_CLS,
+  UI_BTN_SECONDARY_CLS,
+  UI_INPUT_CLS,
+  UI_SELECT_CLS,
+} from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import {
   approveSignupRequest,
@@ -369,86 +380,57 @@ export function AdminPanelView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
-            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>Administrator · {adminEmail}</span>
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)] mt-1">
-            Access Control &amp; Requests
-          </h2>
-        </div>
-      </div>
+      <PageHeader
+        title="Access Control & Requests"
+        subtitle="Manage candidate allowlists, review access requests, and inspect server health."
+        icon={<ShieldCheck className="w-4 h-4" aria-hidden="true" />}
+        meta={<span>Administrator · {adminEmail}</span>}
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-400">
-            <span>Pending Review</span>
-            <Clock className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
-            {counts.pending}
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Awaiting decision</p>
-        </SurfaceCard>
-
-        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-ink)]">
-            <span>Approved Users</span>
-            <UserCheck className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
-            {counts.approved}
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Allowlisted accounts</p>
-        </SurfaceCard>
-
-        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-400">
-            <span>Declined</span>
-            <UserX className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
-            {counts.declined}
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">Blocked requests</p>
-        </SurfaceCard>
-
-        <SurfaceCard hue="neutral" className="rounded-xl border p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400">
-            <span>Total Requests</span>
-            <Mail className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="font-display font-mono-tabular text-2xl font-bold text-[var(--ink-primary)]">
-            {counts.total}
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)]">All sign-up records</p>
-        </SurfaceCard>
+        <KpiMetricCard
+          label="Pending Review"
+          value={counts.pending}
+          detail="Awaiting decision"
+          tone="warning"
+          icon={<Clock className="w-4 h-4" aria-hidden="true" />}
+        />
+        <KpiMetricCard
+          label="Approved Users"
+          value={counts.approved}
+          detail="Allowlisted accounts"
+          tone="accent"
+          icon={<UserCheck className="w-4 h-4" aria-hidden="true" />}
+        />
+        <KpiMetricCard
+          label="Declined"
+          value={counts.declined}
+          detail="Blocked requests"
+          tone="danger"
+          icon={<UserX className="w-4 h-4" aria-hidden="true" />}
+        />
+        <KpiMetricCard
+          label="Total Requests"
+          value={counts.total}
+          detail="All sign-up records"
+          tone="info"
+          icon={<Mail className="w-4 h-4" aria-hidden="true" />}
+        />
       </div>
 
       {/* System Health & Runtime Diagnostics */}
-      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-                System Health &amp; Service Readiness
-              </h3>
-              <p className="text-[11px] text-[var(--ink-muted)]">
-                Verified server integration probes
-                {healthRequestId ? ` · Req ${healthRequestId.slice(0, 12)}` : ''}
-              </p>
-            </div>
-          </div>
+      <SectionCard
+        title="System Health & Service Readiness"
+        subtitle={`Verified server integration probes${healthRequestId ? ` · Req ${healthRequestId.slice(0, 12)}` : ''}`}
+        icon={<Activity className="w-4 h-4" aria-hidden="true" />}
+        padded={false}
+        action={
           <button
             type="button"
             disabled={healthLoading}
             onClick={() => void loadHealthDiagnostics()}
-            className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+            className={`${UI_BTN_SECONDARY_CLS} min-h-[36px] text-xs px-3 py-1.5`}
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`}
@@ -456,22 +438,22 @@ export function AdminPanelView({
             />
             <span>{healthLoading ? 'Checking...' : 'Run Probe'}</span>
           </button>
-        </div>
-
+        }
+      >
         {healthError ? (
-          <div className="px-4 sm:px-5 py-3 text-xs text-rose-700 dark:text-rose-400">
-            {healthError}
+          <div className="p-4 sm:p-5">
+            <StatusBanner tone="danger" message={healthError} />
           </div>
         ) : healthData ? (
           <div className="p-4 sm:p-5 grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
-              <div className="text-[11px] text-[var(--ink-muted)]">Firebase Auth</div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">Firebase Auth</div>
               <div className="text-xs font-semibold text-[var(--ink-primary)]">
                 {healthData.checks?.firebaseAuth?.configured ? 'Verified' : 'Fallback'}
               </div>
             </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
-              <div className="text-[11px] text-[var(--ink-muted)]">MongoDB Mirror</div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">MongoDB Mirror</div>
               <div className="text-xs font-semibold font-mono-tabular text-[var(--ink-primary)]">
                 {healthData.checks?.mongodb?.connected
                   ? `Connected (${healthData.checks.mongodb.latencyMs ?? 0} ms)`
@@ -480,20 +462,20 @@ export function AdminPanelView({
                     : 'Not Configured'}
               </div>
             </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
-              <div className="text-[11px] text-[var(--ink-muted)]">Gemini AI</div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">Gemini AI</div>
               <div className="text-xs font-semibold text-[var(--ink-primary)]">
                 {healthData.checks?.geminiAi?.configured ? 'Configured' : 'Unconfigured'}
               </div>
             </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
-              <div className="text-[11px] text-[var(--ink-muted)]">Groq AI</div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">Groq AI</div>
               <div className="text-xs font-semibold text-[var(--ink-primary)]">
                 {healthData.checks?.groqAi?.configured ? 'Configured' : 'Unconfigured'}
               </div>
             </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1 col-span-2 md:col-span-1">
-              <div className="text-[11px] text-[var(--ink-muted)]">Server Memory</div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3 space-y-1 col-span-2 md:col-span-1">
+              <div className="text-[11px] font-medium text-[var(--ink-muted)]">Server Memory</div>
               <div className="text-xs font-semibold font-mono-tabular text-[var(--ink-primary)]">
                 {healthData.runtime?.heapUsedMb ?? 0} MB heap ·{' '}
                 {Math.floor((healthData.runtime?.uptimeSeconds ?? 0) / 60)}m up
@@ -505,29 +487,22 @@ export function AdminPanelView({
             Running system diagnostics...
           </div>
         )}
-      </section>
+      </SectionCard>
 
       {actionFeedback && (
-        <div
-          role="status"
-          className={`rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium ${
-            actionFeedback.type === 'success'
-              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-100'
-          }`}
-        >
-          {actionFeedback.text}
-        </div>
+        <StatusBanner
+          tone={actionFeedback.type === 'success' ? 'success' : 'danger'}
+          message={actionFeedback.text}
+          onDismiss={() => setActionFeedback(null)}
+        />
       )}
 
       {/* Pre-Approve Gmail Form */}
-      <SurfaceCard hue="neutral" className="rounded-xl border p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-            Pre-Approve a Gmail Address
-          </h3>
-        </div>
+      <SectionCard
+        title="Pre-Approve a Gmail Address"
+        subtitle="Add an aspirant directly to the Google sign-in allowlist."
+        icon={<UserPlus className="w-4 h-4" aria-hidden="true" />}
+      >
         <form
           onSubmit={handlePreApprove}
           className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
@@ -540,14 +515,16 @@ export function AdminPanelView({
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="aspirant@gmail.com"
-              className={`w-full h-10 px-3 rounded-xl border bg-[var(--bg-surface)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 ${
+              className={`${UI_INPUT_CLS} ${
                 preApproveInvalid
-                  ? 'border-rose-400 dark:border-rose-500/60 focus:ring-rose-500/25 dark:focus:ring-rose-500/30'
-                  : 'border-[var(--border-strong)] focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]'
+                  ? 'border-[var(--danger-border)] focus:ring-[var(--danger-border)]/35 focus:border-[var(--danger-border)]'
+                  : ''
               }`}
             />
             {preApproveInvalid && (
-              <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">Only @gmail.com emails allowed.</p>
+              <p className="text-[11px] text-[var(--danger-ink)] mt-1">
+                Only @gmail.com emails allowed.
+              </p>
             )}
           </div>
           <div className="sm:col-span-3">
@@ -557,7 +534,7 @@ export function AdminPanelView({
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Full name"
-              className="w-full h-10 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
+              className={UI_INPUT_CLS}
             />
           </div>
           <div className="sm:col-span-2">
@@ -565,7 +542,7 @@ export function AdminPanelView({
               aria-label="Candidate target BCS batch"
               value={newTargetBcs}
               onChange={(e) => setNewTargetBcs(e.target.value)}
-              className="w-full h-10 px-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:border-[var(--accent-primary)]"
+              className={`w-full ${UI_SELECT_CLS}`}
             >
               <option value="47th BCS">47th BCS</option>
               <option value="48th BCS">48th BCS</option>
@@ -578,16 +555,16 @@ export function AdminPanelView({
             <button
               type="submit"
               disabled={preApproving || preApproveInvalid}
-              className="w-full h-10 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className={`w-full ${UI_BTN_PRIMARY_CLS} text-xs`}
             >
               {preApproving ? 'Adding...' : 'Approve Gmail'}
             </button>
           </div>
         </form>
-      </SurfaceCard>
+      </SectionCard>
 
       {/* Sign-Up Requests Moderation Queue */}
-      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+      <SectionCard padded={false}>
         <div className="px-4 sm:px-5 py-4 border-b border-[var(--border-hairline)] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="bcs-slide-bar md:flex-wrap gap-1.5 w-full md:w-auto">
             {(
@@ -605,10 +582,10 @@ export function AdminPanelView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilterTab(tab.id)}
-                  className={`min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
-                      : 'bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)]'
+                      : 'bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {tab.label}
@@ -628,15 +605,19 @@ export function AdminPanelView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search email or name..."
-              className="w-full h-10 sm:h-9 pl-8 pr-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 focus:bg-[var(--bg-surface)]"
+              className={`${UI_INPUT_CLS} pl-8 text-xs`}
             />
           </div>
         </div>
 
         <div className="divide-y divide-[var(--border-hairline)]">
           {filteredRequests.length === 0 ? (
-            <div className="px-5 py-10 text-center text-sm text-[var(--ink-muted)]">
-              No {filterTab === 'all' ? '' : filterTab} sign-up requests match your filter.
+            <div className="p-5">
+              <EmptyState
+                icon={<Mail className="w-5 h-5" aria-hidden="true" />}
+                title="No matching sign-up requests"
+                description={`No ${filterTab === 'all' ? '' : filterTab + ' '}sign-up requests match your current search or filter.`}
+              />
             </div>
           ) : (
             filteredRequests.map((req) => {
@@ -647,8 +628,8 @@ export function AdminPanelView({
                 req.status === 'approved'
                   ? 'text-[var(--accent-ink)]'
                   : req.status === 'declined'
-                    ? 'text-rose-700 dark:text-rose-400'
-                    : 'text-amber-700 dark:text-amber-400';
+                    ? 'text-[var(--danger-ink)]'
+                    : 'text-[var(--warning-ink)]';
 
               return (
                 <div
@@ -675,7 +656,7 @@ export function AdminPanelView({
                     </div>
 
                     {req.note && (
-                      <p className="text-xs text-[var(--ink-secondary)] bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5">
+                      <p className="text-xs text-[var(--ink-secondary)] bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] rounded-xl px-3 py-2">
                         {req.note}
                       </p>
                     )}
@@ -700,7 +681,7 @@ export function AdminPanelView({
                         }))
                       }
                       placeholder="Review note..."
-                      className="h-10 sm:h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/35 sm:flex-1 sm:min-w-[160px] lg:w-44"
+                      className={`${UI_INPUT_CLS} text-xs sm:flex-1 sm:min-w-[160px] lg:w-44`}
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -709,7 +690,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleApprove(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className={`${UI_BTN_PRIMARY_CLS} text-xs px-3.5`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Approve</span>
@@ -721,7 +702,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleDecline(req)}
-                          className="h-10 sm:h-9 px-3.5 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-600 disabled:opacity-60 text-rose-800 dark:text-rose-200 dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className={`${UI_BTN_DANGER_CLS} text-xs px-3.5`}
                         >
                           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Decline</span>
@@ -734,7 +715,7 @@ export function AdminPanelView({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleDeleteRequest(req)}
-                            className="h-10 sm:h-9 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                            className="min-h-[40px] px-3 rounded-xl bg-[var(--danger-solid)] hover:brightness-95 text-white text-xs font-semibold transition-colors cursor-pointer"
                           >
                             Confirm
                           </button>
@@ -742,7 +723,7 @@ export function AdminPanelView({
                             type="button"
                             disabled={isBusy}
                             onClick={() => setConfirmAction(null)}
-                            className="h-10 sm:h-9 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
+                            className={`${UI_BTN_SECONDARY_CLS} text-xs px-3`}
                           >
                             Cancel
                           </button>
@@ -754,7 +735,7 @@ export function AdminPanelView({
                           title="Delete request log"
                           aria-label={`Delete request for ${req.email}`}
                           onClick={() => setConfirmAction({ type: 'delete-req', id: req.id })}
-                          className="h-10 w-10 sm:h-9 sm:w-9 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-rose-700 dark:hover:text-rose-400 dark:hover:border-rose-500/40 inline-flex items-center justify-center transition-colors cursor-pointer"
+                          className="min-h-[40px] w-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-[var(--ink-muted)] hover:text-[var(--danger-ink)] inline-flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -766,22 +747,20 @@ export function AdminPanelView({
             })
           )}
         </div>
-      </section>
+      </SectionCard>
 
       {/* Approved Users Whitelist */}
-      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-              Approved Google Login Allowlist ({filteredApproved.length})
-            </h3>
-          </div>
-          {approvedUsers.length > 0 && (
+      <SectionCard
+        title={`Approved Google Login Allowlist (${filteredApproved.length})`}
+        icon={<UserCheck className="w-4 h-4" aria-hidden="true" />}
+        padded={false}
+        action={
+          approvedUsers.length > 0 ? (
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleExportAllowlistCsv}
-                className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className={`${UI_BTN_SECONDARY_CLS} min-h-[36px] text-xs px-3 py-1.5`}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Export CSV</span>
@@ -789,19 +768,23 @@ export function AdminPanelView({
               <button
                 type="button"
                 onClick={handleExportAllowlistJson}
-                className="h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className={`${UI_BTN_SECONDARY_CLS} min-h-[36px] text-xs px-3 py-1.5`}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>JSON</span>
               </button>
             </div>
-          )}
-        </div>
-
+          ) : undefined
+        }
+      >
         <div className="divide-y divide-[var(--border-hairline)]">
           {filteredApproved.length === 0 ? (
-            <div className="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
-              No approved Gmail users yet. Approve a sign-up request or pre-approve a Gmail above.
+            <div className="p-5">
+              <EmptyState
+                icon={<UserCheck className="w-5 h-5" aria-hidden="true" />}
+                title="No approved Gmail users yet"
+                description="Approve a sign-up request or pre-approve a Gmail address above."
+              />
             </div>
           ) : (
             filteredApproved.map((entry) => {
@@ -810,7 +793,7 @@ export function AdminPanelView({
               return (
                 <div
                   key={entry.id}
-                  className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-soft)]/70"
+                  className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-soft)]/70 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -826,7 +809,7 @@ export function AdminPanelView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex flex-wrap items-center gap-3 shrink-0">
                     <span className="text-[11px] text-[var(--ink-muted)]">
                       Approved {formatTimestamp(entry.updatedAt)}
                     </span>
@@ -836,7 +819,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={busyId === entry.id}
                           onClick={() => void handleRevoke(entry)}
-                          className="h-10 sm:h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white transition-colors cursor-pointer"
+                          className="min-h-[36px] px-3 rounded-xl bg-[var(--danger-solid)] hover:brightness-95 text-xs font-semibold text-white transition-colors cursor-pointer"
                         >
                           Confirm Revoke
                         </button>
@@ -844,7 +827,7 @@ export function AdminPanelView({
                           type="button"
                           disabled={busyId === entry.id}
                           onClick={() => setConfirmAction(null)}
-                          className="h-10 sm:h-8 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-canvas)] transition-colors cursor-pointer"
+                          className={`${UI_BTN_SECONDARY_CLS} min-h-[36px] text-xs px-3 py-1.5`}
                         >
                           Cancel
                         </button>
@@ -854,7 +837,7 @@ export function AdminPanelView({
                         type="button"
                         disabled={busyId === entry.id}
                         onClick={() => setConfirmAction({ type: 'revoke', id: entry.id })}
-                        className="h-10 sm:h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-[var(--bg-surface-soft)] dark:bg-rose-500/15 hover:bg-rose-50 dark:hover:bg-rose-600 text-xs font-medium text-rose-700 dark:text-rose-200 dark:hover:text-white transition-colors cursor-pointer"
+                        className={`${UI_BTN_DANGER_CLS} min-h-[36px] text-xs px-3 py-1.5`}
                       >
                         Revoke Access
                       </button>
@@ -865,34 +848,29 @@ export function AdminPanelView({
             })
           )}
         </div>
-      </section>
+      </SectionCard>
 
       {/* Immutable Governance Audit Trail */}
-      <section className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-[var(--accent-ink)]" aria-hidden="true" />
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-                Governance Audit Trail ({auditLogs.length})
-              </h3>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Append-only log of access decisions
-              </p>
-            </div>
-          </div>
-        </div>
-
+      <SectionCard
+        title={`Governance Audit Trail (${auditLogs.length})`}
+        subtitle="Append-only log of access decisions"
+        icon={<History className="w-4 h-4" aria-hidden="true" />}
+        padded={false}
+      >
         {auditError ? (
-          <div className="px-5 py-4 text-xs text-rose-700 dark:text-rose-400">
-            {auditError}
+          <div className="p-4 sm:p-5">
+            <StatusBanner tone="danger" message={auditError} />
           </div>
         ) : auditLogs.length === 0 ? (
-          <div className="px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
-            No administrative audit events recorded yet.
+          <div className="p-5">
+            <EmptyState
+              icon={<History className="w-5 h-5" aria-hidden="true" />}
+              title="No audit events yet"
+              description="Administrative approvals, declines, and revocations will appear here automatically."
+            />
           </div>
         ) : (
-          <div className="divide-y divide-[var(--border-hairline)] max-h-80 overflow-y-auto">
+          <div className="divide-y divide-[var(--border-hairline)] max-h-80 overflow-y-auto scrollbar-subtle">
             {auditLogs.map((log) => (
               <div
                 key={log.id}
@@ -918,7 +896,7 @@ export function AdminPanelView({
             ))}
           </div>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }

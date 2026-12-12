@@ -59,27 +59,18 @@ export function SurfaceCard({
         ? motion.article
         : motion.div;
 
-  const containerVariants = {
-    hidden: { opacity: 0, y: 4 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.18, delay, ease: EASE_OUT_EXPO },
-    },
-  };
+  const shouldAnimate = !inView && delay > 0;
 
   return (
     <Component
       id={id}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      initial="hidden"
-      {...(inView
-        ? { whileInView: 'visible', viewport: { once: true, amount: 0.1 } }
-        : { animate: 'visible' })}
+      initial={shouldAnimate ? { opacity: 0.94, y: 2 } : false}
+      animate={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
+      transition={shouldAnimate ? { duration: 0.14, delay: Math.min(delay, 0.08), ease: EASE_OUT_EXPO } : undefined}
       whileTap={interactive ? { scale: 0.994 } : undefined}
-      variants={containerVariants}
-      className={`relative shadow-[var(--shadow-card)] transition-all duration-150 ${
+      className={`relative shadow-[var(--shadow-card)] transition-[border-color,background-color,box-shadow,transform] duration-150 ${
         interactive ? 'hover:shadow-[var(--shadow-elevated)] hover:-translate-y-[1px]' : ''
       } ${HUE_SURFACE_CLASS[hue]} ${className}`}
     >
