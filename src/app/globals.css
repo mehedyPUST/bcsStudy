@@ -680,6 +680,21 @@
   will-change: transform, opacity;
 }
 
+@keyframes ja-auto-next-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ja-auto-next-bar {
+  transform-origin: left center;
+  animation: ja-auto-next-progress 1000ms linear forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

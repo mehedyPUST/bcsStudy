@@ -119,10 +119,14 @@ export function PracticeView({
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortOrder, setSortOrder] = useState<'unattempted' | 'spaced-due' | 'weakest' | 'default'>('unattempted');
   const [autoAdvance, setAutoAdvance] = useState(false);
+  const [autoAdvancePendingId, setAutoAdvancePendingId] = useState<string | null>(null);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sessionAnswersById, setSessionAnswersById] = useState<Record<string, number>>({});
   const [sessionRetainedIds, setSessionRetainedIds] = useState<Record<string, true>>({});
+  const [preAttemptProgress, setPreAttemptProgress] = useState<
+    Record<string, QuestionProgressRecord | null>
+  >({});
   const [sessionWrongIds, setSessionWrongIds] = useState<string[]>([]);
   const [flashcardRevealed, setFlashcardRevealed] = useState(false);
   const [savingAttempt, setSavingAttempt] = useState(false);
@@ -202,6 +206,16 @@ export function PracticeView({
   useEffect(() => {
     setSearchQuery(initialQuery);
   }, [initialQuery]);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem('ja_practice_auto_next') === '1') {
+        setAutoAdvance(true);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, []);
 
   const emitPracticeUrlSync = (
     partial: Partial<PracticeRouteState>,
@@ -326,15 +340,30 @@ export function PracticeView({
     }
 
     if (bankFilter === 'due' || sortOrder === 'spaced-due') {
-      return sortQuestionsBySpacedReview(baseQuestions, questionProgress);
+      const hasAnchored = Object.keys(preAttemptProgress).length > 0;
+      if (!hasAnchored) {
+        return sortQuestionsBySpacedReview(baseQuestions, questionProgress);
+      }
+      const anchoredProgress: Record<string, QuestionProgressRecord> = { ...questionProgress };
+      for (const [id, snap] of Object.entries(preAttemptProgress)) {
+        if (snap === null) {
+          delete anchoredProgress[id];
+        } else {
+          anchoredProgress[id] = snap;
+        }
+      }
+      return sortQuestionsBySpacedReview(baseQuestions, anchoredProgress);
     }
+
+    const getSortProgress = (id: string): QuestionProgressRecord | undefined =>
+      id in preAttemptProgress ? (preAttemptProgress[id] ?? undefined) : questionProgress[id];
 
     if (sortOrder === 'unattempted') {
       const unseen: McqQuestion[] = [];
       const seen: McqQuestion[] = [];
       for (let i = 0; i < baseQuestions.length; i++) {
         const q = baseQuestions[i];
-        const prog = questionProgress[q.id];
+        const prog = getSortProgress(q.id);
         if (!prog || prog.attempts === 0) {
           unseen.push(q);
         } else {
@@ -346,7 +375,7 @@ export function PracticeView({
 
     if (sortOrder === 'weakest') {
       return sortByDualKey(baseQuestions, (q) => {
-        const p = questionProgress[q.id];
+        const p = getSortProgress(q.id);
         const tier = p?.lastWrong ? 2 : p && p.attempts > 0 && p.correctCount < p.attempts ? 1 : 0;
         const ratio = p && p.attempts > 0 ? p.correctCount / p.attempts : 0.5;
         return [tier, ratio];
@@ -354,21 +383,40 @@ export function PracticeView({
     }
 
     return baseQuestions;
-  }, [baseQuestions, shuffledSeed, bankFilter, sortOrder, questionProgress, launchQuestions]);
+  }, [
+    baseQuestions,
+    shuffledSeed,
+    bankFilter,
+    sortOrder,
+    questionProgress,
+    preAttemptProgress,
+    launchQuestions,
+  ]);
+
+  const cancelAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setAutoAdvancePendingId(null);
+  }, []);
 
   useEffect(() => {
+    cancelAutoAdvance();
     setCurrentIndex(0);
     setSessionAnswersById({});
     setSessionRetainedIds({});
+    setPreAttemptProgress({});
     setFlashcardRevealed(false);
     setNoteStatus(null);
     setNoteError(null);
-  }, [subjectFilter, batchFilter, bankFilter, searchQuery, launchQuestions]);
+  }, [subjectFilter, batchFilter, bankFilter, searchQuery, launchQuestions, cancelAutoAdvance]);
 
   useEffect(() => {
     return () => {
       if (autoAdvanceTimerRef.current !== null) {
         window.clearTimeout(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
       }
     };
   }, []);
@@ -440,21 +488,39 @@ export function PracticeView({
   }, [bankFilter, sessionRetainedIds, activeQuestion?.id, questionProgress]);
 
   const handleRefreshQueue = useCallback(() => {
+    cancelAutoAdvance();
     setSessionRetainedIds({});
     setSessionAnswersById({});
+    setPreAttemptProgress({});
     setCurrentIndex(0);
     setFlashcardRevealed(false);
     setNoteStatus(null);
     setNoteError(null);
+  }, [cancelAutoAdvance]);
+
+  const handleToggleAutoAdvance = useCallback(() => {
+    setAutoAdvance((prev) => {
+      const next = !prev;
+      if (!next) {
+        if (autoAdvanceTimerRef.current !== null) {
+          window.clearTimeout(autoAdvanceTimerRef.current);
+          autoAdvanceTimerRef.current = null;
+        }
+        setAutoAdvancePendingId(null);
+      }
+      try {
+        window.localStorage.setItem('ja_practice_auto_next', next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   }, []);
 
   const handleSelectOption = useCallback(
     async (optionIdx: number) => {
       if (!user || !activeQuestion || selectedOption !== null || savingAttempt) return;
-      if (autoAdvanceTimerRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimerRef.current);
-        autoAdvanceTimerRef.current = null;
-      }
+      cancelAutoAdvance();
       const qId = activeQuestion.id;
       const isCorrect = optionIdx === activeQuestion.correctIndex;
       if (isCorrect) {
@@ -462,6 +528,9 @@ export function PracticeView({
       } else {
         hapticWrong();
       }
+      setPreAttemptProgress((prev) =>
+        qId in prev ? prev : { ...prev, [qId]: activeProgress ?? null }
+      );
       retainQuestionId(qId);
       setSessionAnswersById((prev) => ({ ...prev, [qId]: optionIdx }));
       if (!isCorrect) {
@@ -473,13 +542,16 @@ export function PracticeView({
         correct: prev.correct + (isCorrect ? 1 : 0),
       }));
       if (autoAdvance && isCorrect && safeIndex < filteredQuestions.length - 1) {
+        const targetNextIndex = safeIndex + 1;
+        setAutoAdvancePendingId(qId);
         autoAdvanceTimerRef.current = window.setTimeout(() => {
           autoAdvanceTimerRef.current = null;
-          setCurrentIndex((idx) => Math.min(filteredQuestions.length - 1, idx + 1));
+          setAutoAdvancePendingId(null);
+          setCurrentIndex(Math.min(filteredQuestions.length - 1, targetNextIndex));
           setFlashcardRevealed(false);
           setNoteStatus(null);
           setNoteError(null);
-        }, 900);
+        }, 1000);
       }
       setSavingAttempt(true);
       try {
@@ -504,6 +576,7 @@ export function PracticeView({
       selectedOption,
       savingAttempt,
       activeProgress,
+      cancelAutoAdvance,
       retainQuestionId,
       autoAdvance,
       safeIndex,
@@ -513,6 +586,7 @@ export function PracticeView({
 
   const handleBookmark = useCallback(async () => {
     if (!user || !activeQuestion) return;
+    cancelAutoAdvance();
     hapticToggle();
     retainQuestionId(activeQuestion.id);
     setNoteError(null);
@@ -527,10 +601,11 @@ export function PracticeView({
     } catch (err) {
       setNoteError(err instanceof Error ? err.message : 'Could not update bookmark.');
     }
-  }, [user, activeQuestion, activeProgress, retainQuestionId]);
+  }, [user, activeQuestion, activeProgress, cancelAutoAdvance, retainQuestionId]);
 
   const handleToggleRead = useCallback(async () => {
     if (!user || !activeQuestion || readBusyId === activeQuestion.id) return;
+    cancelAutoAdvance();
     hapticToggle();
     retainQuestionId(activeQuestion.id);
     setReadBusyId(activeQuestion.id);
@@ -548,13 +623,10 @@ export function PracticeView({
     } finally {
       setReadBusyId(null);
     }
-  }, [user, activeQuestion, activeProgress, readBusyId, retainQuestionId]);
+  }, [user, activeQuestion, activeProgress, readBusyId, cancelAutoAdvance, retainQuestionId]);
 
   const handleNext = useCallback(() => {
-    if (autoAdvanceTimerRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimerRef.current);
-      autoAdvanceTimerRef.current = null;
-    }
+    cancelAutoAdvance();
     if (safeIndex < filteredQuestions.length - 1) {
       hapticSwipe();
       setCurrentIndex(safeIndex + 1);
@@ -562,13 +634,10 @@ export function PracticeView({
       setNoteStatus(null);
       setNoteError(null);
     }
-  }, [safeIndex, filteredQuestions.length]);
+  }, [safeIndex, filteredQuestions.length, cancelAutoAdvance]);
 
   const handlePrev = useCallback(() => {
-    if (autoAdvanceTimerRef.current !== null) {
-      window.clearTimeout(autoAdvanceTimerRef.current);
-      autoAdvanceTimerRef.current = null;
-    }
+    cancelAutoAdvance();
     if (safeIndex > 0) {
       hapticSwipe();
       setCurrentIndex(safeIndex - 1);
@@ -576,16 +645,20 @@ export function PracticeView({
       setNoteStatus(null);
       setNoteError(null);
     }
-  }, [safeIndex]);
+  }, [safeIndex, cancelAutoAdvance]);
 
   const handleFlashcardGrade = async (known: boolean) => {
     if (!user || !activeQuestion || savingAttempt) return;
+    cancelAutoAdvance();
     if (known) {
       hapticCorrect();
     } else {
       hapticWrong();
     }
     const qId = activeQuestion.id;
+    setPreAttemptProgress((prev) =>
+      qId in prev ? prev : { ...prev, [qId]: activeProgress ?? null }
+    );
     retainQuestionId(qId);
     setNoteError(null);
     setSessionStats((prev) => ({
@@ -622,6 +695,7 @@ export function PracticeView({
 
   const handleSaveToNotes = async () => {
     if (!user || !activeQuestion || savingNoteId === activeQuestion.id) return;
+    cancelAutoAdvance();
     setSavingNoteId(activeQuestion.id);
     setNoteError(null);
     setNoteStatus(null);
@@ -641,6 +715,7 @@ export function PracticeView({
   };
 
   const openEditModal = (q: McqQuestion) => {
+    cancelAutoAdvance();
     setEditingQuestion(q);
     setEditSubject(q.subjectId);
     setEditBatch(q.bcsBatch ?? (q.isCustom ? 'My Bank' : 'BCS Archive'));
@@ -829,6 +904,7 @@ export function PracticeView({
 
   const handleCheckLatest = async (q: McqQuestion, mode: VerificationMode = 'verify') => {
     if (!user || verifyLoading[q.id]) return;
+    cancelAutoAdvance();
     setVerifyLoading((prev) => ({ ...prev, [q.id]: mode }));
     setVerifyLastMode((prev) => ({ ...prev, [q.id]: mode }));
     setVerifyErrors((prev) => ({ ...prev, [q.id]: null }));
@@ -973,6 +1049,8 @@ export function PracticeView({
             <button
               type="button"
               onClick={() => {
+                cancelAutoAdvance();
+                setPreAttemptProgress({});
                 setShuffledSeed((s) => s + 1);
                 setCurrentIndex(0);
                 setFlashcardRevealed(false);
@@ -1110,6 +1188,8 @@ export function PracticeView({
               <select
                 value={sortOrder}
                 onChange={(e) => {
+                  cancelAutoAdvance();
+                  setPreAttemptProgress({});
                   setSortOrder(
                     e.target.value as 'unattempted' | 'spaced-due' | 'weakest' | 'default'
                   );
@@ -1144,6 +1224,8 @@ export function PracticeView({
               <button
                 type="button"
                 onClick={() => {
+                  cancelAutoAdvance();
+                  setPreAttemptProgress({});
                   setShuffledSeed((s) => s + 1);
                   setCurrentIndex(0);
                   setFlashcardRevealed(false);
@@ -1228,22 +1310,41 @@ export function PracticeView({
               )}
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-[var(--ink-secondary)] font-medium">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 w-full sm:w-auto text-xs text-[var(--ink-secondary)] font-medium">
               {studyStyle === 'mcq' && (
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={autoAdvance}
-                    onChange={(e) => setAutoAdvance(e.target.checked)}
-                    className="rounded border-[var(--border-strong)] accent-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
-                  />
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoAdvance}
+                  onClick={handleToggleAutoAdvance}
+                  title="Automatically advance to the next question 1 second after a correct answer"
+                  className={`min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer select-none ${
+                    autoAdvance
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
+                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)] font-medium'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                      autoAdvance ? 'bg-[var(--accent-primary)]' : 'bg-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3 w-3 rounded-full transition-transform ${
+                        autoAdvance
+                          ? 'translate-x-3.5 bg-[var(--accent-on-primary)]'
+                          : 'translate-x-0.5 bg-[var(--bg-surface)]'
+                      }`}
+                    />
+                  </span>
                   <span>Auto-next</span>
-                </label>
+                </button>
               )}
               <span className="hidden xl:inline text-[11px] font-mono-tabular text-[var(--ink-muted)]">
                 1–4 Answer · ←/→ Next/Prev · S Save · R Read
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <span>Jump to #</span>
                 <input
                   type="number"
@@ -1253,12 +1354,13 @@ export function PracticeView({
                   onChange={(e) => {
                     const next = Number(e.target.value);
                     if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
+                      cancelAutoAdvance();
                       setCurrentIndex(next - 1);
                       setFlashcardRevealed(false);
                     }
                   }}
                   aria-label="Jump to question number"
-                  className="w-16 px-2 py-1 text-xs font-mono-tabular border border-[var(--border-strong)] rounded-md bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className="w-16 h-[34px] sm:h-[30px] px-2 py-1 text-xs font-mono-tabular border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                 />
               </div>
             </div>
@@ -1773,6 +1875,34 @@ export function PracticeView({
               }}
             />
           </div>
+
+          {studyStyle === 'mcq' && autoAdvancePendingId === activeQuestion.id && (
+            <div
+              data-no-question-swipe="true"
+              role="status"
+              aria-live="polite"
+              className="order-7 sm:order-none rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/70 overflow-hidden"
+            >
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3 text-xs">
+                <span className="font-medium text-[var(--accent-ink)]">
+                  Correct — advancing to next question…
+                </span>
+                <button
+                  type="button"
+                  onClick={cancelAutoAdvance}
+                  className="px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] font-semibold text-[11px] transition-colors shrink-0 cursor-pointer"
+                >
+                  Stay here
+                </button>
+              </div>
+              <div className="h-[2.5px] w-full bg-[var(--accent-border)]/35 overflow-hidden">
+                <div
+                  key={activeQuestion.id}
+                  className="h-full w-full bg-[var(--accent-primary)] ja-auto-next-bar"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Navigation Controls & Keyboard/Swipe Hints */}
           <div
