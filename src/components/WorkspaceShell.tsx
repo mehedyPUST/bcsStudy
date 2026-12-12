@@ -117,6 +117,7 @@ import {
   LIVE_MCQ_04_NOV_2022_JSON_PATH,
   LIVE_MCQ_05_AUG_2022_JSON_PATH,
   LIVE_MCQ_06_MAY_2022_JSON_PATH,
+  LIVE_MCQ_06_NOV_2026_JSON_PATH,
   LIVE_MCQ_07_OCT_2022_JSON_PATH,
   LIVE_MCQ_08_APR_2022_JSON_PATH,
   LIVE_MCQ_09_JAN_2021_JSON_PATH,
@@ -1231,6 +1232,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             shortBatch: 'Live MCQ (13 Nov 2026)',
           }),
       },
+      {
+        key: 'live_nov06_2026',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_06_NOV_2026_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_06nov2026',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (06 Nov 2026)',
+          }),
+      },
     ];
 
     const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
@@ -1243,7 +1255,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 8,
-      'live-mcq': 39,
+      'live-mcq': 40,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,
