@@ -94,6 +94,12 @@ export const LIVE_MCQ_18_SEP_2026_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_18Sep2026_MCQs.json';
 export const LIVE_MCQ_11_SEP_2026_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_11Sep2026_MCQs.json';
+export const LIVE_MCQ_04_SEP_2026_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_04Sep2026_MCQs.json';
+export const LIVE_MCQ_28_AUG_2026_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_28Aug2026_MCQs.json';
+export const LIVE_MCQ_21_AUG_2026_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_21Aug2026_MCQs.json';
 
 interface RawExtractedQuestion {
   id: number | string;
