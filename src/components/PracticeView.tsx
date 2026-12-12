@@ -122,6 +122,7 @@ export function PracticeView({
   const [autoAdvancePendingId, setAutoAdvancePendingId] = useState<string | null>(null);
   const [shuffledSeed, setShuffledSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [jumpInput, setJumpInput] = useState('1');
   const [sessionAnswersById, setSessionAnswersById] = useState<Record<string, number>>({});
   const [sessionRetainedIds, setSessionRetainedIds] = useState<Record<string, true>>({});
   const [preAttemptProgress, setPreAttemptProgress] = useState<
@@ -423,6 +424,10 @@ export function PracticeView({
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const activeQuestion = filteredQuestions[safeIndex];
+
+  useEffect(() => {
+    setJumpInput(String(safeIndex + 1));
+  }, [safeIndex]);
   const activeProgress = activeQuestion ? questionProgress[activeQuestion.id] : undefined;
   const selectedOption = activeQuestion ? (sessionAnswersById[activeQuestion.id] ?? null) : null;
 
@@ -983,11 +988,11 @@ export function PracticeView({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full lg:w-auto min-w-0">
+        <div className="flex flex-wrap items-center justify-between lg:justify-start gap-2 w-full lg:w-auto min-w-0">
           <div
             role="tablist"
             aria-label="Practice mode"
-            className="flex items-center gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-xl sm:rounded-lg"
+            className="flex items-center gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-xl sm:rounded-lg shrink-0"
           >
             <button
               type="button"
@@ -997,7 +1002,7 @@ export function PracticeView({
                 setStudyStyle('mcq');
                 emitPracticeUrlSync({ style: 'mcq' });
               }}
-              className={`min-h-[36px] px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'mcq'
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -1013,7 +1018,7 @@ export function PracticeView({
                 setStudyStyle('flashcard');
                 emitPracticeUrlSync({ style: 'flashcard' });
               }}
-              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs rounded-lg sm:rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyStyle === 'flashcard'
                   ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                   : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -1107,8 +1112,8 @@ export function PracticeView({
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
           } bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-3.5 sm:p-4 space-y-3`}
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 min-w-0 w-full lg:w-auto">
+          <div className="space-y-3 min-w-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 min-w-0 items-center">
               <select
                 value={subjectFilter}
                 onChange={(e) => {
@@ -1117,7 +1122,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ subject: next });
                 }}
                 aria-label="Filter questions by subject"
-                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="lg:col-span-3 w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Subjects</option>
                 {BCS_SUBJECTS.map((s) => (
@@ -1135,7 +1140,7 @@ export function PracticeView({
                   emitPracticeUrlSync({ batchGroup: next });
                 }}
                 aria-label="Filter questions by BCS cycle"
-                className="w-full sm:w-auto max-w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                className="lg:col-span-4 w-full min-w-0 h-10 sm:h-9 px-3 py-1.5 text-sm border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
               >
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
@@ -1147,10 +1152,81 @@ export function PracticeView({
                 <option value="10th-34th">10th–34th BCS (Classic Archive)</option>
               </select>
 
+              <select
+                value={sortOrder}
+                onChange={(e) => {
+                  cancelAutoAdvance();
+                  setPreAttemptProgress({});
+                  setSortOrder(
+                    e.target.value as 'unattempted' | 'spaced-due' | 'weakest' | 'default'
+                  );
+                  setShuffledSeed(0);
+                  setCurrentIndex(0);
+                }}
+                aria-label="Queue priority order"
+                className="lg:col-span-2 w-full min-w-0 h-10 sm:h-9 px-2.5 py-1.5 text-xs border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              >
+                <option value="unattempted">Unattempted First</option>
+                <option value="spaced-due">Due Review First</option>
+                <option value="weakest">Weakest First</option>
+                <option value="default">Archive Order</option>
+              </select>
+
+              <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 min-w-0">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setSearchQuery(next);
+                      emitPracticeUrlSync({ query: next }, { replace: true });
+                    }}
+                    placeholder="Search question..."
+                    aria-label="Search practice questions"
+                    className={`w-full h-10 sm:h-9 pl-9 ${
+                      searchQuery ? 'pr-8' : 'pr-3'
+                    } py-1.5 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]`}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        emitPracticeUrlSync({ query: '' }, { replace: true });
+                      }}
+                      aria-label="Clear search query"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelAutoAdvance();
+                    setPreAttemptProgress({});
+                    setShuffledSeed((s) => s + 1);
+                    setCurrentIndex(0);
+                    setFlashcardRevealed(false);
+                  }}
+                  title="Shuffle question order"
+                  className="hidden lg:inline-flex h-9 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>Shuffle</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
               <div
                 role="tablist"
                 aria-label="Practice question queue filter"
-                className="bcs-slide-bar w-full lg:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg"
+                className="bcs-slide-bar md:flex-wrap w-full md:w-auto gap-1 p-1 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-lg"
               >
                 {(
                   [
@@ -1172,7 +1248,7 @@ export function PracticeView({
                       setBankFilter(tab.id);
                       emitPracticeUrlSync({ mode: tab.id });
                     }}
-                    className={`px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[38px] sm:min-h-[32px] px-3 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       bankFilter === tab.id
                         ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                         : 'text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] border border-transparent'
@@ -1182,60 +1258,27 @@ export function PracticeView({
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={sortOrder}
-                onChange={(e) => {
-                  cancelAutoAdvance();
-                  setPreAttemptProgress({});
-                  setSortOrder(
-                    e.target.value as 'unattempted' | 'spaced-due' | 'weakest' | 'default'
-                  );
-                  setShuffledSeed(0);
-                  setCurrentIndex(0);
-                }}
-                aria-label="Queue priority order"
-                className="h-10 sm:h-9 px-2.5 py-1.5 text-xs border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
-              >
-                <option value="unattempted">Unattempted First</option>
-                <option value="spaced-due">Due Review First</option>
-                <option value="weakest">Weakest First</option>
-                <option value="default">Archive Order</option>
-              </select>
-
-              <div className="relative flex-1 sm:w-48">
-                <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    setSearchQuery(next);
-                    emitPracticeUrlSync({ query: next }, { replace: true });
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubjectFilter('all');
+                    setBatchFilter('all');
+                    setBankFilter('all');
+                    setSearchQuery('');
+                    emitPracticeUrlSync({
+                      subject: 'all',
+                      batchGroup: 'all',
+                      mode: 'all',
+                      query: '',
+                    });
                   }}
-                  placeholder="Search question..."
-                  aria-label="Search practice questions"
-                  className="w-full h-10 sm:h-9 pl-9 pr-3 py-1.5 text-sm border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  cancelAutoAdvance();
-                  setPreAttemptProgress({});
-                  setShuffledSeed((s) => s + 1);
-                  setCurrentIndex(0);
-                  setFlashcardRevealed(false);
-                }}
-                title="Shuffle question order"
-                className="h-10 sm:h-9 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                <span>Shuffle</span>
-              </button>
+                  className="min-h-[36px] sm:min-h-0 px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Reset filters ({activeFilterCount})
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1318,7 +1361,7 @@ export function PracticeView({
                   aria-checked={autoAdvance}
                   onClick={handleToggleAutoAdvance}
                   title="Automatically advance to the next question 1 second after a correct answer"
-                  className={`min-h-[34px] sm:min-h-[30px] inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer select-none ${
+                  className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer select-none ${
                     autoAdvance
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
                       : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)] font-medium'
@@ -1348,19 +1391,33 @@ export function PracticeView({
                 <span>Jump to #</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={filteredQuestions.length}
-                  value={safeIndex + 1}
+                  value={jumpInput}
                   onChange={(e) => {
-                    const next = Number(e.target.value);
-                    if (!Number.isNaN(next) && next >= 1 && next <= filteredQuestions.length) {
+                    const raw = e.target.value;
+                    setJumpInput(raw);
+                    if (!raw.trim()) return;
+                    const next = Number(raw);
+                    if (
+                      Number.isInteger(next) &&
+                      next >= 1 &&
+                      next <= filteredQuestions.length
+                    ) {
                       cancelAutoAdvance();
                       setCurrentIndex(next - 1);
                       setFlashcardRevealed(false);
                     }
                   }}
+                  onBlur={() => setJumpInput(String(safeIndex + 1))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
                   aria-label="Jump to question number"
-                  className="w-16 h-[34px] sm:h-[30px] px-2 py-1 text-xs font-mono-tabular border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  className="w-16 h-10 sm:h-8 px-2 py-1 text-xs font-mono-tabular border border-[var(--border-strong)] rounded-lg bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
                 />
               </div>
             </div>
@@ -1406,7 +1463,7 @@ export function PracticeView({
             </p>
           </div>
         ) : (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center space-y-3">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-6 sm:p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-[var(--ink-primary)]">
               {bankFilter === 'due'
                 ? 'No questions due for spaced review right now'
@@ -1436,7 +1493,7 @@ export function PracticeView({
                     query: '',
                   });
                 }}
-                className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
+                className="min-h-[40px] inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -1498,9 +1555,9 @@ export function PracticeView({
           }}
           className="group/mcq bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
         >
-          {/* Metadata & Action Bar (top-right on sm+, actions move below question on mobile) */}
-          <div className="contents sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
-            <div className="order-1 sm:order-none text-xs text-[var(--ink-secondary)] font-medium">
+          {/* Metadata & Action Bar (top on sm+, actions move below options on mobile) */}
+          <div className="contents sm:flex sm:flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+            <div className="order-1 sm:order-none min-w-0 flex-1 text-xs text-[var(--ink-secondary)] font-medium leading-relaxed">
               <span className="text-[var(--accent-ink)] font-semibold">
                 {SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}
               </span>
@@ -1553,7 +1610,7 @@ export function PracticeView({
 
             <div
               data-no-question-swipe="true"
-              className="order-5 sm:order-none bcs-slide-bar sm:flex-wrap sm:justify-end gap-2 w-full sm:w-auto shrink-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity"
+              className="order-5 sm:order-none flex flex-wrap items-center lg:justify-end gap-1.5 sm:gap-2 w-full lg:w-auto lg:max-w-[56%] shrink-0"
             >
               <button
                 type="button"
@@ -1686,7 +1743,7 @@ export function PracticeView({
                     hapticToggle();
                     setFlashcardRevealed(true);
                   }}
-                  className="w-full py-10 px-6 border border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-surface-soft)]/70 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] text-center transition-colors cursor-pointer"
+                  className="w-full py-8 px-4 sm:py-10 sm:px-6 border border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-surface-soft)]/70 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] text-center transition-colors cursor-pointer"
                 >
                   <span className="block text-sm font-semibold text-[var(--ink-primary)]">
                     Recall answer mentally, then click or press Space to reveal
@@ -1696,12 +1753,13 @@ export function PracticeView({
                   </span>
                 </button>
               ) : (
-                <div className="p-5 bg-[var(--success-bg)]/65 border border-[var(--success-border)]/45 rounded-xl space-y-4">
+                <div className="p-4 sm:p-5 bg-[var(--success-bg)]/65 border border-[var(--success-border)]/45 rounded-xl space-y-4">
                   <div className="reading-measure">
                     <div className="text-xs font-semibold text-[var(--success-ink)]">Correct Answer</div>
-                    <div className="font-bangla-ui text-xl sm:text-2xl font-semibold text-[var(--ink-primary)] leading-[1.6] mt-1.5">
-                      ({OPTION_LABELS[activeQuestion.correctIndex]}){' '}
-                      {activeQuestion.options[activeQuestion.correctIndex]}
+                    <div className="font-bangla-ui text-lg sm:text-2xl font-semibold text-[var(--ink-primary)] leading-[1.6] mt-1.5 break-words">
+                      <ShonarBanglaText
+                        text={`(${OPTION_LABELS[activeQuestion.correctIndex]}) ${activeQuestion.options[activeQuestion.correctIndex] ?? ''}`}
+                      />
                     </div>
                   </div>
                   <div className="reading-explanation reading-measure text-[var(--ink-primary)] border-t border-[var(--border-hairline)] pt-3 whitespace-pre-line">
@@ -1717,13 +1775,13 @@ export function PracticeView({
                       <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2">
                     <button
                       type="button"
                       data-haptic="custom"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--danger-ink)] bg-[var(--danger-bg)] border border-[var(--danger-border)]/50 hover:brightness-95 rounded-lg cursor-pointer transition-colors"
+                      className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[var(--danger-ink)] bg-[var(--danger-bg)] border border-[var(--danger-border)]/50 hover:brightness-95 rounded-lg cursor-pointer transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Needs Review (Mistake Vault)
@@ -1733,7 +1791,7 @@ export function PracticeView({
                       data-haptic="custom"
                       disabled={savingAttempt}
                       onClick={() => handleFlashcardGrade(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
+                      className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg cursor-pointer transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Got It (+1)
@@ -1760,12 +1818,12 @@ export function PracticeView({
                       styleClass =
                         'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold shadow-2xs';
                       badgeClass =
-                        'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
+                        'bg-[var(--success-ink)] border-[var(--success-ink)] text-white dark:bg-[var(--success-solid)] dark:border-[var(--success-solid)] dark:text-slate-950';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
                         'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                       badgeClass =
-                        'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
+                        'bg-rose-700 border-rose-700 text-white dark:bg-rose-400 dark:border-rose-400 dark:text-slate-950';
                     } else {
                       styleClass =
                         'bg-[var(--bg-surface-soft)]/65 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
@@ -1781,15 +1839,15 @@ export function PracticeView({
                       data-haptic="custom"
                       disabled={revealed}
                       onClick={() => handleSelectOption(idx)}
-                      className={`group/opt min-h-[56px] w-full px-4 py-3 sm:px-5 sm:py-3.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-3 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
+                      className={`group/opt min-h-[56px] w-full px-4 py-3 sm:px-5 sm:py-3.5 text-left border rounded-xl transition-all active:scale-[0.99] flex items-center justify-between gap-2.5 sm:gap-4 cursor-pointer disabled:cursor-default ${styleClass}`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <span
                           className={`font-baloo-da w-7 h-7 rounded-lg border text-[14px] font-semibold inline-flex items-center justify-center shrink-0 transition-colors ${badgeClass}`}
                         >
                           {OPTION_LABELS[idx]}
                         </span>
-                        <span className="reading-option">
+                        <span className="reading-option min-w-0 break-words">
                           <ShonarBanglaText text={opt} />
                         </span>
                       </div>
@@ -1802,15 +1860,15 @@ export function PracticeView({
                         </kbd>
                       )}
                       {revealed && isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Correct (+1)
+                        <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[var(--success-ink)] whitespace-nowrap shrink-0">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>Correct (+1)</span>
                         </span>
                       )}
                       {revealed && isSelected && !isCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--danger-ink)] shrink-0">
-                          <XCircle className="w-4 h-4" />
-                          Wrong (-0.50)
+                        <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[var(--danger-ink)] whitespace-nowrap shrink-0">
+                          <XCircle className="w-4 h-4 shrink-0" />
+                          <span>Wrong (-0.50)</span>
                         </span>
                       )}
                     </button>
@@ -1826,22 +1884,22 @@ export function PracticeView({
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Explanation &amp; Context</span>
                     </div>
-                    <p className="reading-explanation text-[var(--ink-primary)] whitespace-pre-line">
+                    <div className="reading-explanation text-[var(--ink-primary)] whitespace-pre-line">
                       {activeQuestion.explanation ? (
                         <RichTextWithLinks text={activeQuestion.explanation} kind="link" />
                       ) : (
                         'No explanation provided for this custom question.'
                       )}
-                    </p>
+                    </div>
                   </div>
                   {activeQuestion.updatedNote && (
                     <div className="reading-measure pt-3 border-t border-[var(--border-hairline)]">
                       <div className="text-xs font-semibold text-[var(--accent-ink)] mb-1">
                         Updated Answer Note
                       </div>
-                      <p className="reading-explanation text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed whitespace-pre-line">
+                      <div className="reading-explanation text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed whitespace-pre-line">
                         <RichTextWithLinks text={activeQuestion.updatedNote} kind="link" />
-                      </p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1920,7 +1978,7 @@ export function PracticeView({
               Previous
             </button>
 
-            <span className="hidden md:inline text-xs text-[var(--ink-muted)] font-medium">
+            <span className="hidden xl:inline text-xs text-[var(--ink-muted)] font-medium text-center">
               {studyStyle === 'mcq'
                 ? 'Shortcuts: 1–4 Answer · ←/→ Navigate · S Save · R Read'
                 : 'Shortcuts: Space Reveal · ←/→ Navigate · S Save · R Read'}
@@ -1946,7 +2004,7 @@ export function PracticeView({
       {/* Add Custom MCQ Modal */}
       {showAddForm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
           onClick={() => !formBusy && setShowAddForm(false)}
         >
           <div
@@ -2080,14 +2138,14 @@ export function PracticeView({
                   type="button"
                   disabled={formBusy}
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={formBusy}
-                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {formBusy ? 'Saving...' : 'Save Question'}
                 </button>
@@ -2100,7 +2158,7 @@ export function PracticeView({
       {/* Edit Question Modal */}
       {editingQuestion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
           onClick={() => !editBusy && setEditingQuestion(null)}
         >
           <div
@@ -2123,7 +2181,7 @@ export function PracticeView({
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
                   aria-label="Close edit modal"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2255,14 +2313,14 @@ export function PracticeView({
                   type="button"
                   disabled={editBusy}
                   onClick={() => setEditingQuestion(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] rounded-lg cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editBusy}
-                  className="px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                 >
                   {editBusy ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -2275,7 +2333,7 @@ export function PracticeView({
       {/* Delete Confirmation Alert Modal */}
       {pendingTrashQuestion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
           onClick={() => !trashBusy && setPendingTrashQuestion(null)}
         >
           <div
@@ -2312,7 +2370,7 @@ export function PracticeView({
                 disabled={trashBusy}
                 aria-label="Close confirmation dialog"
                 onClick={() => setPendingTrashQuestion(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] cursor-pointer shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

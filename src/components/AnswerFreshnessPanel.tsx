@@ -612,7 +612,7 @@ export function AnswerFreshnessPanel({
                 target="_blank"
                 rel="noopener noreferrer"
                 title={src.url}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[11px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-primary)] transition-colors max-w-[220px] truncate"
+                className="min-h-[32px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[11px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-primary)] transition-colors max-w-[220px] truncate"
               >
                 <span className="truncate">{cleanLabel}</span>
                 <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -666,7 +666,7 @@ export function AnswerFreshnessPanel({
                 type="button"
                 disabled={submittingFeedback}
                 onClick={() => handleSelectQuickPrompt(preset.prompt)}
-                className="px-2.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--ink-primary)] transition-colors cursor-pointer disabled:opacity-50"
+                className="min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] text-left text-[11.5px] font-medium text-[var(--ink-primary)] transition-colors cursor-pointer disabled:opacity-50"
               >
                 {preset.label}
               </button>
