@@ -78,6 +78,8 @@ export const LIVE_MCQ_13_NOV_2026_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_13Nov2026_MCQs.json';
 export const LIVE_MCQ_06_NOV_2026_JSON_PATH =
   '/assets/aistudio/BCS_LiveMCQ_06Nov2026_MCQs.json';
+export const LIVE_MCQ_30_OCT_2026_JSON_PATH =
+  '/assets/aistudio/BCS_LiveMCQ_30Oct2026_MCQs.json';
 
 interface RawExtractedQuestion {
   id: number | string;
