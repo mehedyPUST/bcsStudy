@@ -1275,12 +1275,32 @@ export function PracticeView({
       {/* Question Card */}
       {!activeQuestion ? (
         isLoadingData ? (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-10 text-center">
-            <p className="text-sm font-semibold text-[var(--ink-primary)]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-5 sm:p-8 space-y-6" aria-busy="true" aria-label="Loading question bank">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="h-4 w-56 rounded-md ja-skeleton" />
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-24 rounded-lg ja-skeleton" />
+                <div className="h-8 w-20 rounded-lg ja-skeleton" />
+                <div className="h-8 w-24 rounded-lg ja-skeleton" />
+              </div>
+            </div>
+            <div className="space-y-2.5 reading-measure">
+              <div className="h-6 w-11/12 rounded-lg ja-skeleton" />
+              <div className="h-6 w-2/3 rounded-lg ja-skeleton" />
+            </div>
+            <div className="grid grid-cols-1 gap-3 reading-measure">
+              {[0, 1, 2, 3].map((row) => (
+                <div
+                  key={row}
+                  className="h-14 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/55 px-4 flex items-center gap-3"
+                >
+                  <div className="w-7 h-7 rounded-lg ja-skeleton shrink-0" />
+                  <div className="h-4 w-1/2 rounded-md ja-skeleton" />
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-[var(--ink-muted)] text-center pt-1">
               Loading your question bank &amp; progress...
-            </p>
-            <p className="text-xs text-[var(--ink-muted)] mt-1.5">
-              Syncing archived MCQs and your mistake history.
             </p>
           </div>
         ) : (
@@ -1630,18 +1650,18 @@ export function PracticeView({
                   const revealed = selectedOption !== null;
 
                   let styleClass =
-                    'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                    'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 hover:shadow-xs';
                   let badgeClass =
                     'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]';
                   if (revealed) {
                     if (isCorrect) {
                       styleClass =
-                        'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold';
+                        'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-semibold shadow-2xs';
                       badgeClass =
                         'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                     } else if (isSelected && !isCorrect) {
                       styleClass =
-                        'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
+                        'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                       badgeClass =
                         'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
                     } else {
@@ -1671,6 +1691,14 @@ export function PracticeView({
                           <ShonarBanglaText text={opt} />
                         </span>
                       </div>
+                      {!revealed && (
+                        <kbd
+                          aria-hidden="true"
+                          className="hidden lg:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-[10px] font-mono-tabular font-semibold rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] text-[var(--ink-muted)] opacity-0 group-hover/opt:opacity-100 transition-opacity shrink-0"
+                        >
+                          {idx + 1}
+                        </kbd>
+                      )}
                       {revealed && isCorrect && (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success-ink)] shrink-0">
                           <CheckCircle2 className="w-4 h-4" />
@@ -1690,10 +1718,11 @@ export function PracticeView({
 
               {/* Explanation */}
               {selectedOption !== null && (
-                <div className="order-6 sm:order-none p-4 sm:p-5 bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5">
+                <div className="order-6 sm:order-none p-4 sm:p-6 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl shadow-2xs space-y-3">
                   <div className="reading-measure">
-                    <div className="text-xs font-semibold text-[var(--accent-ink)] mb-1">
-                      Explanation &amp; Context
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)] mb-1.5">
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Explanation &amp; Context</span>
                     </div>
                     <p className="reading-explanation text-[var(--ink-primary)] whitespace-pre-line">
                       {activeQuestion.explanation ? (
@@ -1704,8 +1733,8 @@ export function PracticeView({
                     </p>
                   </div>
                   {activeQuestion.updatedNote && (
-                    <div className="reading-measure pt-2.5 border-t border-[var(--border-hairline)]">
-                      <div className="text-xs font-semibold text-[var(--accent-ink)] mb-0.5">
+                    <div className="reading-measure pt-3 border-t border-[var(--border-hairline)]">
+                      <div className="text-xs font-semibold text-[var(--accent-ink)] mb-1">
                         Updated Answer Note
                       </div>
                       <p className="reading-explanation text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed whitespace-pre-line">

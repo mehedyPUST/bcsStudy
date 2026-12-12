@@ -225,10 +225,10 @@ export function SyllabusView({
                 setSelectedSubject(next);
                 emitSyllabusUrlSync({ subject: next });
               }}
-              className={`p-3 text-left rounded-2xl border shadow-[var(--shadow-card)] transition-colors cursor-pointer ${
+              className={`p-3 text-left rounded-2xl border shadow-[var(--shadow-card)] transition-all cursor-pointer ${
                 active
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)]'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)]'
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] shadow-2xs'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-soft)] hover:shadow-[var(--shadow-elevated)]'
               }`}
             >
               <div className="flex items-center justify-between text-xs">
@@ -361,7 +361,7 @@ export function SyllabusView({
 
       {/* Contextual Visual Infographic Link for Bangladesh Affairs */}
       {onOpenInfographic && (selectedSubject === 'all' || selectedSubject === 'bangladesh') && (
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="border bcs-card-sky rounded-2xl shadow-[var(--shadow-card)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs text-[var(--ink-muted)]">
               <span>বাংলাদেশ বিষয়াবলি</span>

@@ -724,7 +724,7 @@ export function OverviewView({
       {/* ROW 1: Full-Width Command Hero with Quick Actions */}
       <SurfaceCard
         as="section"
-        hue="neutral"
+        hue="emerald"
         className="no-print border rounded-2xl px-4 sm:px-6 py-4 sm:py-5"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -771,7 +771,7 @@ export function OverviewView({
                     onNavigate('practice', 'all', 'due');
                   }
                 }}
-                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">Review Due ({dueReviewPool.length})</span>
@@ -780,7 +780,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
-                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">Practice {stats.prioritySubject.shortCode}</span>
@@ -858,14 +858,14 @@ export function OverviewView({
         className="no-print grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5"
       >
         <SurfaceCard
-          hue="neutral"
+          hue="emerald"
           className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
+            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Projected 200-Mark Readiness
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center shrink-0 shadow-2xs">
               <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
@@ -876,7 +876,7 @@ export function OverviewView({
             </span>
           </div>
           <div className="space-y-1.5">
-            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface)]/80 overflow-hidden">
               <div
                 className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
@@ -896,24 +896,24 @@ export function OverviewView({
         </SurfaceCard>
 
         <SurfaceCard
-          hue="neutral"
+          hue="sky"
           className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
+            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               MCQ Practice Accuracy
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--success-ink)] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-600 dark:bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--success-ink)] leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-sky-700 dark:text-sky-300 leading-none">
             {stats.accuracyPct}%
           </div>
           <div className="space-y-1.5">
-            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface)]/80 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[var(--success-solid)] transition-all duration-300"
+                className="h-full rounded-full bg-sky-600 dark:bg-sky-400 transition-all duration-300"
                 style={{ width: `${Math.min(100, stats.accuracyPct)}%` }}
               />
             </div>
@@ -927,14 +927,14 @@ export function OverviewView({
         </SurfaceCard>
 
         <SurfaceCard
-          hue="neutral"
+          hue="amber"
           className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
+            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Spaced &amp; Gap Queue
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-[var(--warning-ink)] flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-600 dark:bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
               <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
@@ -949,18 +949,18 @@ export function OverviewView({
         </SurfaceCard>
 
         <SurfaceCard
-          hue="neutral"
+          hue="violet"
           className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
         >
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)] leading-snug">
+            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
               Question Library
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-violet-700 dark:text-violet-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-violet-600 dark:bg-violet-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)] leading-none">
+          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-300 leading-none">
             {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
           </div>
           <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
@@ -972,7 +972,7 @@ export function OverviewView({
       {/* ROW 3: Quiet Secondary Daily Pace & Momentum Strip */}
       <section
         aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/55 grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/70 shadow-[var(--shadow-card)] grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
       >
         <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-b border-r xl:border-b-0 border-[var(--border-hairline)]">
           <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
@@ -1039,41 +1039,52 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
           <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">7-Day Study Momentum</span>
+            <span className="truncate">7-Day Momentum</span>
             <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
               {stats.activeWeekDays}/7d
             </span>
           </div>
           <div
-            className="h-7 flex items-end gap-1"
+            className="h-9 flex items-end gap-1.5 pt-1"
             role="img"
             aria-label={`7-day study momentum: ${weeklyMomentum.totalMinutes} minutes across ${stats.activeWeekDays} active days`}
           >
             {weeklyMomentum.days.map((day) => {
               const barPct =
                 weeklyMomentum.maxMinutes > 0 && day.minutes > 0
-                  ? Math.max(18, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
+                  ? Math.max(22, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
                   : day.mockCount > 0
-                    ? 28
-                    : 8;
+                    ? 30
+                    : 12;
               return (
                 <div
                   key={day.dateKey}
                   title={`${day.label} (${day.dateKey}): ${day.minutes}m · ${day.mockCount} mock(s)`}
-                  className="flex-1 h-full flex items-end"
+                  className="flex-1 h-full flex flex-col items-center justify-end gap-0.5"
                 >
-                  <div
-                    className={`w-full rounded-[3px] transition-all ${
-                      day.minutes > 0 || day.mockCount > 0
-                        ? day.isToday
-                          ? 'bg-[var(--accent-primary)]'
-                          : 'bg-[var(--accent-primary)]/60'
-                        : 'bg-[var(--border-hairline)]'
+                  <div className="w-full flex-1 flex items-end">
+                    <div
+                      className={`w-full rounded-[3px] transition-all ${
+                        day.minutes > 0 || day.mockCount > 0
+                          ? day.isToday
+                            ? 'bg-[var(--accent-primary)]'
+                            : 'bg-[var(--accent-primary)]/55'
+                          : 'bg-[var(--border-hairline)]'
+                      }`}
+                      style={{ height: `${barPct}%` }}
+                    />
+                  </div>
+                  <span
+                    className={`text-[9px] font-mono-tabular leading-none ${
+                      day.isToday
+                        ? 'font-bold text-[var(--accent-ink)]'
+                        : 'text-[var(--ink-muted)]'
                     }`}
-                    style={{ height: `${barPct}%` }}
-                  />
+                  >
+                    {day.label.slice(0, 1)}
+                  </span>
                 </div>
               );
             })}

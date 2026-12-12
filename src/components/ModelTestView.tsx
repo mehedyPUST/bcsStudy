@@ -1461,10 +1461,10 @@ export function ModelTestView({
                             }}
                             className={`group/opt min-h-[54px] w-full px-3.5 py-2.5 sm:px-4 sm:py-3 text-left border rounded-xl transition-all flex items-center justify-between gap-3 ${
                               selected
-                                ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold cursor-default'
+                                ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold shadow-2xs cursor-default'
                                 : hasAnswered
                                 ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-muted)] cursor-default'
-                                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 active:scale-[0.99] cursor-pointer'
+                                : 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 hover:shadow-xs active:scale-[0.99] cursor-pointer'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -1517,9 +1517,14 @@ export function ModelTestView({
 
           {/* Question Navigator Grid */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 self-start">
-            <h4 className="text-xs font-semibold text-[var(--ink-primary)] mb-3">
-              OMR Question Palette
-            </h4>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h4 className="text-xs font-semibold text-[var(--ink-primary)]">
+                OMR Question Palette
+              </h4>
+              <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)]">
+                Q{activeIdx + 1}/{examQuestions.length}
+              </span>
+            </div>
             <div className="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
               {examQuestions.map((q, idx) => {
                 const isAnswered = answers[q.id] !== undefined;
@@ -1530,9 +1535,9 @@ export function ModelTestView({
                     key={q.id}
                     type="button"
                     onClick={() => jumpToExamQuestion(idx)}
-                    className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    className={`h-9 text-xs font-mono-tabular font-semibold rounded-lg border transition-all cursor-pointer ${
                       isCurrent
-                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-surface)] shadow-2xs ring-2 ring-[var(--accent-border)]/50 dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-on-primary)]'
                         : isQFlagged
                         ? 'border-amber-400 bg-amber-50/90 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-100'
                         : isAnswered
@@ -1545,10 +1550,19 @@ export function ModelTestView({
                 );
               })}
             </div>
-            <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--ink-secondary)] font-mono-tabular">
-              <span>Locked: {answeredTotal}</span>
-              <span className="text-amber-700 dark:text-amber-400">Flagged: {flaggedTotal}</span>
-              <span>Skipped: {skippedTotal}</span>
+            <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] grid grid-cols-3 gap-2 text-[11px] text-[var(--ink-secondary)] font-mono-tabular">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-xs bg-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                Locked: {answeredTotal}
+              </span>
+              <span className="inline-flex items-center justify-center gap-1.5 text-amber-700 dark:text-amber-400">
+                <span className="w-2 h-2 rounded-xs bg-amber-500 shrink-0" aria-hidden="true" />
+                Flagged: {flaggedTotal}
+              </span>
+              <span className="inline-flex items-center justify-end gap-1.5">
+                <span className="w-2 h-2 rounded-xs border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] shrink-0" aria-hidden="true" />
+                Open: {skippedTotal}
+              </span>
             </div>
           </div>
         </div>
@@ -1809,14 +1823,14 @@ export function ModelTestView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-6">
-            <div className="col-span-2 sm:col-span-1">
-              <div className="text-xs text-[var(--ink-muted)] font-medium">Net BCS Score</div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-6">
+            <div className="col-span-2 sm:col-span-1 rounded-xl border bcs-card-emerald p-3.5">
+              <div className="text-xs text-[var(--ink-secondary)] font-medium">Net BCS Score</div>
               <div className="font-mono-tabular text-2xl font-bold text-[var(--accent-ink)] mt-1">
-                {score} / {examQuestions.length}
+                {score} <span className="text-sm font-medium text-[var(--ink-muted)]">/ {examQuestions.length}</span>
               </div>
               <div
-                className={`text-[11px] font-mono-tabular font-medium mt-1 ${
+                className={`text-[11px] font-mono-tabular font-semibold mt-1 ${
                   inPassZone
                     ? 'text-[var(--success-ink)]'
                     : 'text-[var(--warning-ink)]'
@@ -1827,29 +1841,35 @@ export function ModelTestView({
                   : `${Number((cutOffTarget - score).toFixed(1))} below ${cutOffTarget} target`}
               </div>
             </div>
-            <div>
-              <div className="text-xs text-[var(--ink-muted)] font-medium">Correct (+1)</div>
+            <div className="rounded-xl border bcs-card-sky p-3.5">
+              <div className="text-xs text-[var(--ink-secondary)] font-medium">Correct (+1)</div>
               <div className="font-mono-tabular text-2xl font-semibold text-[var(--success-ink)] mt-1">
                 {correctCount}
               </div>
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1">Verified hits</div>
             </div>
-            <div>
-              <div className="text-xs text-[var(--ink-muted)] font-medium">Penalty Lost (-0.50)</div>
+            <div className="rounded-xl border bcs-card-rose p-3.5">
+              <div className="text-xs text-[var(--ink-secondary)] font-medium">Penalty (-0.50)</div>
               <div className="font-mono-tabular text-2xl font-semibold text-[var(--danger-ink)] mt-1">
-                -{penalty} ({wrongCount})
+                -{penalty}
+              </div>
+              <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] mt-1">
+                {wrongCount} wrong
               </div>
             </div>
-            <div>
-              <div className="text-xs text-[var(--ink-muted)] font-medium">Skipped (0)</div>
-              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-secondary)] mt-1">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/70 p-3.5">
+              <div className="text-xs text-[var(--ink-secondary)] font-medium">Skipped (0)</div>
+              <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)] mt-1">
                 {skippedCount}
               </div>
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1">No negative loss</div>
             </div>
-            <div>
-              <div className="text-xs text-[var(--ink-muted)] font-medium">Accuracy</div>
+            <div className="rounded-xl border bcs-card-violet p-3.5">
+              <div className="text-xs text-[var(--ink-secondary)] font-medium">Accuracy</div>
               <div className="font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)] mt-1">
                 {accuracy}%
               </div>
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1">On attempted Qs</div>
             </div>
           </div>
 
@@ -2392,10 +2412,10 @@ export function ModelTestView({
                   if (item.id !== 'subject_test') setSubjectFilter('all');
                   emitModelTestUrlSync({ mode: item.id, subject: nextSubject });
                 }}
-                className={`p-4 text-left border rounded-xl transition-colors cursor-pointer ${
+                className={`p-4 text-left border rounded-xl transition-all cursor-pointer ${
                   mode === item.id
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] shadow-2xs'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] hover:shadow-xs text-[var(--ink-primary)]'
                 }`}
               >
                 <div className={`text-sm font-semibold ${mode === item.id ? 'text-[var(--accent-ink)]' : ''}`}>
@@ -2434,10 +2454,10 @@ export function ModelTestView({
                     key={bp.id}
                     type="button"
                     onClick={() => handleApplyBlueprint(bp.id)}
-                    className={`p-2.5 text-left rounded-xl border transition-colors cursor-pointer ${
+                    className={`p-2.5 text-left rounded-xl border transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-[var(--ink-primary)]'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] shadow-2xs'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] hover:shadow-xs text-[var(--ink-primary)]'
                     }`}
                   >
                     <div className={`text-xs font-semibold ${isSelected ? 'text-[var(--accent-ink)]' : ''}`}>
@@ -2467,7 +2487,11 @@ export function ModelTestView({
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset.q, preset.m)}
-                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-strong)] hover:border-[var(--accent-border)] rounded-xl sm:rounded-lg transition-colors text-center whitespace-nowrap shrink-0 cursor-pointer"
+                className={`min-h-[40px] px-3 py-1.5 text-xs font-medium border rounded-xl sm:rounded-lg transition-all text-center whitespace-nowrap shrink-0 cursor-pointer ${
+                  questionCount === preset.q && durationMinutes === preset.m
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-semibold shadow-2xs'
+                    : 'text-[var(--ink-primary)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface-soft)] border-[var(--border-strong)] hover:border-[var(--accent-border)]'
+                }`}
               >
                 {preset.label}
               </button>

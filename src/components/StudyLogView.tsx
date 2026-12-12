@@ -186,7 +186,13 @@ export function StudyLogView({ sessions, modelTests = [] }: StudyLogViewProps) {
             </div>
           </div>
 
-          <div className="py-5 sm:py-6 border-y border-[var(--border-hairline)] text-center space-y-3">
+          <div
+            className={`py-6 px-4 rounded-xl border transition-colors text-center space-y-3 ${
+              running
+                ? 'bcs-card-emerald'
+                : 'bg-[var(--bg-surface-soft)]/60 border-[var(--border-hairline)]'
+            }`}
+          >
             <div
               className={`font-mono-tabular text-5xl font-bold tracking-tight ${
                 running ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]'

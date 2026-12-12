@@ -726,7 +726,7 @@ export function NotesView({
               return (
                 <article
                   key={note.id}
-                  className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col justify-between gap-4 transition-colors"
+                  className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-elevated)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col justify-between gap-4 transition-all"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">

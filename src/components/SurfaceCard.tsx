@@ -77,9 +77,11 @@ export function SurfaceCard({
       {...(inView
         ? { whileInView: 'visible', viewport: { once: true, amount: 0.1 } }
         : { animate: 'visible' })}
-      whileTap={interactive ? { scale: 0.995 } : undefined}
+      whileTap={interactive ? { scale: 0.994 } : undefined}
       variants={containerVariants}
-      className={`relative shadow-[var(--shadow-card)] transition-colors duration-150 ${HUE_SURFACE_CLASS[hue]} ${className}`}
+      className={`relative shadow-[var(--shadow-card)] transition-all duration-150 ${
+        interactive ? 'hover:shadow-[var(--shadow-elevated)] hover:-translate-y-[1px]' : ''
+      } ${HUE_SURFACE_CLASS[hue]} ${className}`}
     >
       {children}
     </Component>

@@ -373,7 +373,7 @@ export function AnswerFreshnessPanel({
   };
 
   return (
-    <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 text-xs ${containerStyle}`}>
+    <div className={`p-3.5 sm:p-4 rounded-2xl border shadow-2xs space-y-3 text-xs ${containerStyle}`}>
       {loading && (
         <div className="px-3 py-2 rounded-lg bg-[var(--bg-surface)]/85 border border-[var(--accent-border)] flex items-center gap-2 text-xs text-[var(--accent-ink)]">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-primary)] shrink-0" />

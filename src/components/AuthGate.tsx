@@ -403,13 +403,13 @@ export function AuthGate() {
         <main className="flex-1 space-y-10 sm:space-y-12">
           {/* Split Hero + Unified 4-Cell Telemetry Strip */}
           <section id="overview" className="scroll-mt-24 space-y-4">
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-8 lg:p-10">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-stretch">
                 <div className="lg:col-span-7 flex flex-col justify-between gap-6">
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[var(--accent-ink)]">
+                    <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)]/70 text-xs font-semibold text-[var(--accent-ink)]">
                       <span>Bangladesh Civil Service</span>
-                      <span aria-hidden="true" className="text-[var(--border-strong)]">
+                      <span aria-hidden="true" className="opacity-50">
                         ·
                       </span>
                       <span>10th–51st BCS &amp; PSC Archive</span>
@@ -420,7 +420,7 @@ export function AuthGate() {
                     </h1>
 
                     <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
-                      48,800+ BCS &amp; PSC MCQs, updated statutory keys, negative-scored mocks, and private revision notes in one workspace.
+                      48,800+ BCS &amp; PSC MCQs, updated statutory keys, negative-scored mocks, and private revision notes in one calm reading workspace.
                     </p>
                   </div>
 
@@ -430,7 +430,7 @@ export function AuthGate() {
                         type="button"
                         onClick={signInWithGoogle}
                         disabled={signingIn}
-                        className="group min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+                        className="group min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                       >
                         <span>
                           {signingIn ? 'Connecting Workspace...' : 'Sign in with Google'}
@@ -443,7 +443,7 @@ export function AuthGate() {
 
                       <Link
                         href="/signup"
-                        className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-sm font-semibold text-[var(--accent-ink)] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-sm font-semibold text-[var(--accent-ink)] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                       >
                         <UserPlus className="w-4 h-4" aria-hidden="true" />
                         <span>Sign Up (Gmail)</span>
@@ -452,7 +452,7 @@ export function AuthGate() {
                       <button
                         type="button"
                         onClick={() => scrollToSection('marks')}
-                        className="min-h-[44px] px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-sm font-medium text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-sm font-medium text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         200-Mark Curriculum
                       </button>
@@ -496,7 +496,7 @@ export function AuthGate() {
             </div>
 
             {/* Unified 4-Column Hairline Telemetry Strip (Single Elevation) */}
-            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
+            <div className="grid grid-cols-2 xl:grid-cols-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden">
               {HERO_METRICS.map((metric, idx) => (
                 <div
                   key={metric.key}
@@ -549,7 +549,7 @@ export function AuthGate() {
                 return (
                   <div
                     key={item.key}
-                    className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-colors p-5 flex flex-col justify-between gap-5"
+                    className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-elevated)] transition-all p-5 flex flex-col justify-between gap-5"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">

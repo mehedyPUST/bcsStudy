@@ -3029,22 +3029,27 @@ export function QuestionBankPanel({
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+                className="px-3.5 py-5 sm:px-6 sm:py-6 space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]"
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-3.5 w-8 rounded bg-[var(--bg-surface-soft)]" />
-                  <div className="h-3.5 w-44 rounded bg-[var(--bg-surface-soft)]" />
-                  <div className="h-3.5 w-24 rounded bg-[var(--bg-surface-soft)]" />
+                  <div className="h-3.5 w-8 rounded ja-skeleton" />
+                  <div className="h-3.5 w-44 rounded ja-skeleton" />
+                  <div className="h-3.5 w-24 rounded ja-skeleton" />
                 </div>
                 <div className="space-y-2 reading-measure">
-                  <div className="h-5 w-11/12 rounded bg-[var(--bg-surface-soft)]" />
-                  <div className="h-5 w-2/3 rounded bg-[var(--bg-surface-soft)]" />
+                  <div className="h-5 w-11/12 rounded ja-skeleton" />
+                  <div className="h-5 w-2/3 rounded ja-skeleton" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="h-[54px] rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]" />
-                  <div className="h-[54px] rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]" />
-                  <div className="h-[54px] rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]" />
-                  <div className="h-[54px] rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]" />
+                  {[0, 1, 2, 3].map((opt) => (
+                    <div
+                      key={opt}
+                      className="h-[54px] rounded-xl bg-[var(--bg-surface-soft)]/55 border border-[var(--border-hairline)] px-4 flex items-center gap-3"
+                    >
+                      <div className="w-7 h-7 rounded-lg ja-skeleton shrink-0" />
+                      <div className="h-4 w-1/2 rounded ja-skeleton" />
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
@@ -3213,18 +3218,18 @@ export function QuestionBankPanel({
                     const isPicked = picked === optIdx;
 
                     let optClass =
-                      'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45';
+                      'bg-[var(--bg-surface-elevated)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 hover:shadow-xs';
                     let badgeClass =
                       'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-secondary)] group-hover/opt:border-[var(--accent-border)] group-hover/opt:bg-[var(--accent-soft)] group-hover/opt:text-[var(--accent-ink)]';
                     if (isAnswerRevealed) {
                       if (isCorrect) {
                         optClass =
-                          'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium';
+                          'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                         badgeClass =
                           'bg-[var(--success-solid)] border-[var(--success-solid)] text-white dark:text-[var(--accent-on-primary)]';
                       } else if (isPicked && !isCorrect) {
                         optClass =
-                          'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium';
+                          'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                         badgeClass =
                           'bg-[var(--danger-border)] border-[var(--danger-border)] text-white';
                       } else {
@@ -3424,7 +3429,7 @@ export function QuestionBankPanel({
                 {/* Explanation & Updated Note + Freshness */}
                 <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full">
                   {isExplanationOpen && (
-                    <div className="p-4 sm:p-5 bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]/70 rounded-xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
+                    <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl shadow-2xs space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                       <div>
                         <span className="font-semibold text-[var(--accent-ink)]">Explanation: </span>
                         <span className="whitespace-pre-line">

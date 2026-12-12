@@ -1371,7 +1371,7 @@ export function MiscInfoView({
                     return (
                       <article
                         key={topic.id}
-                        className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden flex flex-col"
+                        className="rounded-2xl border border-[var(--border-hairline)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden flex flex-col transition-colors"
                       >
                         {/* Topic Card Header */}
                         <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[var(--border-hairline)] flex items-start justify-between gap-3">

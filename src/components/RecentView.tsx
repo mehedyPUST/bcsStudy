@@ -1484,8 +1484,8 @@ export function RecentView({
                     className={`${
                       idx % 2 === 0
                         ? 'bg-[var(--bg-surface)]'
-                        : 'bg-[var(--bg-surface-soft)]/70'
-                    } border border-[var(--border-hairline)] rounded-xl p-4 sm:p-6 flex flex-col gap-4`}
+                        : 'bg-[var(--bg-surface-soft)]/55'
+                    } border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow-card)] p-4 sm:p-6 flex flex-col gap-4 transition-colors`}
                   >
                     <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
                       <div className="order-1 sm:order-none text-xs text-[var(--ink-muted)] flex flex-wrap items-center gap-y-1">
@@ -1655,17 +1655,17 @@ export function RecentView({
                         const isPicked = picked === optIdx;
 
                         let optClass =
-                          'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]';
+                          'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/45 hover:shadow-xs';
                         if (isRevealed) {
                           if (isCorrect) {
                             optClass =
-                              'bg-[var(--accent-soft)] border-[var(--accent-primary)] text-[var(--accent-ink)] font-medium';
+                              'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                           } else if (isPicked && !isCorrect) {
                             optClass =
-                              'bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/15 dark:border-rose-400 dark:text-rose-100';
+                              'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--ink-primary)] font-medium shadow-2xs';
                           } else {
                             optClass =
-                              'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--ink-muted)]';
+                              'bg-[var(--bg-surface-soft)]/65 border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-80';
                           }
                         }
 
@@ -1722,7 +1722,7 @@ export function RecentView({
 
                     <div className="order-5 sm:order-none space-y-4 empty:hidden">
                       {isRevealed && q.explanation && (
-                        <div className="p-4 bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-xl reading-explanation text-[13.5px] sm:text-sm text-[var(--ink-primary)] leading-[1.72]">
+                        <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl shadow-2xs reading-explanation text-[13.5px] sm:text-sm text-[var(--ink-primary)] leading-[1.72]">
                           <span className="font-semibold text-[var(--accent-ink)]">
                             ব্যাখ্যা:{' '}
                           </span>

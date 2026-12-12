@@ -3692,7 +3692,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
-        className={`relative group w-full rounded-xl flex items-center overflow-hidden transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+        className={`relative group w-full rounded-xl flex items-center overflow-hidden transition-all duration-150 cursor-pointer whitespace-nowrap ${
           collapsed
             ? 'h-10 px-0 justify-center'
             : isMobile
@@ -3700,10 +3700,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
         } ${
           isActive
-            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)] font-semibold'
-            : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]/85 font-semibold shadow-2xs'
+            : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]/85'
         }`}
       >
+        {isActive && !collapsed && (
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[var(--accent-primary)]"
+          />
+        )}
         {collapsed ? (
           <Icon
             className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
@@ -3713,7 +3719,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           />
         ) : (
           <>
-            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
               <Icon
                 className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
                   isActive ? 'text-[var(--accent-ink)]' : chip.icon
@@ -3725,11 +3731,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
             {badge !== null && (
               <span
-                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${
+                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 px-1.5 py-0.5 rounded-md ${
                   item.id === 'notes'
-                    ? 'text-amber-700 dark:text-amber-400'
+                    ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
                     : isActive
-                      ? 'text-[var(--accent-ink)]'
+                      ? 'bg-[var(--bg-surface)]/75 text-[var(--accent-ink)]'
                       : 'text-[var(--ink-muted)]'
                 }`}
               >
@@ -4146,14 +4152,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
           }`}
         >
-          <BrandLogoMark size={34} className="rounded-xl shrink-0" />
+          <BrandLogoMark size={34} className="rounded-xl shrink-0 shadow-2xs" />
           {!sidebarCollapsed && (
             <div className="min-w-0 flex-1">
-              <div className="font-display font-bold text-sm tracking-tight text-[var(--ink-primary)] truncate whitespace-nowrap leading-tight">
+              <div className="font-display font-bold text-[14.5px] tracking-tight text-[var(--ink-primary)] truncate whitespace-nowrap leading-tight">
                 Job Assistant
               </div>
-              <div className="text-[11px] text-[var(--accent-ink)] font-medium truncate whitespace-nowrap leading-tight mt-0.5">
-                Study Workspace
+              <div className="text-[11px] text-[var(--accent-ink)] font-semibold truncate whitespace-nowrap leading-tight mt-0.5">
+                BCS &amp; PSC Workspace
               </div>
             </div>
           )}
@@ -4168,12 +4174,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             onClick={() => setSidebarCollapsed((c) => !c)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-12 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-sm text-[var(--ink-muted)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-border)] flex items-center justify-center opacity-0 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer"
+            className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-12 bg-transparent border-0 text-[var(--ink-muted)] hover:text-[var(--accent-ink)] hover:scale-110 flex items-center justify-center opacity-0 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-all duration-150 cursor-pointer"
           >
             {sidebarCollapsed ? (
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
             ) : (
-              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <ChevronLeft className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
             )}
           </button>
           <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)]">
@@ -4186,8 +4192,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               {renderGroupedNav(false)}
             </nav>
 
-            {/* Pinned Bottom Profile, App Settings & Sign Out */}
-            <div className="border-t border-[var(--border-hairline)] p-2.5 space-y-1.5 shrink-0">
+            {/* Pinned Bottom Profile, Daily Focus & App Settings */}
+            <div className="border-t border-[var(--border-hairline)] p-2.5 space-y-1.5 shrink-0 bg-[var(--bg-shell)]">
               <button
                 type="button"
                 onClick={openGoalEditor}
@@ -4196,29 +4202,48 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Profile & Goals)`
                     : 'Profile & Daily Goals'
                 }
-                className={`w-full min-w-0 rounded-xl border flex items-center overflow-hidden transition-colors cursor-pointer ${
+                className={`w-full min-w-0 rounded-xl border flex flex-col overflow-hidden transition-colors cursor-pointer ${
                   sidebarCollapsed
-                    ? 'h-9 px-0 justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
-                    : 'px-2.5 py-2 justify-start gap-2.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
+                    ? 'h-9 px-0 items-center justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
+                    : 'px-2.5 py-2 gap-1.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
                 }`}
               >
-                <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
-                  {initials}
-                </span>
-                {!sidebarCollapsed && (
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap flex items-center gap-1">
-                      <span className="truncate">{displayName}</span>
-                      <BadgeCheck
-                        className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
-                        aria-hidden="true"
-                      />
+                <div className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-2.5'}`}>
+                  <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {initials}
+                  </span>
+                  {!sidebarCollapsed && (
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap flex items-center gap-1">
+                        <span className="truncate">{displayName}</span>
+                        <BadgeCheck
+                          className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)] truncate whitespace-nowrap font-mono-tabular">
+                        {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
+                      </div>
                     </div>
-                    <div className="text-[11px] text-[var(--ink-muted)] truncate whitespace-nowrap font-mono-tabular">
-                      {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
+                  )}
+                </div>
+                {!sidebarCollapsed && (() => {
+                  const goal = profile?.dailyGoalMinutes ?? 240;
+                  const pct = Math.min(100, Math.round((todayFocusMinutes / goal) * 100));
+                  return (
+                    <div className="w-full pt-1 border-t border-[var(--border-hairline)]/70 flex items-center gap-2">
+                      <div className="flex-1 h-1 rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent-primary)] transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="font-mono-tabular text-[10px] font-medium text-[var(--ink-muted)] shrink-0">
+                        {todayFocusMinutes}/{goal}m
+                      </span>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </button>
 
               {sidebarCollapsed ? (
@@ -4343,13 +4368,13 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             }}
             aria-label="Quick jump to subject, bank, or action"
             title="Quick Jump (Ctrl+K)"
-            className="hidden md:inline-flex items-center justify-center lg:justify-between gap-2 w-9 lg:w-[204px] xl:w-[244px] h-9 lg:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]/70 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden md:inline-flex items-center justify-center lg:justify-between gap-2 w-9 lg:w-[216px] xl:w-[260px] h-9 lg:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="inline-flex items-center gap-2 min-w-0">
               <Search className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
               <span className="hidden lg:inline truncate text-[var(--ink-muted)]">Search or jump...</span>
             </span>
-            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
               ⌘K
             </kbd>
           </button>

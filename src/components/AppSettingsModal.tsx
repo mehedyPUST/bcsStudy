@@ -168,9 +168,9 @@ export function AppSettingsModal({
     {
       id: 'standard',
       name: 'Standard',
-      badge: 'Enterprise',
-      description: 'Crisp neutral slate & obsidian surfaces with crisp emerald accents.',
-      swatchesLight: ['#F5F7FB', '#FFFFFF', '#059669'],
+      badge: 'Editorial Slate',
+      description: 'Soft eye-relaxing cool editorial paper & obsidian surfaces with crisp emerald accents.',
+      swatchesLight: ['#E9EEF5', '#F7F9FC', '#059669'],
       swatchesDark: ['#090E17', '#141D2D', '#34D399'],
     },
     {
@@ -178,15 +178,15 @@ export function AppSettingsModal({
       name: 'Eye Comfort',
       badge: 'Low Blue Light',
       description: 'Warm botanical paper & gentle night charcoal for long study sessions.',
-      swatchesLight: ['#EAE6DC', '#F9F7F1', '#256145'],
+      swatchesLight: ['#E6E1D5', '#F6F3EB', '#256145'],
       swatchesDark: ['#11100D', '#1C1A15', '#59A77C'],
     },
     {
       id: 'daraz',
       name: 'Daraz Orange',
       badge: 'Signature',
-      description: 'Crisp neutral surfaces accented with signature Daraz orange.',
-      swatchesLight: ['#F5F5F5', '#FFFFFF', '#F85606'],
+      description: 'Matte neutral stone surfaces accented with signature Daraz orange.',
+      swatchesLight: ['#EDEDEF', '#F9FAFB', '#F85606'],
       swatchesDark: ['#121110', '#1F1C1A', '#F85606'],
     },
   ];

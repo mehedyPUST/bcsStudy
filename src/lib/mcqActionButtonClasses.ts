@@ -1,7 +1,7 @@
 export const MCQ_ACTION_THEME = {
   /** Quiet ghost/hairline action buttons: Answer/Hide, Mark Read, Edit, Save */
   neutral:
-    'bg-transparent text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
+    'bg-[var(--bg-surface)]/55 text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
 
   /** Active success toggle: Read, Noted / Saved to Notes */
   activeEmerald:
@@ -9,11 +9,11 @@ export const MCQ_ACTION_THEME = {
 
   /** Primary verify action */
   verify:
-    'bg-transparent text-[var(--accent-ink)] border-[var(--accent-border)]/85 hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
+    'bg-[var(--accent-soft)]/55 text-[var(--accent-ink)] border-[var(--accent-border)]/85 hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
 
   /** Accent-tinted hover: Short Note, Note, Save to Notes */
   emeraldHover:
-    'bg-transparent text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
+    'bg-[var(--bg-surface)]/55 text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/35',
 
   /** Active amber toggle: Saved bookmark */
   activeAmber:
@@ -21,5 +21,5 @@ export const MCQ_ACTION_THEME = {
 
   /** Destructive hover: Delete */
   dangerHover:
-    'bg-transparent text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] hover:border-[var(--danger-border)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/35',
+    'bg-[var(--bg-surface)]/55 text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)] hover:border-[var(--danger-border)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/35',
 } as const;

@@ -1265,11 +1265,21 @@ export function SubjectBlogsView({
 
         {/* Loading / Error / Article Content Grid */}
         {loadingPost ? (
-          <div className="p-14 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
-            <Loader2 className="w-6 h-6 animate-spin text-[var(--accent-primary)] mx-auto" />
-            <p className="text-sm font-medium text-[var(--ink-primary)]">
-              “{activeMeta.title}” লোড হচ্ছে…
-            </p>
+          <div className="p-6 sm:p-10 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] space-y-5" aria-busy="true">
+            <div className="reading-measure mx-auto space-y-4">
+              <div className="h-3.5 w-48 rounded ja-skeleton" />
+              <div className="h-8 w-4/5 rounded-lg ja-skeleton" />
+              <div className="h-px bg-[var(--border-hairline)] my-4" />
+              <div className="space-y-3">
+                <div className="h-4 w-full rounded ja-skeleton" />
+                <div className="h-4 w-11/12 rounded ja-skeleton" />
+                <div className="h-4 w-5/6 rounded ja-skeleton" />
+                <div className="h-4 w-3/4 rounded ja-skeleton" />
+              </div>
+              <p className="text-xs font-medium text-[var(--ink-muted)] pt-2">
+                “{activeMeta.title}” লোড হচ্ছে…
+              </p>
+            </div>
           </div>
         ) : loadError ? (
           <div role="alert" className="p-10 text-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-3">
@@ -2230,7 +2240,7 @@ export function SubjectBlogsView({
                       key={guide.id}
                       type="button"
                       onClick={() => openPost(guide)}
-                      className="text-left p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-colors cursor-pointer group"
+                      className="text-left p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-elevated)] transition-all cursor-pointer group"
                     >
                       <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
                         <span className="font-semibold text-[var(--accent-ink)] truncate">
@@ -2588,7 +2598,7 @@ export function SubjectBlogsView({
                                   }
                                 : undefined
                             }
-                            className={`p-4 sm:p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent-border)] transition-colors flex flex-col justify-between gap-3 ${
+                            className={`p-4 sm:p-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-elevated)] transition-all flex flex-col justify-between gap-3 ${
                               post.id === firstPagePostId ? 'scroll-mt-3 sm:scroll-mt-4' : ''
                             }`}
                           >
