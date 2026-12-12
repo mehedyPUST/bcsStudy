@@ -179,7 +179,7 @@ export function QuestionBankPanel({
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [activeTab, setActiveTab] = useState<BankTab>(initialRoute?.tab ?? 'all');
   const [readFilter, setReadFilter] = useState<'all' | 'unread' | 'read'>(
-    initialRoute?.readFilter ?? 'all'
+    initialRoute?.readFilter ?? 'unread'
   );
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(
     initialRoute?.subject ?? 'all'
@@ -223,7 +223,7 @@ export function QuestionBankPanel({
     (seriesFilter !== 'all' ? 1 : 0) +
     (customPoolFilter ? 1 : 0) +
     (activeTab !== 'all' ? 1 : 0) +
-    (readFilter !== 'all' ? 1 : 0) +
+    (readFilter !== 'unread' ? 1 : 0) +
     (sortOrder !== 'default' ? 1 : 0);
 
   // Sync / Import feedback
@@ -298,7 +298,7 @@ export function QuestionBankPanel({
     setSortOrder('default');
     if (compact || !routeState) {
       setActiveTab('all');
-      setReadFilter('all');
+      setReadFilter('unread');
       setSpecificBatch('all');
       setSubjectFilter('all');
       setSearchQuery('');
@@ -1506,14 +1506,14 @@ export function QuestionBankPanel({
     setSortOrder('default');
     setExplorerSeriesId(null);
     setActiveTab('all');
-    setReadFilter('all');
+    setReadFilter('unread');
     setPage(0);
     emitBankUrlSync({
       query: '',
       subject: 'all',
       batch: 'all',
       tab: 'all',
-      readFilter: 'all',
+      readFilter: 'unread',
     });
   };
 

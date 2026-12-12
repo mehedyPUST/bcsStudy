@@ -192,7 +192,7 @@ export function createDefaultWorkspaceRoute(view: AppView = 'overview'): ParsedW
     bank: {
       subject: 'all',
       tab: 'all',
-      readFilter: 'all',
+      readFilter: 'unread',
       batch: 'all',
       query: '',
     },
@@ -364,7 +364,7 @@ export function parseWorkspaceUrl(
       route.bank.tab = tabParam as QuestionBankTab;
     }
     const readParam = params.get('read');
-    if (readParam === 'unread' || readParam === 'read') {
+    if (readParam === 'all' || readParam === 'unread' || readParam === 'read') {
       route.bank.readFilter = readParam;
     }
     const batchParam = params.get('batch');
@@ -642,7 +642,7 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
         route.bank.subject !== 'all' ? `/${baseSlug}/${route.bank.subject}` : `/${baseSlug}`;
 
       if (route.bank.tab !== 'all') params.set('tab', route.bank.tab);
-      if (route.bank.readFilter !== 'all') params.set('read', route.bank.readFilter);
+      if (route.bank.readFilter !== 'unread') params.set('read', route.bank.readFilter);
       if (route.bank.batch !== 'all') params.set('batch', route.bank.batch);
       if (route.bank.query.trim()) params.set('q', route.bank.query.trim());
 

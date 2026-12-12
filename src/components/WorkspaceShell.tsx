@@ -3112,7 +3112,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       next.bank = {
         subject: subjectFilter,
         tab: mode === 'bookmarked' || mode === 'custom' ? mode : 'all',
-        readFilter: 'all',
+        readFilter: 'unread',
         batch: 'all',
         query: '',
       };
@@ -3532,7 +3532,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     (routeState.bank.subject !== 'all' ? 1 : 0) +
     (routeState.bank.batch !== 'all' ? 1 : 0) +
     (routeState.bank.tab !== 'all' ? 1 : 0) +
-    (routeState.bank.readFilter !== 'all' ? 1 : 0) +
+    (routeState.bank.readFilter !== 'unread' ? 1 : 0) +
     (routeState.bank.query.trim() ? 1 : 0);
 
   const handleOpenBankFiltersFromSidebar = (isMobile: boolean) => {
@@ -4875,7 +4875,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 (routeState.bank.subject !== 'all' ? 1 : 0) +
                 (routeState.bank.batch !== 'all' ? 1 : 0) +
                 (routeState.bank.tab !== 'all' ? 1 : 0) +
-                (routeState.bank.readFilter !== 'all' ? 1 : 0) +
+                (routeState.bank.readFilter !== 'unread' ? 1 : 0) +
                 (routeState.bank.query.trim() ? 1 : 0);
               return (
                 <div className={bankControlsExpanded && !focusMode ? 'space-y-4' : 'space-y-3'}>
