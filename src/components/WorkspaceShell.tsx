@@ -126,6 +126,7 @@ import {
   LIVE_MCQ_09_SEP_2022_JSON_PATH,
   LIVE_MCQ_10_JUN_2022_JSON_PATH,
   LIVE_MCQ_11_NOV_2022_JSON_PATH,
+  LIVE_MCQ_11_SEP_2026_JSON_PATH,
   LIVE_MCQ_12_AUG_2022_JSON_PATH,
   LIVE_MCQ_13_MAY_2022_JSON_PATH,
   LIVE_MCQ_13_NOV_2026_JSON_PATH,
@@ -136,6 +137,7 @@ import {
   LIVE_MCQ_17_JUN_2022_JSON_PATH,
   LIVE_MCQ_18_MAR_2022_JSON_PATH,
   LIVE_MCQ_18_NOV_2022_JSON_PATH,
+  LIVE_MCQ_18_SEP_2026_JSON_PATH,
   LIVE_MCQ_19_AUG_2022_JSON_PATH,
   LIVE_MCQ_20_MAY_2022_JSON_PATH,
   LIVE_MCQ_20_NOV_2026_JSON_PATH,
@@ -144,6 +146,7 @@ import {
   LIVE_MCQ_23_OCT_2026_JSON_PATH,
   LIVE_MCQ_25_MAR_2022_JSON_PATH,
   LIVE_MCQ_25_NOV_2022_JSON_PATH,
+  LIVE_MCQ_25_SEP_2026_JSON_PATH,
   LIVE_MCQ_26_AUG_2022_JSON_PATH,
   LIVE_MCQ_27_NOV_2026_JSON_PATH,
   LIVE_MCQ_28_OCT_2022_JSON_PATH,
@@ -1303,6 +1306,39 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             shortBatch: 'Live MCQ (02 Oct 2026)',
           }),
       },
+      {
+        key: 'live_sep25_2026',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_25_SEP_2026_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_25sep2026',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (25 Sep 2026)',
+          }),
+      },
+      {
+        key: 'live_sep18_2026',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_18_SEP_2026_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_18sep2026',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (18 Sep 2026)',
+          }),
+      },
+      {
+        key: 'live_sep11_2026',
+        scope: 'live-mcq',
+        url: LIVE_MCQ_11_SEP_2026_JSON_PATH,
+        transform: (payload) =>
+          normalizeExtractedLiveMcqJson(payload, {
+            idPrefix: 'livemcq_11sep2026',
+            batchGroup: 'live-mcq',
+            shortBatch: 'Live MCQ (11 Sep 2026)',
+          }),
+      },
     ];
 
     const pendingTasks = allTasks.filter((t) => !loadedArchiveKeysRef.current.has(t.key));
@@ -1315,7 +1351,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       bcs: 1,
       psc: 1,
       other: 8,
-      'live-mcq': 45,
+      'live-mcq': 48,
     };
     const loadedCountByScope: Record<ArchiveScopeKey, number> = {
       bcs: 0,
