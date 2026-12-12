@@ -2111,8 +2111,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           const nextProg = payload.isPureCustom
             ? (prev.questionProgress ?? []).filter((p) => p.questionId !== qId)
             : (prev.questionProgress ?? []).map((p) =>
-                p.questionId === qId ? { ...p, trashed: true, purged: true, updatedAt: nowIso } : p
-              );
+              p.questionId === qId ? { ...p, trashed: true, purged: true, updatedAt: nowIso } : p
+            );
           return {
             ...prev,
             bankQuestions: nextBank,
@@ -2329,12 +2329,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     void backfillMongoWorkspace({
       profile: profile
         ? {
-            displayName: profile.displayName,
-            targetBcs: profile.targetBcs,
-            dailyGoalMinutes: profile.dailyGoalMinutes,
-            examDate: profile.examDate,
-            theme: profile.theme,
-          }
+          displayName: profile.displayName,
+          targetBcs: profile.targetBcs,
+          dailyGoalMinutes: profile.dailyGoalMinutes,
+          examDate: profile.examDate,
+          theme: profile.theme,
+        }
         : undefined,
       syllabusProgress: syllabusItems.map((s) => ({
         topicId: s.topicId,
@@ -3692,17 +3692,15 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         aria-current={isActive ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
-        className={`relative group w-full rounded-xl flex items-center overflow-hidden transition-all duration-150 cursor-pointer whitespace-nowrap ${
-          collapsed
-            ? 'h-10 px-0 justify-center'
-            : isMobile
-              ? 'px-2.5 min-h-[44px] py-2 text-[14px] justify-between gap-2.5 text-left'
-              : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
-        } ${
-          isActive
+        className={`relative group w-full rounded-xl flex items-center overflow-hidden transition-all duration-150 cursor-pointer whitespace-nowrap ${collapsed
+          ? 'h-10 px-0 justify-center'
+          : isMobile
+            ? 'px-2.5 min-h-[44px] py-2 text-[14px] justify-between gap-2.5 text-left'
+            : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
+          } ${isActive
             ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]/85 font-semibold shadow-2xs'
             : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]/85'
-        }`}
+          }`}
       >
         {isActive && !collapsed && (
           <span
@@ -3712,18 +3710,16 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
         {collapsed ? (
           <Icon
-            className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
-              isActive ? 'text-[var(--accent-ink)]' : chip.icon
-            }`}
+            className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${isActive ? 'text-[var(--accent-ink)]' : chip.icon
+              }`}
             aria-hidden="true"
           />
         ) : (
           <>
             <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
               <Icon
-                className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${
-                  isActive ? 'text-[var(--accent-ink)]' : chip.icon
-                }`}
+                className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${isActive ? 'text-[var(--accent-ink)]' : chip.icon
+                  }`}
                 aria-hidden="true"
               />
               <span className="truncate">{item.label}</span>
@@ -3731,13 +3727,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
             {badge !== null && (
               <span
-                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 px-1.5 py-0.5 rounded-md ${
-                  item.id === 'notes'
-                    ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
-                    : isActive
-                      ? 'bg-[var(--bg-surface)]/75 text-[var(--accent-ink)]'
-                      : 'text-[var(--ink-muted)]'
-                }`}
+                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 px-1.5 py-0.5 rounded-md ${item.id === 'notes'
+                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                  : isActive
+                    ? 'bg-[var(--bg-surface)]/75 text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-muted)]'
+                  }`}
               >
                 {badge > 999 ? `${Math.floor(badge / 1000)}k+` : badge}
               </span>
@@ -3777,11 +3772,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               ) : (
                 <div
                   aria-hidden={collapsed || undefined}
-                  className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ${
-                    collapsed
-                      ? 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
-                      : 'grid-rows-[1fr] opacity-100 mb-1'
-                  }`}
+                  className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ${collapsed
+                    ? 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
+                    : 'grid-rows-[1fr] opacity-100 mb-1'
+                    }`}
                 >
                   <div className="overflow-hidden">
                     {isCollapsibleArchives ? (
@@ -3793,9 +3787,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       >
                         <span className="truncate whitespace-nowrap">{grp.label}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${
-                            showItems ? '' : '-rotate-90'
-                          }`}
+                          className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${showItems ? '' : '-rotate-90'
+                            }`}
                           aria-hidden="true"
                         />
                       </button>
@@ -3842,13 +3835,11 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         <button
                           type="button"
                           onClick={() => handleOpenBankFiltersFromSidebar(isMobile)}
-                          className={`flex-1 min-w-0 rounded-xl border flex items-center justify-between gap-2 px-2.5 text-left transition-colors cursor-pointer ${
-                            isMobile ? 'min-h-[42px] py-2' : 'min-h-[36px] py-1.5'
-                          } ${
-                            activeArchiveFilterCount > 0
+                          className={`flex-1 min-w-0 rounded-xl border flex items-center justify-between gap-2 px-2.5 text-left transition-colors cursor-pointer ${isMobile ? 'min-h-[42px] py-2' : 'min-h-[36px] py-1.5'
+                            } ${activeArchiveFilterCount > 0
                               ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                               : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] hover:border-[var(--accent-border)] font-medium'
-                          }`}
+                            }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             <SlidersHorizontal
@@ -3875,9 +3866,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           onClick={() => scrollArchiveToTop(isMobile)}
                           aria-label="Scroll to top of question bank"
                           title="Back to top"
-                          className={`shrink-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--accent-ink)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors cursor-pointer ${
-                            isMobile ? 'min-h-[42px] w-[42px]' : 'min-h-[36px] w-9'
-                          }`}
+                          className={`shrink-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--accent-ink)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors cursor-pointer ${isMobile ? 'min-h-[42px] w-[42px]' : 'min-h-[36px] w-9'
+                            }`}
                         >
                           <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -3914,25 +3904,25 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     const entries: QuickJumpEntry[] = [
       ...(dueReviewCount > 0
         ? [
-            {
-              id: 'action-due-review',
-              title: `Spaced Review Due (${dueReviewCount} Qs)`,
-              subtitle: 'Practice questions prioritized by your retention curve',
-              badge: 'Due',
-              run: () => handleNavigate('practice', 'all', 'due'),
-            },
-          ]
+          {
+            id: 'action-due-review',
+            title: `Spaced Review Due (${dueReviewCount} Qs)`,
+            subtitle: 'Practice questions prioritized by your retention curve',
+            badge: 'Due',
+            run: () => handleNavigate('practice', 'all', 'due'),
+          },
+        ]
         : []),
       ...(mistakeCount > 0
         ? [
-            {
-              id: 'action-mistakes',
-              title: `Drill ${mistakeCount} Missed Questions`,
-              subtitle: 'Immediate active recall on questions you missed previously',
-              badge: 'Quick Action',
-              run: () => handleNavigate('practice', 'all', 'mistakes'),
-            },
-          ]
+          {
+            id: 'action-mistakes',
+            title: `Drill ${mistakeCount} Missed Questions`,
+            subtitle: 'Immediate active recall on questions you missed previously',
+            badge: 'Quick Action',
+            run: () => handleNavigate('practice', 'all', 'mistakes'),
+          },
+        ]
         : []),
       {
         id: 'action-app-settings',
@@ -4131,13 +4121,12 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   return (
     <div
-      className={`h-dvh overflow-hidden w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${
-        focusMode
-          ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]'
-          : sidebarCollapsed
-            ? 'lg:grid-cols-[74px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
-            : 'lg:grid-cols-[268px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
-      } lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+      className={`h-dvh overflow-hidden w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)] p-0 lg:p-3 flex flex-col gap-0 lg:grid ${focusMode
+        ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]'
+        : sidebarCollapsed
+          ? 'lg:grid-cols-[74px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[268px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
+        } lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
       <a
         href="#workspace-main-content"
@@ -4148,9 +4137,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
       {!focusMode && (
         <div
-          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)] z-30 ${
-            sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
-          }`}
+          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)] z-30 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
+            }`}
         >
           <BrandLogoMark size={34} className="rounded-xl shrink-0 shadow-2xs" />
           {!sidebarCollapsed && (
@@ -4184,9 +4172,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           </button>
           <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)]">
             <nav
-              className={`flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden ${
-                sidebarCollapsed ? 'no-scrollbar' : 'scrollbar-subtle'
-              }`}
+              className={`flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden ${sidebarCollapsed ? 'no-scrollbar' : 'scrollbar-subtle'
+                }`}
               aria-label="Primary Workspace Navigation"
             >
               {renderGroupedNav(false)}
@@ -4202,11 +4189,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     ? `${displayName} · ${profile?.targetBcs ?? '47th BCS'} (Profile & Goals)`
                     : 'Profile & Daily Goals'
                 }
-                className={`w-full min-w-0 rounded-xl border flex flex-col overflow-hidden transition-colors cursor-pointer ${
-                  sidebarCollapsed
-                    ? 'h-9 px-0 items-center justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
-                    : 'px-2.5 py-2 gap-1.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
-                }`}
+                className={`w-full min-w-0 rounded-xl border flex flex-col overflow-hidden transition-colors cursor-pointer ${sidebarCollapsed
+                  ? 'h-9 px-0 items-center justify-center border-transparent bg-transparent hover:bg-[var(--bg-surface-soft)]'
+                  : 'px-2.5 py-2 gap-1.5 text-left border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)]'
+                  }`}
               >
                 <div className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-2.5'}`}>
                   <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] dark:bg-[var(--accent-soft)] dark:border dark:border-[var(--accent-border)] text-[var(--accent-on-primary)] dark:text-[var(--accent-ink)] text-[11px] font-bold flex items-center justify-center shrink-0">
@@ -4288,7 +4274,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                             : 'Std'}
                     </span>
                   </button>
-
+                  {/* jhsdjdhj */}
                   <button
                     type="button"
                     onClick={signOutUser}
@@ -4297,7 +4283,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     className="h-9 px-2.5 rounded-xl border border-[var(--danger-border)]/45 bg-[var(--bg-surface)] hover:bg-[var(--danger-bg)] hover:border-[var(--danger-border)] text-xs font-semibold text-[var(--danger-ink)] flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Exit</span>
+                    <span>Sign Out</span>
                   </button>
                 </div>
               )}
@@ -4308,155 +4294,154 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
       {/* GRID 2: Floating Top Workspace Header Bar */}
       {!focusMode && (
-      <header
-        className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 lg:py-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
-      >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          {activeView !== 'overview' ? (
-            <button
-              type="button"
-              onClick={() => handleNavigate('overview')}
-              aria-label="Back to Overview"
-              title="Back to Overview"
-              className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <BrandLogoMark size={34} className="lg:hidden rounded-xl shrink-0" />
-          )}
-
-          <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
-            <span className="hidden lg:inline text-xs font-medium text-[var(--ink-muted)] whitespace-nowrap">
-              {activeView === 'overview' ? 'Workspace' : activeGroupLabel}
-            </span>
-            <span className="hidden lg:inline text-xs text-[var(--border-strong)]" aria-hidden="true">
-              /
-            </span>
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={activeView}
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.12 }}
-                className="font-display font-bold lg:font-semibold text-[var(--ink-primary)] truncate text-[15px] sm:text-base lg:text-sm tracking-tight leading-tight"
-              >
-                {activeView === 'overview' ? (
-                  <>
-                    <span className="lg:hidden">Job Assistant</span>
-                    <span className="hidden lg:inline">{activeNavLabel}</span>
-                  </>
-                ) : (
-                  activeNavLabel
-                )}
-              </motion.h1>
-            </AnimatePresence>
-            <span className="lg:hidden text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate leading-tight">
-              {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setQuickJumpQuery('');
-              setQuickJumpCursor(0);
-              setQuickJumpOpen(true);
-            }}
-            aria-label="Quick jump to subject, bank, or action"
-            title="Quick Jump (Ctrl+K)"
-            className="hidden md:inline-flex items-center justify-center lg:justify-between gap-2 w-9 lg:w-[216px] xl:w-[260px] h-9 lg:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <Search className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-              <span className="hidden lg:inline truncate text-[var(--ink-muted)]">Search or jump...</span>
-            </span>
-            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
-              ⌘K
-            </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setQuickJumpQuery('');
-              setQuickJumpCursor(0);
-              setQuickJumpOpen(true);
-            }}
-            aria-label="Quick jump search"
-            title="Quick Jump"
-            className="md:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--accent-ink)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-          >
-            <Search className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen((prev) => !prev)}
-            aria-label="Open menu sidebar"
-            aria-expanded={mobileNavOpen}
-            className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-          >
-            <Menu className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <div className="hidden lg:flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleFocusMode}
-              aria-pressed={focusMode}
-              title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}
-              className={`h-9 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                focusMode
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
-              }`}
-            >
-              {focusMode ? (
-                <>
-                  <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Exit Focus</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-                  <span>Zen Focus</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => openAppSettings('appearance')}
-              aria-label="Open Site and App Settings"
-              title="Site / App Settings"
-              className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-            </button>
-            <span className="h-5 w-px bg-[var(--border-hairline)] mx-0.5 shrink-0" aria-hidden="true" />
-            {activeView === 'model-test' ? (
+        <header
+          className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 lg:py-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
+        >
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {activeView !== 'overview' ? (
               <button
                 type="button"
-                onClick={() => handleNavigate('practice')}
-                className="h-9 px-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent-ink)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => handleNavigate('overview')}
+                aria-label="Back to Overview"
+                title="Back to Overview"
+                className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
               >
-                Practice Drill
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
             ) : (
+              <BrandLogoMark size={34} className="lg:hidden rounded-xl shrink-0" />
+            )}
+
+            <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
+              <span className="hidden lg:inline text-xs font-medium text-[var(--ink-muted)] whitespace-nowrap">
+                {activeView === 'overview' ? 'Workspace' : activeGroupLabel}
+              </span>
+              <span className="hidden lg:inline text-xs text-[var(--border-strong)]" aria-hidden="true">
+                /
+              </span>
+              <AnimatePresence mode="wait">
+                <motion.h1
+                  key={activeView}
+                  initial={{ opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.12 }}
+                  className="font-display font-bold lg:font-semibold text-[var(--ink-primary)] truncate text-[15px] sm:text-base lg:text-sm tracking-tight leading-tight"
+                >
+                  {activeView === 'overview' ? (
+                    <>
+                      <span className="lg:hidden">Job Assistant</span>
+                      <span className="hidden lg:inline">{activeNavLabel}</span>
+                    </>
+                  ) : (
+                    activeNavLabel
+                  )}
+                </motion.h1>
+              </AnimatePresence>
+              <span className="lg:hidden text-[11px] text-[var(--ink-muted)] font-mono-tabular truncate leading-tight">
+                {profile?.targetBcs ?? '47th BCS'} · {allQuestions.length.toLocaleString()} MCQs
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setQuickJumpQuery('');
+                setQuickJumpCursor(0);
+                setQuickJumpOpen(true);
+              }}
+              aria-label="Quick jump to subject, bank, or action"
+              title="Quick Jump (Ctrl+K)"
+              className="hidden md:inline-flex items-center justify-center lg:justify-between gap-2 w-9 lg:w-[216px] xl:w-[260px] h-9 lg:px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 hover:bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <Search className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                <span className="hidden lg:inline truncate text-[var(--ink-muted)]">Search or jump...</span>
+              </span>
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] font-mono-tabular text-[10.5px] text-[var(--ink-muted)] shrink-0">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQuickJumpQuery('');
+                setQuickJumpCursor(0);
+                setQuickJumpOpen(true);
+              }}
+              aria-label="Quick jump search"
+              title="Quick Jump"
+              className="md:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--accent-ink)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label="Open menu sidebar"
+              aria-expanded={mobileNavOpen}
+              className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            >
+              <Menu className="w-4 h-4" aria-hidden="true" />
+            </button>
+
+            <div className="hidden lg:flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => handleNavigate('model-test')}
-                className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={toggleFocusMode}
+                aria-pressed={focusMode}
+                title={focusMode ? 'Exit Zen Focus Mode' : 'Zen Focus Reading Mode'}
+                className={`h-9 px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${focusMode
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+                  }`}
               >
-                Start Model Test
+                {focusMode ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Exit Focus</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                    <span>Zen Focus</span>
+                  </>
+                )}
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => openAppSettings('appearance')}
+                aria-label="Open Site and App Settings"
+                title="Site / App Settings"
+                className="w-9 h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+              </button>
+              <span className="h-5 w-px bg-[var(--border-hairline)] mx-0.5 shrink-0" aria-hidden="true" />
+              {activeView === 'model-test' ? (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('practice')}
+                  className="h-9 px-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent-ink)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Practice Drill
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('model-test')}
+                  className="h-9 px-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Start Model Test
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
       )}
 
       {/* Quick Study Jump Command Palette */}
@@ -4542,19 +4527,17 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           setQuickJumpOpen(false);
                           entry.run();
                         }}
-                        className={`w-full px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                          selected
-                            ? 'bg-[var(--accent-soft)]'
-                            : 'hover:bg-[var(--bg-surface-soft)]'
-                        }`}
+                        className={`w-full px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${selected
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'hover:bg-[var(--bg-surface-soft)]'
+                          }`}
                       >
                         <div className="min-w-0">
                           <div
-                            className={`text-sm font-semibold truncate ${
-                              selected
-                                ? 'text-[var(--accent-ink)]'
-                                : 'text-[var(--ink-primary)]'
-                            }`}
+                            className={`text-sm font-semibold truncate ${selected
+                              ? 'text-[var(--accent-ink)]'
+                              : 'text-[var(--ink-primary)]'
+                              }`}
                           >
                             {entry.title}
                           </div>
@@ -4565,11 +4548,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         <div className="flex items-center gap-2 shrink-0">
                           {entry.badge && (
                             <span
-                              className={`text-[11px] font-mono-tabular font-semibold ${
-                                selected
-                                  ? 'text-[var(--accent-ink)]'
-                                  : 'text-[var(--ink-muted)]'
-                              }`}
+                              className={`text-[11px] font-mono-tabular font-semibold ${selected
+                                ? 'text-[var(--accent-ink)]'
+                                : 'text-[var(--ink-muted)]'
+                                }`}
                             >
                               {entry.badge}
                             </span>
@@ -4689,11 +4671,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       toggleFocusMode();
                     }}
                     aria-pressed={focusMode}
-                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                      focusMode
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)]'
-                    }`}
+                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${focusMode
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)]'
+                      }`}
                   >
                     {focusMode ? (
                       <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -4708,11 +4689,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     data-haptic="custom"
                     onClick={toggleHapticFeedback}
                     aria-pressed={hapticFeedback}
-                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                      hapticFeedback
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
-                    }`}
+                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${hapticFeedback
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
+                      }`}
                   >
                     <Vibrate className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{hapticFeedback ? 'Haptics On' : 'Haptics Off'}</span>
@@ -4843,11 +4823,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         id="workspace-main-content"
         tabIndex={-1}
         data-surface="app"
-        className={`relative ${
-          focusMode
-            ? 'lg:col-start-1 lg:row-start-1 lg:max-w-[960px] lg:mx-auto lg:w-full'
-            : 'lg:col-start-2 lg:row-start-2'
-        } min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] lg:shadow-[var(--shadow-card)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
+        className={`relative ${focusMode
+          ? 'lg:col-start-1 lg:row-start-1 lg:max-w-[960px] lg:mx-auto lg:w-full'
+          : 'lg:col-start-2 lg:row-start-2'
+          } min-w-0 min-h-0 w-full flex-1 flex flex-col bg-[var(--bg-canvas)] lg:bg-[var(--bg-surface)] lg:rounded-2xl lg:border lg:border-[var(--border-hairline)] lg:shadow-[var(--shadow-card)] overflow-hidden print:block print:overflow-visible print:border-0 print:p-0 focus:outline-none`}
       >
         {/* Mobile Pull-to-Refresh Indicator */}
         <div
@@ -4859,9 +4838,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-md dark:shadow-none text-xs font-semibold text-[var(--ink-primary)]">
             <span ref={pullIconRef} className="inline-flex items-center justify-center">
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[var(--accent-ink)] ${
-                  pullStage === 'refreshing' ? 'animate-spin' : ''
-                }`}
+                className={`w-3.5 h-3.5 text-[var(--accent-ink)] ${pullStage === 'refreshing' ? 'animate-spin' : ''
+                  }`}
                 aria-hidden="true"
               />
             </span>
@@ -4882,11 +4860,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchEnd}
-          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 ${
-            focusMode
-              ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-6'
-              : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5'
-          } print:overflow-visible print:p-0`}
+          className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-subtle px-3 py-3 sm:px-4 sm:py-4 lg:p-5 ${focusMode
+            ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-6'
+            : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-5'
+            } print:overflow-visible print:p-0`}
         >
           <div ref={pullContentRef} className="w-full min-h-full flex flex-col">
             {workspaceDbError && (
@@ -4933,305 +4910,303 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               transition={{ duration: 0.14 }}
               className="w-full flex-1"
             >
-            {activeView === 'overview' && (
-              <OverviewView
-                allQuestions={allQuestions}
-                trashedQuestions={trashedQuestions}
-                dbSyncedCount={mergedBankQuestions.length}
-                syllabusProgress={syllabusMap}
-                questionProgress={questionProgressMap}
-                modelTests={mergedModelTests}
-                tasks={mergedTasks}
-                sessions={mergedSessions}
-                onNavigate={handleNavigate}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
-            )}
-            {activeView === 'job-prep' && (
-              <JobPrepView
-                allQuestions={allQuestions}
-                syllabusProgress={syllabusMap}
-                questionProgress={questionProgressMap}
-                modelTests={mergedModelTests}
-                tasks={mergedTasks}
-                initialTrack={routeState.jobPrep.track}
-                onUrlSync={syncJobPrepRoute}
-                onNavigate={handleNavigate}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
-            )}
-            {activeView === 'recent' && (
-              <RecentView
-                initialDate={routeState.recent.date}
-                initialSubject={routeState.recent.subject}
-                savedRecentQuestions={savedRecentQuestions}
-                trashedRecentQuestions={trashedRecentQuestions}
-                questionProgress={questionProgressMap}
-                onUrlSync={syncRecentRoute}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
-            )}
-            {activeView === 'misc-info' && (
-              <MiscInfoView
-                initialCategory={routeState.miscInfo.category}
-                initialQuery={routeState.miscInfo.query}
-                savedNoteTitles={mergedNotes.map((n) => n.title)}
-                customEntries={mergedMiscInfo}
-                onUrlSync={syncMiscInfoRoute}
-                onNavigatePractice={(subId) => handleNavigate('practice', subId, 'all')}
-              />
-            )}
-            {(activeView === 'question-bank' ||
-              activeView === 'psc-question-bank' ||
-              activeView === 'other-question-bank' ||
-              activeView === 'live-mcq-bank') && (() => {
-              const bankMeta = BANK_STREAM_HEADERS[activeView];
-              const counts = {
-                bcs: bcsQuestionCount,
-                psc: pscQuestionCount,
-                other: otherQuestionCount,
-                liveMcq: liveMcqQuestionCount,
-                topic: TOPIC_TOTAL_COUNT,
-              };
-              const scopeCount =
-                bankMeta.scope === 'bcs'
-                  ? bcsQuestionCount
-                  : bankMeta.scope === 'psc'
-                    ? pscQuestionCount
-                    : bankMeta.scope === 'other'
-                      ? otherQuestionCount
-                      : liveMcqQuestionCount;
-              const activeBankFilterCount =
-                (routeState.bank.subject !== 'all' ? 1 : 0) +
-                (routeState.bank.batch !== 'all' ? 1 : 0) +
-                (routeState.bank.tab !== 'all' ? 1 : 0) +
-                (routeState.bank.readFilter !== 'unread' ? 1 : 0) +
-                (routeState.bank.query.trim() ? 1 : 0);
-              return (
-                <div className={bankControlsExpanded && !focusMode ? 'space-y-4' : 'space-y-3'}>
-                  {!focusMode && (
-                  <div className="no-print flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="hidden lg:block min-w-0">
-                        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-                          {bankMeta.title}
-                        </h2>
-                        <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
-                          {bankMeta.subtitle}
-                        </p>
-                      </div>
+              {activeView === 'overview' && (
+                <OverviewView
+                  allQuestions={allQuestions}
+                  trashedQuestions={trashedQuestions}
+                  dbSyncedCount={mergedBankQuestions.length}
+                  syllabusProgress={syllabusMap}
+                  questionProgress={questionProgressMap}
+                  modelTests={mergedModelTests}
+                  tasks={mergedTasks}
+                  sessions={mergedSessions}
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              )}
+              {activeView === 'job-prep' && (
+                <JobPrepView
+                  allQuestions={allQuestions}
+                  syllabusProgress={syllabusMap}
+                  questionProgress={questionProgressMap}
+                  modelTests={mergedModelTests}
+                  tasks={mergedTasks}
+                  initialTrack={routeState.jobPrep.track}
+                  onUrlSync={syncJobPrepRoute}
+                  onNavigate={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              )}
+              {activeView === 'recent' && (
+                <RecentView
+                  initialDate={routeState.recent.date}
+                  initialSubject={routeState.recent.subject}
+                  savedRecentQuestions={savedRecentQuestions}
+                  trashedRecentQuestions={trashedRecentQuestions}
+                  questionProgress={questionProgressMap}
+                  onUrlSync={syncRecentRoute}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  onLaunchModelTest={handleLaunchModelTest}
+                />
+              )}
+              {activeView === 'misc-info' && (
+                <MiscInfoView
+                  initialCategory={routeState.miscInfo.category}
+                  initialQuery={routeState.miscInfo.query}
+                  savedNoteTitles={mergedNotes.map((n) => n.title)}
+                  customEntries={mergedMiscInfo}
+                  onUrlSync={syncMiscInfoRoute}
+                  onNavigatePractice={(subId) => handleNavigate('practice', subId, 'all')}
+                />
+              )}
+              {(activeView === 'question-bank' ||
+                activeView === 'psc-question-bank' ||
+                activeView === 'other-question-bank' ||
+                activeView === 'live-mcq-bank') && (() => {
+                  const bankMeta = BANK_STREAM_HEADERS[activeView];
+                  const counts = {
+                    bcs: bcsQuestionCount,
+                    psc: pscQuestionCount,
+                    other: otherQuestionCount,
+                    liveMcq: liveMcqQuestionCount,
+                    topic: TOPIC_TOTAL_COUNT,
+                  };
+                  const scopeCount =
+                    bankMeta.scope === 'bcs'
+                      ? bcsQuestionCount
+                      : bankMeta.scope === 'psc'
+                        ? pscQuestionCount
+                        : bankMeta.scope === 'other'
+                          ? otherQuestionCount
+                          : liveMcqQuestionCount;
+                  const activeBankFilterCount =
+                    (routeState.bank.subject !== 'all' ? 1 : 0) +
+                    (routeState.bank.batch !== 'all' ? 1 : 0) +
+                    (routeState.bank.tab !== 'all' ? 1 : 0) +
+                    (routeState.bank.readFilter !== 'unread' ? 1 : 0) +
+                    (routeState.bank.query.trim() ? 1 : 0);
+                  return (
+                    <div className={bankControlsExpanded && !focusMode ? 'space-y-4' : 'space-y-3'}>
+                      {!focusMode && (
+                        <div className="no-print flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="hidden lg:block min-w-0">
+                              <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+                                {bankMeta.title}
+                              </h2>
+                              <p className="text-sm text-[var(--ink-secondary)] mt-0.5">
+                                {bankMeta.subtitle}
+                              </p>
+                            </div>
 
-                      <div className="lg:hidden flex items-center gap-2 min-w-0">
-                        <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
-                          {bankMeta.title}
-                        </span>
-                        {scopeCount > 0 && (
-                          <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
-                            ({scopeCount.toLocaleString()})
-                          </span>
-                        )}
-                      </div>
+                            <div className="lg:hidden flex items-center gap-2 min-w-0">
+                              <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
+                                {bankMeta.title}
+                              </span>
+                              {scopeCount > 0 && (
+                                <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
+                                  ({scopeCount.toLocaleString()})
+                                </span>
+                              )}
+                            </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setBankControlsExpanded((prev) => !prev)}
-                        aria-expanded={bankControlsExpanded}
-                        aria-controls="question-bank-collapsible-controls"
-                        className={`min-h-[38px] lg:h-9 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          bankControlsExpanded
-                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-                            : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
-                        }`}
-                      >
-                        <SlidersHorizontal
-                          className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {bankControlsExpanded ? 'Hide Filters & Streams' : 'Filters & Streams'}
-                        </span>
-                        {!bankControlsExpanded && activeBankFilterCount > 0 && (
-                          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[11px] font-mono-tabular font-bold">
-                            {activeBankFilterCount}
-                          </span>
-                        )}
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                            bankControlsExpanded ? 'rotate-180' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
+                            <button
+                              type="button"
+                              onClick={() => setBankControlsExpanded((prev) => !prev)}
+                              aria-expanded={bankControlsExpanded}
+                              aria-controls="question-bank-collapsible-controls"
+                              className={`min-h-[38px] lg:h-9 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${bankControlsExpanded
+                                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)]'
+                                }`}
+                            >
+                              <SlidersHorizontal
+                                className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {bankControlsExpanded ? 'Hide Filters & Streams' : 'Filters & Streams'}
+                              </span>
+                              {!bankControlsExpanded && activeBankFilterCount > 0 && (
+                                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[11px] font-mono-tabular font-bold">
+                                  {activeBankFilterCount}
+                                </span>
+                              )}
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${bankControlsExpanded ? 'rotate-180' : ''
+                                  }`}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+
+                          {bankControlsExpanded && (
+                            <div id="question-bank-collapsible-controls">
+                              <BankStreamSwitcher
+                                activeView={activeView}
+                                counts={counts}
+                                onNavigate={(view) => handleNavigate(view)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      <QuestionBankPanel
+                        key={bankMeta.scope}
+                        bankScope={bankMeta.scope}
+                        streamCounts={counts}
+                        controlsExpanded={bankControlsExpanded && !focusMode}
+                        openToolsRequestToken={bankFiltersOpenToken}
+                        allQuestions={allQuestions}
+                        trashedQuestions={trashedQuestions}
+                        questionProgress={questionProgressMap}
+                        dbSyncedCount={mergedBankQuestions.length}
+                        isLoadingArchives={archiveLoadingByScope[bankMeta.scope]}
+                        archiveProgress={archiveProgressByScope[bankMeta.scope]}
+                        archiveError={archiveErrorsByScope[bankMeta.scope]}
+                        onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
+                        routeState={routeState.bank}
+                        onUrlSync={(nextBank, opts) =>
+                          syncBankRoute(activeView, nextBank, opts)
+                        }
+                        onNavigate={handleNavigate}
+                        onLaunchPracticeSet={handleLaunchPracticeSet}
+                        onLaunchModelTest={handleLaunchModelTest}
+                      />
                     </div>
-
-                    {bankControlsExpanded && (
-                      <div id="question-bank-collapsible-controls">
-                        <BankStreamSwitcher
-                          activeView={activeView}
-                          counts={counts}
-                          onNavigate={(view) => handleNavigate(view)}
-                        />
-                      </div>
-                    )}
-                  </div>
+                  );
+                })()}
+              {activeView === 'topic-bank' && (
+                <div className="space-y-4">
+                  {!focusMode && (
+                    <BankStreamSwitcher
+                      activeView="topic-bank"
+                      counts={{
+                        bcs: bcsQuestionCount,
+                        psc: pscQuestionCount,
+                        other: otherQuestionCount,
+                        liveMcq: liveMcqQuestionCount,
+                        topic: TOPIC_TOTAL_COUNT,
+                      }}
+                      onNavigate={(view) => handleNavigate(view)}
+                    />
                   )}
-                  <QuestionBankPanel
-                    key={bankMeta.scope}
-                    bankScope={bankMeta.scope}
-                    streamCounts={counts}
-                    controlsExpanded={bankControlsExpanded && !focusMode}
-                    openToolsRequestToken={bankFiltersOpenToken}
-                    allQuestions={allQuestions}
-                    trashedQuestions={trashedQuestions}
+                  <TopicBankView
                     questionProgress={questionProgressMap}
-                    dbSyncedCount={mergedBankQuestions.length}
-                    isLoadingArchives={archiveLoadingByScope[bankMeta.scope]}
-                    archiveProgress={archiveProgressByScope[bankMeta.scope]}
-                    archiveError={archiveErrorsByScope[bankMeta.scope]}
-                    onRetryArchives={() => setArchiveRetryToken((t) => t + 1)}
-                    routeState={routeState.bank}
-                    onUrlSync={(nextBank, opts) =>
-                      syncBankRoute(activeView, nextBank, opts)
-                    }
-                    onNavigate={handleNavigate}
+                    questionOverrides={questionOverrides}
+                    routeState={routeState.topicBank}
+                    onUrlSync={syncTopicBankRoute}
                     onLaunchPracticeSet={handleLaunchPracticeSet}
                     onLaunchModelTest={handleLaunchModelTest}
                   />
                 </div>
-              );
-            })()}
-            {activeView === 'topic-bank' && (
-              <div className="space-y-4">
-                {!focusMode && (
-                  <BankStreamSwitcher
-                    activeView="topic-bank"
-                    counts={{
-                      bcs: bcsQuestionCount,
-                      psc: pscQuestionCount,
-                      other: otherQuestionCount,
-                      liveMcq: liveMcqQuestionCount,
-                      topic: TOPIC_TOTAL_COUNT,
-                    }}
-                    onNavigate={(view) => handleNavigate(view)}
-                  />
-                )}
-                <TopicBankView
-                  questionProgress={questionProgressMap}
+              )}
+              {activeView === 'subject-blogs' && (
+                <SubjectBlogsView
+                  routeState={routeState.subjectBlogs}
                   questionOverrides={questionOverrides}
-                  routeState={routeState.topicBank}
-                  onUrlSync={syncTopicBankRoute}
-                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                  questionProgress={questionProgressMap}
+                  onUrlSync={syncBlogsRoute}
+                  onOpenTopicBank={handleOpenTopicFromBlog}
+                />
+              )}
+              {activeView === 'syllabus' && (
+                <SyllabusView
+                  syllabusProgress={syllabusMap}
+                  questionProgress={questionProgressMap}
+                  initialSubject={routeState.syllabus.subject}
+                  initialStatus={routeState.syllabus.status}
+                  initialQuery={routeState.syllabus.query}
+                  onUrlSync={syncSyllabusRoute}
+                  allQuestions={nonRecentQuestions}
+                  onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
+                  onPracticeTopic={(subId, query) => {
+                    setPracticeLaunch(null);
+                    setModelTestLaunch(null);
+                    setMobileNavOpen(false);
+                    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    const prev = routeStateRef.current;
+                    commitRoute(
+                      {
+                        ...prev,
+                        view: 'practice',
+                        isRoot: false,
+                        practice: {
+                          subject: subId,
+                          mode: 'all',
+                          style: 'mcq',
+                          batchGroup: 'all',
+                          query,
+                        },
+                      },
+                      'push'
+                    );
+                  }}
+                  onOpenTopicChapter={handleOpenTopicFromBlog}
+                  onStartSubjectMock={(subId) => handleNavigate('model-test', subId, 'all')}
+                  onOpenInfographic={handleOpenInfographics}
+                />
+              )}
+              {activeView === 'practice' && (
+                <PracticeView
+                  allQuestions={practiceAndVaultQuestions}
+                  questionOverrides={questionOverrides}
+                  questionProgress={questionProgressMap}
+                  isLoadingData={isPracticeDataLoading}
+                  initialSubject={routeState.practice.subject}
+                  initialMode={routeState.practice.mode}
+                  initialStyle={routeState.practice.style}
+                  initialBatchGroup={routeState.practice.batchGroup}
+                  initialQuery={routeState.practice.query}
+                  onUrlSync={syncPracticeRoute}
+                  launchQuestions={practiceLaunch?.questions ?? null}
+                  launchLabel={practiceLaunch?.label ?? null}
+                  onClearLaunch={() => setPracticeLaunch(null)}
                   onLaunchModelTest={handleLaunchModelTest}
                 />
-              </div>
-            )}
-            {activeView === 'subject-blogs' && (
-              <SubjectBlogsView
-                routeState={routeState.subjectBlogs}
-                questionOverrides={questionOverrides}
-                questionProgress={questionProgressMap}
-                onUrlSync={syncBlogsRoute}
-                onOpenTopicBank={handleOpenTopicFromBlog}
-              />
-            )}
-            {activeView === 'syllabus' && (
-              <SyllabusView
-                syllabusProgress={syllabusMap}
-                questionProgress={questionProgressMap}
-                initialSubject={routeState.syllabus.subject}
-                initialStatus={routeState.syllabus.status}
-                initialQuery={routeState.syllabus.query}
-                onUrlSync={syncSyllabusRoute}
-                allQuestions={nonRecentQuestions}
-                onPracticeSubject={(subId) => handleNavigate('practice', subId, 'all')}
-                onPracticeTopic={(subId, query) => {
-                  setPracticeLaunch(null);
-                  setModelTestLaunch(null);
-                  setMobileNavOpen(false);
-                  mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-                  const prev = routeStateRef.current;
-                  commitRoute(
-                    {
-                      ...prev,
-                      view: 'practice',
-                      isRoot: false,
-                      practice: {
-                        subject: subId,
-                        mode: 'all',
-                        style: 'mcq',
-                        batchGroup: 'all',
-                        query,
-                      },
-                    },
-                    'push'
-                  );
-                }}
-                onOpenTopicChapter={handleOpenTopicFromBlog}
-                onStartSubjectMock={(subId) => handleNavigate('model-test', subId, 'all')}
-                onOpenInfographic={handleOpenInfographics}
-              />
-            )}
-            {activeView === 'practice' && (
-              <PracticeView
-                allQuestions={practiceAndVaultQuestions}
-                questionOverrides={questionOverrides}
-                questionProgress={questionProgressMap}
-                isLoadingData={isPracticeDataLoading}
-                initialSubject={routeState.practice.subject}
-                initialMode={routeState.practice.mode}
-                initialStyle={routeState.practice.style}
-                initialBatchGroup={routeState.practice.batchGroup}
-                initialQuery={routeState.practice.query}
-                onUrlSync={syncPracticeRoute}
-                launchQuestions={practiceLaunch?.questions ?? null}
-                launchLabel={practiceLaunch?.label ?? null}
-                onClearLaunch={() => setPracticeLaunch(null)}
-                onLaunchModelTest={handleLaunchModelTest}
-              />
-            )}
-            {activeView === 'model-test' && (
-              <ModelTestView
-                allQuestions={practiceAndVaultQuestions}
-                questionProgress={questionProgressMap}
-                modelTests={mergedModelTests}
-                initialMode={routeState.modelTest.mode}
-                initialSubject={routeState.modelTest.subject}
-                initialBatchGroup={routeState.modelTest.batchGroup}
-                initialBatch={routeState.modelTest.batch}
-                onUrlSync={syncModelTestRoute}
-                launchQuestions={modelTestLaunch?.questions ?? null}
-                launchLabel={modelTestLaunch?.label ?? null}
-                onClearLaunch={() => setModelTestLaunch(null)}
-                onDrillQuestions={handleLaunchPracticeSet}
-              />
-            )}
-            {activeView === 'notes' && (
-              <NotesView
-                notes={mergedNotes}
-                allQuestions={practiceAndVaultQuestions}
-                questionOverrides={questionOverrides}
-                questionProgress={questionProgressMap}
-                initialTab={routeState.notes.tab}
-                initialSubject={routeState.notes.subject}
-                initialQuery={routeState.notes.query}
-                initialInfographicId={routeState.notes.infographicId}
-                onUrlSync={syncNotesRoute}
-                onNavigatePractice={handleNavigate}
-                onLaunchPracticeSet={handleLaunchPracticeSet}
-              />
-            )}
-            {activeView === 'study-log' && (
-              <StudyLogView sessions={mergedSessions} modelTests={mergedModelTests} />
-            )}
-            {activeView === 'admin' && isAdmin && (
-              <AdminPanelView
-                signupRequests={signupRequests}
-                approvedUsers={approvedUsers}
-              />
-            )}
+              )}
+              {activeView === 'model-test' && (
+                <ModelTestView
+                  allQuestions={practiceAndVaultQuestions}
+                  questionProgress={questionProgressMap}
+                  modelTests={mergedModelTests}
+                  initialMode={routeState.modelTest.mode}
+                  initialSubject={routeState.modelTest.subject}
+                  initialBatchGroup={routeState.modelTest.batchGroup}
+                  initialBatch={routeState.modelTest.batch}
+                  onUrlSync={syncModelTestRoute}
+                  launchQuestions={modelTestLaunch?.questions ?? null}
+                  launchLabel={modelTestLaunch?.label ?? null}
+                  onClearLaunch={() => setModelTestLaunch(null)}
+                  onDrillQuestions={handleLaunchPracticeSet}
+                />
+              )}
+              {activeView === 'notes' && (
+                <NotesView
+                  notes={mergedNotes}
+                  allQuestions={practiceAndVaultQuestions}
+                  questionOverrides={questionOverrides}
+                  questionProgress={questionProgressMap}
+                  initialTab={routeState.notes.tab}
+                  initialSubject={routeState.notes.subject}
+                  initialQuery={routeState.notes.query}
+                  initialInfographicId={routeState.notes.infographicId}
+                  onUrlSync={syncNotesRoute}
+                  onNavigatePractice={handleNavigate}
+                  onLaunchPracticeSet={handleLaunchPracticeSet}
+                />
+              )}
+              {activeView === 'study-log' && (
+                <StudyLogView sessions={mergedSessions} modelTests={mergedModelTests} />
+              )}
+              {activeView === 'admin' && isAdmin && (
+                <AdminPanelView
+                  signupRequests={signupRequests}
+                  approvedUsers={approvedUsers}
+                />
+              )}
             </motion.div>
 
             {!focusMode && (
@@ -5250,109 +5225,106 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
       {/* Mobile Bottom Tab Bar */}
       {!focusMode && (
-      <nav
-        aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--bg-shell)]/92 backdrop-blur-xl border-t border-[var(--border-hairline)] shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.08)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-5 h-[60px] px-1">
-          {(
-            [
-              {
-                key: 'overview',
-                label: 'Home',
-                ariaLabel: 'Overview',
-                icon: NAV_ITEMS.find((n) => n.id === 'overview')!.icon,
-                active: activeView === 'overview' && !mobileNavOpen,
-                onClick: () => handleNavigate('overview'),
-              },
-              {
-                key: 'question-bank',
-                label: 'Bank',
-                ariaLabel: 'BCS Question Bank',
-                icon: NAV_ITEMS.find((n) => n.id === 'question-bank')!.icon,
-                active: activeView === 'question-bank' && !mobileNavOpen,
-                onClick: () => handleNavigate('question-bank'),
-              },
-              {
-                key: 'practice',
-                label: 'Practice',
-                ariaLabel: 'MCQ Practice',
-                icon: NAV_ITEMS.find((n) => n.id === 'practice')!.icon,
-                active:
-                  activeView === 'practice' &&
-                  routeState.practice.mode !== 'mistakes' &&
-                  !mobileNavOpen,
-                onClick: () => handleNavigate('practice'),
-              },
-              {
-                key: 'model-test',
-                label: 'Mock',
-                ariaLabel: 'Model Test',
-                icon: NAV_ITEMS.find((n) => n.id === 'model-test')!.icon,
-                active: activeView === 'model-test' && !mobileNavOpen,
-                onClick: () => handleNavigate('model-test'),
-              },
-              {
-                key: 'drill-mistakes',
-                label: 'Mistakes',
-                ariaLabel: 'Drill Mistakes',
-                icon: AlertCircle,
-                active:
-                  activeView === 'practice' &&
-                  routeState.practice.mode === 'mistakes' &&
-                  !mobileNavOpen,
-                badge: mistakeCount > 0 ? mistakeCount : undefined,
-                onClick: () => handleNavigate('practice', 'all', 'mistakes'),
-              },
-            ] as Array<{
-              key: string;
-              label: string;
-              ariaLabel: string;
-              icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-              active: boolean;
-              badge?: number;
-              onClick: () => void;
-            }>
-          ).map(({ key, label, ariaLabel, icon: Icon, active, badge, onClick }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={onClick}
-              aria-label={ariaLabel}
-              aria-current={active ? 'page' : undefined}
-              className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-0.5 min-w-0 transition-colors active:scale-95 cursor-pointer ${
-                active
+        <nav
+          aria-label="Mobile quick navigation"
+          className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--bg-shell)]/92 backdrop-blur-xl border-t border-[var(--border-hairline)] shadow-[0_-4px_20px_-10px_rgba(15,23,42,0.08)] dark:shadow-none pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5 h-[60px] px-1">
+            {(
+              [
+                {
+                  key: 'overview',
+                  label: 'Home',
+                  ariaLabel: 'Overview',
+                  icon: NAV_ITEMS.find((n) => n.id === 'overview')!.icon,
+                  active: activeView === 'overview' && !mobileNavOpen,
+                  onClick: () => handleNavigate('overview'),
+                },
+                {
+                  key: 'question-bank',
+                  label: 'Bank',
+                  ariaLabel: 'BCS Question Bank',
+                  icon: NAV_ITEMS.find((n) => n.id === 'question-bank')!.icon,
+                  active: activeView === 'question-bank' && !mobileNavOpen,
+                  onClick: () => handleNavigate('question-bank'),
+                },
+                {
+                  key: 'practice',
+                  label: 'Practice',
+                  ariaLabel: 'MCQ Practice',
+                  icon: NAV_ITEMS.find((n) => n.id === 'practice')!.icon,
+                  active:
+                    activeView === 'practice' &&
+                    routeState.practice.mode !== 'mistakes' &&
+                    !mobileNavOpen,
+                  onClick: () => handleNavigate('practice'),
+                },
+                {
+                  key: 'model-test',
+                  label: 'Mock',
+                  ariaLabel: 'Model Test',
+                  icon: NAV_ITEMS.find((n) => n.id === 'model-test')!.icon,
+                  active: activeView === 'model-test' && !mobileNavOpen,
+                  onClick: () => handleNavigate('model-test'),
+                },
+                {
+                  key: 'drill-mistakes',
+                  label: 'Mistakes',
+                  ariaLabel: 'Drill Mistakes',
+                  icon: AlertCircle,
+                  active:
+                    activeView === 'practice' &&
+                    routeState.practice.mode === 'mistakes' &&
+                    !mobileNavOpen,
+                  badge: mistakeCount > 0 ? mistakeCount : undefined,
+                  onClick: () => handleNavigate('practice', 'all', 'mistakes'),
+                },
+              ] as Array<{
+                key: string;
+                label: string;
+                ariaLabel: string;
+                icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+                active: boolean;
+                badge?: number;
+                onClick: () => void;
+              }>
+            ).map(({ key, label, ariaLabel, icon: Icon, active, badge, onClick }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={onClick}
+                aria-label={ariaLabel}
+                aria-current={active ? 'page' : undefined}
+                className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-0.5 min-w-0 transition-colors active:scale-95 cursor-pointer ${active
                   ? 'text-[var(--accent-ink)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-              }`}
-            >
-              <span
-                className={`relative w-11 h-7 rounded-xl flex items-center justify-center transition-colors ${
-                  active ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'bg-transparent'
-                }`}
+                  }`}
               >
-                <Icon
-                  className="w-[18px] h-[18px] shrink-0"
-                  strokeWidth={active ? 2.25 : 1.75}
-                  aria-hidden="true"
-                />
-                {badge !== undefined && badge > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[16px] px-1 rounded-md border border-[var(--warning-border)]/70 bg-[var(--warning-bg)] text-[var(--warning-ink)] text-[10px] font-mono-tabular font-bold leading-none flex items-center justify-center">
-                    {badge > 99 ? '99+' : badge}
-                  </span>
-                )}
-              </span>
-              <span
-                className={`text-[10.5px] leading-none whitespace-nowrap max-w-full truncate ${
-                  active ? 'font-semibold' : 'font-medium'
-                }`}
-              >
-                {label}
-              </span>
-            </button>
-          ))}
-        </div>
-      </nav>
+                <span
+                  className={`relative w-11 h-7 rounded-xl flex items-center justify-center transition-colors ${active ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'bg-transparent'
+                    }`}
+                >
+                  <Icon
+                    className="w-[18px] h-[18px] shrink-0"
+                    strokeWidth={active ? 2.25 : 1.75}
+                    aria-hidden="true"
+                  />
+                  {badge !== undefined && badge > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[16px] px-1 rounded-md border border-[var(--warning-border)]/70 bg-[var(--warning-bg)] text-[var(--warning-ink)] text-[10px] font-mono-tabular font-bold leading-none flex items-center justify-center">
+                      {badge > 99 ? '99+' : badge}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`text-[10.5px] leading-none whitespace-nowrap max-w-full truncate ${active ? 'font-semibold' : 'font-medium'
+                    }`}
+                >
+                  {label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </nav>
       )}
 
       {/* Zen Focus Mode Exit Bar (Revealed on top hover/tap or Esc key press) */}
