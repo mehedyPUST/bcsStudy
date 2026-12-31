@@ -460,6 +460,20 @@ export function AuthGate() {
                     </div>
 
                     {authError ? <StatusBanner tone="danger" message={authError} /> : null}
+
+                    <div className="pt-3 border-t border-[var(--border-hairline)] text-xs leading-relaxed">
+                      <p className="font-medium text-[var(--ink-secondary)]">
+                        Developed by Mehedy Hasan
+                      </p>
+                      <p className="font-mono-tabular text-[var(--ink-muted)]">
+                        <a
+                          href="mailto:mehedy.pust@gmail.com"
+                          className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors"
+                        >
+                          mehedy.pust@gmail.com
+                        </a>
+                      </p>
+                    </div>
                   </div>
                 </div>
 

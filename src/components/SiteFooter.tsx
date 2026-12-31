@@ -270,9 +270,19 @@ export function SiteFooter(props: SiteFooterProps) {
       </div>
 
       <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] px-4 sm:px-7 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-[var(--ink-muted)]">
-        <span className="text-center sm:text-left">
-          Job Assistant · BCS &amp; PSC Preparation Workspace
-        </span>
+        <div className="text-center sm:text-left leading-relaxed">
+          <p className="font-medium text-[var(--ink-secondary)]">
+            Developed by Mehedy Hasan
+          </p>
+          <p className="font-mono-tabular text-[var(--ink-muted)]">
+            <a
+              href="mailto:mehedy.pust@gmail.com"
+              className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors"
+            >
+              mehedy.pust@gmail.com
+            </a>
+          </p>
+        </div>
         <div className="flex items-center gap-3">
           <button
             type="button"

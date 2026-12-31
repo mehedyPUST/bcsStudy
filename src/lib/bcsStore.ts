@@ -1779,6 +1779,56 @@ export async function preApproveGmailUser(
   });
 }
 
+export async function updateApprovedUser(
+  adminEmail: string,
+  emailId: string,
+  input: {
+    email: string;
+    displayName: string;
+    targetBcs: string;
+  }
+): Promise<void> {
+  if (!isValidEmailDocId(emailId)) {
+    throw new Error('Invalid approved user identifier.');
+  }
+  const cleanAdmin = assertValidGmail(adminEmail);
+  const cleanEmail = assertValidGmail(input.email);
+  const cleanName = assertValidString(
+    input.displayName,
+    'Full name',
+    1,
+    FIELD_LIMITS.signupNameMaxBytes
+  );
+  const cleanTarget = assertValidString(
+    input.targetBcs || '47th BCS',
+    'Target BCS',
+    2,
+    FIELD_LIMITS.targetBcsMaxBytes
+  );
+  const approvedRef = doc(db, 'approvedUsers', emailId);
+  const approvedPath = `approvedUsers/${emailId}`;
+
+  try {
+    await updateDoc(approvedRef, {
+      displayName: cleanName,
+      targetBcs: cleanTarget,
+      status: 'approved',
+      approvedBy: cleanAdmin,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, approvedPath);
+  }
+
+  await logAdminAuditEvent({
+    actorEmail: cleanAdmin,
+    action: 'pre_approve_user',
+    targetEmail: cleanEmail,
+    targetId: emailId,
+    summary: `Updated user profile for ${cleanEmail} (${cleanName} · ${cleanTarget})`,
+  });
+}
+
 export async function revokeApprovedUser(
   adminEmail: string,
   emailId: string
@@ -1878,7 +1928,7 @@ export function subscribeAdminAuditLogs(
   onError?: (error: Error) => void
 ): Unsubscribe {
   const path = 'adminAuditLogs';
-  const q = query(collection(db, 'adminAuditLogs'), orderBy('createdAt', 'desc'), limit(60));
+  const q = query(collection(db, 'adminAuditLogs'), orderBy('createdAt', 'desc'), limit(150));
   return onSnapshot(
     q,
     (snapshot) => {
