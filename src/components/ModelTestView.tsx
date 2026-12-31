@@ -568,7 +568,7 @@ export function ModelTestView({
 
     if (usingCustomLaunch) {
       picked = sampleArraySparse(availablePool, count);
-      titleHint = `${launchLabel ?? 'Filtered Bank'} Test (${picked.length} Qs)`;
+      titleHint = `${launchLabel ?? 'Filtered Set'} Test (${picked.length} Qs)`;
     } else if (mode === 'full_mock' && useWeightedDistribution && specificBatch === 'all') {
       const weights = activeBlueprint?.weights ?? OFFICIAL_BCS_WEIGHTS;
       picked = sampleQuestionsByWeights(availablePool, count, weights, unseenArg);
@@ -636,7 +636,7 @@ export function ModelTestView({
       const title =
         examTitleHint ||
         (usingCustomLaunch
-          ? `${launchLabel ?? 'Filtered Bank'} Test (${totalQuestions} Qs)`
+          ? `${launchLabel ?? 'Filtered Set'} Test (${totalQuestions} Qs)`
           : mode === 'full_mock'
           ? `Mixed BCS Mock (${totalQuestions} Qs)`
           : mode === 'mistake_drill'
@@ -1011,7 +1011,7 @@ export function ModelTestView({
       setEditingQuestion(null);
       setActionNotice({
         kind: 'success',
-        text: 'Question edits saved to your bank.',
+        text: 'Question edits saved to your archive.',
       });
     } catch (err) {
       setEditError(err instanceof Error ? err.message : 'Could not save question edits.');
@@ -2210,7 +2210,7 @@ export function ModelTestView({
       {usingCustomLaunch && launchQuestions && (
         <div className="bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-[var(--ink-primary)]">
-            <span className="font-semibold text-[var(--accent-ink)]">Question Bank Test Pool Ready:</span>{' '}
+            <span className="font-semibold text-[var(--accent-ink)]">Test Pool Ready:</span>{' '}
             <span>{launchLabel ?? 'Filtered Question Set'}</span>
             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
             <span className="font-mono-tabular text-[var(--ink-secondary)]">{launchQuestions.length} questions</span>
@@ -2364,7 +2364,7 @@ export function ModelTestView({
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                <option value="live-mcq">Live MCQ Bank (Weekly, Topical &amp; Uttoron Demo)</option>
+                <option value="live-mcq">Live MCQ (Weekly, Topical &amp; Uttoron Demo)</option>
                 <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
                 <option value="45th-50th">45th–51st BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS</option>

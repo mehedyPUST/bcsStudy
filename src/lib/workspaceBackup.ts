@@ -292,7 +292,7 @@ export async function buildWorkspaceBackupEnvelope(input: {
       ],
       correctIndex: clampInt(cq.correctIndex ?? 0, 0, 3),
       explanation: truncateUtf8(cq.explanation || '', FIELD_LIMITS.explanationMaxBytes),
-      source: truncateUtf8(cq.source || 'Personal Bank', FIELD_LIMITS.sourceMaxBytes),
+      source: truncateUtf8(cq.source || 'Personal', FIELD_LIMITS.sourceMaxBytes),
     })),
     miscInfo: input.miscInfo.slice(0, 400).map((m) => ({
       categoryId: VALID_MISC_CATEGORIES.has(m.categoryId) ? m.categoryId : 'gk-science',
@@ -516,8 +516,8 @@ export async function parseAndVerifyBackupEnvelope(
               FIELD_LIMITS.explanationMaxBytes
             ),
             source:
-              truncateUtf8(String(item.source ?? 'Personal Bank'), FIELD_LIMITS.sourceMaxBytes) ||
-              'Personal Bank',
+              truncateUtf8(String(item.source ?? 'Personal'), FIELD_LIMITS.sourceMaxBytes) ||
+              'Personal',
           };
         })
     : [];

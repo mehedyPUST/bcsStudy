@@ -642,7 +642,7 @@ export async function createCustomQuestion(
     FIELD_LIMITS.explanationMaxBytes
   );
   const cleanSource = truncateUtf8(
-    input.source || 'Personal Bank',
+    input.source || 'Personal',
     FIELD_LIMITS.sourceMaxBytes
   );
   const safeCorrectIndex = clampInt(input.correctIndex, 0, 3);
@@ -939,10 +939,10 @@ export async function saveBankQuestion(
     assertValidString(input.options[3], 'Option D', 1, FIELD_LIMITS.optionMaxBytes),
   ];
   const cleanBatch =
-    truncateUtf8(input.bcsBatch || 'Personal Bank', FIELD_LIMITS.bcsBatchMaxBytes) ||
-    'Personal Bank';
+    truncateUtf8(input.bcsBatch || 'Personal', FIELD_LIMITS.bcsBatchMaxBytes) ||
+    'Personal';
   const cleanExplanation = truncateUtf8(input.explanation || '', FIELD_LIMITS.explanationMaxBytes);
-  const cleanSource = truncateUtf8(input.source || 'Personal Bank', FIELD_LIMITS.sourceMaxBytes);
+  const cleanSource = truncateUtf8(input.source || 'Personal', FIELD_LIMITS.sourceMaxBytes);
   const cleanUpdatedNote = truncateUtf8(input.updatedNote || '', FIELD_LIMITS.updatedNoteMaxBytes);
   const safeCorrectIndex = clampInt(input.correctIndex, 0, 3);
 
@@ -1047,8 +1047,8 @@ export async function importQuestionsToFirestore(
       for (const item of chunk) {
         const id = generateSafeId('imp');
         const cleanBatch =
-          truncateUtf8(item.bcsBatch || 'Imported Bank', FIELD_LIMITS.bcsBatchMaxBytes) ||
-          'Imported Bank';
+          truncateUtf8(item.bcsBatch || 'Imported', FIELD_LIMITS.bcsBatchMaxBytes) ||
+          'Imported';
         const cleanBatchGroup =
           item.batchGroup ??
           (/^Recent\s*\(/i.test(cleanBatch) ? 'recent-affairs' : 'custom');

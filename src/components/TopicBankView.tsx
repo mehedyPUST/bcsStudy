@@ -784,7 +784,7 @@ export function TopicBankView({
   };
 
   const getTopicBatchLabel = (q: TopicMcqItem) =>
-    (q.bcsBatch ?? q.articleRef ?? activeModule?.titleEn ?? 'Topic Bank').slice(0, 80);
+    (q.bcsBatch ?? q.articleRef ?? activeModule?.titleEn ?? 'Topic Chapters').slice(0, 80);
 
   const handleCheckLatest = async (q: TopicMcqItem, mode: VerificationMode = 'verify') => {
     if (!user || verifyLoading[q.id]) return;
@@ -1193,7 +1193,7 @@ export function TopicBankView({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)] [text-wrap:balance]">
-              Topic-Based Question Bank · টপিক ভিত্তিক প্রশ্ন ব্যাংক
+              Topic Chapters · টপিক ভিত্তিক অধ্যায়সমূহ
             </h2>
             <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-0.5">
               বিসিএস সিলেবাসের ৫টি প্রধান বিভাগ · {TOPIC_MODULES.length}টি বিষয় ·{' '}

@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Archive,
   ArchiveRestore,
   Bookmark,
   BookmarkPlus,
   BookOpen,
   Calendar,
   CheckCircle2,
-  Database,
   Edit3,
   Eye,
   EyeOff,
@@ -21,7 +21,7 @@ import {
   RotateCcw,
   Save,
   Search,
-  Sparkles,
+  ShieldCheck,
   Timer,
   Trash2,
   XCircle,
@@ -1271,7 +1271,7 @@ export function RecentView({
               <div className="space-y-1 min-w-0">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--warning-ink)]">
                   <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Recent Affairs · Manual Question Bank</span>
+                  <span>Recent Affairs · Saved Questions</span>
                 </div>
                 <h2 className="font-display text-xl sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight">
                   সাম্প্রতিক প্রশ্ন ভান্ডার ({savedRecentQuestions.length})
@@ -1578,7 +1578,7 @@ export function RecentView({
                               onClick={() => void handleSavedVerify(q, 'verify')}
                               className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
                             >
-                              <Sparkles className="w-3 h-3" aria-hidden="true" />
+                              <ShieldCheck className="w-3 h-3" strokeWidth={1.85} aria-hidden="true" />
                               <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
                             </button>
 
@@ -1789,7 +1789,7 @@ export function RecentView({
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)]">
-                        <Database className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Archive className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                         <span>সংরক্ষিত</span>
                       </span>
                     </>
@@ -2199,7 +2199,7 @@ export function RecentView({
                       title="Verify latest accuracy against web sources"
                       className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
                     >
-                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      <ShieldCheck className="w-3 h-3" strokeWidth={1.85} aria-hidden="true" />
                       <span>{verifyLoading[item.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
                     </button>
 

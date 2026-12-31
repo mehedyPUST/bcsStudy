@@ -4,9 +4,9 @@ import React from 'react';
 import {
   BookMarked,
   Briefcase,
-  Database,
-  Landmark,
-  Layers,
+  GraduationCap,
+  Library,
+  ListChecks,
 } from 'lucide-react';
 import type { AppView } from '@/src/types/bcs';
 
@@ -34,14 +34,14 @@ const STREAM_TABS: Array<{
   label: string;
   shortLabel: string;
   countKey: keyof BankStreamCounts;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
   {
     id: 'question-bank',
     label: 'BCS 10th–51st',
     shortLabel: 'BCS',
     countKey: 'bcs',
-    icon: Database,
+    icon: Library,
   },
   {
     id: 'psc-question-bank',
@@ -55,14 +55,14 @@ const STREAM_TABS: Array<{
     label: 'Other Exams',
     shortLabel: 'Other',
     countKey: 'other',
-    icon: Landmark,
+    icon: GraduationCap,
   },
   {
     id: 'live-mcq-bank',
     label: 'Live MCQ',
     shortLabel: 'Live MCQ',
     countKey: 'liveMcq',
-    icon: Layers,
+    icon: ListChecks,
   },
   {
     id: 'topic-bank',
@@ -80,7 +80,7 @@ export function BankStreamSwitcher({
 }: BankStreamSwitcherProps) {
   return (
     <nav
-      aria-label="Question library streams"
+      aria-label="Question archive streams"
       className="no-print bcs-slide-bar w-full md:flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)]"
     >
       {STREAM_TABS.map((tab) => {
@@ -100,6 +100,7 @@ export function BankStreamSwitcher({
             }`}
           >
             <Icon
+              strokeWidth={active ? 2.15 : 1.75}
               className={`w-3.5 h-3.5 shrink-0 ${
                 active
                   ? 'text-[var(--accent-ink)]'

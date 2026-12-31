@@ -631,12 +631,12 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
               : 'bcs-question-bank';
       const baseLabel =
         route.view === 'psc-question-bank'
-          ? 'PSC Question Bank'
+          ? 'PSC Non-Cadre Archive'
           : route.view === 'other-question-bank'
-            ? 'Other Exams Bank'
+            ? 'Other Exams Archive'
             : route.view === 'live-mcq-bank'
-              ? 'Live MCQ Bank'
-              : 'BCS Question Bank';
+              ? 'Live MCQ Archive'
+              : 'BCS Archive';
 
       path =
         route.bank.subject !== 'all' ? `/${baseSlug}/${route.bank.subject}` : `/${baseSlug}`;
@@ -675,7 +675,7 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
       const subtopicObj = mod?.subtopics.find((s) => s.id === route.topicBank.subtopicId);
       const detailParts = [mod?.titleBn, subtopicObj?.titleBn].filter(Boolean);
       pageTitle =
-        detailParts.length > 0 ? `Topic Bank · ${detailParts.join(' · ')}` : 'Topic Question Bank';
+        detailParts.length > 0 ? `Topic Chapters · ${detailParts.join(' · ')}` : 'Topic Chapters';
       description =
         mod?.description ??
         'Topic-wise BCS & PSC MCQs with detailed explanations, article references, and instant practice.';
@@ -746,7 +746,7 @@ export function buildWorkspacePathAndTitle(route: ParsedWorkspaceRoute): {
             : route.practice.mode === 'bookmarked'
               ? 'Bookmarked'
               : route.practice.mode === 'custom'
-                ? 'My Bank'
+                ? 'My Questions'
                 : route.practice.mode === 'unread'
                   ? 'Unread'
                   : route.practice.mode === 'read'

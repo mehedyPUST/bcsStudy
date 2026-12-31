@@ -279,7 +279,7 @@ export function QuestionBankPanel({
       : bankScope === 'other'
         ? 'Other Exams Prep'
         : bankScope === 'live-mcq'
-          ? 'Live MCQ Bank'
+          ? 'Live MCQ'
           : '51st BCS Prep'
   );
   const [pasteRaw, setPasteRaw] = useState('');
@@ -291,7 +291,7 @@ export function QuestionBankPanel({
         : bankScope === 'other'
           ? 'Other Exams Prep'
           : bankScope === 'live-mcq'
-            ? 'Live MCQ Bank'
+            ? 'Live MCQ'
             : '51st BCS Prep'
     );
     setMobileSidebarOpen(false);
@@ -870,11 +870,11 @@ export function QuestionBankPanel({
       setFGroup('other-exams');
       setFSource('Other Exams Digest');
     } else if (bankScope === 'live-mcq') {
-      setFBatch('Live MCQ Bank');
+      setFBatch('Live MCQ');
       setFGroup('live-mcq');
       setFSource('Live MCQ / CrackTech');
     } else {
-      setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal Bank');
+      setFBatch(bankScope === 'bcs' ? '51st BCS Prep' : 'Personal');
       setFGroup('custom');
       setFSource('Personal Digest / Textbook');
     }
@@ -931,7 +931,7 @@ export function QuestionBankPanel({
       });
       const msg = editingQuestion
         ? 'Question updated successfully.'
-        : 'New question saved to your bank.';
+        : 'New question saved to your archive.';
       setEditorOpen(false);
       setEditingQuestion(null);
       setActionMessage(msg);
@@ -972,7 +972,7 @@ export function QuestionBankPanel({
         q.subjectId,
         questionProgress[q.id]
       );
-      setActionMessage('Question restored to your active Question Bank.');
+      setActionMessage('Question restored to your active archive.');
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to restore question.');
     }
@@ -1055,7 +1055,7 @@ export function QuestionBankPanel({
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setActionMessage('হালনাগাদ উত্তর ও যাচাইকৃত তথ্য আপনার প্রশ্ন ব্যাংকে সংরক্ষিত হয়েছে।');
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to update question in bank.');
+      setActionError(err instanceof Error ? err.message : 'Failed to update question in archive.');
     } finally {
       setApplyingVerifyId(null);
     }
@@ -1099,7 +1099,7 @@ export function QuestionBankPanel({
           : 'All official 10th–51st BCS questions are already synced in your database.'
       );
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not sync official bank.');
+      setActionError(err instanceof Error ? err.message : 'Could not sync official archive.');
     } finally {
       setSyncBusy(false);
     }
@@ -1167,12 +1167,12 @@ export function QuestionBankPanel({
             bcsBatch: item.bcsBatch
               ? String(item.bcsBatch)
               : bankScope === 'psc'
-                ? 'PSC Imported Bank'
+                ? 'PSC Imported'
                 : bankScope === 'other'
-                  ? 'Other Exams Imported Bank'
+                  ? 'Other Exams Imported'
                   : bankScope === 'live-mcq'
-                    ? 'Live MCQ Imported Bank'
-                    : 'Imported Bank',
+                    ? 'Live MCQ Imported'
+                    : 'Imported',
             batchGroup: (bankScope === 'psc'
               ? 'psc-non-cadre'
               : bankScope === 'other'
@@ -1352,7 +1352,7 @@ export function QuestionBankPanel({
     setActionError(null);
     setActionMessage(null);
     try {
-      const notePayload = formatMcqAsStudyNote(q, q.source || 'Question Bank');
+      const notePayload = formatMcqAsStudyNote(q, q.source || 'Archive');
       await saveStudyNote(user.uid, {
         ...notePayload,
         pinned: false,
@@ -1387,7 +1387,7 @@ export function QuestionBankPanel({
     } else if (!customPoolFilter && (activeTab === 'other-exams' || bankScope === 'other')) {
       parts.push(activeTab !== 'all' ? activeTab.replace('other-', 'Other ') : 'Other Exams');
     } else if (activeTab === 'live-mcq' || bankScope === 'live-mcq') {
-      parts.push('Live MCQ Bank');
+      parts.push('Live MCQ');
     } else if (activeTab !== 'all') {
       parts.push(activeTab);
     }
@@ -1410,14 +1410,14 @@ export function QuestionBankPanel({
 
   const bankHeadingTitle =
     bankScope === 'bcs'
-      ? 'BCS Preliminary Question Bank'
+      ? 'BCS Preliminary Archive'
       : bankScope === 'psc'
-        ? 'PSC Non-Cadre Question Bank'
+        ? 'PSC Non-Cadre Archive'
         : bankScope === 'other'
-          ? 'Other Competitive Exams Question Bank'
+          ? 'Other Competitive Exams Archive'
           : bankScope === 'live-mcq'
-            ? 'Live MCQ Weekly Model Test Bank'
-            : 'BCS, PSC, Other Exams & Live MCQ Bank';
+            ? 'Live MCQ Weekly Archive'
+            : 'BCS, PSC, Other Exams & Live MCQ Archive';
 
   const trashCountLabel = `Trash (${scopedTrashedQuestions.length})`;
 
@@ -1467,7 +1467,7 @@ export function QuestionBankPanel({
                 { id: 'trash', label: trashCountLabel },
               ]
             : [
-                { id: 'all', label: 'All Bank' },
+                { id: 'all', label: 'All' },
                 { id: 'psc-non-cadre', label: `PSC Non-BCS (${pscNonCadreCount.toLocaleString()})` },
                 { id: 'other-exams', label: `Other Exams (${otherExamsCount.toLocaleString()})` },
                 { id: 'live-mcq', label: `Live MCQ (${liveMcqCount.toLocaleString()})` },
@@ -1878,8 +1878,8 @@ export function QuestionBankPanel({
                 id="question-bank-modal-title"
                 className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)] truncate"
               >
-                <span className="md:hidden">Filters &amp; Bank Tools</span>
-                <span className="hidden md:inline">Bank Tools &amp; Advanced Filters</span>
+                <span className="md:hidden">Filters &amp; Tools</span>
+                <span className="hidden md:inline">Tools &amp; Advanced Filters</span>
               </div>
               <div className="text-[11px] sm:text-xs text-[var(--ink-muted)] truncate">
                 <span className="md:hidden">Swipe left or close to return to questions</span>
@@ -1892,7 +1892,7 @@ export function QuestionBankPanel({
                 setMobileSidebarOpen(false);
                 setDesktopFilterModalOpen(false);
               }}
-              aria-label="Close question bank tools"
+              aria-label="Close archive tools"
               className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -2102,7 +2102,7 @@ export function QuestionBankPanel({
                     onClick={() => onNavigate('question-bank')}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>BCS Question Bank</span>
+                    <span>BCS Archive</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                   <button
@@ -2110,7 +2110,7 @@ export function QuestionBankPanel({
                     onClick={() => onNavigate('psc-question-bank')}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>PSC Bank ({pscNonCadreCount.toLocaleString()})</span>
+                    <span>PSC ({pscNonCadreCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                   </button>
                   <button
@@ -2118,7 +2118,7 @@ export function QuestionBankPanel({
                     onClick={() => onNavigate('other-question-bank')}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
+                    <span>Other ({otherExamsCount.toLocaleString()})</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                   </button>
                   <button
@@ -2160,7 +2160,7 @@ export function QuestionBankPanel({
                               ? 'Search 10th–51st BCS MCQs...'
                               : 'Search BCS, PSC, Other Exams & Live MCQ...'
                     }
-                    aria-label="Search question bank"
+                    aria-label="Search question archive"
                     className="w-full min-h-[42px] md:min-h-[38px] md:h-[38px] pl-9 pr-3 py-2 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]"
                   />
                 </div>
@@ -2169,7 +2169,7 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => setMobileFiltersOpen((prev) => !prev)}
-                    aria-label="Toggle bank filters"
+                    aria-label="Toggle archive filters"
                     className={`md:hidden inline-flex items-center gap-1.5 h-[42px] px-3 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
                       mobileFiltersOpen || activeFilterCount > 0
                         ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
@@ -2204,7 +2204,7 @@ export function QuestionBankPanel({
                     setPage(0);
                     emitBankUrlSync({ subject: next });
                   }}
-                  aria-label="Filter question bank by subject"
+                  aria-label="Filter archive by subject"
                   className="w-full md:w-auto max-w-full min-w-0 min-h-[42px] md:min-h-[38px] md:h-[38px] px-3 py-1.5 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="all">All 10 Subjects</option>
@@ -2226,7 +2226,7 @@ export function QuestionBankPanel({
                     setPage(0);
                     emitBankUrlSync({ batch: next });
                   }}
-                  aria-label="Filter question bank by exam batch"
+                  aria-label="Filter archive by exam batch"
                   className="w-full md:w-auto max-w-full min-w-0 min-h-[42px] md:min-h-[38px] md:h-[38px] px-3 py-1.5 text-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] rounded-xl sm:rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <option value="all">
@@ -2494,7 +2494,7 @@ export function QuestionBankPanel({
           <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <Trash2 className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
             <span>
-              Questions moved to Trash are hidden from your active Question Bank, Practice, and Model Tests. Restore any question or delete it permanently.
+              Questions moved to Trash are hidden from your active archive, Practice, and Model Tests. Restore any question or delete it permanently.
             </span>
           </div>
           {scopedTrashedQuestions.length > 0 && (
@@ -3050,7 +3050,7 @@ export function QuestionBankPanel({
               ? 'Deleted questions appear here so you can restore them anytime.'
               : isLoadingArchives
                 ? 'Remaining exam archive parts are still loading. You can wait a moment or reset your filters.'
-                : 'Try clearing the search query, read filter, or switching back to All Bank.'
+                : 'Try clearing the search query, read filter, or switching back to All.'
           }
           action={
             activeTab !== 'trash' ? (
@@ -3074,7 +3074,7 @@ export function QuestionBankPanel({
                 }}
                 className={`${UI_BTN_PRIMARY_CLS} !min-h-[38px] !px-4 !py-2 !text-xs`}
               >
-                Back to Question Bank
+                Back to Archive
               </button>
             )
           }
@@ -3467,7 +3467,7 @@ export function QuestionBankPanel({
           <div className="space-y-4">
             <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
               {confirmDialog.mode === 'trash'
-                ? 'This question will be moved to Trash and hidden from your Question Bank, Practice, and Model Tests. You can restore it anytime from the Trash tab.'
+                ? 'This question will be moved to Trash and hidden from your archive, Practice, and Model Tests. You can restore it anytime from the Trash tab.'
                 : confirmDialog.mode === 'purge'
                   ? 'This will permanently remove the question from Trash. This action cannot be undone.'
                   : `This will permanently delete all ${confirmDialog.count} question(s) in Trash. This action cannot be undone.`}
@@ -3498,7 +3498,7 @@ export function QuestionBankPanel({
         title={
           editingQuestion
             ? `Edit Question (${editingQuestion.bcsBatch ?? 'Archive'})`
-            : 'Add New Question to Bank'
+            : 'Add New Question'
         }
         icon={<Edit3 className="w-4 h-4" aria-hidden="true" />}
         maxWidthClass="max-w-3xl"
@@ -3571,8 +3571,8 @@ export function QuestionBankPanel({
                 <option value="10th-34th">10th–34th BCS</option>
                 <option value="psc-non-cadre">PSC Non-BCS (Non-Cadre)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                <option value="live-mcq">Live MCQ Bank</option>
-                <option value="custom">Personal Bank</option>
+                <option value="live-mcq">Live MCQ</option>
+                <option value="custom">Personal</option>
               </select>
             </label>
 

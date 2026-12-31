@@ -8,9 +8,9 @@ import {
   CheckCircle2,
   CheckSquare,
   Clock,
-  Database,
   FileText,
   Layers,
+  Library,
   Menu,
   ShieldCheck,
   Target,
@@ -72,7 +72,7 @@ const HERO_METRICS: Array<{
 const PLATFORM_HIGHLIGHTS: Array<{
   key: string;
   index: string;
-  Icon: typeof Database;
+  Icon: typeof Library;
   iconBoxClass: string;
   title: string;
   subtitle: string;
@@ -82,10 +82,10 @@ const PLATFORM_HIGHLIGHTS: Array<{
   {
     key: 'bank',
     index: '01',
-    Icon: Database,
+    Icon: Library,
     iconBoxClass:
       'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] text-[var(--accent-ink)]',
-    title: 'Multi-Stream Question Bank',
+    title: 'Multi-Stream Question Archive',
     subtitle: 'BCS, PSC Non-Cadre & Competitive Exams',
     description:
       'Filter across 10th–51st BCS, PSC Non-Cadre papers, Bank & Primary sets, and subject blogs with updated statutory keys.',

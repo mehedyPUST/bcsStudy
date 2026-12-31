@@ -33,7 +33,7 @@ import {
   Mountain,
   Printer,
   Search,
-  Sparkles,
+  ShieldCheck,
   Table2,
   Trash2,
   X,
@@ -398,7 +398,7 @@ function BlogInlineQuiz({
             title="Verify latest accuracy against web sources"
             className={`min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-md border text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
           >
-            <Sparkles className="w-3 h-3" />
+            <ShieldCheck className="w-3 h-3" strokeWidth={1.85} />
             <span>{verifyLoadingMode === 'verify' ? 'যাচাই...' : 'Verify'}</span>
           </button>
 

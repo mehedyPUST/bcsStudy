@@ -5,9 +5,9 @@ import {
   AlignLeft,
   Check,
   Cpu,
-  Database,
   Download,
   Eye,
+  HardDrive,
   Keyboard,
   Maximize2,
   Minimize2,
@@ -154,7 +154,7 @@ export function AppSettingsModal({
     { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'reading', label: 'Reading & AI', icon: Eye },
     ...(workspace ? [{ id: 'goals' as const, label: 'Goals & Profile', icon: Target }] : []),
-    { id: 'data', label: workspace ? 'Backup & Tools' : 'Tools & Reset', icon: Database },
+    { id: 'data', label: workspace ? 'Backup & Tools' : 'Tools & Reset', icon: HardDrive },
   ];
 
   const colorProfiles: Array<{

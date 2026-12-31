@@ -2,22 +2,23 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   Bookmark,
   BookMarked,
   BookOpen,
   Briefcase,
+  CalendarClock,
   CheckSquare,
-  Clock,
-  Database,
-  FileText,
+  CircleX,
+  Folders,
   Globe,
-  Landmark,
-  Layers,
+  GraduationCap,
+  Library,
+  ListChecks,
+  ListPlus,
   Newspaper,
+  NotebookPen,
   Plus,
-  Sparkles,
   Square,
   Target,
   Timer,
@@ -461,14 +462,14 @@ export function OverviewView({
     title: string;
     subtitle: string;
     countLabel: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   }> = [
     {
       id: 'question-bank',
       title: 'BCS 10th–51st',
       subtitle: 'Preliminary archives',
       countLabel: bcsBankCount > 0 ? bcsBankCount.toLocaleString() : '—',
-      icon: Database,
+      icon: Library,
     },
     {
       id: 'psc-question-bank',
@@ -482,14 +483,14 @@ export function OverviewView({
       title: 'Other Exams',
       subtitle: 'Bank, Bar, NTRCA',
       countLabel: otherBankCount > 0 ? otherBankCount.toLocaleString() : '—',
-      icon: Landmark,
+      icon: GraduationCap,
     },
     {
       id: 'live-mcq-bank',
       title: 'Live MCQ',
       subtitle: 'Topical & weekly sets',
       countLabel: liveMcqBankCount > 0 ? liveMcqBankCount.toLocaleString() : '—',
-      icon: Layers,
+      icon: ListChecks,
     },
     {
       id: 'topic-bank',
@@ -504,7 +505,7 @@ export function OverviewView({
     id: AppView;
     title: string;
     detail: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   }> = [
     {
       id: 'subject-blogs',
@@ -525,19 +526,19 @@ export function OverviewView({
       id: 'misc-info',
       title: 'Misc Info',
       detail: `${MISC_CATEGORIES.length} sections`,
-      icon: Sparkles,
+      icon: Folders,
     },
     {
       id: 'notes',
       title: 'Notes & Mistakes',
       detail: `${stats.bookmarkedCount} saved`,
-      icon: FileText,
+      icon: NotebookPen,
     },
     {
       id: 'study-log',
       title: 'Study Log',
       detail: `${stats.todayMinutes}m today`,
-      icon: Clock,
+      icon: CalendarClock,
     },
   ];
 
@@ -549,19 +550,19 @@ export function OverviewView({
   }> = [
     { id: 'practice', label: 'Practice', icon: BookOpen, onClick: () => onNavigate('practice') },
     { id: 'mock-test', label: 'Mock Test', icon: Timer, onClick: () => onNavigate('model-test') },
-    { id: 'mistakes', label: 'Mistakes', icon: AlertCircle, onClick: () => onNavigate('practice', 'all', 'mistakes') },
+    { id: 'mistakes', label: 'Mistakes', icon: CircleX, onClick: () => onNavigate('practice', 'all', 'mistakes') },
     { id: 'syllabus', label: 'Syllabus', icon: CheckSquare, onClick: () => onNavigate('syllabus') },
-    { id: 'bcs-bank', label: 'BCS Bank', icon: Database, onClick: () => onNavigate('question-bank') },
-    { id: 'psc-bank', label: 'PSC Bank', icon: Briefcase, onClick: () => onNavigate('psc-question-bank') },
-    { id: 'other-bank', label: 'Other Exams', icon: Landmark, onClick: () => onNavigate('other-question-bank') },
-    { id: 'live-mcq', label: 'Live MCQ', icon: Layers, onClick: () => onNavigate('live-mcq-bank') },
+    { id: 'bcs-bank', label: 'BCS Archive', icon: Library, onClick: () => onNavigate('question-bank') },
+    { id: 'psc-bank', label: 'PSC Non-Cadre', icon: Briefcase, onClick: () => onNavigate('psc-question-bank') },
+    { id: 'other-bank', label: 'Other Exams', icon: GraduationCap, onClick: () => onNavigate('other-question-bank') },
+    { id: 'live-mcq', label: 'Live MCQ', icon: ListChecks, onClick: () => onNavigate('live-mcq-bank') },
     { id: 'topics', label: 'Topics', icon: BookMarked, onClick: () => onNavigate('topic-bank') },
     { id: 'job-prep', label: 'Job Prep', icon: Target, onClick: () => onNavigate('job-prep') },
     { id: 'blogs', label: 'Blogs', icon: Newspaper, onClick: () => onNavigate('subject-blogs') },
     { id: 'recent', label: 'Recent GK', icon: Globe, onClick: () => onNavigate('recent') },
-    { id: 'misc-info', label: 'Misc Info', icon: Sparkles, onClick: () => onNavigate('misc-info') },
-    { id: 'notes', label: 'Notes', icon: FileText, onClick: () => onNavigate('notes') },
-    { id: 'study-log', label: 'Study Log', icon: Clock, onClick: () => onNavigate('study-log') },
+    { id: 'misc-info', label: 'Misc Info', icon: Folders, onClick: () => onNavigate('misc-info') },
+    { id: 'notes', label: 'Notes', icon: NotebookPen, onClick: () => onNavigate('notes') },
+    { id: 'study-log', label: 'Study Log', icon: CalendarClock, onClick: () => onNavigate('study-log') },
     { id: 'saved', label: 'Saved', icon: Bookmark, onClick: () => onNavigate('question-bank', 'all', 'bookmarked') },
   ];
 
@@ -960,7 +961,7 @@ export function OverviewView({
                     onClick={() => void handlePopulatePlanTasks()}
                     className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                    <ListPlus className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
                     <span>{planSyncBusy ? 'Loading...' : 'Load Daily Mix'}</span>
                   </button>
                 </div>
@@ -1243,10 +1244,10 @@ export function OverviewView({
             >
               <div className="min-w-0">
                 <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
-                  Recent Affairs Question Bank
+                  Recent Affairs Archive
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  {RECENT_2026_TOTAL_COUNT} curated 2026 GK Q&amp;As + manual MCQ bank
+                  {RECENT_2026_TOTAL_COUNT} curated 2026 GK Q&amp;As + saved MCQs
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold text-[var(--accent-ink)] shrink-0">
@@ -1283,6 +1284,7 @@ export function OverviewView({
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
+                      strokeWidth={1.75}
                       className="w-4 h-4 text-[var(--ink-muted)] group-hover/row:text-[var(--accent-ink)] shrink-0 transition-colors"
                       aria-hidden="true"
                     />
@@ -1317,7 +1319,7 @@ export function OverviewView({
                   onClick={() => onNavigate(item.id)}
                   className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium transition-colors cursor-pointer min-w-0"
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+                  <Icon className="w-3.5 h-3.5 shrink-0 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
                   <span className="truncate">{item.title}</span>
                 </button>
               );

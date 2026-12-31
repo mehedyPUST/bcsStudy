@@ -9,6 +9,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronsUpDown,
   Eye,
   EyeOff,
   FilePlus2,
@@ -21,10 +22,10 @@ import {
   Pencil,
   Plus,
   Printer,
+  RefreshCw,
   RotateCcw,
   Save,
   Search,
-  Sparkles,
   Trash2,
   Wand2,
   X,
@@ -720,7 +721,7 @@ export function MiscInfoView({
               onClick={() => handleExpandAllExtras(!anyExtraExpanded)}
               className={`${UI_BTN_SECONDARY_CLS} text-xs px-3`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--warning-ink)] shrink-0" aria-hidden="true" />
+              <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--warning-ink)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{anyExtraExpanded ? 'Collapse Extra Notes' : 'Expand All Notes'}</span>
             </button>
 
@@ -963,7 +964,7 @@ export function MiscInfoView({
                   }}
                   className={`${UI_BTN_PRIMARY_CLS} min-h-[34px] text-xs px-3 py-1.5`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>
                     {alternateAiProvider === 'groq'
                       ? 'Groq দিয়ে চেষ্টা করুন'

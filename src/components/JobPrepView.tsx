@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   BookmarkCheck,
   Calculator,
   CalendarCheck,
   Check,
+  CircleX,
   ClipboardPlus,
   FileCheck2,
   Play,
@@ -865,7 +865,7 @@ export function JobPrepView({
             {
               id: 'mistakes',
               hue: 'amber' as const,
-              icon: AlertCircle,
+              icon: CircleX,
               title: 'Mistake Recovery Deck',
               meta: `${revisionQueues.mistakes.length} active mistakes`,
               desc: 'Questions answered incorrectly on recent attempts.',

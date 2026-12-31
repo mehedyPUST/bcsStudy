@@ -14,7 +14,7 @@ import {
   Loader2,
   Plus,
   Search,
-  Sparkles,
+  SearchX,
 } from 'lucide-react';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import {
@@ -478,7 +478,7 @@ export function RecentCuratedPanel({
         />
       ) : filteredItems.length === 0 ? (
         <EmptyState
-          icon={<Sparkles className="w-5 h-5" aria-hidden="true" />}
+          icon={<SearchX className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />}
           title="এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি"
           description="সার্চ শব্দ, মাস বা বিষয় পরিবর্তন করে আবার দেখুন।"
           action={

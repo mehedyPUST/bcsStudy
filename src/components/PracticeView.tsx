@@ -731,7 +731,7 @@ export function PracticeView({
     cancelAutoAdvance();
     setEditingQuestion(q);
     setEditSubject(q.subjectId);
-    setEditBatch(q.bcsBatch ?? (q.isCustom ? 'My Bank' : 'BCS Archive'));
+    setEditBatch(q.bcsBatch ?? (q.isCustom ? 'My Questions' : 'BCS Archive'));
     setEditBatchGroup(resolveBatchGroup(q, 'custom'));
     setEditQuestionText(q.question);
     setEditOpt0(q.options[0] ?? '');
@@ -838,7 +838,7 @@ export function PracticeView({
     try {
       await saveBankQuestion(user.uid, {
         subjectId: cSubject,
-        bcsBatch: 'My Bank',
+        bcsBatch: 'My Questions',
         batchGroup: 'custom',
         question: cQuestion,
         options: [cOpt0, cOpt1, cOpt2, cOpt3],
@@ -893,7 +893,7 @@ export function PracticeView({
       });
       setPendingTrashQuestion(null);
       setFlashcardRevealed(false);
-      setNoteStatus('Moved question to Trash. You can restore it anytime from Question Bank → Trash.');
+      setNoteStatus('Moved question to Trash. You can restore it anytime from Archive → Trash.');
     } catch (err) {
       setNoteError(err instanceof Error ? err.message : 'Could not move question to Trash.');
     } finally {
@@ -1083,7 +1083,7 @@ export function PracticeView({
         <div className="bg-[var(--accent-soft)]/70 border border-[var(--accent-border)] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-[var(--ink-primary)]">
             <span className="font-semibold text-[var(--accent-ink)]">Focused Question Set:</span>{' '}
-            <span>{launchLabel ?? 'Filtered Question Bank'}</span>
+            <span>{launchLabel ?? 'Filtered Questions'}</span>
             <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
             <span className="font-mono-tabular text-[var(--ink-secondary)]">{launchQuestions.length} questions loaded</span>
           </div>
@@ -1139,7 +1139,7 @@ export function PracticeView({
                 <option value="all">All Streams (BCS, PSC &amp; Other Exams)</option>
                 <option value="psc-non-cadre">PSC Non-BCS Exams (Out of BCS)</option>
                 <option value="other-exams">Other Exams (Bank, Primary, NTRCA, Judicial &amp; GK)</option>
-                <option value="live-mcq">Live MCQ Bank (Weekly, Topical &amp; Uttoron Demo)</option>
+                <option value="live-mcq">Live MCQ (Weekly, Topical &amp; Uttoron Demo)</option>
                 <option value="recent-affairs">Recent Affairs (সাম্প্রতিক — Separate Archive)</option>
                 <option value="45th-50th">45th–51st BCS (Latest &amp; Updated)</option>
                 <option value="35th-44th">35th–44th BCS (New Syllabus)</option>
@@ -1228,7 +1228,7 @@ export function PracticeView({
                     { id: 'read', label: 'Read' },
                     { id: 'bookmarked', label: 'Bookmarked' },
                     { id: 'mistakes', label: 'Mistakes' },
-                    { id: 'custom', label: 'My Bank' },
+                    { id: 'custom', label: 'My Questions' },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1426,7 +1426,7 @@ export function PracticeView({
       {/* Question Card */}
       {!activeQuestion ? (
         isLoadingData ? (
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-5 sm:p-8 space-y-6" aria-busy="true" aria-label="Loading question bank">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[var(--shadow-card)] p-5 sm:p-8 space-y-6" aria-busy="true" aria-label="Loading question archive">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="h-4 w-56 rounded-md ja-skeleton" />
               <div className="flex items-center gap-2">
@@ -1451,7 +1451,7 @@ export function PracticeView({
               ))}
             </div>
             <p className="text-xs text-[var(--ink-muted)] text-center pt-1">
-              Loading your question bank &amp; progress...
+              Loading your question archive &amp; progress...
             </p>
           </div>
         ) : (
@@ -1925,7 +1925,7 @@ export function PracticeView({
       <ModalShell
         open={showAddForm}
         onClose={() => !formBusy && setShowAddForm(false)}
-        title="Save Personal MCQ to Your Bank"
+        title="Save Personal MCQ"
         icon={<Plus className="w-4 h-4" aria-hidden="true" />}
         maxWidthClass="max-w-2xl"
         closeDisabled={formBusy}
@@ -2223,8 +2223,8 @@ export function PracticeView({
         {pendingTrashQuestion && (
           <div className="space-y-4">
             <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-              This removes the question from active Practice, Model Tests, and Question Bank.
-              You can restore it anytime from Question Bank → Trash.
+              This removes the question from active Practice, Model Tests, and Archive.
+              You can restore it anytime from Archive → Trash.
             </p>
             <div className="p-3 rounded-xl bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] text-xs sm:text-sm text-[var(--ink-primary)] line-clamp-3">
               <ShonarBanglaText text={pendingTrashQuestion.question} />

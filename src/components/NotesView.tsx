@@ -337,7 +337,7 @@ export function NotesView({
       setAppliedVerifyIds((prev) => ({ ...prev, [q.id]: true }));
       setActionFeedback({
         kind: 'success',
-        text: 'Updated answer & latest note saved to Question Bank.',
+        text: 'Updated answer & latest note saved to your archive.',
       });
     } catch (err) {
       setActionFeedback({
@@ -398,7 +398,7 @@ export function NotesView({
       setEditingMistake(null);
       setActionFeedback({
         kind: 'success',
-        text: 'Question updated and synced to your Question Bank.',
+        text: 'Question updated and synced to your archive.',
       });
     } catch (err) {
       setEditMistakeError(
@@ -690,7 +690,7 @@ export function NotesView({
           <EmptyState
             icon={<BookOpen className="w-5 h-5" aria-hidden="true" />}
             title="No revision notes yet"
-            description="Add personal study notes or save explanations directly from the Question Bank."
+            description="Add personal study notes or save explanations directly from any archive."
             action={
               <button type="button" onClick={openNewNote} className={UI_BTN_PRIMARY_CLS}>
                 <Plus className="w-4 h-4" aria-hidden="true" />

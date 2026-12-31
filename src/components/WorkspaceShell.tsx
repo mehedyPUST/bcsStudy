@@ -7,12 +7,14 @@ import {
   ArrowUp,
   Bookmark,
   BookMarked,
+  Building2,
   ChevronDown,
+  CircleX,
   CornerDownLeft,
   ExternalLink,
   Eye,
+  Images,
   Keyboard,
-  Landmark,
   LogOut,
   Maximize2,
   Minimize2,
@@ -23,7 +25,6 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -240,48 +241,85 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   } | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  // Left-edge swipe-to-open gesture for the mobile sliding sidebar
+  // Mobile sliding sidebar gesture:
+  // - On Dashboard (overview): swipe right anywhere on the screen to open.
+  // - On other views: left-edge swipe right so question swipes never conflict.
+  // - When drawer is open: swipe left anywhere on the screen/backdrop to close.
   useEffect(() => {
     if (focusMode) return;
     let startX = 0;
     let startY = 0;
-    let tracking = false;
+    let tracking: 'open' | 'close' | null = null;
 
     const onTouchStart = (e: TouchEvent) => {
-      if (mobileNavOpen || window.innerWidth >= 1024 || e.touches.length !== 1) {
-        tracking = false;
+      if (window.innerWidth >= 1024 || e.touches.length !== 1) {
+        tracking = null;
         return;
       }
       const touch = e.touches[0];
-      if (!touch || touch.clientX > 28) {
-        tracking = false;
+      if (!touch) {
+        tracking = null;
         return;
       }
       const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [role="dialog"], [role="alertdialog"], .bcs-slide-bar, .overflow-x-auto')) {
-        tracking = false;
+
+      if (mobileNavOpen) {
+        if (target?.closest('input, textarea, select')) {
+          tracking = null;
+          return;
+        }
+        startX = touch.clientX;
+        startY = touch.clientY;
+        tracking = 'close';
         return;
       }
+
+      if (
+        target?.closest(
+          'input, textarea, select, [role="dialog"], [role="alertdialog"], .bcs-slide-bar, .overflow-x-auto, [data-no-question-swipe="true"]'
+        )
+      ) {
+        tracking = null;
+        return;
+      }
+
+      const isDashboard = activeView === 'overview';
+      if (!isDashboard && touch.clientX > 36) {
+        tracking = null;
+        return;
+      }
+
       startX = touch.clientX;
       startY = touch.clientY;
-      tracking = true;
+      tracking = 'open';
     };
 
     const onTouchEnd = (e: TouchEvent) => {
       if (!tracking) return;
-      tracking = false;
+      const mode = tracking;
+      tracking = null;
       const touch = e.changedTouches[0];
       if (!touch) return;
       const dx = touch.clientX - startX;
       const dy = Math.abs(touch.clientY - startY);
-      if (dx > 52 && dx > dy * 1.4) {
-        hapticTap();
-        setMobileNavOpen(true);
+
+      if (mode === 'open') {
+        const threshold = activeView === 'overview' ? 56 : 52;
+        const slope = activeView === 'overview' ? 1.45 : 1.4;
+        if (dx > threshold && dx > dy * slope) {
+          hapticTap();
+          setMobileNavOpen(true);
+        }
+      } else if (mode === 'close') {
+        if (dx < -52 && Math.abs(dx) > dy * 1.4) {
+          hapticTap();
+          setMobileNavOpen(false);
+        }
       }
     };
 
     const onTouchCancel = () => {
-      tracking = false;
+      tracking = null;
     };
 
     window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -292,7 +330,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchCancel);
     };
-  }, [focusMode, mobileNavOpen]);
+  }, [focusMode, mobileNavOpen, activeView]);
 
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [quickJumpQuery, setQuickJumpQuery] = useState('');
@@ -1665,7 +1703,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             userId: activeUid,
             questionId: payload.questionId,
             subjectId: payload.subjectId as BankQuestionRecord['subjectId'],
-            bcsBatch: String(payload.bcsBatch ?? 'Personal Bank'),
+            bcsBatch: String(payload.bcsBatch ?? 'Personal'),
             batchGroup: payload.batchGroup as BankQuestionRecord['batchGroup'],
             question: String(payload.question ?? ''),
             options: payload.options as [string, string, string, string],
@@ -2445,7 +2483,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         correctIndex: cq.correctIndex,
         explanation: cq.explanation,
         source: cq.source,
-        bcsBatch: 'My Bank',
+        bcsBatch: 'My Questions',
         batchGroup: 'custom',
         isCustom: true,
         inDatabase: true,
@@ -3529,6 +3567,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
         {collapsed ? (
           <Icon
+            strokeWidth={isActive ? 2.1 : 1.75}
             className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${iconColorCls}`}
             aria-hidden="true"
           />
@@ -3536,6 +3575,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
           <>
             <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
               <Icon
+                strokeWidth={isActive ? 2.1 : 1.75}
                 className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${iconColorCls}`}
                 aria-hidden="true"
               />
@@ -3638,7 +3678,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                           type="button"
                           onClick={() => scrollArchiveToTop(false)}
                           title="Back to top"
-                          aria-label="Scroll to top of question bank"
+                          aria-label="Scroll to top of question archive"
                           className="w-full h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ArrowUp className="w-[16px] h-[16px]" aria-hidden="true" />
@@ -3678,7 +3718,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         <button
                           type="button"
                           onClick={() => scrollArchiveToTop(isMobile)}
-                          aria-label="Scroll to top of question bank"
+                          aria-label="Scroll to top of question archive"
                           title="Back to top"
                           className={`shrink-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--accent-ink)] text-[var(--ink-secondary)] flex items-center justify-center transition-colors cursor-pointer ${isMobile ? 'min-h-[42px] w-[42px]' : 'min-h-[36px] w-9'
                             }`}
@@ -4556,7 +4596,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--warning-ink)] hover:bg-[var(--warning-bg)] transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <CircleX className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
                         <span className="truncate">Mistake Vault Drill</span>
                       </span>
                       <span className="font-mono-tabular text-[11px] font-semibold text-[var(--warning-ink)] shrink-0">
@@ -4570,7 +4610,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={() => handleNavigate('question-bank', 'all', 'bookmarked')}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <Bookmark className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                    <Bookmark className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">Saved Bookmarks</span>
                   </button>
 
@@ -4580,7 +4620,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Sparkles className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                      <Images className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="truncate">Study Infographics</span>
                     </span>
                     <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
@@ -4593,7 +4633,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={() => handleOpenTopicFromBlog('bd-constitution')}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <BookMarked className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                    <BookMarked className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">Bangladesh Constitution</span>
                   </button>
 
@@ -4605,10 +4645,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Landmark className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                      <Building2 className="w-4 h-4 text-[var(--accent-ink)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="truncate">BPSC Official Portal</span>
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -5054,8 +5094,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 },
                 {
                   key: 'question-bank',
-                  label: 'Bank',
-                  ariaLabel: 'BCS Question Bank',
+                  label: 'Archive',
+                  ariaLabel: 'BCS Archive',
                   icon: NAV_ITEMS.find((n) => n.id === 'question-bank')!.icon,
                   active: activeView === 'question-bank' && !mobileNavOpen,
                   onClick: () => handleNavigate('question-bank'),
@@ -5083,7 +5123,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   key: 'drill-mistakes',
                   label: 'Mistakes',
                   ariaLabel: 'Drill Mistakes',
-                  icon: AlertCircle,
+                  icon: CircleX,
                   active:
                     activeView === 'practice' &&
                     routeState.practice.mode === 'mistakes' &&

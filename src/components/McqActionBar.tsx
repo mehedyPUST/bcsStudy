@@ -10,7 +10,7 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
-  Sparkles,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
@@ -167,7 +167,7 @@ export function McqActionBar({
           title="Verify latest accuracy against web sources"
           className={`${BASE_BTN} ${MCQ_ACTION_THEME.verify}`}
         >
-          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} aria-hidden="true" />
           <span>{isVerifying ? 'যাচাই...' : 'Verify'}</span>
         </button>
       )}
