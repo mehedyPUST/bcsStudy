@@ -4,12 +4,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
-  Award,
   Bookmark,
   BookMarked,
   BookOpen,
   Briefcase,
-  CheckCircle2,
   CheckSquare,
   Clock,
   Database,
@@ -362,7 +360,6 @@ export function OverviewView({
 
   const dailyGoal = profile?.dailyGoalMinutes ?? 240;
   const dailyProgressPct = Math.min(100, Math.round((stats.todayMinutes / dailyGoal) * 100));
-  const weeklyStreakPct = Math.min(100, Math.round((stats.activeWeekDays / 7) * 100));
 
   const prioritySprintPool = useMemo(() => {
     const unseen = allQuestions.filter((q) => {
@@ -464,60 +461,42 @@ export function OverviewView({
     title: string;
     subtitle: string;
     countLabel: string;
-    tileClass: string;
     icon: React.ComponentType<{ className?: string }>;
-    accentText: string;
-    iconWrap: string;
   }> = [
     {
       id: 'question-bank',
       title: 'BCS 10th–51st',
       subtitle: 'Preliminary archives',
-      countLabel: bcsBankCount > 0 ? `${bcsBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+      countLabel: bcsBankCount > 0 ? bcsBankCount.toLocaleString() : '—',
       icon: Database,
-      accentText: 'text-sky-700 dark:text-sky-400',
-      iconWrap: 'bg-[var(--bg-surface)] border-[var(--border-hairline)]',
     },
     {
       id: 'psc-question-bank',
       title: 'PSC Non-Cadre',
       subtitle: 'ATEO, Teacher, SAE',
-      countLabel: pscBankCount > 0 ? `${pscBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+      countLabel: pscBankCount > 0 ? pscBankCount.toLocaleString() : '—',
       icon: Briefcase,
-      accentText: 'text-teal-700 dark:text-teal-400',
-      iconWrap: 'bg-[var(--bg-surface)] border-[var(--border-hairline)]',
     },
     {
       id: 'other-question-bank',
       title: 'Other Exams',
       subtitle: 'Bank, Bar, NTRCA',
-      countLabel: otherBankCount > 0 ? `${otherBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+      countLabel: otherBankCount > 0 ? otherBankCount.toLocaleString() : '—',
       icon: Landmark,
-      accentText: 'text-violet-700 dark:text-violet-400',
-      iconWrap: 'bg-[var(--bg-surface)] border-[var(--border-hairline)]',
     },
     {
       id: 'live-mcq-bank',
       title: 'Live MCQ',
       subtitle: 'Topical & weekly sets',
-      countLabel: liveMcqBankCount > 0 ? `${liveMcqBankCount.toLocaleString()} MCQs` : 'Open bank',
-      tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+      countLabel: liveMcqBankCount > 0 ? liveMcqBankCount.toLocaleString() : '—',
       icon: Layers,
-      accentText: 'text-amber-700 dark:text-amber-400',
-      iconWrap: 'bg-[var(--bg-surface)] border-[var(--border-hairline)]',
     },
     {
       id: 'topic-bank',
       title: 'Topic Chapters',
       subtitle: '12 structured modules',
-      countLabel: `${TOPIC_TOTAL_COUNT.toLocaleString()} MCQs`,
-      tileClass: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+      countLabel: TOPIC_TOTAL_COUNT.toLocaleString(),
       icon: BookMarked,
-      accentText: 'text-[var(--accent-ink)]',
-      iconWrap: 'bg-[var(--bg-surface)] border-[var(--border-hairline)]',
     },
   ];
 
@@ -526,230 +505,93 @@ export function OverviewView({
     title: string;
     detail: string;
     icon: React.ComponentType<{ className?: string }>;
-    iconColor: string;
   }> = [
     {
       id: 'subject-blogs',
       title: 'Subject Blogs',
-      detail: `${BLOG_TOTAL_COUNT.toLocaleString()} study notes`,
+      detail: `${BLOG_TOTAL_COUNT.toLocaleString()} notes`,
       icon: Newspaper,
-      iconColor: 'text-teal-600 dark:text-teal-400',
     },
     {
       id: 'recent',
       title: 'Recent Affairs',
       detail:
         recentBankCount > 0
-          ? `${RECENT_2026_TOTAL_COUNT} curated + ${recentBankCount} saved`
-          : `${RECENT_2026_TOTAL_COUNT} curated 2026 Q&As`,
+          ? `${RECENT_2026_TOTAL_COUNT + recentBankCount} Q&As`
+          : `${RECENT_2026_TOTAL_COUNT} Q&As`,
       icon: Globe,
-      iconColor: 'text-amber-600 dark:text-amber-400',
     },
     {
       id: 'misc-info',
-      title: 'Miscellaneous Info',
-      detail: `${MISC_CATEGORIES.length} sections · ${MISC_INFO_TOPICS.length} topics`,
+      title: 'Misc Info',
+      detail: `${MISC_CATEGORIES.length} sections`,
       icon: Sparkles,
-      iconColor: 'text-violet-600 dark:text-violet-400',
     },
     {
       id: 'notes',
       title: 'Notes & Mistakes',
-      detail: `${stats.bookmarkedCount} saved · ${stats.mistakeCount} missed`,
+      detail: `${stats.bookmarkedCount} saved`,
       icon: FileText,
-      iconColor: 'text-rose-600 dark:text-rose-400',
     },
     {
       id: 'study-log',
-      title: 'Focus & Study Log',
-      detail: `${stats.todayMinutes}m today · ${stats.activeWeekDays}/7d`,
+      title: 'Study Log',
+      detail: `${stats.todayMinutes}m today`,
       icon: Clock,
-      iconColor: 'text-sky-600 dark:text-sky-400',
     },
   ];
-
-  const chipToneStyles: Record<
-    'emerald' | 'teal' | 'amber' | 'sky' | 'violet' | 'rose',
-    { box: string; icon: string }
-  > = {
-    emerald: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-[var(--accent-ink)]',
-    },
-    teal: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-teal-700 dark:text-teal-400',
-    },
-    amber: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-amber-700 dark:text-amber-400',
-    },
-    sky: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-sky-700 dark:text-sky-400',
-    },
-    violet: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-violet-700 dark:text-violet-400',
-    },
-    rose: {
-      box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)] group-hover:border-[var(--accent-border)]',
-      icon: 'text-rose-700 dark:text-rose-400',
-    },
-  };
 
   const mobileWorkspaceShortcuts: Array<{
     id: string;
     label: string;
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-    tone: 'emerald' | 'teal' | 'amber' | 'sky' | 'violet' | 'rose';
     onClick: () => void;
   }> = [
-    {
-      id: 'bcs-bank',
-      label: 'BCS Bank',
-      icon: Database,
-      tone: 'sky',
-      onClick: () => onNavigate('question-bank'),
-    },
-    {
-      id: 'psc-bank',
-      label: 'PSC Bank',
-      icon: Briefcase,
-      tone: 'teal',
-      onClick: () => onNavigate('psc-question-bank'),
-    },
-    {
-      id: 'other-bank',
-      label: 'Other Exams',
-      icon: Landmark,
-      tone: 'violet',
-      onClick: () => onNavigate('other-question-bank'),
-    },
-    {
-      id: 'live-mcq',
-      label: 'Live MCQ',
-      icon: Layers,
-      tone: 'rose',
-      onClick: () => onNavigate('live-mcq-bank'),
-    },
-    {
-      id: 'topics',
-      label: 'Topics',
-      icon: BookMarked,
-      tone: 'emerald',
-      onClick: () => onNavigate('topic-bank'),
-    },
-    {
-      id: 'practice',
-      label: 'Practice',
-      icon: BookOpen,
-      tone: 'violet',
-      onClick: () => onNavigate('practice'),
-    },
-    {
-      id: 'mock-test',
-      label: 'Mock Test',
-      icon: Timer,
-      tone: 'amber',
-      onClick: () => onNavigate('model-test'),
-    },
-    {
-      id: 'mistakes',
-      label: 'Mistakes',
-      icon: AlertCircle,
-      tone: 'rose',
-      onClick: () => onNavigate('practice', 'all', 'mistakes'),
-    },
-    {
-      id: 'job-prep',
-      label: 'Job Prep',
-      icon: Target,
-      tone: 'amber',
-      onClick: () => onNavigate('job-prep'),
-    },
-    {
-      id: 'syllabus',
-      label: 'Syllabus',
-      icon: CheckSquare,
-      tone: 'teal',
-      onClick: () => onNavigate('syllabus'),
-    },
-    {
-      id: 'blogs',
-      label: 'Blogs',
-      icon: Newspaper,
-      tone: 'teal',
-      onClick: () => onNavigate('subject-blogs'),
-    },
-    {
-      id: 'recent',
-      label: 'Recent GK',
-      icon: Globe,
-      tone: 'amber',
-      onClick: () => onNavigate('recent'),
-    },
-    {
-      id: 'misc-info',
-      label: 'Misc Info',
-      icon: Sparkles,
-      tone: 'violet',
-      onClick: () => onNavigate('misc-info'),
-    },
-    {
-      id: 'notes',
-      label: 'Notes',
-      icon: FileText,
-      tone: 'rose',
-      onClick: () => onNavigate('notes'),
-    },
-    {
-      id: 'study-log',
-      label: 'Study Log',
-      icon: Clock,
-      tone: 'emerald',
-      onClick: () => onNavigate('study-log'),
-    },
-    {
-      id: 'saved',
-      label: 'Saved',
-      icon: Bookmark,
-      tone: 'sky',
-      onClick: () => onNavigate('question-bank', 'all', 'bookmarked'),
-    },
+    { id: 'practice', label: 'Practice', icon: BookOpen, onClick: () => onNavigate('practice') },
+    { id: 'mock-test', label: 'Mock Test', icon: Timer, onClick: () => onNavigate('model-test') },
+    { id: 'mistakes', label: 'Mistakes', icon: AlertCircle, onClick: () => onNavigate('practice', 'all', 'mistakes') },
+    { id: 'syllabus', label: 'Syllabus', icon: CheckSquare, onClick: () => onNavigate('syllabus') },
+    { id: 'bcs-bank', label: 'BCS Bank', icon: Database, onClick: () => onNavigate('question-bank') },
+    { id: 'psc-bank', label: 'PSC Bank', icon: Briefcase, onClick: () => onNavigate('psc-question-bank') },
+    { id: 'other-bank', label: 'Other Exams', icon: Landmark, onClick: () => onNavigate('other-question-bank') },
+    { id: 'live-mcq', label: 'Live MCQ', icon: Layers, onClick: () => onNavigate('live-mcq-bank') },
+    { id: 'topics', label: 'Topics', icon: BookMarked, onClick: () => onNavigate('topic-bank') },
+    { id: 'job-prep', label: 'Job Prep', icon: Target, onClick: () => onNavigate('job-prep') },
+    { id: 'blogs', label: 'Blogs', icon: Newspaper, onClick: () => onNavigate('subject-blogs') },
+    { id: 'recent', label: 'Recent GK', icon: Globe, onClick: () => onNavigate('recent') },
+    { id: 'misc-info', label: 'Misc Info', icon: Sparkles, onClick: () => onNavigate('misc-info') },
+    { id: 'notes', label: 'Notes', icon: FileText, onClick: () => onNavigate('notes') },
+    { id: 'study-log', label: 'Study Log', icon: Clock, onClick: () => onNavigate('study-log') },
+    { id: 'saved', label: 'Saved', icon: Bookmark, onClick: () => onNavigate('question-bank', 'all', 'bookmarked') },
   ];
 
   return (
-    <div className="space-y-3.5 sm:space-y-4">
-      {/* ROW 1: Full-Width Command Hero with Quick Actions */}
+    <div className="space-y-4">
+      {/* ROW 1: Clean Command Header */}
       <SurfaceCard
         as="section"
-        hue="emerald"
+        hue="neutral"
         className="no-print border rounded-2xl px-4 sm:px-6 py-4 sm:py-5"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-secondary)]">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-muted)]">
               <span className="font-semibold text-[var(--accent-ink)]">
                 {profile?.targetBcs ?? '47th BCS'}
               </span>
               {stats.daysRemaining !== null && (
                 <>
-                  <span aria-hidden="true" className="text-[var(--border-strong)]">
-                    ·
-                  </span>
-                  <span className="font-mono-tabular font-semibold text-[var(--warning-ink)]">
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular font-medium text-[var(--ink-secondary)]">
                     {stats.daysRemaining >= 0
-                      ? `${stats.daysRemaining}d left`
+                      ? `${stats.daysRemaining} days left`
                       : 'Target date passed'}
                   </span>
                 </>
               )}
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                ·
-              </span>
-              <span className="font-mono-tabular text-[var(--ink-muted)]">
-                Today {stats.todayMinutes}m / {dailyGoal}m ({dailyProgressPct}%)
+              <span aria-hidden="true">·</span>
+              <span className="font-mono-tabular">
+                {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()} MCQs
               </span>
             </div>
             <h2 className="font-display text-lg sm:text-[22px] font-bold text-[var(--ink-primary)] tracking-tight text-balance">
@@ -771,7 +613,7 @@ export function OverviewView({
                     onNavigate('practice', 'all', 'due');
                   }
                 }}
-                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">Review Due ({dueReviewPool.length})</span>
@@ -780,7 +622,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate('practice', stats.prioritySubject.id, 'all')}
-                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">Practice {stats.prioritySubject.shortCode}</span>
@@ -789,16 +631,16 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Timer className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+              <Timer className="w-3.5 h-3.5 text-[var(--ink-secondary)] shrink-0" aria-hidden="true" />
               <span>200-Mark Mock</span>
             </button>
           </div>
         </div>
       </SurfaceCard>
 
-      {/* MOBILE ICONIC WORKSPACE: Compact Quick-Access Module Launcher */}
+      {/* MOBILE QUICK MODULES: Calm, Neutral Shortcut Grid */}
       <SurfaceCard
         as="section"
         hue="neutral"
@@ -807,7 +649,7 @@ export function OverviewView({
       >
         <div className="flex items-center justify-between gap-2 px-1">
           <h3 className="font-display text-sm font-bold text-[var(--ink-primary)]">
-            Quick Modules
+            Shortcuts
           </h3>
           {mobileWorkspaceShortcuts.length > 8 && (
             <button
@@ -826,20 +668,17 @@ export function OverviewView({
             : mobileWorkspaceShortcuts.slice(0, 8)
           ).map((shortcut) => {
             const Icon = shortcut.icon;
-            const toneStyle = chipToneStyles[shortcut.tone];
             return (
               <button
                 key={shortcut.id}
                 type="button"
                 onClick={shortcut.onClick}
-                className="group min-h-[64px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[var(--bg-surface-soft)] active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                className="group min-h-[62px] w-full flex flex-col items-center justify-start gap-1.5 py-1.5 px-1 rounded-xl hover:bg-[var(--bg-surface-soft)] active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
-                <span
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors shrink-0 ${toneStyle.box}`}
-                >
+                <span className="w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] group-hover:border-[var(--accent-border)] flex items-center justify-center transition-colors shrink-0">
                   <Icon
-                    className={`w-[18px] h-[18px] ${toneStyle.icon}`}
-                    strokeWidth={1.9}
+                    className="w-[18px] h-[18px] text-[var(--ink-secondary)] group-hover:text-[var(--accent-ink)] transition-colors"
+                    strokeWidth={1.85}
                     aria-hidden="true"
                   />
                 </span>
@@ -852,31 +691,30 @@ export function OverviewView({
         </div>
       </SurfaceCard>
 
-      {/* ROW 2: 2x2 Mobile / 4-Column Desktop Primary KPI Cards */}
+      {/* ROW 2: Single Unified 4-Column KPI Strip (No Duplicates) */}
       <section
-        aria-label="Primary Preparation KPIs"
-        className="no-print grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3.5"
+        aria-label="Preparation summary"
+        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
       >
-        <SurfaceCard
-          hue="emerald"
-          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
-        >
-          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
-              Projected 200-Mark Readiness
+        <div className="p-4 sm:p-5 flex flex-col justify-between gap-2.5 border-b border-r xl:border-b-0 border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
+              Projected Score
             </span>
-            <span className="w-8 h-8 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4" aria-hidden="true" />
-            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('syllabus')}
+              className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Syllabus
+            </button>
           </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--accent-ink)] leading-none">
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)] leading-none">
             {stats.projectedScore200}
-            <span className="text-xs font-semibold text-[var(--ink-muted)] ml-1">
-              / 200
-            </span>
+            <span className="text-xs font-medium text-[var(--ink-muted)] ml-1">/ 200</span>
           </div>
           <div className="space-y-1.5">
-            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface)]/85 overflow-hidden">
+            <div className="relative h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
               <div
                 className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.round((stats.projectedScore200 / 200) * 100))}%` }}
@@ -887,215 +725,115 @@ export function OverviewView({
                 className="absolute top-0 bottom-0 left-[60%] w-px bg-[var(--border-strong)]"
               />
             </div>
-            <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-              {stats.projectedScore200 >= 120
-                ? `120+ pass zone · ${stats.syllabusPct}% syllabus`
-                : `${Number((120 - stats.projectedScore200).toFixed(1))} pts to 120 · ${stats.syllabusPct}% syllabus`}
+            <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
+              {stats.masteredTopics}/{stats.totalTopics} units ({stats.syllabusPct}%)
             </div>
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          hue="sky"
-          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
-        >
-          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
-              MCQ Practice Accuracy
-            </span>
-            <span className="w-8 h-8 rounded-xl border border-[var(--info-border)]/45 bg-[var(--info-bg)] text-[var(--info-ink)] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--info-ink)] leading-none">
-            {stats.accuracyPct}%
-          </div>
-          <div className="space-y-1.5">
-            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface)]/85 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[var(--info-border)] transition-all duration-300"
-                style={{ width: `${Math.min(100, stats.accuracyPct)}%` }}
-              />
-            </div>
-            <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-              {stats.totalAttempts.toLocaleString()} answered
-              {stats.avgMockPct !== null
-                ? ` · ${stats.avgMockPct}% mock avg`
-                : ` · ${modelTests.length} mocks taken`}
-            </div>
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          hue="amber"
-          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
-        >
-          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
-              Spaced &amp; Gap Queue
-            </span>
-            <span className="w-8 h-8 rounded-xl border border-[var(--warning-border)]/45 bg-[var(--warning-bg)] text-[var(--warning-ink)] flex items-center justify-center shrink-0">
-              <AlertCircle className="w-4 h-4" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--warning-ink)] leading-none">
-            {dueReviewPool.length > 0 ? dueReviewPool.length : stats.mistakeCount}
-          </div>
-          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {dueReviewPool.length > 0
-              ? `${dueReviewPool.length} due · ${stats.mistakeCount} missed`
-              : `${stats.lowConfidenceCount} weak · ${stats.prioritySubject.shortCode}`}
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          hue="violet"
-          className="rounded-2xl border p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-2.5"
-        >
-          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="text-[11.5px] sm:text-xs font-semibold text-[var(--ink-secondary)] leading-snug">
-              Question Library
-            </span>
-            <span className="w-8 h-8 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
-              <Database className="w-4 h-4" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-violet-700 dark:text-violet-300 leading-none">
-            {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()}
-          </div>
-          <div className="text-[11px] sm:text-xs font-mono-tabular text-[var(--ink-muted)] truncate">
-            {allQuestions.length.toLocaleString()} archive · {TOPIC_TOTAL_COUNT.toLocaleString()} topical
-          </div>
-        </SurfaceCard>
-      </section>
-
-      {/* ROW 3: Quiet Secondary Daily Pace & Momentum Strip */}
-      <section
-        aria-label="Daily Pace & Progress Strip"
-        className="no-print rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/70 shadow-[var(--shadow-card)] grid grid-cols-2 xl:grid-cols-4 overflow-hidden"
-      >
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 border-b border-r xl:border-b-0 border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">Today&apos;s Study Focus</span>
-            <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-          </div>
-          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            {stats.todayMinutes}m{' '}
-            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
-              / {dailyGoal}m ({dailyProgressPct}%)
-            </span>
-          </div>
-          <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
-              style={{ width: `${dailyProgressPct}%` }}
-            />
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2 border-b xl:border-b-0 xl:border-r border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-1.5 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">Syllabus Units</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('syllabus')}
-              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer shrink-0"
-            >
-              <span>Tracker</span>
-              <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            <span className="text-[var(--warning-ink)]">{stats.masteredTopics}</span>{' '}
-            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">
-              / {stats.totalTopics} units
+        <div className="p-4 sm:p-5 flex flex-col justify-between gap-2.5 border-b xl:border-b-0 xl:border-r border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
+              Accuracy
             </span>
-          </div>
-          <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
-            {stats.syllabusPct}% completed · {stats.lowConfidenceCount} weak
-          </div>
-        </div>
-
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2 border-r border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between gap-1.5 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">Best Mock Score</span>
             <button
               type="button"
               onClick={() => onNavigate('model-test')}
-              className="group/link inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer shrink-0"
+              className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Mocks</span>
-              <ArrowRight className="w-3 h-3 transition-transform group-hover/link:translate-x-0.5" aria-hidden="true" />
+              Mocks
             </button>
           </div>
-          <div className="text-sm sm:text-lg font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)]">
-            {stats.bestScore !== null ? stats.bestScore : '—'}{' '}
-            <span className="text-[11px] sm:text-xs font-medium text-[var(--ink-muted)]">/ 200</span>
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)] leading-none">
+            {stats.accuracyPct}%
           </div>
-          <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
-            {modelTests.length > 0
-              ? `${modelTests.length} mocks · ${stats.avgMockPct ?? 0}% avg`
-              : 'No 200-mark mocks yet'}
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-soft)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                style={{ width: `${Math.min(100, stats.accuracyPct)}%` }}
+              />
+            </div>
+            <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
+              {stats.totalAttempts.toLocaleString()} answered
+              {stats.bestScore !== null ? ` · Best ${stats.bestScore}` : ''}
+            </div>
           </div>
         </div>
 
-        <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
-          <div className="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs font-medium text-[var(--ink-secondary)]">
-            <span className="truncate">7-Day Momentum</span>
-            <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-ink)] shrink-0">
+        <div className="p-4 sm:p-5 flex flex-col justify-between gap-2.5 border-r border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
+              Review Queue
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('practice', 'all', dueReviewPool.length > 0 ? 'due' : 'mistakes')}
+              className="text-[11px] font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Drill
+            </button>
+          </div>
+          <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)] leading-none">
+            {dueReviewPool.length > 0 ? dueReviewPool.length : stats.mistakeCount}
+          </div>
+          <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
+            {dueReviewPool.length > 0
+              ? `${dueReviewPool.length} due · ${stats.mistakeCount} missed`
+              : `${stats.bookmarkedCount} saved · Focus ${stats.prioritySubject.shortCode}`}
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
+              Today &amp; 7d Pace
+            </span>
+            <span className="font-mono-tabular text-[11px] font-semibold text-[var(--ink-secondary)] shrink-0">
               {stats.activeWeekDays}/7d
             </span>
           </div>
-          <div
-            className="h-9 flex items-end gap-1.5 pt-1"
-            role="img"
-            aria-label={`7-day study momentum: ${weeklyMomentum.totalMinutes} minutes across ${stats.activeWeekDays} active days`}
-          >
-            {weeklyMomentum.days.map((day) => {
-              const barPct =
-                weeklyMomentum.maxMinutes > 0 && day.minutes > 0
-                  ? Math.max(22, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
-                  : day.mockCount > 0
-                    ? 30
-                    : 12;
-              return (
-                <div
-                  key={day.dateKey}
-                  title={`${day.label} (${day.dateKey}): ${day.minutes}m · ${day.mockCount} mock(s)`}
-                  className="flex-1 h-full flex flex-col items-center justify-end gap-0.5"
-                >
-                  <div className="w-full flex-1 flex items-end">
-                    <div
-                      className={`w-full rounded-[3px] transition-all ${
-                        day.minutes > 0 || day.mockCount > 0
-                          ? day.isToday
-                            ? 'bg-[var(--accent-primary)]'
-                            : 'bg-[var(--accent-primary)]/55'
-                          : 'bg-[var(--border-hairline)]'
-                      }`}
-                      style={{ height: `${barPct}%` }}
-                    />
-                  </div>
-                  <span
-                    className={`text-[10px] font-mono-tabular leading-none ${
-                      day.isToday
-                        ? 'font-bold text-[var(--accent-ink)]'
-                        : 'text-[var(--ink-muted)]'
+          <div className="flex items-end justify-between gap-3">
+            <div className="text-2xl sm:text-[26px] font-bold tracking-tight font-mono-tabular text-[var(--ink-primary)] leading-none shrink-0">
+              {stats.todayMinutes}
+              <span className="text-xs font-medium text-[var(--ink-muted)] ml-0.5">m</span>
+            </div>
+            <div
+              className="h-7 flex-1 max-w-[104px] flex items-end gap-1"
+              role="img"
+              aria-label={`7-day study momentum: ${weeklyMomentum.totalMinutes} minutes across ${stats.activeWeekDays} active days`}
+            >
+              {weeklyMomentum.days.map((day) => {
+                const barPct =
+                  weeklyMomentum.maxMinutes > 0 && day.minutes > 0
+                    ? Math.max(24, Math.round((day.minutes / weeklyMomentum.maxMinutes) * 100))
+                    : day.mockCount > 0
+                      ? 32
+                      : 14;
+                return (
+                  <div
+                    key={day.dateKey}
+                    title={`${day.label} (${day.dateKey}): ${day.minutes}m · ${day.mockCount} mock(s)`}
+                    className={`flex-1 rounded-[2px] transition-all ${
+                      day.minutes > 0 || day.mockCount > 0
+                        ? day.isToday
+                          ? 'bg-[var(--accent-primary)]'
+                          : 'bg-[var(--accent-primary)]/45'
+                        : 'bg-[var(--border-hairline)]'
                     }`}
-                  >
-                    {day.label.slice(0, 1)}
-                  </span>
-                </div>
-              );
-            })}
+                    style={{ height: `${barPct}%` }}
+                  />
+                );
+              })}
+            </div>
           </div>
           <div className="text-[11px] font-mono-tabular text-[var(--ink-muted)] truncate">
-            {weeklyMomentum.totalMinutes}m logged · {stats.bookmarkedCount} saved
+            Goal {dailyGoal}m ({dailyProgressPct}%) · {weeklyMomentum.totalMinutes}m this week
           </div>
         </div>
       </section>
 
-      {/* ROW 4: 2-Column Split (Checklist | Subject Readiness) */}
+      {/* ROW 3: 2-Column Split (Daily Checklist | Subject Readiness) */}
       <section className="no-print grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <SurfaceCard
           hue="neutral"
@@ -1519,65 +1257,68 @@ export function OverviewView({
           </div>
         </SurfaceCard>
 
-        {/* Right Neutral Card: 3 Spacious Soft Archive Tiles + Study Tools */}
+        {/* Right Neutral Card: Structured Question Archives + Study Library Links */}
         <SurfaceCard
           hue="neutral"
           className="lg:col-span-6 rounded-2xl border p-5 flex flex-col justify-between gap-3.5"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
-              Exam Archives &amp; Study Queues
+              Question Archives
             </h3>
             <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
-              {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()} total MCQs
+              {(allQuestions.length + TOPIC_TOTAL_COUNT).toLocaleString()} MCQs
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {[archiveStreams[0], archiveStreams[2], archiveStreams[4]].map((stream) => {
+          <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+            {archiveStreams.map((stream) => {
               const Icon = stream.icon;
               return (
                 <button
                   key={stream.id}
                   type="button"
                   onClick={() => onNavigate(stream.id)}
-                  className={`group/tile rounded-xl border p-3.5 text-left transition-all hover:border-[var(--accent-border)] flex flex-col justify-between gap-2 cursor-pointer ${stream.tileClass}`}
+                  className="group/row w-full py-2.5 px-2 -mx-2 rounded-lg hover:bg-[var(--bg-surface-soft)] transition-colors flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-xs font-semibold truncate ${stream.accentText}`}>
-                      {stream.title}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className="w-4 h-4 text-[var(--ink-muted)] group-hover/row:text-[var(--accent-ink)] shrink-0 transition-colors"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-[var(--ink-primary)] truncate">
+                        {stream.title}
+                      </span>
+                      <span className="block text-[11px] text-[var(--ink-muted)] truncate">
+                        {stream.subtitle}
+                      </span>
                     </span>
-                    <span
-                      className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${stream.iconWrap}`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 ${stream.accentText}`} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <div className="text-lg font-bold font-mono-tabular text-[var(--ink-primary)] truncate">
-                    {stream.countLabel}
-                  </div>
-                  <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--ink-muted)]">
-                    <span className="truncate">{stream.subtitle}</span>
-                    <ArrowRight className="w-3 h-3 shrink-0 transition-transform group-hover/tile:translate-x-0.5" aria-hidden="true" />
-                  </div>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-[var(--ink-secondary)] shrink-0">
+                    <span>{stream.countLabel}</span>
+                    <ArrowRight
+                      className="w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-[var(--accent-ink)]"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)] text-xs">
-            {[archiveStreams[1], archiveStreams[3], ...studyWorkspaceTools].map((item) => {
+          <div className="pt-2.5 border-t border-[var(--border-hairline)] grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+            {studyWorkspaceTools.map((item) => {
               const Icon = item.icon;
-              const colorClass = 'accentText' in item ? item.accentText : item.iconColor;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium transition-colors cursor-pointer min-w-0"
                 >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${colorClass}`} aria-hidden="true" />
-                  <span>{item.title}</span>
+                  <Icon className="w-3.5 h-3.5 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+                  <span className="truncate">{item.title}</span>
                 </button>
               );
             })}

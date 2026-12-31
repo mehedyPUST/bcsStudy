@@ -1555,55 +1555,60 @@ export function PracticeView({
         >
           {/* Metadata & Action Bar (top on sm+, actions move below options on mobile) */}
           <div className="contents sm:flex sm:flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
-            <div className="order-1 sm:order-none min-w-0 flex-1 text-xs text-[var(--ink-secondary)] font-medium leading-relaxed">
-              <span className="text-[var(--accent-ink)] font-semibold">
-                {SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}
-              </span>
-              {activeQuestion.bcsBatch && (
-                <>
-                  <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-[var(--ink-primary)]">{activeQuestion.bcsBatch}</span>
-                </>
-              )}
-              <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-              <RichTextWithLinks text={activeQuestion.source} kind="source" />
-              {activeProgress && activeProgress.attempts > 0 && (() => {
-                const sched = computeQuestionSchedule(activeProgress);
-                return (
+            <div className="order-1 sm:order-none min-w-0 flex-1 space-y-0.5 text-xs text-[var(--ink-secondary)] font-medium leading-relaxed">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="text-[var(--accent-ink)] font-semibold">
+                  {SUBJECT_MAP[activeQuestion.subjectId]?.nameBn}
+                </span>
+                {activeQuestion.bcsBatch && (
                   <>
-                    <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                    <span className="font-mono-tabular">
-                      {activeProgress.correctCount}/{activeProgress.attempts} right
-                    </span>
-                    <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                    <span
-                      className={`font-mono-tabular font-semibold ${
-                        sched.stage === 'relearn' || sched.isDue
-                          ? 'text-[var(--warning-ink)]'
-                          : sched.stage === 'mastered'
-                            ? 'text-[var(--success-ink)]'
-                            : 'text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      {sched.badgeLabel}
+                    <span className="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span className="font-semibold text-[var(--ink-primary)]">{activeQuestion.bcsBatch}</span>
+                  </>
+                )}
+                {activeProgress?.isRead && (
+                  <>
+                    <span className="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span className="font-semibold text-[var(--accent-ink)]">Read</span>
+                  </>
+                )}
+                {bankFilter === 'mistakes' && activeProgress && !activeProgress.lastWrong && (
+                  <>
+                    <span className="text-[var(--ink-muted)]" aria-hidden="true">·</span>
+                    <span className="font-semibold text-[var(--accent-ink)]">
+                      Cleared
                     </span>
                   </>
-                );
-              })()}
-              {activeProgress?.isRead && (
-                <>
-                  <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-[var(--accent-ink)]">Read</span>
-                </>
-              )}
-              {bankFilter === 'mistakes' && activeProgress && !activeProgress.lastWrong && (
-                <>
-                  <span className="mx-2 text-[var(--ink-muted)]" aria-hidden="true">·</span>
-                  <span className="font-semibold text-[var(--accent-ink)]">
-                    Cleared from Mistakes
-                  </span>
-                </>
-              )}
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--ink-muted)]">
+                <span className="min-w-0 break-words">
+                  <RichTextWithLinks text={activeQuestion.source} kind="source" />
+                </span>
+                {activeProgress && activeProgress.attempts > 0 && (() => {
+                  const sched = computeQuestionSchedule(activeProgress);
+                  return (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-tabular whitespace-nowrap">
+                        {activeProgress.correctCount}/{activeProgress.attempts} right
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span
+                        className={`font-mono-tabular font-semibold whitespace-nowrap ${
+                          sched.stage === 'relearn' || sched.isDue
+                            ? 'text-[var(--warning-ink)]'
+                            : sched.stage === 'mastered'
+                              ? 'text-[var(--success-ink)]'
+                              : 'text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        {sched.badgeLabel}
+                      </span>
+                    </>
+                  );
+                })()}
+              </div>
             </div>
 
             <div
@@ -1616,12 +1621,12 @@ export function PracticeView({
                 disabled={readBusyId === activeQuestion.id}
                 aria-pressed={Boolean(activeProgress?.isRead)}
                 aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
                 }`}
               >
-                <BookOpenCheck className="w-3.5 h-3.5" />
-                <span>{activeProgress?.isRead ? 'Read' : 'Mark as Read'}</span>
+                <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>{activeProgress?.isRead ? 'Read' : 'Mark Read'}</span>
               </button>
 
               <button
@@ -1629,9 +1634,9 @@ export function PracticeView({
                 onClick={() => void handleCheckLatest(activeQuestion, 'verify')}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
                 title="Verify latest accuracy against web sources"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>{verifyLoading[activeQuestion.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
               </button>
 
@@ -1640,9 +1645,9 @@ export function PracticeView({
                 onClick={() => void handleCheckLatest(activeQuestion, 'short_note')}
                 disabled={Boolean(verifyLoading[activeQuestion.id])}
                 title="Generate job-exam short note and related topics"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
               >
-                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
                 <span>
                   {verifyLoading[activeQuestion.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
                 </span>
@@ -1652,30 +1657,21 @@ export function PracticeView({
                 type="button"
                 disabled={savingNoteId === activeQuestion.id}
                 onClick={() => void handleSaveToNotes()}
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+                title="Save question to notes"
+                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
                   savedNoteIds[activeQuestion.id]
                     ? MCQ_ACTION_THEME.activeEmerald
                     : MCQ_ACTION_THEME.emeraldHover
                 }`}
               >
-                <FilePlus2 className="w-3.5 h-3.5" />
+                <FilePlus2 className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {savingNoteId === activeQuestion.id
                     ? 'Saving...'
                     : savedNoteIds[activeQuestion.id]
-                      ? 'Saved to Notes'
-                      : 'Save to Notes'}
+                      ? 'Saved'
+                      : 'Save'}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openEditModal(activeQuestion)}
-                aria-label="Edit question"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>Edit</span>
               </button>
 
               <button
@@ -1684,24 +1680,37 @@ export function PracticeView({
                 onClick={handleBookmark}
                 aria-pressed={Boolean(activeProgress?.bookmarked)}
                 aria-label={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                title={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                   activeProgress?.bookmarked
                     ? MCQ_ACTION_THEME.activeAmber
                     : MCQ_ACTION_THEME.neutral
                 }`}
               >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span>{activeProgress?.bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+                <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">
+                  {activeProgress?.bookmarked ? 'Bookmarked' : 'Bookmark'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openEditModal(activeQuestion)}
+                aria-label="Edit question"
+                title="Edit question"
+                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
+              >
+                <Edit3 className="w-3.5 h-3.5 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPendingTrashQuestion(activeQuestion)}
                 aria-label="Delete question to trash"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
+                title="Delete question to trash"
+                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete</span>
+                <Trash2 className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </div>
@@ -1991,9 +2000,6 @@ export function PracticeView({
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-          <p className="order-9 sm:hidden text-center text-[11px] text-[var(--ink-muted)]">
-            Tip: Swipe left or right to switch questions
-          </p>
         </div>
       )}
 

@@ -95,7 +95,7 @@ export function BankStreamSwitcher({
             aria-current={active ? 'page' : undefined}
             className={`min-h-[40px] sm:min-h-[36px] flex-1 sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 rounded-[10px] text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               active
-                ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)] shadow-xs'
+                ? 'bg-[var(--bg-surface-elevated)] text-[var(--accent-ink)] font-semibold border border-[var(--accent-border)]'
                 : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent hover:bg-[var(--bg-surface)]/80'
             }`}
           >

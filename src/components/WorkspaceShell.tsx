@@ -5,7 +5,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowUp,
-  BadgeCheck,
   Bookmark,
   BookMarked,
   BookOpen,
@@ -39,7 +38,6 @@ import {
   Sun,
   Target,
   Timer,
-  Vibrate,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -212,10 +210,10 @@ interface NavItemConfig {
 }
 
 const NAV_GROUP_LABELS: Record<NavGroup, string> = {
-  plan: 'Plan & Progress',
-  learn: 'Learn & Current',
-  archives: 'Exam Archives',
-  tools: 'Practice & Review',
+  plan: 'Plan',
+  tools: 'Practice & Exams',
+  archives: 'Question Archives',
+  learn: 'Study Library',
   admin: 'Administration',
 };
 
@@ -234,7 +232,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: 'Job Prep',
     icon: Target,
     group: 'plan',
-    iconColor: 'amber',
+    iconColor: 'emerald',
   },
   {
     id: 'syllabus',
@@ -242,14 +240,78 @@ const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: 'Syllabus',
     icon: CheckSquare,
     group: 'plan',
-    iconColor: 'teal',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'practice',
+    label: 'MCQ & Flashcards',
+    shortLabel: 'Practice',
+    icon: BookOpen,
+    group: 'tools',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'model-test',
+    label: 'Timed Model Test',
+    shortLabel: 'Test',
+    icon: Timer,
+    group: 'tools',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'notes',
+    label: 'Notes & Mistakes',
+    shortLabel: 'Notes',
+    icon: FileText,
+    group: 'tools',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'study-log',
+    label: 'Focus & Study Log',
+    shortLabel: 'Focus',
+    icon: Clock,
+    group: 'tools',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'question-bank',
+    label: 'BCS Bank (10th–51st)',
+    shortLabel: 'BCS Bank',
+    icon: Database,
+    group: 'archives',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'psc-question-bank',
+    label: 'PSC Non-Cadre',
+    shortLabel: 'PSC Bank',
+    icon: Briefcase,
+    group: 'archives',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'other-question-bank',
+    label: 'Other Exams',
+    shortLabel: 'Other Bank',
+    icon: Landmark,
+    group: 'archives',
+    iconColor: 'emerald',
+  },
+  {
+    id: 'live-mcq-bank',
+    label: 'Live MCQ Bank',
+    shortLabel: 'Live MCQ',
+    icon: Layers,
+    group: 'archives',
+    iconColor: 'emerald',
   },
   {
     id: 'topic-bank',
     label: 'Topic Chapters',
     shortLabel: 'Topics',
     icon: BookMarked,
-    group: 'learn',
+    group: 'archives',
     iconColor: 'emerald',
   },
   {
@@ -258,7 +320,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: 'Blogs',
     icon: Newspaper,
     group: 'learn',
-    iconColor: 'teal',
+    iconColor: 'emerald',
   },
   {
     id: 'recent',
@@ -266,7 +328,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: 'Recent',
     icon: Globe,
     group: 'learn',
-    iconColor: 'amber',
+    iconColor: 'emerald',
   },
   {
     id: 'misc-info',
@@ -274,71 +336,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: 'Misc Info',
     icon: Sparkles,
     group: 'learn',
-    iconColor: 'violet',
-  },
-  {
-    id: 'question-bank',
-    label: 'BCS Bank (10th–51st)',
-    shortLabel: 'BCS Bank',
-    icon: Database,
-    group: 'archives',
-    iconColor: 'sky',
-  },
-  {
-    id: 'psc-question-bank',
-    label: 'PSC Non-Cadre',
-    shortLabel: 'PSC Bank',
-    icon: Briefcase,
-    group: 'archives',
-    iconColor: 'teal',
-  },
-  {
-    id: 'other-question-bank',
-    label: 'Other Exams',
-    shortLabel: 'Other Bank',
-    icon: Landmark,
-    group: 'archives',
-    iconColor: 'violet',
-  },
-  {
-    id: 'live-mcq-bank',
-    label: 'Live MCQ Bank',
-    shortLabel: 'Live MCQ',
-    icon: Layers,
-    group: 'archives',
-    iconColor: 'rose',
-  },
-  {
-    id: 'practice',
-    label: 'MCQ & Flashcards',
-    shortLabel: 'Practice',
-    icon: BookOpen,
-    group: 'tools',
-    iconColor: 'violet',
-  },
-  {
-    id: 'model-test',
-    label: 'Timed Model Test',
-    shortLabel: 'Test',
-    icon: Timer,
-    group: 'tools',
-    iconColor: 'amber',
-  },
-  {
-    id: 'notes',
-    label: 'Notes & Mistakes',
-    shortLabel: 'Notes',
-    icon: FileText,
-    group: 'tools',
-    iconColor: 'rose',
-  },
-  {
-    id: 'study-log',
-    label: 'Focus & Study Log',
-    shortLabel: 'Focus',
-    icon: Clock,
-    group: 'tools',
-    iconColor: 'teal',
+    iconColor: 'emerald',
   },
   {
     id: 'admin',
@@ -350,31 +348,18 @@ const NAV_ITEMS: NavItemConfig[] = [
   },
 ];
 
+const MUTED_NAV_ICON_STYLE = {
+  box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
+  icon: 'text-[var(--ink-muted)] group-hover:text-[var(--accent-ink)]',
+};
+
 const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
-  emerald: {
-    box: 'bg-[var(--accent-soft)] border-[var(--accent-border)] group-hover:brightness-95',
-    icon: 'text-[var(--accent-ink)]',
-  },
-  teal: {
-    box: 'bg-teal-50 border-teal-200 group-hover:bg-teal-100/80 group-hover:border-teal-300 dark:bg-teal-500/15 dark:border-teal-500/30 dark:group-hover:bg-teal-500/25 dark:group-hover:border-teal-400/50',
-    icon: 'text-teal-600 dark:text-teal-400',
-  },
-  amber: {
-    box: 'bg-amber-50 border-amber-200 group-hover:bg-amber-100/80 group-hover:border-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 dark:group-hover:bg-amber-500/25 dark:group-hover:border-amber-400/50',
-    icon: 'text-amber-600 dark:text-amber-400',
-  },
-  sky: {
-    box: 'bg-sky-50 border-sky-200 group-hover:bg-sky-100/80 group-hover:border-sky-300 dark:bg-sky-500/15 dark:border-sky-500/30 dark:group-hover:bg-sky-500/25 dark:group-hover:border-sky-400/50',
-    icon: 'text-sky-600 dark:text-sky-400',
-  },
-  violet: {
-    box: 'bg-violet-50 border-violet-200 group-hover:bg-violet-100/80 group-hover:border-violet-300 dark:bg-violet-500/15 dark:border-violet-500/30 dark:group-hover:bg-violet-500/25 dark:group-hover:border-violet-400/50',
-    icon: 'text-violet-600 dark:text-violet-400',
-  },
-  rose: {
-    box: 'bg-rose-50 border-rose-200 group-hover:bg-rose-100/80 group-hover:border-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30 dark:group-hover:bg-rose-500/25 dark:group-hover:border-rose-400/50',
-    icon: 'text-rose-600 dark:text-rose-400',
-  },
+  emerald: MUTED_NAV_ICON_STYLE,
+  teal: MUTED_NAV_ICON_STYLE,
+  amber: MUTED_NAV_ICON_STYLE,
+  sky: MUTED_NAV_ICON_STYLE,
+  violet: MUTED_NAV_ICON_STYLE,
+  rose: MUTED_NAV_ICON_STYLE,
 };
 
 type BankStreamViewId =
@@ -454,8 +439,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     focusMode,
     setFocusMode,
     toggleFocusMode,
-    hapticFeedback,
-    toggleHapticFeedback,
   } = useTheme();
   const { provider: aiProvider, toggleProvider: toggleAiProvider } = useAiProvider();
   const initialResolvedRoute = initialRoute ?? createDefaultWorkspaceRoute('overview');
@@ -3727,10 +3710,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
             {badge !== null && (
               <span
-                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 px-1.5 py-0.5 rounded-md ${item.id === 'notes'
-                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                className={`relative z-10 font-mono-tabular text-[11px] font-semibold shrink-0 ${item.id === 'notes'
+                  ? 'text-[var(--warning-ink)]'
                   : isActive
-                    ? 'bg-[var(--bg-surface)]/75 text-[var(--accent-ink)]'
+                    ? 'text-[var(--accent-ink)]'
                     : 'text-[var(--ink-muted)]'
                   }`}
               >
@@ -3746,9 +3729,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const renderGroupedNav = (isMobile = false) => {
     const groups: Array<{ id: NavGroup; label: string }> = [
       { id: 'plan', label: NAV_GROUP_LABELS.plan },
-      { id: 'learn', label: NAV_GROUP_LABELS.learn },
-      { id: 'archives', label: NAV_GROUP_LABELS.archives },
       { id: 'tools', label: NAV_GROUP_LABELS.tools },
+      { id: 'archives', label: NAV_GROUP_LABELS.archives },
+      { id: 'learn', label: NAV_GROUP_LABELS.learn },
       ...(isAdmin ? [{ id: 'admin' as const, label: NAV_GROUP_LABELS.admin }] : []),
     ];
     const collapsed = !isMobile && sidebarCollapsed;
@@ -3766,7 +3749,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               className={idx > 0 ? 'pt-2.5 border-t border-[var(--border-hairline)]' : ''}
             >
               {isMobile ? (
-                <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] truncate">
+                <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-tight text-[var(--ink-muted)] truncate">
                   {grp.label}
                 </div>
               ) : (
@@ -3783,7 +3766,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         type="button"
                         onClick={() => setArchivesExpanded((prev) => !prev)}
                         aria-expanded={showItems}
-                        className="w-full px-2.5 pb-0.5 flex items-center justify-between gap-2 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
+                        className="w-full px-2.5 pb-0.5 flex items-center justify-between gap-2 text-[11px] font-semibold tracking-tight text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
                       >
                         <span className="truncate whitespace-nowrap">{grp.label}</span>
                         <ChevronDown
@@ -3793,7 +3776,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                         />
                       </button>
                     ) : (
-                      <div className="px-2.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] truncate whitespace-nowrap">
+                      <div className="px-2.5 pb-0.5 text-[11px] font-semibold tracking-tight text-[var(--ink-muted)] truncate whitespace-nowrap">
                         {grp.label}
                       </div>
                     )}
@@ -4200,12 +4183,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                   </span>
                   {!sidebarCollapsed && (
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap flex items-center gap-1">
-                        <span className="truncate">{displayName}</span>
-                        <BadgeCheck
-                          className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0"
-                          aria-hidden="true"
-                        />
+                      <div className="text-[13px] font-semibold text-[var(--ink-primary)] truncate whitespace-nowrap">
+                        {displayName}
                       </div>
                       <div className="text-[11px] text-[var(--ink-muted)] truncate whitespace-nowrap font-mono-tabular">
                         {profile?.targetBcs ?? '47th BCS'} · {isAdmin ? 'Admin' : 'Aspirant'}
@@ -4274,7 +4253,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                             : 'Std'}
                     </span>
                   </button>
-                  {/* jhsdjdhj */}
                   <button
                     type="button"
                     onClick={signOutUser}
@@ -4647,21 +4625,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 );
               })()}
 
-              {/* Quick Controls Strip: Theme, Zen Focus, Haptics & App Settings */}
+              {/* Quick Controls Strip: Theme, Focus & App Settings */}
               <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)] shrink-0">
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
                     onClick={toggleTheme}
                     aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="min-h-[40px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {theme === 'dark' ? (
-                      <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+                      <Sun className="w-3.5 h-3.5 text-[var(--warning-ink)] shrink-0" aria-hidden="true" />
                     ) : (
-                      <Moon className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                      <Moon className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                     )}
-                    <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                    <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
                   </button>
 
                   <button
@@ -4671,7 +4649,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                       toggleFocusMode();
                     }}
                     aria-pressed={focusMode}
-                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${focusMode
+                    className={`min-h-[40px] px-2 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${focusMode
                       ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)]'
                       }`}
@@ -4679,45 +4657,31 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     {focusMode ? (
                       <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     ) : (
-                      <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                      <Maximize2 className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                     )}
-                    <span>{focusMode ? 'Exit Focus' : 'Zen Focus'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-haptic="custom"
-                    onClick={toggleHapticFeedback}
-                    aria-pressed={hapticFeedback}
-                    className={`min-h-[40px] px-2.5 rounded-xl border text-[11.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${hapticFeedback
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-ink)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)]'
-                      }`}
-                  >
-                    <Vibrate className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{hapticFeedback ? 'Haptics On' : 'Haptics Off'}</span>
+                    <span>{focusMode ? 'Exit' : 'Focus'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => openAppSettings('appearance')}
-                    className="min-h-[40px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[11.5px] font-semibold text-[var(--ink-primary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                     <span>Settings</span>
                   </button>
                 </div>
               </div>
 
-              {/* Scrollable Navigation + Useful Links */}
+              {/* Scrollable Navigation + Quick Resources */}
               <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-4 scrollbar-subtle">
                 <nav aria-label="Sidebar Workspace Navigation">
                   {renderGroupedNav(true)}
                 </nav>
 
                 <div className="pt-3 border-t border-[var(--border-hairline)] space-y-1">
-                  <div className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    Useful Links
+                  <div className="px-2.5 pb-1 text-[11px] font-semibold tracking-tight text-[var(--ink-muted)]">
+                    Quick Resources
                   </div>
 
                   {mistakeCount > 0 && (
@@ -4741,8 +4705,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={() => handleNavigate('question-bank', 'all', 'bookmarked')}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <Bookmark className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-                    <span className="truncate">Saved Question Bookmarks</span>
+                    <Bookmark className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Saved Bookmarks</span>
                   </button>
 
                   <button
@@ -4751,7 +4715,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
+                      <Sparkles className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                       <span className="truncate">Study Infographics</span>
                     </span>
                     <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] shrink-0">
@@ -4764,22 +4728,8 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                     onClick={() => handleOpenTopicFromBlog('bd-constitution')}
                     className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
                   >
-                    <BookMarked className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Bangladesh Constitution Bank</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileNavOpen(false);
-                      setQuickJumpQuery('');
-                      setQuickJumpCursor(0);
-                      setQuickJumpOpen(true);
-                    }}
-                    className="w-full min-h-[42px] px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] transition-colors cursor-pointer"
-                  >
-                    <Search className="w-4 h-4 text-[var(--accent-ink)] shrink-0" aria-hidden="true" />
-                    <span className="truncate">Quick Jump Search</span>
+                    <BookMarked className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Bangladesh Constitution</span>
                   </button>
 
                   <a
@@ -5001,13 +4951,10 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                               </p>
                             </div>
 
-                            <div className="lg:hidden flex items-center gap-2 min-w-0">
-                              <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
-                                {bankMeta.title}
-                              </span>
+                            <div className="lg:hidden min-w-0">
                               {scopeCount > 0 && (
-                                <span className="text-[11px] font-mono-tabular text-[var(--ink-muted)] shrink-0">
-                                  ({scopeCount.toLocaleString()})
+                                <span className="text-xs font-mono-tabular font-medium text-[var(--ink-muted)]">
+                                  {scopeCount.toLocaleString()} MCQs
                                 </span>
                               )}
                             </div>
