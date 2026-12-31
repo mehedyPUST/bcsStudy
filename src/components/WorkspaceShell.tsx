@@ -8,8 +8,6 @@ import {
   Bookmark,
   BookMarked,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CornerDownLeft,
   ExternalLink,
   Eye,
@@ -17,9 +15,11 @@ import {
   Landmark,
   LogOut,
   Maximize2,
-  Menu,
   Minimize2,
   Moon,
+  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -239,6 +239,61 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
     label: string;
   } | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Left-edge swipe-to-open gesture for the mobile sliding sidebar
+  useEffect(() => {
+    if (focusMode) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (mobileNavOpen || window.innerWidth >= 1024 || e.touches.length !== 1) {
+        tracking = false;
+        return;
+      }
+      const touch = e.touches[0];
+      if (!touch || touch.clientX > 28) {
+        tracking = false;
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [role="dialog"], [role="alertdialog"], .bcs-slide-bar, .overflow-x-auto')) {
+        tracking = false;
+        return;
+      }
+      startX = touch.clientX;
+      startY = touch.clientY;
+      tracking = true;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = Math.abs(touch.clientY - startY);
+      if (dx > 52 && dx > dy * 1.4) {
+        hapticTap();
+        setMobileNavOpen(true);
+      }
+    };
+
+    const onTouchCancel = () => {
+      tracking = false;
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchCancel);
+    };
+  }, [focusMode, mobileNavOpen]);
+
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [quickJumpQuery, setQuickJumpQuery] = useState('');
   const [quickJumpCursor, setQuickJumpCursor] = useState(0);
@@ -3885,7 +3940,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         : sidebarCollapsed
           ? 'lg:grid-cols-[74px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
           : 'lg:grid-cols-[268px_minmax(0,1fr)] lg:grid-rows-[58px_minmax(0,1fr)]'
-        } lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[220ms] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
+        } lg:gap-3 lg:transition-[grid-template-columns] lg:duration-[260ms] lg:ease-[cubic-bezier(0.16,1,0.3,1)] print:block print:h-auto print:overflow-visible print:p-0 print:bg-white`}
     >
       <a
         href="#workspace-main-content"
@@ -3896,39 +3951,55 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
       {/* GRID 1: Standalone Top-Left Brand Card (Desktop) */}
       {!focusMode && (
         <div
-          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)] z-30 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-start gap-2.5 px-4'
+          className={`no-print hidden lg:flex lg:col-start-1 lg:row-start-1 h-[58px] shrink-0 items-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)] z-30 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between gap-2 pl-4 pr-2.5'
             }`}
         >
-          <BrandLogoMark size={34} className="rounded-xl shrink-0 shadow-2xs" />
-          {!sidebarCollapsed && (
-            <div className="min-w-0 flex-1">
-              <div className="font-display font-bold text-[14.5px] tracking-tight text-[var(--ink-primary)] truncate whitespace-nowrap leading-tight">
-                Job Assistant
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                setSidebarCollapsed(false);
+              }}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="w-10 h-10 rounded-xl text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <PanelLeftOpen className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
+          ) : (
+            <>
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <BrandLogoMark size={34} className="rounded-xl shrink-0 shadow-2xs" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-display font-bold text-[14.5px] tracking-tight text-[var(--ink-primary)] truncate whitespace-nowrap leading-tight">
+                    Job Assistant
+                  </div>
+                  <div className="text-[11px] text-[var(--accent-ink)] font-semibold truncate whitespace-nowrap leading-tight mt-0.5">
+                    BCS &amp; PSC Workspace
+                  </div>
+                </div>
               </div>
-              <div className="text-[11px] text-[var(--accent-ink)] font-semibold truncate whitespace-nowrap leading-tight mt-0.5">
-                BCS &amp; PSC Workspace
-              </div>
-            </div>
+              <button
+                type="button"
+                onClick={() => {
+                  hapticTap();
+                  setSidebarCollapsed(true);
+                }}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+                className="w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              >
+                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </>
           )}
         </div>
       )}
 
       {/* GRID 3: Standalone Bottom-Left Navigation Sidebar Card (Desktop) */}
       {!focusMode && (
-        <div className="no-print group/sidebar relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed((c) => !c)}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="absolute top-1/2 -right-3 -translate-y-1/2 z-40 w-6 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)] text-[var(--ink-muted)] hover:text-[var(--accent-ink)] hover:border-[var(--accent-border)] flex items-center justify-center opacity-75 group-hover/sidebar:opacity-100 focus-visible:opacity-100 transition-all duration-150 cursor-pointer"
-          >
-            {sidebarCollapsed ? (
-              <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
-            ) : (
-              <ChevronLeft className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
-            )}
-          </button>
+        <div className="no-print relative hidden lg:flex lg:col-start-1 lg:row-start-2 min-h-0 h-full z-30">
           <aside className="w-full h-full flex flex-col min-h-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-[var(--shadow-card)]">
             <nav
               className={`flex-1 min-h-0 px-2.5 py-3 overflow-y-auto overflow-x-hidden ${sidebarCollapsed ? 'no-scrollbar' : 'scrollbar-subtle'
@@ -4051,7 +4122,21 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         <header
           className="no-print lg:col-start-2 lg:row-start-1 min-h-[54px] lg:h-[58px] pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 lg:py-0 shrink-0 bg-[var(--bg-shell)]/92 lg:bg-[var(--bg-shell)] backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-hairline)] lg:border lg:rounded-2xl lg:shadow-[var(--shadow-card)] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 z-30"
         >
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            {/* Mobile Sidebar Trigger anchored on the LEFT to match left-sliding drawer */}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                setMobileNavOpen((prev) => !prev);
+              }}
+              aria-label="Open sidebar navigation"
+              aria-expanded={mobileNavOpen}
+              className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
+            >
+              <PanelLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
+
             {activeView !== 'overview' ? (
               <button
                 type="button"
@@ -4063,7 +4148,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
             ) : (
-              <BrandLogoMark size={34} className="lg:hidden rounded-xl shrink-0" />
+              <BrandLogoMark size={32} className="lg:hidden rounded-xl shrink-0" />
             )}
 
             <div className="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
@@ -4131,16 +4216,6 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               className="md:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--accent-ink)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((prev) => !prev)}
-              aria-label="Open menu sidebar"
-              aria-expanded={mobileNavOpen}
-              className="lg:hidden w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] text-[var(--ink-primary)] flex items-center justify-center transition-colors active:scale-95 shrink-0 cursor-pointer"
-            >
-              <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <div className="hidden lg:flex items-center gap-1.5">
@@ -4348,8 +4423,18 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-              className="relative z-10 h-full w-[84vw] max-w-[320px] bg-[var(--bg-shell)] border-r border-[var(--border-hairline)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-elevated)]"
+              transition={{ type: 'spring', stiffness: 400, damping: 38, mass: 0.9 }}
+              drag="x"
+              dragDirectionLock
+              dragConstraints={{ left: -320, right: 0 }}
+              dragElastic={{ left: 0.08, right: 0 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -64 || info.velocity.x < -380) {
+                  hapticTap();
+                  setMobileNavOpen(false);
+                }
+              }}
+              className="relative z-10 h-full w-[84vw] max-w-[320px] bg-[var(--bg-shell)] border-r border-[var(--border-hairline)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-elevated)] touch-pan-y"
             >
               {/* Sidebar Header */}
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2.5 shrink-0">
@@ -4372,10 +4457,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
                 <button
                   type="button"
                   aria-label="Close sidebar"
-                  onClick={() => setMobileNavOpen(false)}
-                  className="w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center cursor-pointer shrink-0"
+                  title="Close sidebar"
+                  onClick={() => {
+                    hapticTap();
+                    setMobileNavOpen(false);
+                  }}
+                  className="w-10 h-10 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <PanelLeftClose className="w-[18px] h-[18px]" aria-hidden="true" />
                 </button>
               </div>
 
