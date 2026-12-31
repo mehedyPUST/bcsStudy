@@ -464,7 +464,7 @@ export function AnswerFreshnessPanel({
       {suggestedChanged && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div className="px-3.5 py-2.5 rounded-lg bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] text-[var(--ink-muted)]">
-            <div className="text-[11px] font-semibold uppercase tracking-wide mb-0.5">
+            <div className="text-[11px] font-semibold tracking-tight mb-0.5">
               ব্যাংকে চিহ্নিত উত্তর
             </div>
             <div className="font-bangla-ui text-[14.5px] line-through opacity-80">

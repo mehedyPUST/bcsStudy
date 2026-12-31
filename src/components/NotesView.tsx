@@ -8,14 +8,10 @@ import {
   CheckCircle2,
   Download,
   Edit3,
-  Eye,
-  EyeOff,
-  FilePlus2,
   Pin,
   Plus,
   Printer,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
@@ -60,7 +56,7 @@ import {
 import { formatMcqAsStudyNote } from '@/src/lib/noteFormatters';
 import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
-import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { McqActionBar } from '@/src/components/McqActionBar';
 import { resolveBatchGroup } from '@/src/lib/questionClassification';
 import type { NotesRouteState } from '@/src/lib/workspaceRoutes';
 import type {
@@ -854,86 +850,35 @@ export function NotesView({
                     <ShonarBanglaText text={q.question} />
                   </h4>
 
-                  <div className="no-print bcs-slide-bar sm:flex-wrap sm:justify-end gap-1.5 w-full pt-2 border-t border-[var(--border-hairline)]">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMistakeHiddenExplanations((prev) => ({
-                          ...prev,
-                          [q.id]: isExplanationOpen,
-                        }))
-                      }
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                    >
-                      {isExplanationOpen ? (
-                        <EyeOff className="w-3.5 h-3.5" />
-                      ) : (
-                        <Eye className="w-3.5 h-3.5" />
-                      )}
-                      <span>{isExplanationOpen ? 'Hide' : 'ব্যাখ্যা'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={Boolean(verifyLoading[q.id])}
-                      onClick={() => void handleCheckLatest(q, 'verify')}
-                      title="Verify latest accuracy against web sources"
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={Boolean(verifyLoading[q.id])}
-                      onClick={() => void handleCheckLatest(q, 'short_note')}
-                      title="Generate job-exam short note and related topics"
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
-                      <span>
-                        {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isSavingMistake || isSaved}
-                      onClick={() => void handleSaveMistakeAsNote(q)}
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
-                        isSaved
-                          ? MCQ_ACTION_THEME.activeEmerald
-                          : MCQ_ACTION_THEME.emeraldHover
-                      }`}
-                    >
-                      <FilePlus2 className="w-3.5 h-3.5" />
-                      <span>
-                        {isSavingMistake ? 'Saving...' : isSaved ? 'Saved to Notes' : 'Save as Note'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditMistakeError(null);
-                        setEditingMistake(q);
-                      }}
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeletingMistake(q)}
-                      className={`min-h-[38px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete</span>
-                    </button>
-                  </div>
+                  <McqActionBar
+                    align="end"
+                    className="w-full pt-2 border-t border-[var(--border-hairline)]"
+                    onToggleExplanation={() =>
+                      setMistakeHiddenExplanations((prev) => ({
+                        ...prev,
+                        [q.id]: isExplanationOpen,
+                      }))
+                    }
+                    isExplanationOpen={isExplanationOpen}
+                    explanationLabel={isExplanationOpen ? 'Hide' : 'Explanation'}
+                    useEyeIconForExplanation
+                    onVerify={() => void handleCheckLatest(q, 'verify')}
+                    isVerifying={verifyLoading[q.id] === 'verify'}
+                    onShortNote={() => void handleCheckLatest(q, 'short_note')}
+                    isGeneratingShortNote={verifyLoading[q.id] === 'short_note'}
+                    verifyDisabled={Boolean(verifyLoading[q.id])}
+                    onSaveToNotes={() => void handleSaveMistakeAsNote(q)}
+                    isSavingNote={isSavingMistake}
+                    isSavedNote={isSaved}
+                    saveNoteDisabled={isSaved}
+                    onEdit={() => {
+                      setEditMistakeError(null);
+                      setEditingMistake(q);
+                    }}
+                    editAriaLabel="Edit mistake question"
+                    onDelete={() => setDeletingMistake(q)}
+                    deleteAriaLabel="Delete mistake question"
+                  />
 
                   <div className="space-y-3 empty:hidden">
                     {isExplanationOpen && (

@@ -265,9 +265,9 @@ export function RichTextWithLinks({
             return (
               <span
                 key={`sec-${idx}`}
-                className="block mt-2.5 first:mt-2 rounded-lg border border-sky-700/25 dark:border-sky-400/25 bg-[var(--bg-surface-elevated)] overflow-hidden whitespace-normal"
+                className="block mt-2.5 first:mt-2 rounded-lg border border-[var(--info-border)]/35 bg-[var(--bg-surface-elevated)] overflow-hidden whitespace-normal"
               >
-                <span className="flex items-center justify-between px-3 py-1.5 border-b border-sky-700/20 dark:border-sky-400/20 bg-sky-600/10 dark:bg-sky-400/10 text-sky-900 dark:text-sky-200 text-[12px] font-bold tracking-wide">
+                <span className="flex items-center justify-between px-3 py-1.5 border-b border-[var(--info-border)]/25 bg-[var(--info-bg)] text-[var(--info-ink)] text-[12px] font-semibold tracking-tight">
                   <span>{sec.label}</span>
                 </span>
                 <span className="block px-3 py-2.5 whitespace-pre-line leading-relaxed text-[var(--ink-secondary)]">

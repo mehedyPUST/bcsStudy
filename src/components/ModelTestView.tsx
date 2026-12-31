@@ -9,10 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Edit3,
-  Eye,
-  EyeOff,
-  FilePlus2,
   Flag,
   LayoutGrid,
   Lock,
@@ -20,7 +16,6 @@ import {
   Minimize2,
   Play,
   RotateCcw,
-  Sparkles,
   Trash2,
   X,
   XCircle,
@@ -74,7 +69,7 @@ import {
   hapticToggle,
   hapticWarning,
 } from '@/src/lib/haptics';
-import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { McqActionBar } from '@/src/components/McqActionBar';
 import { isRecentAffairsQuestion } from '@/src/lib/questionClassification';
 import { scheduleScrollToElementStart } from '@/src/lib/scrollNavigation';
 import { analyzeExamTimePerformance } from '@/src/lib/spacedRepetition';
@@ -2011,85 +2006,34 @@ export function ModelTestView({
                         )}
                       </div>
 
-                      <div className="order-3 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
-                        <button
-                          type="button"
-                          onClick={() =>
+                      <div className="order-3 sm:order-none flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
+                        <McqActionBar
+                          onToggleExplanation={() =>
                             setHiddenExplanationIds((prev) => ({
                               ...prev,
                               [q.id]: !prev[q.id],
                             }))
                           }
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                        >
-                          {showExplanation ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                          <span>{showExplanation ? 'Hide ব্যাখ্যা' : 'ব্যাখ্যা'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => void handleCheckLatest(q, 'verify')}
-                          disabled={Boolean(verifyLoading[q.id])}
-                          title="Verify latest accuracy against web sources"
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.verify}`}
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => void handleCheckLatest(q, 'short_note')}
-                          disabled={Boolean(verifyLoading[q.id])}
-                          title="Generate job-exam short note and related topics"
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.emeraldHover}`}
-                        >
-                          <BookOpen className="w-3 h-3 text-[var(--accent-ink)]" />
-                          <span>
-                            {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={isSavingNote || isNoted}
-                          onClick={() => void handleSaveQuestionNote(q)}
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
-                            isNoted
-                              ? MCQ_ACTION_THEME.activeEmerald
-                              : MCQ_ACTION_THEME.emeraldHover
-                          }`}
-                        >
-                          <FilePlus2 className="w-3 h-3" />
-                          <span>
-                            {isSavingNote
-                              ? 'Saving...'
-                              : isNoted
-                                ? 'Saved to Notes'
-                                : 'Save to Notes'}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
+                          isExplanationOpen={showExplanation}
+                          explanationLabel={showExplanation ? 'Hide' : 'Explanation'}
+                          useEyeIconForExplanation
+                          onVerify={() => void handleCheckLatest(q, 'verify')}
+                          isVerifying={verifyLoading[q.id] === 'verify'}
+                          onShortNote={() => void handleCheckLatest(q, 'short_note')}
+                          isGeneratingShortNote={verifyLoading[q.id] === 'short_note'}
+                          verifyDisabled={Boolean(verifyLoading[q.id])}
+                          onSaveToNotes={() => void handleSaveQuestionNote(q)}
+                          isSavingNote={isSavingNote}
+                          isSavedNote={isNoted}
+                          saveNoteDisabled={isNoted}
+                          onEdit={() => {
                             setEditError(null);
                             setEditingQuestion(q);
                           }}
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.neutral}`}
-                        >
-                          <Edit3 className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setPendingTrashQuestion(q)}
-                          className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          <span>Delete</span>
-                        </button>
+                          editAriaLabel="Edit question"
+                          onDelete={() => setPendingTrashQuestion(q)}
+                          deleteAriaLabel="Delete question to trash"
+                        />
 
                         {isSkipped ? (
                           <span className="text-xs font-semibold text-[var(--ink-muted)] whitespace-nowrap">Skipped (0.00)</span>

@@ -26,7 +26,7 @@ export const UI_BTN_DANGER_CLS =
   'inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--danger-border)]/70 bg-[var(--danger-bg)] hover:brightness-95 text-[var(--danger-ink)] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed';
 
 export const UI_SECTION_CARD_CLS =
-  'rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]';
+  'rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]';
 
 interface PageHeaderProps {
   title: string;
@@ -137,12 +137,12 @@ export function SectionCard({
 
 export type KpiTone = 'neutral' | 'accent' | 'info' | 'warning' | 'danger';
 
-const KPI_ICON_TONE: Record<KpiTone, string> = {
-  neutral: 'bg-[var(--bg-surface-soft)] text-[var(--ink-secondary)] border-[var(--border-hairline)]',
-  accent: 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border-[var(--accent-border)]',
-  info: 'bg-[var(--info-bg)] text-[var(--info-ink)] border-[var(--info-border)]/45',
-  warning: 'bg-[var(--warning-bg)] text-[var(--warning-ink)] border-[var(--warning-border)]/45',
-  danger: 'bg-[var(--danger-bg)] text-[var(--danger-ink)] border-[var(--danger-border)]/45',
+const KPI_ICON_COLOR: Record<KpiTone, string> = {
+  neutral: 'text-[var(--ink-muted)]',
+  accent: 'text-[var(--accent-ink)]',
+  info: 'text-[var(--info-ink)]',
+  warning: 'text-[var(--warning-ink)]',
+  danger: 'text-[var(--danger-ink)]',
 };
 
 const KPI_BAR_TONE: Record<KpiTone, string> = {
@@ -179,15 +179,16 @@ export function KpiMetricCard({
 
   return (
     <div
-      className={`rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-card)] flex flex-col justify-between gap-2.5 ${className}`}
+      className={`rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 flex flex-col justify-between gap-2.5 ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[var(--ink-muted)] truncate">
+        <span className="text-xs font-medium text-[var(--ink-muted)] truncate">
           {label}
         </span>
         {icon ? (
           <span
-            className={`inline-flex items-center justify-center w-8 h-8 rounded-xl border shrink-0 ${KPI_ICON_TONE[tone]}`}
+            className={`inline-flex items-center justify-center shrink-0 ${KPI_ICON_COLOR[tone]}`}
+            aria-hidden="true"
           >
             {icon}
           </span>

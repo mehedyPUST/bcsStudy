@@ -380,7 +380,7 @@ function BlogInlineQuiz({
           </p>
         </div>
 
-        <div className="no-print order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div className="no-print order-4 sm:order-none flex flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0 sm:opacity-90 group-hover/mcq:opacity-100 focus-within:opacity-100 transition-opacity">
           <button
             type="button"
             aria-expanded={explanationVisible}

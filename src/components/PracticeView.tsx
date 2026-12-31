@@ -5,19 +5,16 @@ import {
   AlertTriangle,
   Bookmark,
   BookOpen,
-  BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Edit3,
-  FilePlus2,
   Layers,
   Plus,
   RotateCcw,
   Search,
   Shuffle,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   X,
   XCircle,
@@ -50,7 +47,7 @@ import {
   hapticToggle,
   hapticWrong,
 } from '@/src/lib/haptics';
-import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
+import { McqActionBar } from '@/src/components/McqActionBar';
 import {
   getQuestionSearchText,
   sortByDualKey,
@@ -1611,108 +1608,29 @@ export function PracticeView({
               </div>
             </div>
 
-            <div
-              data-no-question-swipe="true"
-              className="order-5 sm:order-none flex flex-wrap items-center lg:justify-end gap-1.5 sm:gap-2 w-full lg:w-auto lg:max-w-[56%] shrink-0"
-            >
-              <button
-                type="button"
-                onClick={() => void handleToggleRead()}
-                disabled={readBusyId === activeQuestion.id}
-                aria-pressed={Boolean(activeProgress?.isRead)}
-                aria-label={activeProgress?.isRead ? 'Mark question as unread' : 'Mark question as read'}
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  activeProgress?.isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                }`}
-              >
-                <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
-                <span>{activeProgress?.isRead ? 'Read' : 'Mark Read'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleCheckLatest(activeQuestion, 'verify')}
-                disabled={Boolean(verifyLoading[activeQuestion.id])}
-                title="Verify latest accuracy against web sources"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
-              >
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>{verifyLoading[activeQuestion.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleCheckLatest(activeQuestion, 'short_note')}
-                disabled={Boolean(verifyLoading[activeQuestion.id])}
-                title="Generate job-exam short note and related topics"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
-              >
-                <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
-                <span>
-                  {verifyLoading[activeQuestion.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={savingNoteId === activeQuestion.id}
-                onClick={() => void handleSaveToNotes()}
-                title="Save question to notes"
-                className={`min-h-[40px] sm:min-h-[32px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                  savedNoteIds[activeQuestion.id]
-                    ? MCQ_ACTION_THEME.activeEmerald
-                    : MCQ_ACTION_THEME.emeraldHover
-                }`}
-              >
-                <FilePlus2 className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {savingNoteId === activeQuestion.id
-                    ? 'Saving...'
-                    : savedNoteIds[activeQuestion.id]
-                      ? 'Saved'
-                      : 'Save'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                data-haptic="custom"
-                onClick={handleBookmark}
-                aria-pressed={Boolean(activeProgress?.bookmarked)}
-                aria-label={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                title={activeProgress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  activeProgress?.bookmarked
-                    ? MCQ_ACTION_THEME.activeAmber
-                    : MCQ_ACTION_THEME.neutral
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">
-                  {activeProgress?.bookmarked ? 'Bookmarked' : 'Bookmark'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openEditModal(activeQuestion)}
-                aria-label="Edit question"
-                title="Edit question"
-                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-              >
-                <Edit3 className="w-3.5 h-3.5 shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPendingTrashQuestion(activeQuestion)}
-                aria-label="Delete question to trash"
-                title="Delete question to trash"
-                className={`min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium border rounded-lg cursor-pointer transition-colors whitespace-nowrap ${MCQ_ACTION_THEME.dangerHover}`}
-              >
-                <Trash2 className="w-3.5 h-3.5 shrink-0" />
-              </button>
-            </div>
+            <McqActionBar
+              noSwipe
+              align="end"
+              className="order-5 sm:order-none w-full lg:w-auto lg:max-w-[56%] shrink-0"
+              onToggleRead={() => void handleToggleRead()}
+              isRead={Boolean(activeProgress?.isRead)}
+              readDisabled={readBusyId === activeQuestion.id}
+              onVerify={() => void handleCheckLatest(activeQuestion, 'verify')}
+              isVerifying={verifyLoading[activeQuestion.id] === 'verify'}
+              onShortNote={() => void handleCheckLatest(activeQuestion, 'short_note')}
+              isGeneratingShortNote={verifyLoading[activeQuestion.id] === 'short_note'}
+              verifyDisabled={Boolean(verifyLoading[activeQuestion.id])}
+              onSaveToNotes={() => void handleSaveToNotes()}
+              isSavingNote={savingNoteId === activeQuestion.id}
+              isSavedNote={Boolean(savedNoteIds[activeQuestion.id])}
+              onToggleBookmark={handleBookmark}
+              isBookmarked={Boolean(activeProgress?.bookmarked)}
+              bookmarkHaptic
+              onEdit={() => openEditModal(activeQuestion)}
+              editAriaLabel="Edit question"
+              onDelete={() => setPendingTrashQuestion(activeQuestion)}
+              deleteAriaLabel="Delete question to trash"
+            />
           </div>
 
           {noteStatus && (

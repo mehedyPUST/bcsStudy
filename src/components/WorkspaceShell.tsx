@@ -7,37 +7,24 @@ import {
   ArrowUp,
   Bookmark,
   BookMarked,
-  BookOpen,
-  Briefcase,
-  CheckSquare,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock,
   CornerDownLeft,
-  Database,
   ExternalLink,
   Eye,
-  FileText,
-  Globe,
   Keyboard,
   Landmark,
-  Layers,
-  LayoutDashboard,
   LogOut,
   Maximize2,
   Menu,
   Minimize2,
   Moon,
-  Newspaper,
   RefreshCw,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
-  Target,
-  Timer,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -107,6 +94,16 @@ import {
   parseAndVerifyBackupEnvelope,
   restoreWorkspaceBackupData,
 } from '@/src/lib/workspaceBackup';
+import {
+  BANK_STREAM_HEADERS,
+  NAV_GROUP_LABELS,
+  NAV_GROUP_ORDER,
+  NAV_ITEMS,
+  getTimestampMillis,
+  type BankStreamViewId,
+  type NavGroup,
+  type NavItemConfig,
+} from '@/src/lib/workspaceNavigation';
 import {
   LIVE_MCQ_01_APR_2022_JSON_PATH,
   LIVE_MCQ_01_JUL_2022_JSON_PATH,
@@ -196,224 +193,6 @@ import type {
   SubjectId,
   SyllabusProgressRecord,
 } from '@/src/types/bcs';
-
-type NavGroup = 'plan' | 'learn' | 'archives' | 'tools' | 'admin';
-type NavIconColor = 'emerald' | 'teal' | 'sky' | 'violet' | 'amber' | 'rose';
-
-interface NavItemConfig {
-  id: AppView;
-  label: string;
-  shortLabel: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  group: NavGroup;
-  iconColor: NavIconColor;
-}
-
-const NAV_GROUP_LABELS: Record<NavGroup, string> = {
-  plan: 'Plan',
-  tools: 'Practice & Exams',
-  archives: 'Question Archives',
-  learn: 'Study Library',
-  admin: 'Administration',
-};
-
-const NAV_ITEMS: NavItemConfig[] = [
-  {
-    id: 'overview',
-    label: 'Overview',
-    shortLabel: 'Overview',
-    icon: LayoutDashboard,
-    group: 'plan',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'job-prep',
-    label: 'Job Prep Hub',
-    shortLabel: 'Job Prep',
-    icon: Target,
-    group: 'plan',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'syllabus',
-    label: 'Syllabus Tracker',
-    shortLabel: 'Syllabus',
-    icon: CheckSquare,
-    group: 'plan',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'practice',
-    label: 'MCQ & Flashcards',
-    shortLabel: 'Practice',
-    icon: BookOpen,
-    group: 'tools',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'model-test',
-    label: 'Timed Model Test',
-    shortLabel: 'Test',
-    icon: Timer,
-    group: 'tools',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'notes',
-    label: 'Notes & Mistakes',
-    shortLabel: 'Notes',
-    icon: FileText,
-    group: 'tools',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'study-log',
-    label: 'Focus & Study Log',
-    shortLabel: 'Focus',
-    icon: Clock,
-    group: 'tools',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'question-bank',
-    label: 'BCS Bank (10th–51st)',
-    shortLabel: 'BCS Bank',
-    icon: Database,
-    group: 'archives',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'psc-question-bank',
-    label: 'PSC Non-Cadre',
-    shortLabel: 'PSC Bank',
-    icon: Briefcase,
-    group: 'archives',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'other-question-bank',
-    label: 'Other Exams',
-    shortLabel: 'Other Bank',
-    icon: Landmark,
-    group: 'archives',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'live-mcq-bank',
-    label: 'Live MCQ Bank',
-    shortLabel: 'Live MCQ',
-    icon: Layers,
-    group: 'archives',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'topic-bank',
-    label: 'Topic Chapters',
-    shortLabel: 'Topics',
-    icon: BookMarked,
-    group: 'archives',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'subject-blogs',
-    label: 'Subject Blogs',
-    shortLabel: 'Blogs',
-    icon: Newspaper,
-    group: 'learn',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'recent',
-    label: 'Recent Affairs',
-    shortLabel: 'Recent',
-    icon: Globe,
-    group: 'learn',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'misc-info',
-    label: 'Miscellaneous Info',
-    shortLabel: 'Misc Info',
-    icon: Sparkles,
-    group: 'learn',
-    iconColor: 'emerald',
-  },
-  {
-    id: 'admin',
-    label: 'Admin Panel',
-    shortLabel: 'Admin',
-    icon: ShieldCheck,
-    group: 'admin',
-    iconColor: 'emerald',
-  },
-];
-
-const MUTED_NAV_ICON_STYLE = {
-  box: 'bg-[var(--bg-surface-soft)] border-[var(--border-hairline)]',
-  icon: 'text-[var(--ink-muted)] group-hover:text-[var(--accent-ink)]',
-};
-
-const NAV_ICON_CHIP_STYLES: Record<NavIconColor, { box: string; icon: string }> = {
-  emerald: MUTED_NAV_ICON_STYLE,
-  teal: MUTED_NAV_ICON_STYLE,
-  amber: MUTED_NAV_ICON_STYLE,
-  sky: MUTED_NAV_ICON_STYLE,
-  violet: MUTED_NAV_ICON_STYLE,
-  rose: MUTED_NAV_ICON_STYLE,
-};
-
-type BankStreamViewId =
-  | 'question-bank'
-  | 'psc-question-bank'
-  | 'other-question-bank'
-  | 'live-mcq-bank';
-
-const BANK_STREAM_HEADERS: Record<
-  BankStreamViewId,
-  {
-    scope: 'bcs' | 'psc' | 'other' | 'live-mcq';
-    title: string;
-    subtitle: string;
-  }
-> = {
-  'question-bank': {
-    scope: 'bcs',
-    title: 'BCS Question Bank',
-    subtitle: '10th–51st BCS Preliminary archives',
-  },
-  'psc-question-bank': {
-    scope: 'psc',
-    title: 'PSC Non-Cadre Question Bank',
-    subtitle: 'BPSC Non-Cadre recruitment papers',
-  },
-  'other-question-bank': {
-    scope: 'other',
-    title: 'Other Competitive Exams Bank',
-    subtitle: 'Bank, Primary (DPE), NTRCA, Judicial & GK',
-  },
-  'live-mcq-bank': {
-    scope: 'live-mcq',
-    title: 'Live MCQ Question Bank',
-    subtitle: 'Weekly model tests & topical archives',
-  },
-};
-
-function getTimestampMillis(ts: unknown): number {
-  if (!ts) return 0;
-  if (typeof ts === 'number') return Number.isFinite(ts) ? ts : 0;
-  if (typeof ts === 'string') {
-    const ms = Date.parse(ts);
-    return Number.isFinite(ms) ? ms : 0;
-  }
-  if (typeof ts === 'object') {
-    const t = ts as { toMillis?: () => number; seconds?: number; nanoseconds?: number };
-    if (typeof t.toMillis === 'function') return t.toMillis();
-    if (typeof t.seconds === 'number') {
-      return t.seconds * 1000 + Math.floor((t.nanoseconds ?? 0) / 1_000_000);
-    }
-  }
-  return 0;
-}
 
 function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRoute }) {
   const {
@@ -3663,7 +3442,9 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
   const renderNavButton = (item: NavItemConfig, isMobile = false) => {
     const Icon = item.icon;
     const isActive = activeView === item.id;
-    const chip = NAV_ICON_CHIP_STYLES[item.iconColor];
+    const iconColorCls = isActive
+      ? 'text-[var(--accent-ink)]'
+      : 'text-[var(--ink-muted)] group-hover:text-[var(--accent-ink)]';
     const badge = navBadgeCount(item.id);
     const collapsed = !isMobile && sidebarCollapsed;
 
@@ -3681,7 +3462,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
             ? 'px-2.5 min-h-[44px] py-2 text-[14px] justify-between gap-2.5 text-left'
             : 'px-2.5 py-[7px] text-[13.5px] justify-between gap-2.5 text-left'
           } ${isActive
-            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]/85 font-semibold shadow-2xs'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]/85 font-semibold'
             : 'border border-transparent text-[var(--ink-secondary)] font-medium hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-soft)]/85'
           }`}
       >
@@ -3693,16 +3474,14 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
         )}
         {collapsed ? (
           <Icon
-            className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${isActive ? 'text-[var(--accent-ink)]' : chip.icon
-              }`}
+            className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${iconColorCls}`}
             aria-hidden="true"
           />
         ) : (
           <>
             <span className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1 pl-0.5">
               <Icon
-                className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${isActive ? 'text-[var(--accent-ink)]' : chip.icon
-                  }`}
+                className={`w-[17px] h-[17px] shrink-0 transition-colors duration-150 ${iconColorCls}`}
                 aria-hidden="true"
               />
               <span className="truncate">{item.label}</span>
@@ -3728,10 +3507,7 @@ function WorkspaceContent({ initialRoute }: { initialRoute?: ParsedWorkspaceRout
 
   const renderGroupedNav = (isMobile = false) => {
     const groups: Array<{ id: NavGroup; label: string }> = [
-      { id: 'plan', label: NAV_GROUP_LABELS.plan },
-      { id: 'tools', label: NAV_GROUP_LABELS.tools },
-      { id: 'archives', label: NAV_GROUP_LABELS.archives },
-      { id: 'learn', label: NAV_GROUP_LABELS.learn },
+      ...NAV_GROUP_ORDER.map((id) => ({ id, label: NAV_GROUP_LABELS[id] })),
       ...(isAdmin ? [{ id: 'admin' as const, label: NAV_GROUP_LABELS.admin }] : []),
     ];
     const collapsed = !isMobile && sidebarCollapsed;

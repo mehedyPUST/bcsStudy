@@ -718,7 +718,7 @@ export function LearningSchoolDirectoryPanel({
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)] flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold tracking-tight text-[var(--ink-muted)] flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
                     <span>Subject Library ({LEARNING_SCHOOL_SUBJECTS.length})</span>
                   </h4>
@@ -749,7 +749,7 @@ export function LearningSchoolDirectoryPanel({
                 </div>
 
                 <div className="space-y-2.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                  <h4 className="text-xs font-semibold tracking-tight text-[var(--ink-muted)]">
                     Chapter Directory ({LEARNING_SCHOOL_CHAPTERS.length})
                   </h4>
                   <div className="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto scrollbar-subtle pr-1">

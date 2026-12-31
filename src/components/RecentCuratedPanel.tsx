@@ -566,7 +566,7 @@ export function RecentCuratedPanel({
                       <span className="font-medium text-[var(--accent-ink)]">{subjectBn}</span>
                     </div>
 
-                    <div className="bcs-slide-bar sm:flex-wrap gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         aria-pressed={isRead}

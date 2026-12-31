@@ -1525,7 +1525,7 @@ export function RecentView({
                         )}
                       </div>
 
-                      <div className="order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
+                      <div className="order-4 sm:order-none flex flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                         <button
                           type="button"
                           aria-expanded={isRevealed}
@@ -1727,7 +1727,7 @@ export function RecentView({
 
                     <div className="order-5 sm:order-none space-y-4 empty:hidden">
                       {isRevealed && q.explanation && (
-                        <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl shadow-2xs reading-explanation text-[13.5px] sm:text-sm text-[var(--ink-primary)] leading-[1.72]">
+                        <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl reading-explanation text-[13.5px] sm:text-sm text-[var(--ink-primary)] leading-[1.72]">
                           <span className="font-semibold text-[var(--accent-ink)]">
                             ব্যাখ্যা:{' '}
                           </span>
@@ -2167,7 +2167,7 @@ export function RecentView({
                     )}
                   </div>
 
-                  <div className="order-4 sm:order-none bcs-slide-bar sm:flex-wrap gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
+                  <div className="order-4 sm:order-none flex flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0 pt-0.5 sm:pt-0">
                     <button
                       type="button"
                       aria-expanded={isExplanationOpen}

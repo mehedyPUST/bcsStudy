@@ -5,9 +5,6 @@ import {
   AlertTriangle,
   ArrowDownUp,
   ArrowUpRight,
-  Bookmark,
-  BookOpen,
-  BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -15,7 +12,6 @@ import {
   Edit3,
   Eye,
   EyeOff,
-  FilePlus2,
   FileSpreadsheet,
   FolderTree,
   Layers,
@@ -28,7 +24,6 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Timer,
   Trash2,
   Upload,
@@ -38,6 +33,7 @@ import {
 import { AnswerFreshnessPanel } from '@/src/components/AnswerFreshnessPanel';
 import type { BankStreamCounts } from '@/src/components/BankStreamSwitcher';
 import { LearningSchoolDirectoryPanel } from '@/src/components/LearningSchoolDirectoryPanel';
+import { McqActionBar } from '@/src/components/McqActionBar';
 import { RichTextWithLinks } from '@/src/components/RichTextWithLinks';
 import { ShonarBanglaText } from '@/src/components/ShonarBanglaText';
 import { BCS_SUBJECTS, CURATED_MCQ_BANK, SUBJECT_MAP } from '@/src/data/bcsData';
@@ -66,7 +62,6 @@ import { getDhakaDateKey } from '@/src/lib/validation';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { hapticCorrect, hapticToggle, hapticWrong } from '@/src/lib/haptics';
-import { MCQ_ACTION_THEME } from '@/src/lib/mcqActionButtonClasses';
 import {
   getQuestionSearchText,
   sortByDualKey,
@@ -2113,26 +2108,26 @@ export function QuestionBankPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate('psc-question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-teal-300 bg-teal-50 hover:bg-teal-100 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-500/35 dark:hover:bg-teal-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>PSC Bank ({pscNonCadreCount.toLocaleString()})</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('other-question-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 dark:text-violet-300 bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-500/35 dark:hover:bg-violet-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Other Bank ({otherExamsCount.toLocaleString()})</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('live-mcq-bank')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 dark:hover:bg-rose-500/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-soft)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Live MCQ ({liveMcqCount.toLocaleString()})</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                   </button>
                 </>
               )}
@@ -3266,8 +3261,8 @@ export function QuestionBankPanel({
                   })}
                 </div>
 
-                {/* Calm Quiet Action Controls Row (Below MCQ, uniformly aligned) */}
-                <div className="no-print bcs-slide-bar sm:flex-wrap sm:items-center sm:justify-start gap-1.5 sm:gap-2 w-full pt-3 border-t border-[var(--border-hairline)]/80">
+                {/* Action Controls Row */}
+                <div className="no-print w-full pt-3 border-t border-[var(--border-hairline)]/80">
                   {activeTab === 'trash' ? (
                     <div className="flex items-center gap-2 ml-auto">
                       <button
@@ -3278,7 +3273,6 @@ export function QuestionBankPanel({
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Restore</span>
                       </button>
-
                       <button
                         type="button"
                         onClick={() => setConfirmDialog({ mode: 'purge', question: q })}
@@ -3289,138 +3283,43 @@ export function QuestionBankPanel({
                       </button>
                     </div>
                   ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleRead(q)}
-                        aria-pressed={isRead}
-                        aria-label={isRead ? 'Mark question as unread' : 'Mark question as read'}
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                          isRead ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                        }`}
-                      >
-                        {isRead ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <BookOpenCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>{isRead ? 'Read' : 'Mark as Read'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-expanded={isExplanationOpen}
-                        onClick={() => {
-                          const nextOpen = !isExplanationOpen;
-                          setExplanationOpenIds((prev) => ({ ...prev, [q.id]: nextOpen }));
-                          if (picked === undefined) {
-                            setRevealedIds((prev) => ({ ...prev, [q.id]: nextOpen }));
-                          }
-                        }}
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                          isExplanationOpen ? MCQ_ACTION_THEME.activeEmerald : MCQ_ACTION_THEME.neutral
-                        }`}
-                      >
-                        {isExplanationOpen ? 'Hide' : picked !== undefined ? 'Explanation' : 'Answer'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleBookmark(q)}
-                        aria-pressed={Boolean(progress?.bookmarked)}
-                        aria-label={progress?.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                          progress?.bookmarked
-                            ? MCQ_ACTION_THEME.activeAmber
-                            : MCQ_ACTION_THEME.neutral
-                        }`}
-                      >
-                        <Bookmark className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{progress?.bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-                      </button>
-
-                      <span
-                        aria-hidden="true"
-                        className="hidden sm:inline-block w-px h-4 bg-[var(--border-hairline)] mx-0.5 shrink-0"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => void handleCheckLatest(q, 'verify')}
-                        disabled={Boolean(verifyLoading[q.id])}
-                        title="Verify latest accuracy against web sources"
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.verify}`}
-                      >
-                        <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{verifyLoading[q.id] === 'verify' ? 'যাচাই...' : 'Verify'}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleCheckLatest(q, 'short_note')}
-                        disabled={Boolean(verifyLoading[q.id])}
-                        title="Generate job-exam short note and related topics"
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.emeraldHover}`}
-                      >
-                        <BookOpen className="w-3.5 h-3.5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-                        <span>
-                          {verifyLoading[q.id] === 'short_note' ? 'নোট তৈরি...' : 'Short Note'}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => void handleSaveToNotes(q)}
-                        disabled={savingNoteId === q.id}
-                        aria-label="Save question to Revision Notes"
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 ${
-                          savedNoteIds[q.id]
-                            ? MCQ_ACTION_THEME.activeEmerald
-                            : MCQ_ACTION_THEME.emeraldHover
-                        }`}
-                      >
-                        {savedNoteIds[q.id] ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>
-                          {savingNoteId === q.id
-                            ? 'Saving...'
-                            : savedNoteIds[q.id]
-                              ? 'Noted'
-                              : 'Note'}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openEditForm(q)}
-                        aria-label="Edit question in database"
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.neutral}`}
-                      >
-                        <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Edit</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDialog({ mode: 'trash', question: q })}
-                        aria-label="Delete question and move to Trash"
-                        title="Move to Trash"
-                        className={`min-h-[36px] sm:min-h-[32px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap cursor-pointer ${MCQ_ACTION_THEME.dangerHover}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Delete</span>
-                      </button>
-                    </>
+                    <McqActionBar
+                      showDivider
+                      onToggleRead={() => void handleToggleRead(q)}
+                      isRead={isRead}
+                      onToggleExplanation={() => {
+                        const nextOpen = !isExplanationOpen;
+                        setExplanationOpenIds((prev) => ({ ...prev, [q.id]: nextOpen }));
+                        if (picked === undefined) {
+                          setRevealedIds((prev) => ({ ...prev, [q.id]: nextOpen }));
+                        }
+                      }}
+                      isExplanationOpen={isExplanationOpen}
+                      explanationLabel={
+                        isExplanationOpen ? 'Hide' : picked !== undefined ? 'Explanation' : 'Answer'
+                      }
+                      onToggleBookmark={() => handleBookmark(q)}
+                      isBookmarked={Boolean(progress?.bookmarked)}
+                      onVerify={() => void handleCheckLatest(q, 'verify')}
+                      isVerifying={verifyLoading[q.id] === 'verify'}
+                      onShortNote={() => void handleCheckLatest(q, 'short_note')}
+                      isGeneratingShortNote={verifyLoading[q.id] === 'short_note'}
+                      verifyDisabled={Boolean(verifyLoading[q.id])}
+                      onSaveToNotes={() => void handleSaveToNotes(q)}
+                      isSavingNote={savingNoteId === q.id}
+                      isSavedNote={Boolean(savedNoteIds[q.id])}
+                      onEdit={() => openEditForm(q)}
+                      editAriaLabel="Edit question in database"
+                      onDelete={() => setConfirmDialog({ mode: 'trash', question: q })}
+                      deleteAriaLabel="Delete question and move to Trash"
+                    />
                   )}
                 </div>
 
                 {/* Explanation & Updated Note + Freshness */}
                 <div className="space-y-3.5 sm:space-y-4 empty:hidden w-full">
                   {isExplanationOpen && (
-                    <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl shadow-2xs space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
+                    <div className="p-4 sm:p-5 bg-[var(--bg-surface-elevated)] border border-[var(--accent-border)]/75 rounded-2xl space-y-2.5 reading-explanation text-[var(--ink-secondary)]">
                       <div>
                         <span className="font-semibold text-[var(--accent-ink)]">Explanation: </span>
                         <span className="whitespace-pre-line">

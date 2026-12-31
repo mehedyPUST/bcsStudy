@@ -1451,7 +1451,7 @@ export function MiscInfoView({
                                         type="button"
                                         disabled={isDeletingThis}
                                         onClick={() => void handleDeleteCustomTopic(topic.id)}
-                                        className="min-h-[34px] px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--danger-bg)] hover:brightness-95 border border-[var(--danger-border)]/70 text-[var(--danger-ink)] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                                       >
                                         {isDeletingThis ? '...' : 'Confirm'}
                                       </button>

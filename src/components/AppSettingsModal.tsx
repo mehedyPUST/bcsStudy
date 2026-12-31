@@ -262,7 +262,7 @@ export function AppSettingsModal({
                     onClick={() => setActiveTab(tab.id)}
                     className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                       active
-                        ? 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--accent-ink)] shadow-2xs'
+                        ? 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--accent-ink)]'
                         : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]/60'
                     }`}
                   >
@@ -539,7 +539,7 @@ export function AppSettingsModal({
                             onClick={() => setReadingScale(item.id)}
                             className={`py-2 px-3 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border ${
                               active
-                                ? 'bg-[var(--bg-surface)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
+                                ? 'bg-[var(--bg-surface)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium'
                             }`}
                           >
@@ -551,7 +551,7 @@ export function AppSettingsModal({
                     </div>
 
                     <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)] p-3.5 space-y-1">
-                      <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                      <div className="text-[11px] font-semibold tracking-tight text-[var(--ink-muted)]">
                         Live Typography Preview
                       </div>
                       <div className="reading-question font-medium text-[var(--ink-primary)]">
@@ -585,7 +585,7 @@ export function AppSettingsModal({
                             onClick={() => setReadingMeasure(item.id)}
                             className={`py-2 px-3 rounded-lg text-xs transition-colors cursor-pointer border ${
                               active
-                                ? 'bg-[var(--bg-surface)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold shadow-2xs'
+                                ? 'bg-[var(--bg-surface)] border-[var(--accent-border)] text-[var(--accent-ink)] font-semibold'
                                 : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium'
                             }`}
                           >

@@ -70,7 +70,7 @@ export function SurfaceCard({
       animate={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
       transition={shouldAnimate ? { duration: 0.14, delay: Math.min(delay, 0.08), ease: EASE_OUT_EXPO } : undefined}
       whileTap={interactive ? { scale: 0.994 } : undefined}
-      className={`relative shadow-[var(--shadow-card)] transition-[border-color,background-color,box-shadow,transform] duration-150 ${
+      className={`relative transition-[border-color,background-color,box-shadow,transform] duration-150 ${
         interactive ? 'hover:shadow-[var(--shadow-elevated)] hover:-translate-y-[1px]' : ''
       } ${HUE_SURFACE_CLASS[hue]} ${className}`}
     >
