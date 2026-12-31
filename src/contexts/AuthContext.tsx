@@ -2,9 +2,14 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
   type User,
 } from 'firebase/auth';
 import {
@@ -22,8 +27,10 @@ import {
   handleFirestoreError,
   OperationType,
 } from '@/src/lib/firebase';
+import { submitSignupRequest } from '@/src/lib/bcsStore';
 import { syncMongoAction } from '@/src/lib/mongoSync';
 import {
+  assertValidGmail,
   assertValidString,
   clampInt,
   emailToDocId,
@@ -49,7 +56,18 @@ interface AuthContextValue {
   profileReady: boolean;
   authError: string | null;
   signingIn: boolean;
+  clearAuthError: () => void;
   signInWithGoogle: () => Promise<boolean>;
+  signInWithPassword: (email: string, password: string) => Promise<boolean>;
+  signUpWithPassword: (input: {
+    email: string;
+    password: string;
+    displayName: string;
+    targetBcs: string;
+    note?: string;
+  }) => Promise<{ email: string; verificationSent: boolean }>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
   signOutUser: () => Promise<void>;
   refreshAccessStatus: () => Promise<void>;
   updateProfileSettings: (updates: {
@@ -75,6 +93,35 @@ function formatAuthGateFirestoreError(error: unknown, path: string): string {
   return 'Could not verify workspace access right now. Please retry.';
 }
 
+function mapFirebaseAuthError(error: unknown, fallback: string): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Incorrect Gmail address or password. If you signed up with Google, click "Continue with Google" or reset your password.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid @gmail.com address.';
+    case 'auth/email-already-in-use':
+      return 'An account with this Gmail already exists. Sign in with your password or Google, or use Forgot password.';
+    case 'auth/weak-password':
+      return 'Password is too weak. Please use at least 6 characters.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a few minutes and try again.';
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not yet enabled in Firebase Console. Please enable it under Authentication → Sign-in method, or use Google Sign-In.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting authentication service. Please check your connection and retry.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact the workspace administrator.';
+    default:
+      return error instanceof Error && error.message ? error.message : fallback;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfileRecord | null>(null);
@@ -89,6 +136,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const profileUnsubRef = useRef<(() => void) | null>(null);
   const authGenerationRef = useRef(0);
   const attachingUidRef = useRef<string | null>(null);
+
+  const clearAuthError = useCallback(() => setAuthError(null), []);
 
   const teardownProfileListener = useCallback(() => {
     if (profileUnsubRef.current) {
@@ -219,18 +268,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       const email = normalizeEmail(firebaseUser.email || '');
-      const adminUser = Boolean(firebaseUser.emailVerified && isAdminEmail(email));
+      const validGmail = isValidGmailAddress(email);
+
+      if (!validGmail) {
+        setIsAdmin(false);
+        setAccessStatus('not_gmail');
+        setAuthLoading(false);
+        return;
+      }
+
+      if (!firebaseUser.emailVerified) {
+        setIsAdmin(false);
+        setAccessStatus('unverified_email');
+        setAuthLoading(false);
+        return;
+      }
+
+      const adminUser = isAdminEmail(email);
       setIsAdmin(adminUser);
 
       if (adminUser) {
         setAccessStatus('approved');
         await attachApprovedProfile(firebaseUser, '47th BCS', generation);
-        return;
-      }
-
-      if (!firebaseUser.emailVerified || !isValidGmailAddress(email)) {
-        setAccessStatus('not_gmail');
-        setAuthLoading(false);
         return;
       }
 
@@ -341,7 +400,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSigningIn(true);
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      const email = normalizeEmail(cred.user.email || '');
+      if (!isValidGmailAddress(email)) {
+        await signOut(auth);
+        setAuthError('Only @gmail.com Google accounts are accepted.');
+        return false;
+      }
       return true;
     } catch (error) {
       const code =
@@ -376,24 +441,144 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signInWithPassword = async (email: string, password: string): Promise<boolean> => {
+    setAuthError(null);
+    let cleanEmail: string;
+    try {
+      cleanEmail = assertValidGmail(email);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Only @gmail.com addresses are accepted.');
+      return false;
+    }
+    if (!password) {
+      setAuthError('Please enter your password.');
+      return false;
+    }
+
+    setSigningIn(true);
+    try {
+      await signInWithEmailAndPassword(auth, cleanEmail, password);
+      return true;
+    } catch (error) {
+      setAuthError(mapFirebaseAuthError(error, 'Could not sign in with email and password.'));
+      return false;
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const signUpWithPassword = async (input: {
+    email: string;
+    password: string;
+    displayName: string;
+    targetBcs: string;
+    note?: string;
+  }): Promise<{ email: string; verificationSent: boolean }> => {
+    setAuthError(null);
+    const cleanEmail = assertValidGmail(input.email);
+    const cleanName = assertValidString(
+      input.displayName,
+      'Full name',
+      FIELD_LIMITS.signupNameMinBytes,
+      FIELD_LIMITS.signupNameMaxBytes
+    );
+    if (input.password.length < 6) {
+      throw new Error('Password must be at least 6 characters long.');
+    }
+
+    setSigningIn(true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, input.password);
+      try {
+        await updateProfile(cred.user, { displayName: cleanName });
+      } catch {
+        // Display name is also saved in signupRequests
+      }
+
+      try {
+        await submitSignupRequest({
+          email: cleanEmail,
+          displayName: cleanName,
+          targetBcs: input.targetBcs,
+          note: input.note || '',
+        });
+      } catch (reqErr) {
+        const msg = reqErr instanceof Error ? reqErr.message : '';
+        // If a pending request already exists from earlier, keep going smoothly.
+        if (!msg.includes('Missing or insufficient permissions') && !msg.includes('already-exists')) {
+          throw reqErr;
+        }
+      }
+
+      let verificationSent = false;
+      try {
+        await sendEmailVerification(cred.user);
+        verificationSent = true;
+      } catch {
+        // User can resend from the verification screen
+      }
+
+      return { email: cleanEmail, verificationSent };
+    } catch (error) {
+      throw new Error(mapFirebaseAuthError(error, 'Could not complete sign-up right now.'));
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const sendPasswordReset = async (email: string): Promise<void> => {
+    const cleanEmail = assertValidGmail(email);
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+    } catch (error) {
+      throw new Error(mapFirebaseAuthError(error, 'Could not send password reset email.'));
+    }
+  };
+
+  const resendVerificationEmail = async (): Promise<void> => {
+    const current = auth.currentUser;
+    if (!current) {
+      throw new Error('Please sign in first to resend your verification email.');
+    }
+    try {
+      await sendEmailVerification(current);
+    } catch (error) {
+      throw new Error(mapFirebaseAuthError(error, 'Could not resend verification email.'));
+    }
+  };
+
   const signOutUser = async () => {
     setAuthError(null);
     await signOut(auth);
   };
 
   const refreshAccessStatus = async () => {
-    if (!user) return;
-    const email = normalizeEmail(user.email || '');
-    if (!user.emailVerified || !isValidGmailAddress(email)) {
+    const activeUser = auth.currentUser || user;
+    if (!activeUser) return;
+    setAuthError(null);
+
+    try {
+      await activeUser.reload();
+      await activeUser.getIdToken(true);
+    } catch {
+      // Proceed with cached user state if offline
+    }
+
+    const email = normalizeEmail(activeUser.email || '');
+    if (!isValidGmailAddress(email)) {
       setAccessStatus('not_gmail');
       return;
     }
-    setAuthError(null);
+
+    if (!activeUser.emailVerified) {
+      setAccessStatus('unverified_email');
+      return;
+    }
 
     if (isAdminEmail(email)) {
       setIsAdmin(true);
       setAccessStatus('approved');
-      await attachApprovedProfile(user);
+      await attachApprovedProfile(activeUser);
       return;
     }
 
@@ -408,7 +593,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ]);
       if (approvedSnap.exists() && approvedSnap.data()?.status === 'approved') {
         setAccessStatus('approved');
-        await attachApprovedProfile(user);
+        await attachApprovedProfile(activeUser);
         return;
       }
       if (reqSnap.exists()) {
@@ -488,7 +673,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profileReady,
         authError,
         signingIn,
+        clearAuthError,
         signInWithGoogle,
+        signInWithPassword,
+        signUpWithPassword,
+        sendPasswordReset,
+        resendVerificationEmail,
         signOutUser,
         refreshAccessStatus,
         updateProfileSettings,

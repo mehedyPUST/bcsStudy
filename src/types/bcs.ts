@@ -348,6 +348,7 @@ export type AccessCheckStatus =
   | 'pending'
   | 'declined'
   | 'unregistered'
+  | 'unverified_email'
   | 'not_gmail';
 
 export type AppView =

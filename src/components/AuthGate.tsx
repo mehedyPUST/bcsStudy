@@ -21,8 +21,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { AppSettingsButton } from '@/src/components/AppSettingsButton';
 import { BrandLogoMark } from '@/src/components/BrandLogo';
+import { LoginCard } from '@/src/components/LoginCard';
 import { SiteFooter } from '@/src/components/SiteFooter';
-import { StatusBanner } from '@/src/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { BCS_SUBJECTS } from '@/src/data/bcsData';
 
@@ -236,7 +236,7 @@ const WORKFLOW_GUIDES: Record<
 };
 
 export function AuthGate() {
-  const { signInWithGoogle, signingIn, authError } = useAuth();
+  const { signInWithGoogle, signingIn } = useAuth();
   const [imgError, setImgError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('daily');
@@ -318,11 +318,10 @@ export function AuthGate() {
 
               <button
                 type="button"
-                onClick={signInWithGoogle}
-                disabled={signingIn}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => scrollToSection('login-panel')}
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold text-[var(--accent-on-primary)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>{signingIn ? 'Signing in...' : 'Sign in with Google'}</span>
+                <span>Sign in</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
 
@@ -402,104 +401,81 @@ export function AuthGate() {
 
         {/* Main Public Canvas */}
         <main className="flex-1 space-y-10 sm:space-y-12">
-          {/* Split Hero + Unified 4-Cell Telemetry Strip */}
-          <section id="overview" className="scroll-mt-24 space-y-4">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] p-5 sm:p-8 lg:p-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-stretch">
-                <div className="lg:col-span-7 flex flex-col justify-between gap-6">
-                  <div className="space-y-4">
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[var(--accent-ink)]">
-                      <span>Bangladesh Civil Service</span>
-                      <span aria-hidden="true" className="text-[var(--border-strong)]">
-                        ·
-                      </span>
-                      <span className="text-[var(--ink-secondary)]">10th–51st BCS &amp; PSC Archive</span>
-                    </p>
+          {/* Split Login Hero + Unified 4-Cell Telemetry Strip */}
+          <section id="overview" className="scroll-mt-24 space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+              {/* Left: Editorial Proposition + Study Desk Visual + Developer Credit */}
+              <div className="lg:col-span-7 flex flex-col justify-between gap-6 py-1 lg:pr-2">
+                <div className="space-y-4">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[var(--accent-ink)]">
+                    <span>Bangladesh Civil Service</span>
+                    <span aria-hidden="true" className="text-[var(--border-strong)]">
+                      ·
+                    </span>
+                    <span className="text-[var(--ink-secondary)]">10th–51st BCS &amp; PSC Archive</span>
+                  </p>
 
-                    <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[var(--ink-primary)] leading-[1.12] tracking-[-0.02em] text-balance">
-                      Structured preparation for all 200 BCS marks.
-                    </h1>
+                  <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-[var(--ink-primary)] leading-[1.1] tracking-[-0.02em] text-balance">
+                    Structured preparation for all 200 BCS marks.
+                  </h1>
 
-                    <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
-                      48,800+ BCS &amp; PSC MCQs, updated statutory keys, negative-scored mocks, and private revision notes in one calm reading workspace.
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                      <button
-                        type="button"
-                        onClick={signInWithGoogle}
-                        disabled={signingIn}
-                        className="group min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
-                      >
-                        <span>
-                          {signingIn ? 'Connecting Workspace...' : 'Sign in with Google'}
-                        </span>
-                        <ArrowRight
-                          className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </button>
-
-                      <Link
-                        href="/signup"
-                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:opacity-90 text-sm font-semibold text-[var(--accent-ink)] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                      >
-                        <UserPlus className="w-4 h-4" aria-hidden="true" />
-                        <span>Sign Up (Gmail)</span>
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => scrollToSection('marks')}
-                        className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-sm font-medium text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        200-Mark Curriculum
-                      </button>
-                    </div>
-
-                    {authError ? <StatusBanner tone="danger" message={authError} /> : null}
-
-                    <div className="pt-3 border-t border-[var(--border-hairline)] text-xs leading-relaxed">
-                      <p className="font-medium text-[var(--ink-secondary)]">
-                        Developed by Mehedy Hasan
-                      </p>
-                      <p className="font-mono-tabular text-[var(--ink-muted)]">
-                        <a
-                          href="mailto:mehedy.pust@gmail.com"
-                          className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors"
-                        >
-                          mehedy.pust@gmail.com
-                        </a>
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-xl">
+                    48,800+ BCS &amp; PSC MCQs, updated statutory keys, negative-scored mocks, and
+                    private revision notes in one calm reading workspace.
+                  </p>
                 </div>
 
-                <div className="lg:col-span-5 flex">
-                  <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]">
-                    {!imgError ? (
-                      <img
-                        src="/images/bcs_study_desk.jpg"
-                        alt="BCS preparation study desk with books, notebook, and pen"
-                        referrerPolicy="no-referrer"
-                        onError={() => setImgError(true)}
-                        className="w-full h-full object-cover object-center dark:brightness-90"
-                      />
-                    ) : (
-                      <div className="w-full h-full p-8 bg-[var(--bg-surface-soft)] flex flex-col items-center justify-center text-center gap-3">
-                        <BookOpen className="w-10 h-10 text-[var(--accent-primary)]" aria-hidden="true" />
-                        <div className="font-display text-base font-semibold text-[var(--ink-primary)]">
+                <div className="relative w-full aspect-[16/7] min-h-[150px] max-h-[210px] rounded-2xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface-soft)]">
+                  {!imgError ? (
+                    <img
+                      src="/images/bcs_study_desk.jpg"
+                      alt="BCS preparation study desk with books, notebook, and pen"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgError(true)}
+                      className="w-full h-full object-cover object-center dark:brightness-90"
+                    />
+                  ) : (
+                    <div className="w-full h-full px-6 bg-[var(--bg-surface-soft)] flex items-center justify-center gap-3 text-center">
+                      <BookOpen className="w-7 h-7 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                      <div className="text-left">
+                        <div className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                           BCS Preliminary &amp; Revision Desk
                         </div>
-                        <div className="text-xs text-[var(--ink-muted)] max-w-xs">
-                          10 subjects, 48,800+ MCQs, timed mocks &amp; study logs.
+                        <div className="text-xs text-[var(--ink-muted)]">
+                          10 subjects · 48,800+ MCQs · Timed 200-mark mocks
                         </div>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
+
+                <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 text-xs leading-relaxed">
+                  <div>
+                    <p className="font-medium text-[var(--ink-secondary)]">
+                      Developed by Mehedy Hasan
+                    </p>
+                    <p className="font-mono-tabular text-[var(--ink-muted)]">
+                      <a
+                        href="mailto:mehedy.pust@gmail.com"
+                        className="hover:text-[var(--accent-ink)] hover:underline underline-offset-4 transition-colors"
+                      >
+                        mehedy.pust@gmail.com
+                      </a>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('marks')}
+                    className="text-xs font-semibold text-[var(--accent-ink)] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                  >
+                    View 200-Mark Curriculum
+                  </button>
+                </div>
+              </div>
+
+              {/* Right: Dedicated Sign-In Card (Password + Google Gmail) */}
+              <div className="lg:col-span-5 flex items-stretch">
+                <LoginCard />
               </div>
             </div>
 
