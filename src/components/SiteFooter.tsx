@@ -253,14 +253,14 @@ export function SiteFooter(props: SiteFooterProps) {
                 disabled={signingIn}
                 className="min-h-[40px] w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[var(--accent-on-primary)] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span>{signingIn ? 'Signing in...' : 'Google Sign In'}</span>
+                <span>{signingIn ? 'Opening...' : 'Sign In'}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </button>
               <Link
                 href="/signup"
                 className="min-h-[40px] w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:brightness-95 text-[var(--accent-ink)] text-xs font-semibold transition-colors whitespace-nowrap"
               >
-                <span>Gmail Sign-Up</span>
+                <span>Sign Up</span>
                 <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </Link>
               <PWAInstallButton variant="banner" />

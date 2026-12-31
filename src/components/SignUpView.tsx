@@ -156,8 +156,8 @@ export function SignUpView() {
           <div className="flex items-center gap-2 shrink-0">
             <AppSettingsButton variant="compact" />
             <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-xs font-semibold text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
+              href="/login"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] hover:bg-[var(--bg-surface-elevated)] text-xs font-semibold text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Sign in</span>
@@ -292,14 +292,10 @@ export function SignUpView() {
                   {resendMsg ? <StatusBanner tone="info" message={resendMsg} /> : null}
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => router.push('/')}
-                      className={UI_BTN_PRIMARY_CLS}
-                    >
-                      <span>Check Status / Login</span>
+                    <Link href="/login" className={UI_BTN_PRIMARY_CLS}>
+                      <span>Go to Sign In</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </Link>
                     <button
                       type="button"
                       disabled={resending}
@@ -571,7 +567,7 @@ export function SignUpView() {
                   <p className="text-center text-xs text-[var(--ink-secondary)]">
                     Already have an approved account?{' '}
                     <Link
-                      href="/"
+                      href="/login"
                       className="font-semibold text-[var(--accent-ink)] hover:underline underline-offset-4"
                     >
                       Sign in here
